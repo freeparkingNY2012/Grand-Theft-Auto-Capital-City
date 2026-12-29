@@ -47,13 +47,25 @@ jobs:
       - name: Install the map reader
         run: python3 -m pip install --disable-pip-version-check osmium
 
-      - name: Download the DC extract
+      - name: Download the DC extract (tried once, D-017)
         run: |
           mkdir -p data/raw
-          curl -fsSL --retry 3 -o data/raw/district-of-columbia-latest.osm.pbf \
+          curl -fsSL -o data/raw/district-of-columbia-latest.osm.pbf \
             https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
           ls -l data/raw
           sha256sum data/raw/district-of-columbia-latest.osm.pbf | tee sha256.txt
+
+      - name: Check the extract against config/sources.yaml (sha256, annotated)
+        run: |
+          expected=$(grep -A8 '^  dc_osm:' config/sources.yaml | grep -oE 'sha256: [0-9a-f]{64}' | awk '{print $2}')
+          actual=$(sha256sum data/raw/district-of-columbia-latest.osm.pbf | awk '{print $1}')
+          size=$(stat -c %s data/raw/district-of-columbia-latest.osm.pbf)
+          if [ -n "$expected" ] && [ "$expected" = "$actual" ]; then
+            echo "::notice title=DC extract sha256 matches::$size bytes, sha256 $actual, equal to config/sources.yaml"
+          else
+            echo "::error title=DC extract sha256 check FAILED::$size bytes, sha256 $actual, config/sources.yaml has ${expected:-no digest}"
+            exit 1
+          fi
 
       - name: Run the pilot pipeline, capturing every step's output
         run: |
