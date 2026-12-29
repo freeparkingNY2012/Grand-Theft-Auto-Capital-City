@@ -10,3 +10,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:21 UTC | NOTE    | 0.3.1    | session runs on arena/65490f38-grand-theft-auto-capital-city (sandbox forbids branch switching); commits are pushed there for merge to main
 2026-12-29 19:21 UTC | START   | 0.3.1    | reading docs/START_HERE, WORKFLOW, COMMUNICATION, RELEASES in that order
 2026-12-29 19:21 UTC | NOTE    | 0.3.1    | rules read; three rules in one line each: (1) everything happens on main, no branches, commit and push straight to it; (2) log a START line before a step and a DONE line after; (3) never break main, run tools/ready.sh before every push
+2026-12-29 19:22 UTC | START   | 0.3.2    | checking that LOG.md has content and STATUS.md still says Phase 0 with a next step
