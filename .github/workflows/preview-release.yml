@@ -12,9 +12,15 @@ on:
     tags:
       - "preview-*"
   workflow_dispatch:
+    inputs:
+      pr:
+        description: "Optional PR number: post each capture there as base64 comments (tools/data/post_png.py), so a sandbox session can decode and look at it"
+        required: false
+        default: ""
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   preview:
@@ -44,6 +50,16 @@ jobs:
         run: |
           bash tools/capture_previews.sh out/preview
           ls -l out/preview
+      - name: Post captures to a PR as base64 (manual runs with a pr input)
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.pr != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ inputs.pr }}
+        run: |
+          for f in out/preview/*.png; do
+            python3 tools/data/post_png.py --file "$f" --pr "$PR"
+          done
+
       - name: Make preview bundle
         run: |
           zip -r preview-bundle.zip \
