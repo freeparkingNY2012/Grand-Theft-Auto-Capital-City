@@ -72,3 +72,5 @@
 - Untouched on purpose: the height source download (5.2.2) needs the network and belongs on the runner; no terrain mesh exists yet, so nothing here is viewable and no preview was published for Phase 5.
 
 Nothing that the owner must do on GitHub: sessions own merges. Two platform asks are recorded so they are not lost: allow-list `download.geofabrik.de`, `release-assets.githubusercontent.com` and the Actions artifact host; and a GPU or a display on the machine that runs `tools/ready.sh` so Forward+ look decisions (D-010) can be judged rather than smoke-tested.
+
+- Blockers (2026-12-29 evening): CI on merged PR #119 head unverified — GitHub Actions billing/spending limit (runs 52619224068, 52619324211 jobs never started, exact annotation read); API secondary rate limit (403) intermittent. PR #119 ticks 5.2.4/5.4.1/5.4.3 are evidenced on pre-billing exact heads (52616954452, 52618297303, 52618686604); gate 5.5 pending PR #119 merge.
