@@ -198,3 +198,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:59 UTC | DONE    | 3.1.2    | rules checked: python3 tools/fuse/check_rules.py prints rules OK this session (fallback parser and PyYAML path)
 2026-12-29 19:59 UTC | START   | 3.2.1    | create tools/fuse/run.py: clean geojson -> fused records with per-field src, pack assignment; run on SYNTHETIC data (D-016)
 2026-12-29 20:00 UTC | DONE    | 3.2.1    | records fused on SYNTHETIC data (D-016, tools/make_test_pack.py): run.py --pilot exit 0, data/fused has roads.json+buildings.json (40/60) this session
+2026-12-29 20:00 UTC | START   | 3.2.2    | create tools/tests/test_fuse.py: building without height gets PROC fallback height
