@@ -3,7 +3,7 @@
 - Next steps: Phase 5 (Terrain and water) is now broken down in `backlog/BACKLOG.md` (5.1.1 to 5.7 gate: DEM terrain extract, OSM water extract, fusion, DCP1 schema 2, compile, preview, Godot terrain/water meshes). Start at 5.1.1.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 (streamed city roads/buildings, tag on c02aa47; PNGs CI-built, not viewed in sandbox).
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 
@@ -67,4 +67,10 @@
 - 3.5.2: drew `out/preview/pilot_packs.png` here with the four pipeline commands (compile: 8 packs, 3 roads, 3 buildings, synthetic D-016), opened it (8 cells, blue road polylines, three salmon building squares, four empty cells), read the real per-cell counts from release `data-report-22` (roads 577-1707, buildings 86-1389, `empty cells: none (0 of 8)`), and published `preview-0003` from main `012865d` (preview-release run 52604256330, success; assets main.png 96981 B, reader_test.png 32837 B, pilot_packs.png 4542 B, preview-bundle.zip 195865 B).
 - Gate 3.6 ticked on `grep -c "\[ \] \*\*3\.[1-5]" backlog/BACKLOG.md` = 0. STATUS says Phase 4 in progress, not Phase 5: the gate text was written before any Phase 4 work existed, and 4.4.2, 4.5.1, 4.6.1 and gate 4.6 are still open (D-035).
 - The picture in the release was not re-downloaded here (release-assets host EOF); the asset is 4542 B, the same size as the file opened in this session.
+
+## Session note — 2026-12-29, `arena/eb19f094` (4.6.1 and gate 4.6)
+
+- 4.6.1: `tools/preview_scenes.txt` lists `scenes/PilotStreamed.tscn` twice (`roads`, `buildings`). Published `preview-0005` from main `347c30b` (preview-release run 52606488232, success): roads.png 80938 B, buildings.png 80938 B, pilot_packs.png 4542 B, reader_test.png 32837 B, main.png 96981 B, preview-bundle.zip 210689 B. Both PNGs are the same scene captured twice, so they are the same view; the file says so.
+- 4.6: gate grep `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` printed 1 before the gate box was ticked and 0 after; both runs are in this session.
+- Not verified: the release PNGs were never downloaded in the sandbox (release-assets host EOF, docs/SANDBOX.md). The picture contents are unchecked here; `ci` on this branch does report `PASS: ROADS` and `PASS: BUILDINGS` for the same scene on the runner.
 
