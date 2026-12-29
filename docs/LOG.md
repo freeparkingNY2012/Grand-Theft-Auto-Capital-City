@@ -259,3 +259,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:57 UTC | NOTE    | 2.1.2    | correction to previous NOTE typo: the 2.1.2 grep printed 50 (above 10), not TYPO50
 2026-12-29 19:58 UTC | START   | 4.3.1    | FIX origin test: track camera-local coordinate (invariant) instead of fixed start point left behind; CI run 52601686164 OriginTest FAIL 9750000mm on d3e45ee; implementation unchanged
 2026-12-29 19:58 UTC | FIX     | 4.3.1    | test bug: fixed point at START is left behind by design as origin follows camera 10km, so its local coord reaches 9750000mm; assert camera-local <= threshold+step instead
+2026-12-29 19:59 UTC | DONE    | 4.1.1    | CI run 52601896533 on 1a429b1 (exact commit): PackIndexTest PASS packs=8 ids_at/ids_near correct (annotation read via api this session); synthetic manifest (D-016)
+2026-12-29 19:59 UTC | DONE    | 4.2.1    | CI run 52601896533 on 1a429b1: KeepNearTest PASS 420 load / 470 kept / 530 unloaded (420/520 hysteresis)
+2026-12-29 19:59 UTC | DONE    | 4.3.1    | CI run 52601896533 on 1a429b1: OriginTest PASS worst error 0 mm, 13 shifts, biggest camera-local 500 m; after test fix (fixed point left behind)
+2026-12-29 19:59 UTC | NOTE    | 2.5.1    | re-verified on CI run 52601896533 exact commit 1a429b1: parity GODOT READER PARITY OK, ReaderTest PASS P_2_1 roads=3 buildings=2 sha256 4962645a...; sandbox has no Godot (curl 35)
