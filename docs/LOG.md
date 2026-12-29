@@ -37,3 +37,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:39 UTC | START   | 1.1.4    | write D-011 to docs/DECISIONS.md (pilot 4 km x 2 km, 8 packs of 1 km, not one pack) and replace the D-005 one-pack line
 2026-12-29 19:40 UTC | DECISION | 1.1.4    | D-011 pilot size: pilot 4 km x 2 km around the Mall (8 packs of 1 km), not one pack; grep -q D-011 docs/DECISIONS.md passes this session; D-005 marked superseded for size
 2026-12-29 19:40 UTC | START   | 1.2.1    | write config/sources.yaml with the dc_osm entry (Geofabrik DC URL, ODbL 1.0, sha256 TBD)
+2026-12-29 19:41 UTC | DONE    | 1.2.1    | sources.yaml started: grep -q dc_osm config/sources.yaml passes this session; entry has the Geofabrik DC URL, licence ODbL 1.0, sha256: TBD
