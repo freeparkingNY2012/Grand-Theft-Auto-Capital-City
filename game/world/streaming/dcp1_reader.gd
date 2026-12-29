@@ -172,6 +172,29 @@ static func _parts_of_record(index: int, part_prefix: Array, vertex_prefix: Arra
 	return parts
 
 
+## SHA-256 of the uncompressed body, without decoding the records. The parity
+## script compares this with the same function on the Python side, because two
+## zlib builds may compress the same body to different bytes.
+static func body_sha256(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if bytes.size() < 10 or bytes.slice(0, 4).get_string_from_ascii() != MAGIC:
+		return ""
+	var header_len := bytes.decode_u32(6)
+	var header_text := bytes.slice(10, 10 + header_len).get_string_from_utf8()
+	var parsed = JSON.parse_string(header_text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return ""
+	var body_bytes: int = int(parsed.get("body_bytes", 0))
+	if body_bytes <= 0:
+		return ""
+	var body := bytes.slice(10 + header_len).decompress(body_bytes, FileAccess.COMPRESSION_DEFLATE)
+	if body.size() != body_bytes:
+		return ""
+	return _sha256_hex(body)
+
+
 static func _sha256_hex(data: PackedByteArray) -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
