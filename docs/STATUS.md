@@ -1,6 +1,6 @@
-- Phase: 4 complete — PHASE 4 GATE (4.6) passed this session. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are all ticked. Phase 5 (terrain and water) is not broken down in backlog/BACKLOG.md yet; writing that breakdown is the next work, per the backlog's own note that a phase is written when the phase before it passes its gate.
-- Last done steps: 4.6.1 (streamed city published) and 4.6 (PHASE 4 GATE). Earlier this session: 3.5.2 (pack picture), 3.6 (PHASE 3 GATE), 2.1.1-2.7 (adopted onto the main line, then superseded by PR #9's identical copies, D-030/D-031).
-- Next step: write the Phase 5 breakdown in `backlog/BACKLOG.md` (terrain and water, subphases, steps, checks) — the backlog has no Phase 5 step to take yet.
+- Phase: 5 — Terrain and water. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked on `main`; the Phase 5 breakdown was written this session on the PR #13 branch (step 5.0).
+- Last done step: 5.0 (`grep -c "^- \[ \] \*\*5\." backlog/BACKLOG.md` prints 14 unticked Phase 5 steps; breakdown written, none ticked by it). Before that, on `main`: 4.6.1 and 4.6 (PHASE 4 GATE).
+- Next step: 5.1.1 (terrain spike, `docs/tech/TERRAIN.md`) — see `backlog/BACKLOG.md`
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
@@ -74,3 +74,9 @@
 - 4.6: gate grep `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` printed 1 before the gate box was ticked and 0 after; both runs are in this session.
 - Not verified: the release PNGs were never downloaded in the sandbox (release-assets host EOF, docs/SANDBOX.md). The picture contents are unchecked here; `ci` on this branch does report `PASS: ROADS` and `PASS: BUILDINGS` for the same scene on the runner.
 
+
+## Session note — 2026-12-29, `arena/9ad21b02` (PR #13 branch, 5.0)
+
+- Merged `origin/main` (`5aaad4f`) into the PR #13 branch (`e7d4311`): main is canonical for everything it carries (Phases 1–4 ticked there on CI/runner evidence); this branch keeps its 99 LOG lines, its stricter `ready.sh` detached-HEAD rule, and nothing else against main. Branch-only duplicates were dropped (recoverable from merge parent `08dcab4`); `CONTINUES.md` was dropped as superseded by this file.
+- Wrote the Phase 5 breakdown (14 steps, 5.1.1–5.6) in `backlog/BACKLOG.md`. No Phase 5 step is ticked by the breakdown.
+- Still true here: no local Godot (`tools/get_godot.sh` probe this session: `curl: (35) ... release-assets.githubusercontent.com`), so Godot Checks run on CI per D-039 and their DONE lines must say so.
