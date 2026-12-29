@@ -156,10 +156,10 @@ jobs:
               print(f"::warning::frames: worst frame {worst:.3f} ms is not under 50 ms (4.5.1 Done-when open)")
           PY
 
-      - name: Terrain chunk prototype 5.1.2 (synthetic heightfield on worker thread)
+      - name: Terrain chunk prototype 5.1.6 (synthetic heightfield on worker thread)
         run: |
           set +e
-          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainChunkTest.tscn out/preview/terrain_chunk.png 60 > /tmp/terrain_chunk.log 2>&1
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tile.png 5 > /tmp/terrain_chunk.log 2>&1
           code=$?
           cat /tmp/terrain_chunk.log
           if [ "$code" -ne 0 ] || ! grep -q "PASS: TERRAIN CHUNK" /tmp/terrain_chunk.log; then

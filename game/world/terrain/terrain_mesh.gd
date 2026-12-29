@@ -1,6 +1,6 @@
 extends RefCounted
-## Chunked heightfield meshes (prototype step 5.1.2; the pack-driven builder
-## arrives in step 5.4.1).
+## Chunked heightfield meshes (prototype step 5.1.6; the DTM1-tile builder
+## arrives in step 5.3.2).
 ##
 ## build_arrays() turns a grid of heights (metres, rows of columns) into
 ## plain Packed arrays: one vertex per sample, one normal per vertex from

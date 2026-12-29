@@ -1,5 +1,5 @@
 extends Node3D
-## Step 5.1.2: prototype one heightfield chunk. Builds a fixed synthetic
+## Step 5.1.6: prototype one heightfield chunk (canonical merged Phase 5 breakdown on main; originally written as 5.1.2 against the pre-merge breakdown). Builds a fixed synthetic
 ## height grid (an eastward ramp with a pit in it, no DEM yet) on a
 ## WorkerThreadPool task, adds the mesh on the main thread, and prints PASS
 ## with the vertex and triangle counts when they match the grid arithmetic.
