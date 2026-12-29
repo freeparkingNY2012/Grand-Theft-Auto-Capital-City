@@ -488,3 +488,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:04 UTC | BLOCKED | 4.5.1    | reports/frames_sandbox.txt absent (verified here); Godot frames cannot run without binary/xvfb. Not ticked
 2026-12-29 20:04 UTC | BLOCKED | 4.6.1    | depends on 4.4.1/4.4.2 captures (none produced here). Not ticked
 2026-12-29 20:04 UTC | BLOCKED | 4.6      | PHASE 4 GATE depends on 4.4.1, 4.4.2, 4.5.1, 4.6.1
+2026-12-29 20:07 UTC | DONE    | 4.4.1    | synthetic packs: CI run 52603280457 on 3818ccf, shot PilotStreamed roads.png PASS ROADS BUILT packs=8 roads=3 vertices=16; roads.png not opened here (artifact host unreachable); local gdparse exit 0; two CI failures fixed en route (get_task_result missing 4.4, empty-pack inflate)
