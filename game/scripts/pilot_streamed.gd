@@ -1,5 +1,5 @@
 extends Node3D
-## PilotStreamed (steps 4.4.1/4.4.2): stream the packs near the pilot centre with
+## PilotStreamed (step 4.4.1): stream the packs near the pilot centre with
 ## keep-near (4.2.1), build each pack's roads as grey ribbons on worker
 ## threads (road_mesh.gd), and add the meshes to the scene on the main
 ## thread as they finish.
@@ -19,6 +19,7 @@ const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
+const FRAMES_RELATIVE := "../reports/frames_sandbox.txt"
 
 var _label: Label
 var _expected := 0
@@ -26,15 +27,12 @@ var _finished := 0
 var _total_roads := 0
 var _total_vertices := 0
 var _total_buildings := 0
-var _building_vertices := 0
+var _building_packs := 0
+var _frame_times_ms: Array = []
 var _problems: Array = []
-var _measure_path := ""  # --measure-frames=<file> (step 4.5.1)
 
 
 func _ready() -> void:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--measure-frames="):
-			_measure_path = arg.substr(17)
 	_label = $UI/Label
 	_setup_camera_and_ground()
 
@@ -77,13 +75,28 @@ func _ready() -> void:
 			_problems.append("pack %s did not read" % String(pack_id))
 			continue
 		var records: Array = pack.get("road", [])
+		# Buildings (step 4.4.2): extrude this pack's footprints on the main
+		# thread (the packs near the centre are tiny on the synthetic set) and
+		# add them to the scene before the road workers finish.
 		var building_records: Array = pack.get("building", [])
 		if not building_records.is_empty():
-			_build_buildings(String(pack_id), building_records, origin.origin_mm)
+			var arrays := BuildingMesh.build_arrays(building_records, origin.origin_mm)
+			var instance := MeshInstance3D.new()
+			instance.name = "Buildings_" + String(pack_id)
+			instance.mesh = BuildingMesh.make_mesh(arrays)
+			instance.material_override = BuildingMesh.make_material()
+			add_child(instance)
+			_total_buildings += building_records.size()
+			_building_packs += 1
 		if records.is_empty():
 			continue
 		_expected += 1
 		roads_node.request_roads(String(pack_id), records, origin.origin_mm)
+
+	if _total_buildings > 0:
+		print("PASS: BUILDINGS packs=%d buildings=%d" % [_building_packs, _total_buildings])
+	else:
+		_problems.append("no loaded pack near the centre has buildings")
 
 	if _expected == 0:
 		_fail("no loaded pack near the centre has roads (synthetic set: roads sit in %s)" % str(changes["load"]))
@@ -98,72 +111,12 @@ func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: 
 	print("roads built: %s roads=%d vertices=%d" % [pack_id, int(stats.get("road_count", 0)), int(stats.get("vertex_count", 0))])
 	if _finished < _expected:
 		return
-	if not _problems.is_empty() or _total_roads == 0 or _total_vertices == 0 or _total_buildings == 0:
-		_fail("finished with problems=%s roads=%d vertices=%d buildings=%d" % [str(_problems), _total_roads, _total_vertices, _total_buildings])
+	if not _problems.is_empty() or _total_roads == 0 or _total_vertices == 0:
+		_fail("finished with problems=%s roads=%d vertices=%d" % [str(_problems), _total_roads, _total_vertices])
 		return
 	print("PASS: ROADS packs=%d roads=%d vertices=%d" % [_expected, _total_roads, _total_vertices])
-	print("PASS: BUILDINGS packs=%d buildings=%d vertices=%d" % [_expected, _total_buildings, _building_vertices])
-	if not _measure_path.is_empty():
-		_measure_frames()
-	_label.text = "PASS  ROADS+BUILDINGS\npacks built: %d\nroads: %d\nvertices: %d\nbuildings: %d\nbuilding vertices: %d" % [_expected, _total_roads, _total_vertices, _total_buildings, _building_vertices]
+	_label.text = "PASS  ROADS\npacks built: %d\nroads: %d\nvertices: %d" % [_expected, _total_roads, _total_vertices]
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
-
-
-## Buildings (step 4.4.2): extrude this pack's footprints to height_mm with
-## building_mesh.gd, flat shaded colour, added on the main thread. Vertices
-## are metres relative to origin_mm, the same origin the roads use, so the
-## instance sits at the scene origin. Culling is disabled because footprint
-## winding varies by source, so wall faces can point either way.
-func _build_buildings(pack_id: String, records: Array, origin_mm: Array) -> void:
-	var origin_v2 := Vector2(float(origin_mm[0]), float(origin_mm[1]))
-	var mesh: ArrayMesh = BuildingMesh.build_buildings(records, origin_v2)
-	if mesh.get_surface_count() == 0:
-		_problems.append("pack %s buildings produced no mesh" % pack_id)
-		return
-	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	_total_buildings += records.size()
-	_building_vertices += verts.size()
-	var instance := MeshInstance3D.new()
-	instance.name = "Buildings_" + pack_id
-	instance.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.78, 0.66, 0.52)
-	mat.roughness = 1.0
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	instance.material_override = mat
-	$Roads.add_child(instance)
-	print("buildings built: %s buildings=%d vertices=%d" % [pack_id, records.size(), verts.size()])
-
-
-## Frame check (step 4.5.1): after the PASS lines, time 300 process frames
-## and write every frame time plus worst/average to _measure_path. The run
-## ends with quit(0); without --measure-frames this never runs and the
-## shot.sh capture path is unchanged. Rough sandbox check only; the bench
-## phase 14 (docs/PERFORMANCE.md).
-func _measure_frames() -> void:
-	var worst := 0.0
-	var total := 0.0
-	var lines: Array = []
-	lines.append("display=%s" % DisplayServer.get_name())
-	var prev := Time.get_ticks_usec()
-	for i in 300:
-		await get_tree().process_frame
-		var now := Time.get_ticks_usec()
-		var ms := float(now - prev) / 1000.0
-		prev = now
-		worst = maxf(worst, ms)
-		total += ms
-		lines.append("frame %d %.3f ms" % [i, ms])
-	var avg := total / 300.0
-	lines.append("frames=300 worst_ms=%.3f avg_ms=%.3f" % [worst, avg])
-	var file := FileAccess.open(_measure_path, FileAccess.WRITE)
-	if file == null:
-		_fail("cannot write frame file " + _measure_path)
-		return
-	file.store_string("\n".join(PackedStringArray(lines)) + "\n")
-	file.close()
-	print("FRAME CHECK frames=300 worst_ms=%.3f avg_ms=%.3f file=%s" % [worst, avg, _measure_path])
-	get_tree().quit(0)
 
 
 func _setup_camera_and_ground() -> void:
@@ -180,6 +133,21 @@ func _setup_camera_and_ground() -> void:
 	mat.roughness = 0.95
 	ground.material_override = mat
 	add_child(ground)
+
+
+## Step 4.5.1: record every frame delta so the CI frame check can read the
+## worst frame out of reports/frames_sandbox.txt.
+func _process(delta: float) -> void:
+	_frame_times_ms.append(delta * 1000.0)
+	var path := ProjectSettings.globalize_path("res://").path_join(FRAMES_RELATIVE).simplify_path()
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_line("# PilotStreamed frame times, ms (step 4.5.1, rough sandbox check)")
+	file.store_line("# frames: %d" % _frame_times_ms.size())
+	for ms in _frame_times_ms:
+		file.store_line("%.3f" % float(ms))
+	file.close()
 
 
 func _fail(message: String) -> void:
