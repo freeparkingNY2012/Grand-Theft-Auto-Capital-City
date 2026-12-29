@@ -1,7 +1,7 @@
 - Phase: 4 — Streaming and the first real city, in progress. Phase 1 gate (1.5), Phase 2 gate (2.7) and Phase 3 gate (3.6) passed (3.6 ticked right after 3.5.2 in the same PR #43). Phase 4 steps 4.1.1–4.4.1 are ticked on synthetic packs via CI evidence (D-016, D-027).
 - Last done steps: 3.5.2 (real pilot packs compiled on the data-pilot runner, run 52603741209 on `0907a97`; picture opened, every pack non-empty; data-report-39) and 4.4.1 (PR #42, CI run 52603433858 on `00c360c`, `PASS: ROADS packs=2 roads=2 vertices=12`).
 - Next steps: 4.4.2 (buildings from the packs), then 4.5.1 (frame check), 4.6.1 (publish the streamed city), 4.6 gate.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-035) onto main.
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0002 (pre-existing game-render pre-release; not created by this session). Latest data report: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-39 (carries the real `pilot_packs.png` and pack manifest).
 
@@ -27,7 +27,7 @@
 
 - Main (`c8536b6`, PR #35/#37) landed its own PilotStreamed/road_mesh copies, but its `pilot_streamed.gd` calls `PackIndex.pack_ids()` and `PackIndex.pack_path()`, which do not exist in main's `pack_index.gd` (only `packs`, `ids_at`, `ids_near`, `distance_to_pack_mm`, `load_manifest`), and its scene was not exercised by CI. PR #42 therefore keeps this session's CI-proven versions of `road_mesh.gd`, `pilot_streamed.gd`, `PilotStreamed.tscn` (CI run 52603433858 on `00c360c`: `PASS: ROADS packs=2 roads=2 vertices=12`), plus main's new `building_mesh.gd` for step 4.4.2. The roads.png picture itself was not viewed by this session (release-asset host unreachable here); PASS/screenshot-saved lines are the CI evidence.
 
-## Session note — 2026-12-29, `arena/b5a81c9e` (3.5.2 real packs, D-035)
+## Session note — 2026-12-29, `arena/b5a81c9e` (3.5.2 real packs, D-036)
 
 - `data-pilot.yml` now also fuses, compiles, verifies and draws the real pilot packs on the runner. Run 39 (run id 52603741209, head `0907a97`, PR #43): all steps PASS; fuse 10739 roads / 3927 buildings; compile 8 packs, 10554 roads, 3841 buildings, synthetic false; verify "8 packs OK"; preview "empty cells: none". Release body (data-report-39) carries per-pack counts: every pack has roads and buildings (fewest: P_0_0 543 roads, P_1_0 84 buildings).
 - The pack picture came back as base64 PR-comment chunks, was decoded (78875 bytes, matching the release asset size) and opened this session: a dense grey road network across all 8 cells, beige (OSM-height) and red (PROC-height) building footprints, the south-west parkland cell mostly open with road/path outlines and few buildings. That is a description of the Python-drawn `preview.py` picture, not a Godot render.
@@ -37,3 +37,17 @@
 ## Pending, needs the platform
 
 - Sandbox host access to `release-assets.githubusercontent.com` (Godot download) and `xvfb-run`: both unreachable/missing here (issues #3, #11; `tools/get_godot.sh` this session: `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL`), so Godot renders run only on CI and come back as text/PASS lines. No owner action on GitHub can change this; recorded here so it is not lost.
+## Session f69bd247 (2026-12-29) — what changed, what is blocked
+
+- Merged to main: PR #35 (merge commit c8536b6). CI green on its exact head 54c443e (`ci` and `data-pilot` success; `ready` job annotations read via api.github.com: OriginTest, KeepNearTest, PackIndexTest PASS; reader test PASS; parity OK). A later head 5057e11 and 27b8be1 also had `ci` and `data-pilot` success.
+- Step 1.2.2 evidence: data-pilot run 52601416915 on commit 3364bc5 (`data-report-20`): sha256 `d20944f7…508d6`, 21155355 bytes (D-033). The byte line is still only on this branch's workflow edit, merged in c8536b6.
+- Issues closed with evidence: #2 (workflows exist), #6 (PR flow works), #12 (`ready.sh` accepts `arena/*`). Comments left on #3, #11 (render still not local; CI annotations show Godot tests PASS) and #19.
+- Link/path check over `docs/` and `backlog/`: 0 broken markdown links. 23 backtick paths do not exist: generated (`out/`, `data/`, `reports/`, `tools/bin/`), planned (`game/render/`, `game/play/`), or created by CI (`out/packs/test/P_2_1.dcp`). Nothing fixed because nothing was broken.
+
+## Blocked steps (exact reason, not ticked)
+
+- **4.4.2** buildings render: the Check is a Godot render, and no local Godot exists (curl 35); CI PASS lines are the evidence route (D-027). 4.4.1 ticked that way via PR #42.
+- **4.5.1** frame check file: needs a Godot run of 300 frames; no Godot here.
+- **4.6.1** publish the streamed city: needs 4.4.2 first, then a preview tag on main.
+- Gate 4.6: open until 4.4.2–4.6.1 are ticked. (3.5.2 and 4.4.1, previously listed here, are done: 3.5.2 on real runner packs in PR #43, 4.4.1 in PR #42; gate 3.6 passed.)
+
