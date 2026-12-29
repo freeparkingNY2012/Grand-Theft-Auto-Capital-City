@@ -213,3 +213,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:01 UTC | START   | 4.1.1    | create game/world/streaming/pack_index.gd reading out/packs/pilot/manifest.json returning pack ids near a point; test scene PackIndexTest; verify in CI (no Godot locally)
 2026-12-29 20:01 UTC | BLOCKED | 4.1.1    | local exact check fails (no Godot/xvfb-run in sandbox, same class of error as 2.5.2); pack_index.gd + PackIndexTest written, tick only from CI PASS annotation on exact head
 2026-12-29 20:01 UTC | START   | 1.4.2    | D-024: strengthen plot_pilot test to write a real PNG from synthetic geojson (coverage/extract tests already exist on main; run all three)
+2026-12-29 20:01 UTC | NOTE    | 1.3.2    | D-024 extract test: tools/tests/test_extract_pilot.py run this session as part of unittest suite (OK, guards skipped where synthetic data present)
+2026-12-29 20:01 UTC | NOTE    | 1.4.1    | D-024 coverage test: test_data_scripts synthetic coverage passes (50.0% lines) this session; real coverage was runner-produced on main, not re-ticked from synthetic
+2026-12-29 20:01 UTC | DONE    | 1.4.2    | D-024 plot test: test_plot_writes_real_png passes this session (synthetic geojson -> PNG magic, >100 bytes); 1.4.2 itself was ticked on main from runner data, not re-ticked

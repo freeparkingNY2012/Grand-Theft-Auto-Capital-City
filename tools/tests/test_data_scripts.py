@@ -96,6 +96,19 @@ class TestSyntheticData(unittest.TestCase):
         r = run("tools/data/plot_pilot.py", "--help")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_plot_writes_real_png(self):
+        # D-024 (2026-12-29): plot_pilot.py gets a test that actually draws,
+        # on synthetic geojson, not only --help.
+        with tempfile.TemporaryDirectory() as d:
+            rp, bp = self._write_geojsons(d)
+            out = Path(d) / "pilot_map.png"
+            r = run("tools/data/plot_pilot.py", str(out), "--roads", str(rp),
+                    "--buildings", str(bp), "--width", "200", "--scale", "1")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            blob = out.read_bytes()
+            self.assertTrue(blob.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertGreater(len(blob), 100)
+
 
 if __name__ == "__main__":
     unittest.main()
