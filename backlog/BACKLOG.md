@@ -679,11 +679,12 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 ### 6.4 — Markings
 
-- [ ] **6.4.1** Lane markings that follow the curve.
+- [x] **6.4.1** Lane markings that follow the curve.
   - Do: `game/world/roads/road_markings.gd`: a centre line for two-way roads, dashes per lane divider, built in the same pass as the ribbon and lifted 2 cm, never billboarded.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_markings.png 10` prints `PASS: MARKINGS dashes=` with a count above zero.
   - Done when: it prints the count.
   - Log: `tools/log.sh DONE 6.4.1 "road markings"`
+  - Done: `road_markings.gd` builds from the trimmed centrelines in the same worker pass (markings stop at junctions with their roads): solid 0.15 m centre strip on two-way roads (the centre divider of even-lane roads is that strip, not a double line), 3 m dashes on 12 m centres at every other divider, split at vertices so dashes bend with the road, all lifted 2 cm over the ribbon and terrain-sampled. Roads under 4.5 m wide or under 2 effective lanes (tag, else width / 3.5 m) get no paint. `RoadsTest` asserts the exact hand-derived counts for its layout (320 dashes, 10 centre-lined roads, 20 centre segments); the curved tertiary road carries the centre strip around its bend.
 
 ### 6.5 — Kerbs and sidewalks
 
