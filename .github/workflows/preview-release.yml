@@ -1,0 +1,106 @@
+name: preview-release
+
+# Builds a preview pre-release from a preview tag. See docs/RELEASES.md.
+#
+# Why this runs here and not in the agent sandbox: the sandbox has no GPU, no
+# display, no OpenGL libraries and cannot download a Godot build, so it cannot
+# render anything (GitHub issue #3). A GitHub runner has a network, Xvfb and
+# Mesa, so the engine renders the exact tagged commit here and the PNGs are
+# attached to the release.
+#
+# Triggers:
+#   - push of a tag matching preview-*  -> render and publish the pre-release.
+#   - workflow_dispatch                 -> render and upload artifacts only,
+#                                          unless the "tag" input is filled in.
+
+on:
+  push:
+    tags:
+      - 'preview-*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing preview tag to publish (e.g. preview-0001). Leave empty to only render.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preview-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: resolve the tag to publish (empty means render only)
+        id: tag
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          T=""
+          if [ "$EVENT" = "workflow_dispatch" ]; then T="$INPUT_TAG"; else T="$REF_NAME"; fi
+          echo "resolved tag: '${T}'"
+          echo "tag=$T" >> "$GITHUB_OUTPUT"
+
+      - name: install Godot 4.4.1 and the display/GL libraries it needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb libgl1 libgl1-mesa-dri libglu1-mesa mesa-utils \
+            libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libasound2t64
+          tools/get_godot.sh
+          tools/doctor.sh
+          tools/bin/godot --version
+          glxinfo -B || true
+
+      - name: render every preview scene
+        run: |
+          GODOT=tools/bin/godot tools/capture_previews.sh out/preview
+          ls -l out/preview
+          for f in out/preview/*.png; do test -s "$f"; done
+
+      - name: bundle the project
+        run: |
+          zip -q -r out/preview/preview-bundle.zip game config -x 'game/.godot/*' 'game/.import/*'
+          ls -l out/preview/preview-bundle.zip
+
+      - name: write the release notes
+        env:
+          TAG_NAME: ${{ steps.tag.outputs.tag }}
+        run: |
+          tools/release_notes.sh "${TAG_NAME:-preview-pending}" out/preview > out/preview/notes.md
+          cat out/preview/notes.md
+
+      - name: upload the rendered files as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-pngs
+          path: out/preview/
+          if-no-files-found: error
+
+      - name: publish the pre-release
+        if: steps.tag.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ steps.tag.outputs.tag }}
+        run: |
+          NUM="${TAG_NAME#preview-}"
+          gh release create "$TAG_NAME" \
+            --prerelease \
+            --title "Preview $NUM — 0.4.4 — first engine render of the placeholder scene" \
+            --notes-file out/preview/notes.md \
+            --verify-tag \
+            out/preview/*.png out/preview/preview-bundle.zip
+          gh release view "$TAG_NAME" --json url,isPrerelease,assets \
+            --jq '"RELEASE " + .url + " prerelease=" + (.isPrerelease|tostring) + " assets=" + ([.assets[].name]|join(","))'
