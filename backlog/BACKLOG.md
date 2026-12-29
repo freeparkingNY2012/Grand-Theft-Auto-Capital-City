@@ -654,11 +654,12 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 ### 6.2 — Widths
 
-- [ ] **6.2.1** Width from `width`, then `lanes`, then the class.
+- [x] **6.2.1** Width from `width`, then `lanes`, then the class.
   - Do: replace the `lanes * 3.5` rule in `road_mesh.gd` with a pure function (data tags first, class fallback, clamped), and a test scene `game/scenes/tests/RoadsTest.tscn` that prints the cases it drew.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_width.png 10` prints `PASS: ROAD WIDTH`.
   - Done when: `PASS: ROAD WIDTH` prints with at least three different widths.
   - Log: `tools/log.sh DONE 6.2.1 "road widths from data"`
+  - Verified: CI run on implementation head `411edfb` (workflow_dispatch on this branch; check-run 162876608573, read back via annotations): `PASS: ROAD WIDTH cases=7 distinct_widths=6` — 12.5 m width tag, 10.5 m lanes, 7.0 m tertiary class, 14.0 m motorway class, 18.0/3.0 m clamps, 3.0 m footway; each also measured off the built ribbon's vertices.
 
 ### 6.3 — Junctions
 
