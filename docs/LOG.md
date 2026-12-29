@@ -12,3 +12,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:21 UTC | DONE    | 0.3.2    | test -s docs/LOG.md && grep -q Phase:0 docs/STATUS.md exited 0 this session; STATUS shows Phase 0 and next step 0.3.2/0.3.3
 2026-12-29 19:21 UTC | START   | 0.3.3    | run GODOT=tools/bin/godot tools/ready.sh exactly as written
 2026-12-29 19:22 UTC | BLOCKED | 0.3.3    | GODOT=tools/bin/godot tools/ready.sh exited 1 this session: NOT READY you are not on main (ready.sh [1/5] vs Arena arena/* branch); sub-checks bash-n and dup-ids passed manually; render unverified - no godot (release-assets blocked) and no xvfb-run (apt blocked), doctor exit 2. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/1
+2026-12-29 19:22 UTC | START   | 0.4.1    | owner repo premise check: gh repo view + git ls-remote origin main this session; backlog assumed repo did not exist yet
