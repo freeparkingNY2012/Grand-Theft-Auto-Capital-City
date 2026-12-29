@@ -52,17 +52,22 @@ static func to_utm18n(lon: float, lat: float) -> Vector2:
 	var t := tan_phi * tan_phi
 	var c := EP2 * cos_phi * cos_phi
 	var a := cos_phi * (lam - LON0)
+	var a2 := a * a
+	var a3 := a2 * a
+	var a4 := a2 * a2
+	var a5 := a4 * a
+	var a6 := a3 * a3
 	var easting := FALSE_EASTING + K0 * n * (
 		a
-		+ (1.0 - t + c) * a ** 3 / 6.0
-		+ (5.0 - 18.0 * t + t * t + 72.0 * c - 58.0 * EP2) * a ** 5 / 120.0
+		+ (1.0 - t + c) * a3 / 6.0
+		+ (5.0 - 18.0 * t + t * t + 72.0 * c - 58.0 * EP2) * a5 / 120.0
 	)
 	var northing := K0 * (
 		_meridional_arc(phi)
 		+ n * tan_phi * (
-			a ** 2 / 2.0
-			+ (5.0 - t + 9.0 * c + 4.0 * c * c) * a ** 4 / 24.0
-			+ (61.0 - 58.0 * t + t * t + 600.0 * c - 330.0 * EP2) * a ** 6 / 720.0
+			a2 / 2.0
+			+ (5.0 - t + 9.0 * c + 4.0 * c * c) * a4 / 24.0
+			+ (61.0 - 58.0 * t + t * t + 600.0 * c - 330.0 * EP2) * a6 / 720.0
 		)
 	)
 	return Vector2(easting, northing)
