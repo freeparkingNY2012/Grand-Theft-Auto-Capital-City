@@ -1,6 +1,6 @@
 # DCP1 — Downtown City Pack, version 1
 
-One pack holds one square piece of the city: its roads and its buildings, with the source of every field kept. A pack is a single file, about one kilometre on a side, streamed by the game and written by `tools/pack/compile.py`.
+One pack holds one square piece of the city: its roads and its buildings, with the source of every field kept. A pack is a single file, about one kilometre on a side, streamed by the game and written by `tools/pack/compile.py` (phase 3, not written yet).
 
 This document is the contract. The Python writer (`tools/pack/dcp1.py`), the Python reader (same file), and the Godot reader (`game/world/streaming/dcp1_reader.gd`) all follow it, and `tools/parity.sh` checks that the two readers agree byte for byte.
 

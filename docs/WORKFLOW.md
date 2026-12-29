@@ -36,7 +36,7 @@ Read `docs/COMMUNICATION.md`. The short version:
 
 ## Conflicts
 - Run `git pull --rebase origin main` before you push.
-- If `LOG.md` or `STATUS.md` conflicts, keep both sides' lines. These files are append-friendly on purpose.
+- If `docs/LOG.md` or `docs/STATUS.md` conflicts, keep both sides' lines. These files are append-friendly on purpose.
 - If code conflicts, stop. Log it. Do not overwrite someone else's work.
 
 ## Decisions
