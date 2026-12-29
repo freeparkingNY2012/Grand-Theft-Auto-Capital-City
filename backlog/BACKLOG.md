@@ -654,11 +654,12 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 ### 6.2 — Widths
 
-- [ ] **6.2.1** Width from `width`, then `lanes`, then the class.
+- [x] **6.2.1** Width from `width`, then `lanes`, then the class.
   - Do: replace the `lanes * 3.5` rule in `road_mesh.gd` with a pure function (data tags first, class fallback, clamped), and a test scene `game/scenes/tests/RoadsTest.tscn` that prints the cases it drew.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_width.png 10` prints `PASS: ROAD WIDTH`.
   - Done when: `PASS: ROAD WIDTH` prints with at least three different widths.
   - Log: `tools/log.sh DONE 6.2.1 "road widths from data"`
+  - Verified: ci run [52633575659](https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52633575659), head `3bb3b49`, step `Road widths from the pack (6.2.1)` → success, annotation `roads width: PASS: ROAD WIDTH widths_m=12.50,14.00,2.00,18.00,18.00 count=5 distinct=4`. The five widths are the five cases: a 12.5 m tag beating 4 lanes, 4 lanes alone, a footway with neither, 8 lanes clamped, and a nonsense 900 m clamped.
 
 ### 6.3 — Junctions
 

@@ -6,9 +6,11 @@ extends Node3D
 ## a flat strip of quads: at every point the strip direction is the normalised
 ## average of its neighbouring segments, the two edge vertices sit half the
 ## road width either side of the point, and consecutive points form quads.
-## Width: lanes * 3.5 m, clamped to [3, 18] m; a record with no usable lanes
-## value is drawn 2 lanes wide (7 m). Records with fewer than 2 points, and
-## zero-length segments, are skipped.
+## Width, step 6.2.1 (docs/tech/DCP2.md): the pack's `width_mm` when it has one,
+## otherwise lanes * 3.5 m clamped to [3, 18] m, otherwise the road class
+## (footway 2 m, primary 11 m, motorway 14 m ...), otherwise two lanes (7 m).
+## The 4.4.1 rule was lanes * 3.5 m alone, so every road was a guess. Records
+## with fewer than 2 points, and zero-length segments, are skipped.
 ##
 ## Coordinates are converted from absolute millimetres to metres relative to
 ## an origin (see floating_origin.gd): east becomes +X, north becomes -Z, so
@@ -32,9 +34,31 @@ signal build_finished(pack_id: String, mesh_instance: MeshInstance3D, stats: Dic
 const Heightfield := preload("res://world/terrain/heightfield.gd")
 
 const LANE_WIDTH_M := 3.5
-const MIN_WIDTH_M := 3.0
+const LANE_MIN_WIDTH_M := 3.0   # the lanes rule's floor, kept from 4.4.1
+const MIN_WIDTH_M := 1.5        # a measured width may be a footway
 const MAX_WIDTH_M := 18.0
-const DEFAULT_LANES := 2
+const DEFAULT_WIDTH_M := 7.0
+# Same table as config/fusion.yaml's width fallback_rule and tools/fuse/run.py.
+const WIDTH_BY_CLASS_M := {
+	"motorway": 14.0, "trunk": 14.0, "primary": 11.0, "secondary": 9.0,
+	"tertiary": 8.0, "residential": 7.0, "unclassified": 7.0, "service": 5.0,
+	"pedestrian": 4.0, "cycleway": 2.5, "footway": 2.0, "path": 2.0, "track": 2.0,
+}
+
+
+## Width of one road record in metres, step 6.2.1: data first, then lanes, then
+## the class. Pure; safe on a worker thread (RoadsTest calls it directly).
+static func width_m_for(record: Dictionary) -> float:
+	var width_mm := int(record.get("width_mm", 0))
+	if width_mm > 0:
+		return clampf(float(width_mm) / 1000.0, MIN_WIDTH_M, MAX_WIDTH_M)
+	var lanes := int(record.get("lanes", 0))
+	if lanes > 0:
+		return clampf(float(lanes) * LANE_WIDTH_M, LANE_MIN_WIDTH_M, MAX_WIDTH_M)
+	var highway := String(record.get("highway", ""))
+	if WIDTH_BY_CLASS_M.has(highway):
+		return clampf(float(WIDTH_BY_CLASS_M[highway]), MIN_WIDTH_M, MAX_WIDTH_M)
+	return DEFAULT_WIDTH_M
 const LIFT_M := 0.15  # strip height above the ground plane, avoids z-fighting
 
 var _pending: Dictionary = {}  # task_id -> {"pack_id", "box"}
@@ -130,10 +154,7 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		if xy.size() < 2:
 			skipped += 1
 			continue
-		var lanes := int(record.get("lanes", 0))
-		if lanes <= 0:
-			lanes = DEFAULT_LANES
-		var half_width := clampf(float(lanes) * LANE_WIDTH_M, MIN_WIDTH_M, MAX_WIDTH_M) * 0.5
+		var half_width := width_m_for(record) * 0.5
 
 		var points: Array = []
 		for pair in xy:
