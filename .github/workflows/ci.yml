@@ -70,6 +70,35 @@ jobs:
           done < tools/preview_scenes.txt
           test "$count" -gt 0
 
+      - name: GDScript parses (gdtoolkit, no engine needed)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages gdtoolkit
+          files="$(find game -name '*.gd' | sort)"
+          echo "$files"
+          for f in $files; do gdparse "$f"; done
+          echo "all GDScript files parse"
+
+      - name: Godot-side pack tests (steps 2.5.2 and 2.6.1)
+        # These two Checks need an engine, which the agent sandbox does not have.
+        # The runner does, so the verdict is read back through annotations.
+        run: |
+          set -euo pipefail
+          export GODOT=tools/bin/godot
+          python3 tools/pack/make_test_pack.py --out out/packs/test
+          shot="$(tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 2>&1 || true)"
+          echo "$shot"
+          verdict="$(printf '%s\n' "$shot" | grep -E '^(PASS|FAIL)' | head -1 || true)"
+          if [ -z "$verdict" ]; then verdict="FAIL: the scene printed neither PASS nor FAIL"; fi
+          echo "::notice title=2.5.2 ReaderTest::${verdict}"
+          parity="$(tools/parity.sh 2>&1 || true)"
+          echo "$parity"
+          line="$(printf '%s\n' "$parity" | grep -E '^PARITY' | head -1 || true)"
+          if [ -z "$line" ]; then line="PARITY FAILED: parity.sh printed no verdict"; fi
+          echo "::notice title=2.6.1 parity::${line}"
+          case "$verdict" in PASS*) ;; *) echo "ReaderTest did not pass: $verdict"; exit 1 ;; esac
+          case "$line" in "PARITY OK"*) ;; *) echo "parity did not pass: $line"; exit 1 ;; esac
+
       - name: measure every frame (fails on a uniform or black frame)
         run: |
           set -euo pipefail
