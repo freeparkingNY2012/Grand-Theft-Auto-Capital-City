@@ -50,10 +50,19 @@ jobs:
       - name: Download the DC extract
         run: |
           mkdir -p data/raw
-          curl -fsSL --retry 3 -o data/raw/district-of-columbia-latest.osm.pbf \
-            https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+          if ! curl -fsSL --retry 3 -o data/raw/district-of-columbia-latest.osm.pbf \
+            https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf; then
+            echo "::error::Geofabrik download failed for dc_osm (see docs/DECISIONS.md D-023)"
+            echo "Geofabrik download FAILED" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           ls -l data/raw
           sha256sum data/raw/district-of-columbia-latest.osm.pbf | tee sha256.txt
+          SHA=$(cut -d' ' -f1 sha256.txt)
+          # Readable back through the check-runs annotations API (D-023):
+          # the sandbox cannot read job logs, artifacts or release assets.
+          echo "::notice title=dc_osm_sha256::$SHA"
+          echo "dc_osm sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run the pilot pipeline, capturing every step's output
         run: |

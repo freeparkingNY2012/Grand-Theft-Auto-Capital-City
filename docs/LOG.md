@@ -166,3 +166,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | NOTE    | 1.2.2    | correction to the DONE line above: the run link is https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52598055001 (the line printed a wrong repo name)
 2026-12-29 19:52 UTC | DONE    | 1.5      | PHASE 1 GATE passed: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session
 2026-12-29 19:55 UTC | NOTE    | 0.5      | gh pr merge 10 refused twice (merge conflicts/DIRTY): main moved to de322f3 via PR #7/#22 during CI wait; PR #10 left OPEN per instruction fallback, content largely superseded on main; syncing branch to latest main and continuing (existing issue/PR state read back this session)
+2026-12-29 19:55 UTC | DECISION | 1.2.2    | D-023: runner download sha256 also published as dc_osm_sha256 CI annotation; sources.yaml sha updated only from read-back values (D-017 number already used on main for renders)
+2026-12-29 19:55 UTC | DECISION | 1.3.2    | D-024: keep real tools/data implementations on main; add missing coverage/plot tests on synthetic fixtures instead of stubs
+2026-12-29 19:55 UTC | DECISION | 0.3.3    | ready.sh arena/* acceptance kept per D-013 on main (user-assigned D-012 already used on main for runner data); no duplicate D-012 entry
