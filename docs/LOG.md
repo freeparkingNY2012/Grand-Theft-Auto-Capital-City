@@ -902,3 +902,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 21:32 UTC | FIX     | 3.5.2    | make_report.py falls back from canonical pack_preview.log to the real-pack runner's packs_preview.log; the release summary remains visible across both names
 2026-12-29 21:32 UTC | DECISION | 3.5.2    | D-046: preserve canonical runner triggers and transport; accept either real pack preview log name in the report
 2026-12-29 21:32 UTC | DECISION | 3.5.2    | renumbered the preview-log fallback entry from colliding D-045 to D-046 after merging main's water decisions
+2026-12-29 21:40 UTC | BLOCKED | 3.5.2    | PR #51 head f2421af CI run 52619212455 failed before job start: GitHub annotation reports failed recent account payments or spending limit; no steps ran; do not merge

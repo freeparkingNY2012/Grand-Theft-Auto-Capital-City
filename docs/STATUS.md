@@ -64,3 +64,8 @@ Nothing that the owner must do on GitHub: sessions own merges. Two platform asks
 - PR #51 now adds only the release-report compatibility fix: read `pack_preview.log` when present, otherwise `packs_preview.log`. Its local unit tests and ready gate are being rerun on the current main base.
 - Local Godot rendering remains blocked: `tools/get_godot.sh` failed with `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`. See issue #11. Main's Phase 5 work is not duplicated by this branch.
 - The local reporter fallback was verified with `python3 -m unittest discover -s tools/tests -t .`: 54 tests passed, 1 skipped; `tools/ready.sh` printed `READY`, with local Godot rendering skipped.
+
+## PR #51 CI platform blocker (2026-12-29)
+
+- Current head `f2421af` CI run `52619212455` concluded `failure` in 9 seconds with no steps started. Check-run annotation: `The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings`.
+- This is a GitHub billing/spending-limit platform blocker, not a test failure. Do not merge this head while the check is failing. Local validation remains 77 tests passed, 4 skipped, `tools/ready.sh` READY with Godot render skipped.
