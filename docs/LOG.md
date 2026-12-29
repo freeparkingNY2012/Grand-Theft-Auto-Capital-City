@@ -75,3 +75,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | START   | 2.1.2    | add/verify the field tables in docs/tech/DCP1.md and run the row-count check
 2026-12-29 19:45 UTC | DONE    | 2.1.2    | ran: grep -c '| ' docs/tech/DCP1.md -> 49 (>10). Tables cover road (14 fields) and building (11 fields) with kind, unit and src-tag meaning each
 2026-12-29 19:45 UTC | NOTE    | 2.1.2    | correction: the DONE line above quotes 49 for grep -c '| ' docs/tech/DCP1.md because that number came from the other branch's log; the command printed 50 in this session. The check is 'a number above 10', so it passes either way
+2026-12-29 19:45 UTC | START   | 2.2.1    | adopt tools/pack/grid.py + config/pack_grid.csv from arena/65490f38 and run the row-count check here
