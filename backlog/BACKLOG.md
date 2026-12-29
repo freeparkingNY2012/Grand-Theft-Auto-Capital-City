@@ -571,6 +571,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tiles.png 5` prints `PASS` (on the runner if needed).
   - Done when: `PASS` appears.
   - Log: `tools/log.sh DONE 5.3.2 "terrain mesh PASS"`
+  - Note (session `arena/641aa030`, 2026-12-29): the tick stands on its Check — `PASS: TERRAIN TILES tile=T_0_0 vertices=1089 triangles=2048` on CI run 52613884261, commit `76a0f77` — but the file this step's Do list named, `game/world/terrain/terrain_mesh.gd`, was not created: the DTM1 tile reader and mesh builder are in `game/scripts/tests/terrain_test.gd`. Moving it to a runtime builder belongs with 5.3.4 (which has to load tiles under `PilotStreamed`), and `docs/tech/TERRAIN.md` now says so instead of naming a file that does not exist.
 
 - [x] **5.3.3** Give the terrain a first material.
   - Do: a flat material with a single colour and normals, so the ground reads as ground under the roads; no textures yet.

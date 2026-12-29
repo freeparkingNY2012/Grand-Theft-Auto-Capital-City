@@ -1,3 +1,5 @@
+# Status
+
 - Phase: 5 — Terrain and water. Gate 5.5 is open.
 - Last done step: 5.4.1 — sea-level water plane (#124 also recorded 5.2.4).
 - Next step: 5.4.3 — verify water polygons on the existing implementation; gate 5.5 stays open.

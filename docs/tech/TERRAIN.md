@@ -61,7 +61,7 @@ Same samples and same tile id must give byte-identical files. That needs the hea
 ## 5. In-memory shape
 
 - Python (`tools/terrain/dtm.py`): `read_tile(path)` returns `{"header": dict, "samples": [[int, ...], ...]}` with `samples[row][col]`, row 0 south. `write_tile(path, tile_id, samples, bounds_wgs84, bounds_mm, post_m, source)` takes the same shape and returns the header it wrote.
-- GDScript (`game/world/terrain/terrain_mesh.gd`, step 5.3.1): the same header and the same `samples[row][col]` order. Heights become vertex `y` in metres (`sample / 10.0`); `x` and `z` come from `bounds_mm` and `post_m`, so the tile can be placed without its neighbours.
+- GDScript: the same header and the same `samples[row][col]` order. Heights become vertex `y` in metres (`sample / 10.0`); `x` and `z` come from `bounds_mm` and `post_m`, so the tile can be placed without its neighbours. Where it lives today: the DTM1 reader and the tile-mesh builder are in `game/scripts/tests/terrain_test.gd` — step 5.3.2's Check builds one tile mesh from a DTM1 fixture there and prints `PASS: TERRAIN TILES` (CI run 52613884261 on `76a0f77`, 1089 vertices / 2048 triangles). 5.3.2's Do list named a runtime file `game/world/terrain/terrain_mesh.gd`; **that file does not exist on `main`**, so the tile builder is still test-side and step 5.3.4 owns moving it under `PilotStreamed`.
 
 ## 6. What this format does not do
 
