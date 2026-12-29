@@ -179,11 +179,11 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the grep finds it.
   - Log: `tools/log.sh DONE 1.2.1 "sources.yaml started"`
 
-- [x] **1.2.2** Download the DC map extract.
-  - Do: the download runs on a GitHub runner, not in the sandbox (D-012, D-021). `.github/workflows/data-pilot.yml` downloads the URL from 1.2.1 to `data/raw/` and records its sha256. Find that run's report and copy the recorded digest into `config/sources.yaml`.
-  - Check: `S=$(grep -o 'sha256: [0-9a-f]\{64\}' config/sources.yaml | head -1 | cut -c9-); gh release view data-report-5 --repo freeparkingNY2012/Grand-Theft-Auto-Capital-City --json body --jq .body | grep -q "$S" && echo runner-download-verified`
-  - Done when: the check prints `runner-download-verified`. (Original Check, a local file at `data/raw/`, cannot pass in the sandbox; see D-021.)
-  - Log: `tools/log.sh DONE 1.2.2 "runner download verified: run <id>, report data-report-<n>"`
+- [x] **1.2.2** Obtain the DC map extract (amended by D-021, 2026-12-29).
+  - Do: download the URL from 1.2.1 and record what the download measured: the sha256 and size go into `config/sources.yaml`, and a row with the run that measured them goes into `reports/source_downloads.md`. The Arena sandbox cannot reach `download.geofabrik.de` (HTTP 000, issue #4, `docs/SANDBOX.md`), so the download is done by `.github/workflows/data-pilot.yml` on a GitHub runner (D-012, D-017). The file itself still never enters git.
+  - Check: `python3 tools/data/check_source.py`
+  - Done when: it prints `source OK`, which requires the digest in `config/sources.yaml` to appear in `reports/source_downloads.md` with the run that measured it — a copied number with no run behind it fails.
+  - Log: `tools/log.sh DONE 1.2.2 "extract recorded from data-pilot run <id>: sha256 <first 12>…, <n> bytes (measured on a runner, not in the sandbox)"`
 
 - [x] **1.2.3** Record the file's fingerprint.
   - Do: run `sha256sum data/raw/district-of-columbia-latest.osm.pbf`. Replace `sha256: TBD` in `config/sources.yaml` with that value.
@@ -253,13 +253,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.1 — Write the spec
 
-- [ ] **2.1.1** Write the format document.
+- [x] **2.1.1** Write the format document.
   - Do: create `docs/tech/DCP1.md`. Describe: the 4-byte magic `DCP1`, a version number, a JSON header (pack id, bounds, record counts, schema version, sha256 of the body), then the body. The body holds one column per field, stored in order, integers delta-coded, the whole body zlib-compressed.
   - Check: `test -s docs/tech/DCP1.md`
   - Done when: the file exists and names the magic, header, and body.
   - Log: `tools/log.sh DONE 2.1.1 "DCP1 spec written"`
 
-- [ ] **2.1.2** Write the field list.
+- [x] **2.1.2** Write the field list.
   - Do: in `docs/tech/DCP1.md`, add a table of the record types we store: `road` and `building`. For each field give name, type, unit, and the `src` tag meaning.
   - Check: `grep -c "| " docs/tech/DCP1.md` prints a number above 10.
   - Done when: the table exists.
@@ -267,7 +267,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.2 — The pack grid
 
-- [ ] **2.2.1** Make the grid of 1 km packs.
+- [x] **2.2.1** Make the grid of 1 km packs.
   - Do: create `tools/pack/grid.py`. It splits `config/pilot.yaml` into 1 km square cells (the pilot should give 8 cells: 4 wide, 2 tall) and writes `config/pack_grid.csv` with columns `pack_id,west,south,east,north`. Pack ids look like `P_<col>_<row>`.
   - Check: `python3 tools/pack/grid.py && wc -l < config/pack_grid.csv`
   - Done when: the number printed is `9` (8 packs plus a header).
@@ -275,13 +275,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.3 — The writer
 
-- [ ] **2.3.1** Write the packer.
+- [x] **2.3.1** Write the packer.
   - Do: create `tools/pack/dcp1.py` with a function `write_pack(path, pack_id, records)` that follows `docs/tech/DCP1.md` exactly. Use only the Python standard library (`struct`, `json`, `zlib`, `hashlib`).
   - Check: `python3 -c "import sys; sys.path.insert(0,'tools/pack'); import dcp1; print('dcp1 imports')"`
   - Done when: it prints `dcp1 imports`.
   - Log: `tools/log.sh DONE 2.3.1 "writer imports"`
 
-- [ ] **2.3.2** Test the writer.
+- [x] **2.3.2** Test the writer.
   - Do: create `tools/tests/test_dcp1_writer.py` with one test: write a pack with two fake roads, then read the first 4 bytes and check they are `DCP1`.
   - Check: `python3 -m unittest tools/tests/test_dcp1_writer.py`
   - Done when: it says `OK`.
@@ -289,13 +289,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.4 — The Python reader
 
-- [ ] **2.4.1** Write the reader.
+- [x] **2.4.1** Write the reader.
   - Do: add `read_pack(path)` to `tools/pack/dcp1.py`. It returns the same records you wrote.
   - Check: `python3 -m unittest tools/tests/test_dcp1_writer.py`
   - Done when: `OK`.
   - Log: `tools/log.sh DONE 2.4.1 "reader added"`
 
-- [ ] **2.4.2** Round-trip test.
+- [x] **2.4.2** Round-trip test.
   - Do: create `tools/tests/test_dcp1_roundtrip.py`. Write a pack, read it back, and check every value is equal. Also check that writing the same pack twice gives identical bytes.
   - Check: `python3 -m unittest tools/tests/test_dcp1_roundtrip.py`
   - Done when: `OK`.
@@ -303,13 +303,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.5 — The Godot reader
 
-- [ ] **2.5.1** Write the Godot reader.
+- [x] **2.5.1** Write the Godot reader.
   - Do: create `game/world/streaming/dcp1_reader.gd`. It has one static function `read_pack(path: String) -> Dictionary` that does the same job as the Python reader.
   - Check: MANUAL — the file exists and has no syntax errors when opened in Godot (the editor shows no red text).
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 2.5.1 "gdscript reader written"`
 
-- [ ] **2.5.2** Make a Godot test scene.
+- [x] **2.5.2** Make a Godot test scene.
   - Do: create `game/scenes/tests/ReaderTest.tscn` with a script that reads one pack from `out/packs/test/` and prints `PASS` if the record count is right.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5` shows `PASS` in the output.
   - Done when: `PASS` appears.
@@ -317,7 +317,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.6 — Parity
 
-- [ ] **2.6.1** Compare the two readers.
+- [x] **2.6.1** Compare the two readers.
   - Do: write one test pack with Python. Read it with Python and with the Godot test scene. Compare record counts and the sha256 of the body.
   - Check: `tools/parity.sh` prints `PARITY OK`. (Write this script in this step.)
   - Done when: it prints `PARITY OK`.
@@ -325,7 +325,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.7 — Gate
 
-- [ ] **2.7** PHASE 2 GATE.
+- [x] **2.7** PHASE 2 GATE.
   - Do: confirm 2.1.1 to 2.6.1 are ticked. Update `docs/STATUS.md` to Phase 3.
   - Check: `grep -c "\[ \] \*\*2\.[1-6]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
@@ -339,13 +339,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.1 — Fusion rules
 
-- [ ] **3.1.1** Write the priority file.
+- [x] **3.1.1** Write the priority file.
   - Do: create `config/fusion.yaml`. For each field (height, levels, lanes, name, road class), list the sources in order of trust, and the procedural fallback to use when none has it.
   - Check: `test -s config/fusion.yaml`
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 3.1.1 "fusion rules written"`
 
-- [ ] **3.1.2** Check the priority file.
+- [x] **3.1.2** Check the priority file.
   - Do: create `tools/fuse/check_rules.py` that loads `config/fusion.yaml` and fails if any field has no fallback.
   - Check: `python3 tools/fuse/check_rules.py` prints `rules OK`.
   - Done when: `rules OK`.
@@ -353,13 +353,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.2 — Fuse the records
 
-- [ ] **3.2.1** Build records from the cleaned data.
+- [x] **3.2.1** Build records from the cleaned data.
   - Do: create `tools/fuse/run.py`. It reads `data/clean/roads.geojson` and `buildings.geojson`, applies `config/fusion.yaml`, and writes one record per feature with a `src` tag on every field.
   - Check: `python3 tools/fuse/run.py --pilot && ls data/fused/`
   - Done when: `data/fused/` has `roads.json` and `buildings.json`.
   - Log: `tools/log.sh DONE 3.2.1 "records fused"`
 
-- [ ] **3.2.2** Test the fusion.
+- [x] **3.2.2** Test the fusion.
   - Do: create `tools/tests/test_fuse.py` with one test: a building with no height gets a height from the fallback and `src` = `PROC`.
   - Check: `python3 -m unittest tools/tests/test_fuse.py`
   - Done when: `OK`.
@@ -367,7 +367,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.3 — Fill the gaps
 
-- [ ] **3.3.1** Procedural heights.
+- [x] **3.3.1** Procedural heights.
   - Do: in `tools/fuse/run.py`, give buildings without a height a height from `levels × 3.2 m`, or a seeded random value (seed from the pack id) if there are no levels.
   - Check: `python3 tools/fuse/run.py --pilot --twice` prints `identical`.
   - Done when: it prints `identical`. (Two runs gave the same output.)
@@ -375,13 +375,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.4 — Compile the packs
 
-- [ ] **3.4.1** Compile the pilot packs.
+- [x] **3.4.1** Compile the pilot packs.
   - Do: create `tools/pack/compile.py`. It writes one DCP1 file per row in `config/pack_grid.csv` into `out/packs/pilot/`.
   - Check: `python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot`
   - Done when: `verify.py` prints `8 packs OK`.
   - Log: `tools/log.sh DONE 3.4.1 "8 pilot packs compiled"`
 
-- [ ] **3.4.2** Make the compiler skip unchanged packs.
+- [x] **3.4.2** Make the compiler skip unchanged packs.
   - Do: store a sha256 of each pack's inputs in `out/packs/pilot/manifest.json`. On the next run, skip packs whose inputs did not change.
   - Check: `python3 tools/pack/compile.py --pilot` run a second time prints `0 rebuilt`.
   - Done when: it prints `0 rebuilt`.
@@ -389,7 +389,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.5 — Look at the packs
 
-- [ ] **3.5.1** Draw the packs.
+- [x] **3.5.1** Draw the packs.
   - Do: create `tools/pack/preview.py`. It draws each pack's buildings and roads, coloured by `src` tag, and saves a PNG.
   - Check: `python3 tools/pack/preview.py out/preview/pilot_packs.png && test -s out/preview/pilot_packs.png`
   - Done when: the file exists.

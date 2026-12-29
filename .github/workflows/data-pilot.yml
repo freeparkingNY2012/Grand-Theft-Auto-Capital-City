@@ -72,6 +72,8 @@ jobs:
           run_one buildings python3 tools/data/extract_pilot.py buildings
           run_one coverage python3 tools/data/coverage.py
           run_one plot python3 tools/data/plot_pilot.py out/preview/pilot_map.png
+          run_one largest python3 tools/data/largest.py --json reports/largest_features.json
+          run_one cells python3 tools/data/cell_counts.py --md reports/cell_counts.md
           cat logs/summary.txt
 
       - name: Compose the release body
@@ -85,7 +87,7 @@ jobs:
         run: |
           TAG="data-report-${GITHUB_RUN_NUMBER}"
           ASSETS=""
-          for f in out/preview/pilot_map.png reports/coverage_pilot.md sha256.txt; do
+          for f in out/preview/pilot_map.png reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt; do
             [ -f "$f" ] && ASSETS="$ASSETS $f"
           done
           if [ -f body.md ]; then NOTES="--notes-file body.md"; else NOTES="--notes no body was composed for this run"; fi

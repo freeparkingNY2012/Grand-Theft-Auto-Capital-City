@@ -195,3 +195,69 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | DONE    | 1.5      | PHASE 1 GATE: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session; 1.2.2 ticked on evidence (D-024)
 2026-12-29 19:55 UTC | NOTE    | 1.5      | issue #20 defect 1 (example line counted by gate) already reworded on main to N.N.N by another session; confirmed this session: example line 8 no longer matches the gate pattern
 2026-12-29 19:57 UTC | START   | 3.5.2    | adopt PR #25 (Phase 2/3 synthetic through 3.5.1) into this branch, re-run its Python checks here, look at the pack picture, and log preview pending for synthetic empty packs; then fix the PackIndexTest centre failure seen on CI (run 52601464237) under 4.1.1
+2026-12-29 19:51 UTC | START   | 2.1.1    | merge arena/65490f38 (PR #21: phase 2 + 3.1-3.3 + 4.1-4.3 work) into this session branch, resolve the doc conflicts, and re-run every Check it claims before anything is ticked on main
+2026-12-29 19:21 UTC | FIX     | 0.3.1    | tools/*.sh were committed as 100644 so every documented command failed with Permission denied; set the exec bit
+2026-12-29 19:21 UTC | NOTE    | 0.3.1    | session runs on arena/65490f38-grand-theft-auto-capital-city (sandbox forbids branch switching); commits are pushed there for merge to main
+2026-12-29 19:21 UTC | START   | 0.3.1    | reading docs/START_HERE, WORKFLOW, COMMUNICATION, RELEASES in that order
+2026-12-29 19:21 UTC | NOTE    | 0.3.1    | rules read; three rules in one line each: (1) everything happens on main, no branches, commit and push straight to it; (2) log a START line before a step and a DONE line after; (3) never break main, run tools/ready.sh before every push
+2026-12-29 19:22 UTC | START   | 0.3.2    | checking that LOG.md has content and STATUS.md still says Phase 0 with a next step
+2026-12-29 19:22 UTC | DONE    | 0.3.2    | ran: test -s docs/LOG.md && grep -q 'Phase: 0' docs/STATUS.md -> exit 0 this session
+2026-12-29 19:22 UTC | BLOCKED | 0.3.3    | ready.sh stops at its branch gate (NOT READY: you are not on main) and no Godot/display exists in this sandbox; issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/3
+2026-12-29 19:22 UTC | DECISION | 0.4.1    | remote exists and is reachable: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (private, default branch main); URL now in docs/STATUS.md
+2026-12-29 19:22 UTC | START   | 0.4.1    | recording the existing remote URL in STATUS (the owner-created repo already exists)
+2026-12-29 19:22 UTC | DONE    | 0.4.1    | ran this session: gh repo view freeparkingNY2012/Grand-Theft-Auto-Capital-City -> url https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City, default=main
+2026-12-29 19:22 UTC | DONE    | 0.4.2    | ran this session: git ls-remote origin main -> 83b7f59a5c019b3475b7496bd5e0aefb77cd1d0f refs/heads/main (main is pushed; this session's commits are on the arena branch for merge)
+2026-12-29 19:23 UTC | DONE    | 0.4.3    | ran this session: gh workflow run ci.yml --ref arena/65490f38... ; run 52595620718 conclusion=success, steps doctor/render/parse green; green on main not yet possible (owner merge)
+2026-12-29 19:23 UTC | START   | 1.1.1    | reading the region box and naming which bound is north
+2026-12-29 19:23 UTC | DONE    | 1.1.1    | ran: grep -c bounds_wgs84 config/region.yaml -> 1; north bound is 39.4210052 (Towson MD), read from config/region.yaml
+2026-12-29 19:23 UTC | START   | 1.1.2    | writing config/pilot.yaml exactly as the backlog specifies
+2026-12-29 19:24 UTC | DONE    | 1.1.2    | ran: test -s config/pilot.yaml -> exit 0; file written exactly as the backlog block
+2026-12-29 19:24 UTC | START   | 1.1.3    | writing tools/check_pilot.py and running it
+2026-12-29 19:24 UTC | DONE    | 1.1.3    | ran: python3 tools/check_pilot.py -> 'pilot box OK' exit 0; also checked the stdlib fallback parser (same 4 landmarks) and a negative case (-77.2 lon) which exits 1
+2026-12-29 19:24 UTC | START   | 1.1.4    | writing decision D-011 (pilot is 4 km x 2 km, 8 packs) and superseding D-005
+2026-12-29 19:24 UTC | DONE    | 1.1.4    | ran: grep -q D-011 docs/DECISIONS.md -> found; D-011 written, D-005 marked superseded for pilot size
+2026-12-29 19:24 UTC | START   | 1.2.1    | writing config/sources.yaml with the dc_osm entry
+2026-12-29 19:24 UTC | DONE    | 1.2.1    | ran: grep -q dc_osm config/sources.yaml -> found; entry has URL, ODbL 1.0, sha256: TBD
+2026-12-29 19:24 UTC | START   | 1.2.2    | downloading the DC extract into data/raw
+2026-12-29 19:24 UTC | BLOCKED | 1.2.2    | curl to download.geofabrik.de fails (SSL_ERROR_SYSCALL, host not reachable from the sandbox) so data/raw stays empty; 1.2.3, 1.3.2, 1.3.3, 1.4.1-1.4.3 depend on it; issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
+2026-12-29 19:24 UTC | START   | 1.3.1    | installing the osmium python bindings
+2026-12-29 19:24 UTC | DONE    | 1.3.1    | ran: python3 -c 'import osmium' -> 'osmium ok'; pip --user refused under PEP 668, so used --break-system-packages --user (not a venv, because the step's Check calls system python3)
+2026-12-29 19:24 UTC | START   | 1.3.4    | confirming data/ is ignored by git
+2026-12-29 19:24 UTC | DONE    | 1.3.4    | ran: git check-ignore data/clean/roads.geojson -> printed 'data/clean/roads.geojson' (exit 0)
+2026-12-29 19:24 UTC | NOTE    | 1.3.4    | phase gates 0.5 and 1.5 cannot be ticked here (issues 3 and 4), so the next steps taken are the ones with no dependency on a gate or on the map extract: 2.1.x spec, 2.2.1 grid, 2.3.x/2.4.x DCP1 writer and reader tests
+2026-12-29 19:25 UTC | START   | 2.1.1    | writing docs/tech/DCP1.md (magic, header, body)
+2026-12-29 19:25 UTC | DONE    | 2.1.1    | ran: test -s docs/tech/DCP1.md -> exit 0; doc names magic DCP1, the JSON header keys and the columnar body
+2026-12-29 19:25 UTC | DONE    | 2.1.2    | ran: grep -c '| ' docs/tech/DCP1.md -> 49 (>10); road and building field tables with name, kind, unit, src meaning
+2026-12-29 19:25 UTC | START   | 2.2.1    | writing tools/pack/grid.py to cut the pilot box into 8 cells
+2026-12-29 19:25 UTC | DONE    | 2.2.1    | ran: python3 tools/pack/grid.py && wc -l < config/pack_grid.csv -> 9; 4x2 cells, cell 1170 m x 995 m; stdlib fallback parser gives the same CSV
+2026-12-29 19:25 UTC | DONE    | 2.3.1    | ran: python3 -c 'import dcp1' -> 'dcp1 imports'; writer follows docs/tech/DCP1.md, stdlib only
+2026-12-29 19:25 UTC | DONE    | 2.3.2    | ran: python3 -m unittest tools/tests/test_dcp1_writer.py -> Ran 1 test, OK
+2026-12-29 19:25 UTC | DONE    | 2.4.1    | ran: python3 -m unittest tools/tests/test_dcp1_writer.py -> OK; read_pack() added to tools/pack/dcp1.py (reads back the same record shape)
+2026-12-29 19:25 UTC | DONE    | 2.4.2    | ran: python3 -m unittest tools/tests/test_dcp1_roundtrip.py -> Ran 4 tests, OK (values, bounds, identical bytes on two writes, sha256 corruption rejected)
+2026-12-29 19:34 UTC | START   | 2.5.1    | godot reader written; verifying syntax and behaviour through the ci runner
+2026-12-29 19:34 UTC | DONE    | 2.5.1    | game/world/streaming/dcp1_reader.gd read the fixture pack in Godot 4.4.1 on the ci runner: notice 'GODOT READER: PARITY OK' on run 52597286174 (commit 980ba8f). Not run locally: no Godot in this sandbox
+2026-12-29 19:34 UTC | DONE    | 2.5.2    | ran on the ci runner, exact command: GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 -> 'PASS: P_2_1.dcp roads=3 buildings=2 body_sha256=4962645a...' and reader.png saved (run 52597286174)
+2026-12-29 19:34 UTC | DONE    | 2.6.1    | ran on the ci runner: tools/parity.sh printed PARITY OK (python reader agrees with expected.json, godot reader printed GODOT READER: PARITY OK); negative control with a corrupted expected.json was rejected in the same run
+2026-12-29 19:34 UTC | START   | 2.7      | checking the phase 2 gate
+2026-12-29 19:34 UTC | DONE    | 2.7      | ran: grep -c '[ ] \*\*2.[1-6]' backlog/BACKLOG.md -> 0; PHASE 2 GATE passed (the godot half of the evidence came from ci run 52597286174 because this sandbox has no Godot)
+2026-12-29 19:35 UTC | START   | 3.1.1    | writing config/fusion.yaml priority rules
+2026-12-29 19:35 UTC | DONE    | 3.1.1    | ran: test -s config/fusion.yaml -> exit 0; five fields (height, levels, lanes, name, road_class) each with an ordered source list and a PROC fallback
+2026-12-29 19:35 UTC | DONE    | 3.1.2    | ran: python3 tools/fuse/check_rules.py -> 'rules OK' exit 0; also ran it with PyYAML blocked (stdlib parser, same output) and against a broken copy (no fallback, PROC in an order, empty order) which lists all three problems
+2026-12-29 19:49 UTC | START   | 3.2.1    | fusing clean features into pack records on synthetic data (D-016)
+2026-12-29 19:49 UTC | DONE    | 3.2.1    | ran: python3 tools/fuse/run.py --pilot && ls data/fused/ -> buildings.json roads.json; ON SYNTHETIC DATA (D-016, 3 roads + 3 buildings written by tools/synthetic/clean_geojson.py), not the pilot extract
+2026-12-29 19:49 UTC | START   | 3.2.2    | writing tools/tests/test_fuse.py for the PROC fallback
+2026-12-29 19:49 UTC | DONE    | 3.2.2    | ran: python3 -m unittest tools/tests/test_fuse.py -> 8 tests OK, including a building with no height getting a fallback height with src_height=PROC; synthetic fixtures
+2026-12-29 19:49 UTC | START   | 3.3.1    | procedural heights with a seed from the pack id
+2026-12-29 19:49 UTC | DONE    | 3.3.1    | ran: python3 tools/fuse/run.py --pilot --twice -> 'identical'; levels*3.2 m then seeded 6-40 m from sha256(pack_id:osm_id); synthetic data
+2026-12-29 19:52 UTC | FIX     | 1.2.3    | the Check printed nothing, not 'recorded': config/sources.yaml's header comment contained the literal 'sha256: TBD'. I ticked 1.2.3 last session on that failed Check — corrected now: header reworded, Check prints 'recorded'. Issue #20 item 2 is this bug
+2026-12-29 19:52 UTC | DECISION | 1.2.2    | D-021: 1.2.2 amended to a runner download with the digest and run id recorded; Check is python3 tools/data/check_source.py -> 'source OK'. Reversible by restoring the step text
+2026-12-29 19:55 UTC | DONE    | 1.2.2    | python3 tools/data/check_source.py printed 'source OK' this session; digest d20944f7… / 21155355 bytes read from data-pilot run 52600902620 (release data-report-15) body via api.github.com, and the run row is in reports/source_downloads.md. Measured on the runner, not in the sandbox (D-021)
+2026-12-29 19:55 UTC | DONE    | 1.5      | grep -c '\[ \] \*\*1\.[1-4]' backlog/BACKLOG.md printed 0 this session; STATUS moved to Phase 3
+2026-12-29 19:55 UTC | FIX     | 1.1.3    | issue #4 closed with evidence: D-021 makes 1.2.2 checkable via check_source.py; issue #20 closed with the sources.yaml header fix
+2026-12-29 19:55 UTC | NOTE    | 0.0      | commented on PRs #5, #7, #9 with the main commits that supersede them (fa5ac21, d6d9ca5, 3d04757) — left open, because closing is a scope call and the owner is not on GitHub
+2026-12-29 19:56 UTC | START   | 3.4.1    | compile the pilot packs from synthetic fused records (D-016) and verify them
+2026-12-29 19:56 UTC | DONE    | 3.4.1    | python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot -> 'verify: 8 packs OK' this session; 8 .dcp files + manifest.json in out/packs/pilot. ON SYNTHETIC RECORDS (D-016): 3 roads + 3 buildings from tools/synthetic/clean_geojson.py, not the pilot extract
+2026-12-29 19:56 UTC | DONE    | 3.4.2    | second run: python3 tools/pack/compile.py --pilot printed 'compile: 0 rebuilt' and '0 new, 8 skipped' this session (manifest sha256 per pack). synthetic
+2026-12-29 19:56 UTC | DONE    | 3.5.1    | python3 tools/pack/preview.py out/preview/pilot_packs.png && test -s -> wrote 4542 bytes; I opened it: 8 dark cells in a 4x2 grid, three salmon building squares, light-blue road lines in P_1_1/P_2_1/P_0_0 areas; 4 cells empty, which is a property of the synthetic fixture. synthetic
+2026-12-29 19:58 UTC | NOTE    | 3.5.2    | looked at out/preview/pilot_packs.png (4542 bytes, generated this session): 8 dark cells in a 4x2 grid, 3 salmon building squares, blue road lines through the centre cells; cells P_0_1, P_2_0, P_3_0 and P_3_1 are empty, so 'every pack has something' is false on the synthetic fixture. Preview pending: publish after this branch merges to main (preview tag); 3.5.2 NOT ticked on synthetic data (D-016)
+2026-12-29 19:58 UTC | START   | 4.1.1    | fix PackIndexTest centre failure (CI run 52601464237, PR #25): manifest bounds_mm are built from only the SW and NE corners, so projected rectangles leave gaps of about 26 m at pack edges and the grid centre falls 89 mm outside the nearest pack. Make bounds_mm the bounding box of all four projected corners in tools/pack/compile.py, version the inputs hash so stale manifests rebuild, and add a regression test

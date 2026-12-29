@@ -1,5 +1,6 @@
-# Source list. One entry per downloaded file. sha256 is filled in after the download
-# (step 1.2.3). A digest that is not recorded yet is written as the word TBD. Never commit the file itself:
+# Source list. One entry per downloaded file. The digest is recorded from a real
+# download (step 1.2.3); an entry without a digest is not a recorded source. Never
+# commit the file itself:
 # data/ is git-ignored (docs/WORKFLOW.md, .gitignore).
 sources:
   dc_osm:
