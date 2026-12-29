@@ -63,3 +63,34 @@ downloaded, because the Godot release asset lives on a blocked host).
   also swallowed `tools/data/`, which broke every data run until it was fixed).
 - Decisions taken because of the sandbox are written down in `docs/DECISIONS.md`
   (D-012 is the runner-and-text channel).
+
+## Update 2026-12-29 21:45 UTC (session `arena/590bb173`)
+
+- **A render can now be read back with one command.** `tools/data/get_png.py`
+  joins the base64 chunks `tools/data/post_png.py` posts into a pull request,
+  writes the PNG, and prints its bytes, pixels and sha256:
+
+  ```
+  python3 tools/data/get_png.py --pr <n> --list
+  python3 tools/data/get_png.py --pr <n> --name "water.png (streamed city)" --out /tmp/water.png
+  ```
+
+  A picture posted again by a later run uses the newest part, so the file on
+  disk is the latest render. `ci.yml` posts `roads.png`, `buildings.png` when it
+  exists, and `water.png`. Read this way in this session: PR #5's `roads.png`
+  (83978 B, 1280x720) and PR #99's `water.png` (107241 B, 1280x720), both opened
+  in the file viewer and described in `docs/STATUS.md` and `docs/LOG.md`. This
+  is the answer to "I cannot verify rendering" for anything a workflow captures.
+- **CI stopped starting any job at about 21:37 UTC.** Every run fails in ~5 s on
+  every branch and on `main`, with the check-run annotation "The job was not
+  started because recent account payments have failed or your spending limit
+  needs to be increased". Recorded as issue #121, logged `BLOCKED`, and repeated
+  under "pending, needs the platform" in `docs/STATUS.md`. While it lasts: no
+  runner Check can be run, so no step that needs one can be ticked, and no pull
+  request can merge (never merge over a failing check). Sandbox Checks still run
+  — the sweep in `docs/LOG.md` at 21:42 UTC shows every plain-command Check in
+  the backlog passing here.
+- **What still works in the sandbox while CI is down:** `python3 -m unittest
+  discover -s tools/tests` (115 tests, 4 skipped), `tools/ready.sh` (render
+  sub-check skipped), `tools/fuse/check_rules.py`, `tools/data/check_source.py`,
+  the phase gate greps, and every Python tool that does not need `data/`.
