@@ -645,11 +645,12 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
   - Log: `tools/log.sh DONE 6.1.2 "road fields round-trip in schema 2"`
   - Verified: `python3 -m unittest tools/tests/test_dcp2_roundtrip.py tools/tests/test_dcp1_roundtrip.py` → `Ran 14 tests ... OK` (local). The Godot half ran on ci run [52631599845](https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52631599845), head `fbca2b1`: `parity: PARITY OK` and `reader test: PASS: P_2_1.dcp roads=3 buildings=2 body_sha256=df55ae6c…` — the GDScript reader read a `schema 2` pack. Measured growth: 14.4 bytes per road record uncompressed.
 
-- [ ] **6.1.3** Extract the tags, and derive the ones OSM leaves out.
+- [x] **6.1.3** Extract the tags, and derive the ones OSM leaves out.
   - Do: widen `ROAD_KEYS` in `tools/data/extract_pilot.py`, tag derived values `PROC` (width from class, surface by class, sidewalk inside the pilot box), and print one count line.
   - Check: `python3 -m unittest tools/tests/test_extract_pilot.py` passes and `python3 tools/pack/compile.py --pilot` prints `road width from class:`.
   - Done when: both hold.
   - Log: `tools/log.sh DONE 6.1.3 "road tags extracted, PROC defaults filled"`
+  - Verified: `python3 -m unittest tools/tests/test_extract_pilot.py` → `Ran 16 tests ... OK`; on ci run [52632396603](https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52632396603) head `1270bdc` the `ready` job printed `pipeline: compile: road width from class: 3 of 3 roads (PROC; the rest came from a width tag)` and `pipeline: verify: 8 packs OK`. The synthetic pilot has no `width` tag, so 3 of 3 is the honest count; the real extract still has not been read (the `pilot` job's "Download the DC extract" step failed on the runner, D-012/D-021, unrelated to this step).
 
 ### 6.2 — Widths
 
