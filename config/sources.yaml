@@ -11,3 +11,13 @@ sources:
     attribution: "© OpenStreetMap contributors"
     sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29, corroborated by dc_osm_sha256 check annotation on data-pilot run 52600679247 (data-report-13) read back 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
     note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.
+
+  dc_dem:
+    what: USGS 3DEP 1/3 arc-second DEM tile n38w077 (38-39N, 77-78W; covers config/pilot.yaml), GeoTIFF from the USGS S3 staged-products bucket
+    url: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/n38w077/
+    file: data/raw/USGS_13_n38w077.tif
+    format: geotiff (single-band elevation, metres, NAVD88)
+    licence: Public domain (USGS 3DEP)
+    attribution: "U.S. Geological Survey, 3D Elevation Program (3DEP) 1/3 arc-second DEM"
+    sha256: TBD
+    note: The dated upstream file (USGS_13_n38w077_<yyyymmdd>.tif) is resolved from the url prefix listing by .github/workflows/data-pilot.yml (step 5.1.2), downloaded to `file:` on the runner, and sha256-recorded only from that run's read-back annotation (D-032/D-034). Choice recorded as D-043.

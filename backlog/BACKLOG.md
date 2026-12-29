@@ -483,7 +483,7 @@ Goal: the streamed city gains ground — sampled elevation under the roads and b
 
 ### 5.1 — Elevation data into the packs
 
-- [ ] **5.1.1** Pick the elevation source.
+- [x] **5.1.1** Pick the elevation source. _(DONE: dc_dem = USGS 3DEP 1/3 arc-second tile n38w077, D-043; sha256 TBD until 5.1.2 runner read-back.)_
   - Do: choose a DEM covering `config/pilot.yaml` (free licence, one downloadable file a runner can fetch; the USGS 3DEP 1/3 arc-second DEM tile `n38w077` is the candidate: ~10 m posting, public domain, GeoTIFF tiles in the USGS S3 staged-products bucket). Record the choice, licence and attribution as a new D-number in `docs/DECISIONS.md`, and add the source to `config/sources.yaml` as `dc_dem` in the `dc_osm` entry format, with `sha256: TBD`.
   - Check: `grep -c "^  dc_dem:" config/sources.yaml` prints `1`.
   - Done when: the source is recorded (D-number) and the config entry exists; the digest stays TBD until a runner download measures it (D-032).
