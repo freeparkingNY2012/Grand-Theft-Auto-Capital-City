@@ -58,14 +58,13 @@ func _ready() -> void:
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
-	var loads := changes["load"]
-	if loads.is_empty():
+	if changes["load"].is_empty():
 		_fail("keep-near loaded no packs at the pilot centre")
 		return
 
 	var roads_node = $Roads
 	roads_node.build_finished.connect(_on_roads_finished)
-	for pack_id in loads:
+	for pack_id in changes["load"]:
 		var pack: Dictionary = Reader.read_pack(packs_dir.path_join(String(pack_id) + ".dcp"))
 		if pack.is_empty():
 			_problems.append("pack %s did not read" % String(pack_id))
@@ -77,7 +76,7 @@ func _ready() -> void:
 		roads_node.request_roads(String(pack_id), records, origin.origin_mm)
 
 	if _expected == 0:
-		_fail("no loaded pack near the centre has roads (synthetic set: roads sit in %s)" % str(loads))
+		_fail("no loaded pack near the centre has roads (synthetic set: roads sit in %s)" % str(changes["load"]))
 		return
 	_label.text = "building %d pack(s) of roads..." % _expected
 

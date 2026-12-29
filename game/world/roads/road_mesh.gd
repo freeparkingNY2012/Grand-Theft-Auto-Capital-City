@@ -35,18 +35,30 @@ const MAX_WIDTH_M := 18.0
 const DEFAULT_LANES := 2
 const LIFT_M := 0.15  # strip height above the ground plane, avoids z-fighting
 
-var _pending: Dictionary = {}  # task_id -> pack_id
+var _pending: Dictionary = {}  # task_id -> {"pack_id", "box"}
 
 
 ## Queue one pack's roads for building on a worker thread. Returns the
-## WorkerThreadPool task id, or -1 when there is nothing to build.
+## WorkerThreadPool task id, or -1 when there is nothing to build. The worker
+## writes its arrays into a shared box (@see _build_entry); the box is read
+## here only after the task reports completion. (get_task_result is not used:
+## Godot 4.4.1's GDScript parser rejects it — CI run 52603186905, exact error
+## 'Static function "get_task_result()" not found in base
+## "GDScriptNativeClass"'.)
 func request_roads(pack_id: String, records: Array, origin_mm: Array) -> int:
 	if records.is_empty():
 		return -1
+	var box: Dictionary = {"result": null}
 	var task_id := WorkerThreadPool.add_task(
-		build_road_arrays.bind(records, origin_mm.duplicate()), false, "road_mesh:" + pack_id)
-	_pending[task_id] = pack_id
+		_build_entry.bind(records, origin_mm.duplicate(), box), false, "road_mesh:" + pack_id)
+	_pending[task_id] = {"pack_id": pack_id, "box": box}
 	return task_id
+
+
+## Worker-thread entry point. Pure maths (build_road_arrays) plus one write
+## into the shared box; nothing here touches the scene tree.
+static func _build_entry(records: Array, origin_mm: Array, box: Dictionary) -> void:
+	box["result"] = build_road_arrays(records, origin_mm)
 
 
 func _process(_delta: float) -> void:
@@ -55,9 +67,10 @@ func _process(_delta: float) -> void:
 	for task_id in _pending.keys():
 		if not WorkerThreadPool.is_task_completed(task_id):
 			continue
-		var pack_id := String(_pending[task_id])
+		var info: Dictionary = _pending[task_id]
+		var pack_id := String(info["pack_id"])
 		_pending.erase(task_id)
-		var arrays: Dictionary = WorkerThreadPool.get_task_result(task_id)
+		var arrays: Dictionary = info["box"]["result"]
 		var mesh_instance := MeshInstance3D.new()
 		mesh_instance.name = "Roads_" + pack_id
 		mesh_instance.mesh = make_mesh(arrays)
