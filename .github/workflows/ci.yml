@@ -145,13 +145,14 @@ jobs:
           fi
           grep -E "^PASS: TERRAIN|screenshot saved" /tmp/terrain_material.log | while IFS= read -r line; do echo "::notice::terrain material: $line"; done
 
-      - name: PilotStreamed scene builds roads and buildings (4.4.1/4.4.2)
+      - name: PilotStreamed scene builds roads and buildings (4.4.1/4.4.2) and water from polygons (5.4.3)
         run: |
           set +e
-          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60 > /tmp/pilot_streamed.log 2>&1
+          python3 tools/make_test_water.py && python3 tools/data/project_water.py || { tail -20 /tmp/pilot_streamed.log 2>/dev/null; exit 1; }
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60 > /tmp/pilot_streamed.log 2>&1
           code=$?
           cat /tmp/pilot_streamed.log
-          if [ "$code" -ne 0 ] || ! grep -q "PASS: ROADS" /tmp/pilot_streamed.log || ! grep -q "PASS: BUILDINGS" /tmp/pilot_streamed.log; then
+          if [ "$code" -ne 0 ] || ! grep -q "PASS: ROADS" /tmp/pilot_streamed.log || ! grep -q "PASS: BUILDINGS" /tmp/pilot_streamed.log || ! grep -q "PASS: WATER" /tmp/pilot_streamed.log; then
             tail -40 /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
             exit 1
           fi
@@ -160,6 +161,7 @@ jobs:
       - name: Frame check 4.5.1 (300-frame PilotStreamed run)
         run: |
           set +e
+          python3 tools/make_test_water.py && python3 tools/data/project_water.py || exit 1
           GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/frames.png 300 > /tmp/frames.log 2>&1
           cat /tmp/frames.log
           python3 - <<'PY'

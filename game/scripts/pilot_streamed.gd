@@ -16,9 +16,11 @@ const PackIndex := preload("res://world/streaming/pack_index.gd")
 const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
+const WaterMesh := preload("res://world/water/water_mesh.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
+const WATER_MM_RELATIVE := "../data/clean/water_mm.geojson"
 const FRAMES_RELATIVE := "../reports/frames_sandbox.txt"
 
 var _label: Label
@@ -28,6 +30,9 @@ var _total_roads := 0
 var _total_vertices := 0
 var _total_buildings := 0
 var _building_packs := 0
+var _water_polygons := 0
+var _water_vertices := 0
+var _water_triangles := 0
 var _frame_times_ms: Array = []
 var _problems: Array = []
 
@@ -61,6 +66,7 @@ func _ready() -> void:
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
 	_add_water_plane(west, east, south, north, origin.origin_mm)
+	_add_water_polygons(origin.origin_mm)  # step 5.4.3: replaces the plane where polygons exist
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
@@ -161,6 +167,58 @@ func _add_water_plane(west: int, east: int, south: int, north: int, origin_mm: A
 	mat.roughness = 0.2
 	water.material_override = mat
 	add_child(water)
+
+
+## Step 5.4.3: read the projected water polygons (EPSG:32618 mm, written by
+## tools/data/project_water.py from the extractor's WGS84 water.geojson) and
+## build one flat mesh per polygon at sea level (y = 0.02 m). Where polygons
+## exist the SeaLevelWater plane is removed; where the file is missing or
+## yields nothing the plane stays and the line says so. OSM polygons carry
+## no height, so the meshes sit at sea level like the plane.
+func _add_water_polygons(origin_mm: Array) -> void:
+	var path := ProjectSettings.globalize_path("res://").path_join(WATER_MM_RELATIVE).simplify_path()
+	if not FileAccess.file_exists(path):
+		print("WATER: no polygon file at %s; sea-level plane kept" % path)
+		return
+	var text := FileAccess.get_file_as_string(path)
+	var parsed = JSON.parse_string(text)
+	if parsed == null or not (parsed is Dictionary):
+		print("WATER: polygon file unreadable (JSON); sea-level plane kept")
+		return
+	var rings: Array = []
+	for feature in parsed.get("features", []):
+		var geometry: Dictionary = feature.get("geometry", {})
+		match String(geometry.get("type", "")):
+			"Polygon":
+				var coords: Array = geometry.get("coordinates", [])
+				if not coords.is_empty():
+					rings.append(coords[0])
+			"MultiPolygon":
+				for part in geometry.get("coordinates", []):
+					if not part.is_empty():
+						rings.append(part[0])
+	if rings.is_empty():
+		print("WATER: 0 polygon rings in file; sea-level plane kept")
+		return
+	var arrays: Dictionary = WaterMesh.build_arrays(rings, origin_mm)
+	var built := int(arrays.get("polygons", 0))
+	if built == 0:
+		var skipped := int(arrays.get("skipped", 0))
+		print("WATER: 0 usable polygons (skipped %d); sea-level plane kept" % skipped)
+		return
+	var instance := MeshInstance3D.new()
+	instance.name = "WaterPolygons"
+	instance.mesh = WaterMesh.make_mesh(arrays)
+	instance.material_override = WaterMesh.make_material()
+	add_child(instance)
+	_water_polygons = built
+	_water_vertices = int(arrays["vertex"].size())
+	_water_triangles = int(arrays["index"].size() / 3)
+	var plane := get_node_or_null("SeaLevelWater")
+	if plane != null:
+		plane.queue_free()
+	var msg := "PASS: WATER polygons=%d vertices=%d triangles=%d"
+	print(msg % [_water_polygons, _water_vertices, _water_triangles])
 
 
 ## Step 4.5.1: record every frame delta so the CI frame check can read the

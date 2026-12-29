@@ -28,6 +28,13 @@ if [ -f tools/make_test_terrain.py ]; then
   python3 tools/make_test_terrain.py || echo "warning: could not build the DTM1 fixture; the terrain scene will report what it sees"
 fi
 
+# PilotStreamed water capture (5.4.3) reads data/clean/water_mm.geojson, so
+# build the synthetic water fixture and project it first. Stdlib Python, no
+# network, synthetic (D-016).
+if [ -f tools/make_test_water.py ]; then
+  python3 tools/make_test_water.py && python3 tools/data/project_water.py || echo "warning: could not build the water fixture; the scene will report what it sees"
+fi
+
 while read -r scene name; do
   [[ -z "${scene:-}" || "$scene" == \#* ]] && continue
   # PilotStreamed builds road meshes on worker threads; the step 4.4 Check

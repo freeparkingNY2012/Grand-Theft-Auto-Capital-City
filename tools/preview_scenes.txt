@@ -13,3 +13,8 @@ scenes/PilotStreamed.tscn buildings
 # DTM1 fixture tile that tools/make_test_terrain.py writes. 10 frames: the mesh
 # is built on a worker thread and the scene reports PASS once it is in the tree.
 scenes/tests/TerrainTest.tscn terrain_tiles 10
+# 5.4.3: the same streamed pilot city with the synthetic water polygons of
+# tools/data/project_water.py drawn as flat meshes at sea level. The capture
+# builds the fixture with tools/make_test_water.py first (no commit of the
+# git-ignored data/clean/water.geojson, per D-016).
+scenes/PilotStreamed.tscn water 60
