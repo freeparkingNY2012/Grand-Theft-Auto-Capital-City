@@ -162,6 +162,14 @@ def main() -> int:
         lines += ["", "Ten largest features by extent (tools/data/largest.py):", "",
                   "```", tail(largest_log, 30), "```"]
 
+    # Step 5.4.2: the water areas (tools/data/extract_water.py). The step prints
+    # the feature count, how many came from relations and an approximate area;
+    # reading the log back means a failure is visible as text here too.
+    water_log = logs / "water.log"
+    if water_log.is_file():
+        lines += ["", "Water areas (tools/data/extract_water.py):", "",
+                  "```", tail(water_log, 20), "```"]
+
     lines += packs_section(pathlib.Path(args.manifest))
 
     pack_preview_log = logs / "pack_preview.log"
