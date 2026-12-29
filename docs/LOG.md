@@ -169,3 +169,16 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:57 UTC | BLOCKED | 2.5.1    | MANUAL check needs the Godot editor: tools/bin/godot does not exist in this sandbox (bash: tools/bin/godot: No such file or directory); download blocked (release-assets.githubusercontent.com, SSL_ERROR_SYSCALL, docs/SANDBOX.md). Not ticked.
 2026-12-29 19:57 UTC | BLOCKED | 2.5.2    | file written: game/scenes/tests/ReaderTest.tscn + game/scripts/tests/dcp1_reader_test.gd. Check (tools/shot.sh ... shows PASS) needs Godot and xvfb-run: tools/bin/godot missing (No such file or directory), xvfb-run absent. Not ticked.
 2026-12-29 19:57 UTC | BLOCKED | 2.6.1    | tools/parity.sh written. Python side runs (PY counts road=2 building=1 sha=06fc5ea7...). Godot side cannot run: tools/bin/godot missing, so the script prints PARITY FAILED (exit 1). Not ticked; the script was not run to PARITY OK.
+2026-12-29 19:58 UTC | DONE    | 3.1.1    | synthetic-safe (no data needed): config/fusion.yaml written; test -s passes this session
+2026-12-29 19:58 UTC | DONE    | 3.1.2    | python3 tools/fuse/check_rules.py -> rules OK this session
+2026-12-29 19:58 UTC | DONE    | 3.2.2    | synthetic: python3 -m unittest tools/tests/test_fuse.py -> OK (3 tests) this session
+2026-12-29 19:58 UTC | DONE    | 3.5.1    | synthetic (D-016): python3 tools/pack/preview.py out/preview/pilot_packs.png -> SYNTHETIC packs=15, png 5102 B. Viewed the PNG: it shows 15 small clusters of grey roads and orange PROC squares, all in the top-left part of the canvas (not scaled to fill). Layout bug open, see NOTE. Not pilot data.
+2026-12-29 19:58 UTC | NOTE    | 3.5.1    | open bug: tools/pack/preview.py maps coordinates into an 800 px canvas created with scale=2; the drawing occupies only the top-left area of the PNG. Not fixed in this session; 3.5.2 must not be ticked on this picture.
+2026-12-29 19:58 UTC | BLOCKED | 3.2.1    | python3 tools/fuse/run.py --pilot: needs data/clean/buildings.geojson, written by the pilot extract on the GitHub runner (D-012). Not in this sandbox (exit 2, nothing written). Code is written; not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 3.3.1    | python3 tools/fuse/run.py --pilot --twice needs data/clean (runner only), exit 2. Procedural heights are in tools/fuse/fuse.py and tested by 3.2.2; the Check itself is not run. Not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 3.4.1    | needs fused pilot records (3.2.1) and real packs; blocked on runner data. tools/make_test_pack.py makes synthetic packs only (D-016), which cannot satisfy 'verify.py prints 8 packs OK' for the pilot. Not written.
+2026-12-29 19:58 UTC | BLOCKED | 3.4.2    | depends on 3.4.1 (blocked).
+2026-12-29 19:58 UTC | BLOCKED | 3.5.2    | MANUAL: needs real pilot packs (blocked on 3.4.1) and a release; the preview picture has the open layout bug. Not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 3.6      | PHASE 3 GATE: grep -c "\[ \] \*\*3\.[1-5]" prints nonzero (3.2.1, 3.3.1, 3.4.1, 3.4.2, 3.5.2 open).
+2026-12-29 19:58 UTC | BLOCKED | 4.1.1    | Phase 4 Checks are Godot screenshots (GODOT=tools/bin/godot tools/shot.sh ...). tools/bin/godot does not exist here (download blocked, SANDBOX.md). Not written.
+2026-12-29 19:58 UTC | BLOCKED | 4.6.1    | Phase 4 starts after the 4.x Godot steps; all blocked on Godot. Not attempted.

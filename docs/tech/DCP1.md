@@ -53,7 +53,7 @@ Compression: the whole body is one zlib stream at level 9. The sha256 in the hea
 
 ## 2.1.2 — Field table
 
-Units: metres are stored as centimetres (see above). "Delta" means the column is delta-coded. "Index" means an index into the string table. "src" says where the value came from (`osm` = OpenStreetMap tag, `proc` = procedural fill, `none` = unknown).
+Units: metres are stored as centimetres (see above). "Delta" means the column is delta-coded. "Index" means an index into the string table. "src" says where the value came from (`OSM` = OpenStreetMap tag, `PROC` = procedural fill (tags are upper case, as in docs/tech/DCP1.md and the fusion step 3.2.2)).
 
 ### Record type `road`
 
@@ -65,7 +65,7 @@ Units: metres are stored as centimetres (see above). "Delta" means the column is
 | lanes | int | count | delta i64 | `lanes` tag; `0` = unknown |
 | oneway | int | code | delta i64 | `oneway`: `0` unknown, `1` no, `2` yes, `3` reverse |
 | maxspeed_kmh | int | km/h | delta i64 | `maxspeed` tag, converted; `0` = unknown |
-| src | text | — | index | `osm` or `proc` |
+| src | text | — | index | `OSM` or `PROC` |
 | points | list of (x, y) | cm, UTM 18N | count + delta x, delta y | — |
 
 ### Record type `building`
@@ -77,5 +77,5 @@ Units: metres are stored as centimetres (see above). "Delta" means the column is
 | building | text | — | index | `building` tag value, e.g. `office`, `yes` |
 | height_cm | int | cm | delta i64 | `height` tag, converted; `0` = unknown |
 | levels | int | count | delta i64 | `building:levels` tag; `0` = unknown |
-| src | text | — | index | `osm` or `proc` (proc = height filled by the procedural step) |
+| src | text | — | index | `OSM` or `PROC` (PROC = height filled by the procedural step) |
 | points | list of (x, y) | cm, UTM 18N | count + delta x, delta y | footprint outer ring |

@@ -1,0 +1,25 @@
+{
+  "_note": "Fusion priority, step 3.1.1. Sources are tried in order; the first one that has a value wins and its tag is written to src. Every field needs a fallback (step 3.1.2). The file is JSON, which is also valid YAML, so tools/fuse/check_rules.py can read it with the standard library.",
+  "fields": {
+    "height_cm": {
+      "sources": ["OSM:height", "OSM:building:levels*320cm"],
+      "fallback": "PROC:levels*320cm, else seeded height 600-4000 cm (seed = pack id + building id)"
+    },
+    "levels": {
+      "sources": ["OSM:building:levels", "OSM:height/320cm"],
+      "fallback": "PROC:height_cm/320, else 2"
+    },
+    "lanes": {
+      "sources": ["OSM:lanes"],
+      "fallback": "PROC:default lanes for the road class (primary 4, secondary 2, residential 2, other 1)"
+    },
+    "name": {
+      "sources": ["OSM:name"],
+      "fallback": "PROC:empty string (no name is not an error)"
+    },
+    "road_class": {
+      "sources": ["OSM:highway"],
+      "fallback": "PROC:unclassified"
+    }
+  }
+}
