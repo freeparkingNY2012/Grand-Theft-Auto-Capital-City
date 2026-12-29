@@ -45,6 +45,7 @@ func _ready() -> void:
 
     lines.append("packs read: %d" % packs_read)
     lines.append("road records: %d" % roads.size())
+    lines.append("building records: %d" % buildings.size())
     lines.append("origin_mm: %s" % str(origin_mm))
 
     if problems.is_empty() and roads.is_empty():
@@ -75,8 +76,8 @@ func _ready() -> void:
             _frame_camera(RoadMesh.local_bounds(roads, origin_mm))
 
     if problems.is_empty():
-        print("PASS: ROADS BUILT synthetic=%d packs=%d roads=%d vertices=%d" % [
-            1, packs_read, roads.size(), vertex_count])
+        print("PASS: ROADS BUILT BUILDINGS BUILT synthetic=%d packs=%d roads=%d vertices=%d buildings=%d building_vertices=%d" % [
+            1, packs_read, roads.size(), vertex_count, buildings.size(), building_vertices])
         label.text = "PASS  ROADS BUILT (synthetic packs, D-016)\n" + "\n".join(PackedStringArray(lines))
         label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
     else:
