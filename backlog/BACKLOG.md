@@ -463,7 +463,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.6 — Preview and gate
 
-- [ ] **4.6.1** Publish the streamed city.
+- [x] **4.6.1** Publish the streamed city. _(DONE: release https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 read back via API — tag on `c02aa47` (prep `d4fea4b` ancestor, landed via PR #52), published 2026-12-29T20:20:50Z, assets: buildings.png, main.png, pilot_packs.png, preview-bundle.zip, reader_test.png, roads.png. PNG contents not opened in sandbox.)_
   - Do: add `game/scenes/PilotStreamed.tscn` and the `buildings.png` and `roads.png` captures to `tools/preview_scenes.txt`. Run the preview workflow (tag `preview-NNNN`).
   - Check: MANUAL — the release exists with the PNGs attached.
   - Done when: confirmed.
