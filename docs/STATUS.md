@@ -19,6 +19,11 @@
 - The asset name carries a `.10` because the scene list briefly had a third column and `capture_previews.sh` reads two fields; the column is gone and the release was not deleted (releases are never removed to hide a mistake).
 - Earlier in the same session, before `main` finished Phase 4: the DCP1 reader no longer errors on a pack with an empty body (a zero-length body is a valid empty result, PR #98), and the runner measurements behind 4.1.1/4.2.1/4.3.1/4.4.1/4.4.2 and the two rendering faults they exposed are recorded in `docs/LOG.md`.
 
+## Open pull request from this branch (2026-12-29)
+
+- **PR #115 is open and its checks are failing on this branch's head, and I could not read why**: `gh api` returned HTTP 403 "API rate limit exceeded" for every check-run and annotation call between 21:44 and 21:57 UTC, so the failure text was never seen. What is known: `tools/ready.sh` prints `READY` here, `python3 -m unittest discover -s tools/tests -t .` prints `Ran 77 tests … OK (skipped=6)`, `gdparse` reports no GDScript syntax errors in any `game/**/*.gd`, and both workflow YAMLs parse. The two checks named `ready` and the one named `pilot` are therefore either environment-specific (a Godot step) or inherited from `main` in the merge; that is a guess, not a finding, and it is written here as one.
+- The branch's remaining content is small: the `neighbour:` line in `config/sources.yaml` (the pilot box crosses the DEM tile's east edge), the log trail, and this status. Everything else this session produced reached `main` through PR #53.
+
 ## Blockers (exact, this session)
 
 1. **Local render impossible.** `tools/get_godot.sh` fails on the asset host, so there is no `tools/bin/godot`, no display and no GPU here; `tools/ready.sh` skips its render sub-check. Every Godot check runs on a runner and is read through check-run annotations (D-012, D-017).
