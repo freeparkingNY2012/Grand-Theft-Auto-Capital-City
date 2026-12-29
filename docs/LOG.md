@@ -331,3 +331,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:00 UTC | DONE    | 4.2.1    | on the runner, run 162768969193 commit 1431ed4: 'PASS: KEEP NEAR 470 m out: kept P_0_0=true; 530 m out: unloaded 1; walk: 4 loads, 3 drops'
 2026-12-29 20:00 UTC | START   | 4.3.1    | floating origin at 1000 m, checked on the runner
 2026-12-29 20:00 UTC | DONE    | 4.3.1    | on the runner, run 162768969193 commit 1431ed4: 'PASS: FLOATING ORIGIN walked 10000 m in 40 steps; origin shifts: 13; worst position error: 0 mm; biggest local coordinate at the camera: 500 m'
+2026-12-29 20:03 UTC | START   | 4.4.1    | road ribbons from the packs on a WorkerThreadPool thread, PilotStreamed scene, checked on the runner

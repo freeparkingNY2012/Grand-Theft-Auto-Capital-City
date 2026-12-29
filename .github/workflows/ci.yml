@@ -119,6 +119,20 @@ jobs:
             grep -E "^PASS" "/tmp/$scene.log" | while IFS= read -r line; do echo "::notice::$scene: $line"; done
           done
 
+      - name: Streamed city 4.4.1 - road ribbons from the packs
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60 > /tmp/roads.log 2>&1
+          echo "--- PilotStreamed ---"
+          cat /tmp/roads.log
+          if ! grep -q "^PASS: ROADS" /tmp/roads.log; then
+            grep -E "^(FAIL|SCRIPT ERROR|ERROR)" /tmp/roads.log | head -20 | while IFS= read -r line; do echo "::error::PilotStreamed: $line"; done
+            tail -40 /tmp/roads.log | while IFS= read -r line; do echo "::warning::PilotStreamed: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: ROADS" /tmp/roads.log | while IFS= read -r line; do echo "::notice::PilotStreamed: $line"; done
+          test -s out/preview/roads.png || { echo "::error::PilotStreamed: no out/preview/roads.png"; exit 1; }
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
