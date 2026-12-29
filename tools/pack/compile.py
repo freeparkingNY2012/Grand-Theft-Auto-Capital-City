@@ -181,6 +181,9 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
 
     manifest.update({
         "generated_by": "tools/pack/compile.py",
+        "bounds_note": ("bounds_mm is the enclosing UTM rectangle of the cell's four "
+                        "corners, so neighbours overlap by a few metres at the edges; "
+                        "bounds_wgs84 is exact"),
         "synthetic": synthetic,
         "grid": grid_path.name,
         "inputs": {"roads.json": roads_sha, "buildings.json": buildings_sha},
