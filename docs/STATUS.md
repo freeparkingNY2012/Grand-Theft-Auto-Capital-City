@@ -6,9 +6,6 @@
 - Blockers (exact): see "Blockers" below. No Godot and no display in the sandbox; CI logs, artifacts and release assets are unreadable from here; `download.geofabrik.de` and the NASA Earthdata host are outside the sandbox allowlist.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0006 (prerelease, not created by this session).
 
-- Godot 4.4.1 binary in this sandbox: `release-assets.githubusercontent.com:443` fails SSL (curl 35). Needed for local renders. Issues #3, #11. Recorded in `docs/SANDBOX.md` (main).
-- Pending, needs the platform: the GitHub Actions API returned HTTP 403 (rate limit, user 275679738) from about 20:45 UTC on 2026-12-29. PR #16 (`arena/f0ca2010`, LOG-only diff vs main) cannot be merged until its CI run for head `31327a1` can be read. Request: lift the rate limit for the Actions runs endpoint, or re-run `gh run list --branch arena/f0ca2010-grand-theft-auto-capital-city`.
-
 ## Blockers (exact, this session)
 
 1. **Local render impossible.** `tools/get_godot.sh` fails on the asset host, so there is no `tools/bin/godot`, no display and no GPU here; `tools/ready.sh` skips its render sub-check. Every Godot check runs on a runner and is read through check-run annotations (D-012, D-017).
