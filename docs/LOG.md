@@ -29,3 +29,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:23 UTC | START   | 0.4.3a   | add .github/workflows/ci.yml and preview-release.yml (missing tool assumed by 0.4.3/0.4.4 and RELEASES.md)
 2026-12-29 19:23 UTC | DONE    | 0.4.3a   | workflows-present check exits 0 this session; both YAML files also parsed with PyYAML in a /tmp venv this session; Actions run itself not yet observed (see 0.4.3)
 2026-12-29 19:23 UTC | START   | 0.4.3    | open PR arena branch -> main so the new ci workflow runs on a pull request; confirm green run for exact head commit before ticking
+2026-12-29 19:42 UTC | FIX     | 0.3.3    | merged origin/main fa5ac21 into session branch (canonical ready.sh accepts arena/*, workflows included); git update-index --chmod=+x tools/*.sh run this session; commit 491ee3e not found in fetched refs this session (git cat-file/log empty), used fetched origin/main version and verified by running it
+2026-12-29 19:42 UTC | NOTE    | 0.3.3    | Godot: sandbox cannot reach the release host, renders happen in CI per D-013 (issue #3 covers this); not retrying get_godot.sh this session; render not verified in sandbox
+2026-12-29 19:42 UTC | START   | 0.3.3    | re-run GODOT=tools/bin/godot tools/ready.sh exactly as written after canonical merge; render sub-check expected skipped (no Godot)

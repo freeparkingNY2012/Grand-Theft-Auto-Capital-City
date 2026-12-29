@@ -21,3 +21,9 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 **D-009 — Terrain approach: Godot chunked meshes first; Terrain3D only after a spike.** Proposed.
 
 **D-010 — Global illumination: SDFGI first, VoxelGI as the fallback.** Proposed. Decided on the GPU machine.
+
+**D-012 — `tools/ready.sh` branch check accepts pinned `arena/*` session branches.** Accepted (answers issue #1). `ready.sh` [1/5] accepts `main`, `arena/*`, or a detached HEAD (CI checkout). Reason: Arena agent sessions are pinned to `arena/*` branches and must not switch branches, so a main-only check could never print READY in-session. Brought in by merging canonical `origin/main` (`fa5ac21`, merge of PR #8) into the session branch.
+
+**D-013 — Renders happen in CI; the sandbox does not render.** Accepted (issue #3). The `ci` and `preview-release` workflows are canonical and arrive with the merge of `origin/main`; do not author duplicates. When Godot is missing in the sandbox, `ready.sh` skips the render sub-check and exits READY — log lines must then say the render check was skipped and is not verified, and no render may be claimed.
+
+**D-014 — Phase 0 can close as `pending merge`; Phase 1 can start on the session branch.** Accepted. Reason: parallel sessions would otherwise idle behind merges they cannot perform. Steps 0.4.3 and 0.4.4 are marked `pending merge` at the Phase 0 gate rather than verified on `main` in-session.
