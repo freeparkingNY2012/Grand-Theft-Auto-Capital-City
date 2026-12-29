@@ -10,7 +10,9 @@
 # tools/fuse/check_rules.py validates this file.
 
 version: 1
-known_sources: [OSM, TIGER, COUNTY, DEM, AERIAL, PROC]
+# UNKNOWN is not a source: it is what a field says when nobody supplied it and
+# no fallback applies (schema 2, docs/tech/DCP2.md).
+known_sources: [OSM, TIGER, COUNTY, DEM, AERIAL, PROC, UNKNOWN]
 
 fields:
   height:
@@ -50,3 +52,35 @@ fields:
     fallback: PROC
     fallback_rule: "residential; the most common class, so a guess errs towards a slower street"
     note: "OSM highway tag first; TIGER MTFCC mapped to our classes when OSM is missing"
+
+  width:
+    order: [COUNTY, OSM]
+    fallback: PROC
+    fallback_rule: "lanes * 3.5 m clamped to 3-18 m when lanes is above zero; otherwise the class width: motorway 14, trunk 14, primary 11, secondary 9, tertiary 8, residential 7, service 5, pedestrian 4, cycleway 2.5, footway 2, path 2"
+    note: "the ribbon width before this rule was lanes * 3.5 m for every road, with no way to say the width was a guess"
+
+  surface:
+    order: [OSM]
+    fallback: PROC
+    fallback_rule: "class surface: asphalt for motorway, trunk, primary, secondary, tertiary, residential and unclassified; paved for service and pedestrian; paving_stones for footway; ground for path and track; no value for any other class"
+    note: "a PROC surface is a guess about the class, not about that street"
+
+  bridge:
+    order: [OSM]
+    fallback: UNKNOWN
+    fallback_rule: "none: the absence of a bridge tag is not evidence of a bridge"
+
+  tunnel:
+    order: [OSM]
+    fallback: UNKNOWN
+    fallback_rule: "none: the absence of a tunnel tag is not evidence of a tunnel"
+
+  layer:
+    order: [OSM]
+    fallback: UNKNOWN
+    fallback_rule: "none: 0 means the ground level and is reported as UNKNOWN, never as data"
+
+  sidewalk:
+    order: [OSM, COUNTY]
+    fallback: PROC
+    fallback_rule: "both sides for residential, tertiary and secondary; nothing is invented for any other class, and a side is never invented"
