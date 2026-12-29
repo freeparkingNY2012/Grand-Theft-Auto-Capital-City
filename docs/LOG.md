@@ -13,3 +13,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | DONE    | 0.3.2    | log and status ok (check run this session: test -s LOG.md && grep Phase: 0 STATUS.md passed)
 2026-12-29 19:22 UTC | START   | 0.3.3    | run GODOT=tools/bin/godot tools/ready.sh; note render sub-check depends on Godot binary availability
 2026-12-29 19:22 UTC | DONE    | 0.3.3    | ready check passes (READY this session; render sub-check SKIPPED: tools/bin/godot absent, get_godot.sh download host release-assets.githubusercontent.com unreachable after 3 tries + gh release download EOF; doctor: godot+xvfb-run missing). Render not verified this session
+2026-12-29 19:22 UTC | START   | 0.4.1    | owner step: repository already exists on GitHub; verifying URL via gh and git remote before recording it
