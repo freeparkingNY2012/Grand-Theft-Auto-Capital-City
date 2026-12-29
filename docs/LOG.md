@@ -200,3 +200,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:59 UTC | DONE    | 2.1.1    | test -s docs/tech/DCP1.md exits 0 this session; file names magic/header/body (grep shown); identical hash across PR21-family branches
 2026-12-29 19:59 UTC | START   | 2.1.2    | field table in docs/tech/DCP1.md sections 4.1-4.2 (road/building, name/type/unit/src); run backlog Check this session
 2026-12-29 19:59 UTC | DONE    | 2.1.2    | grep -c '| ' docs/tech/DCP1.md prints 50 this session (above 10)
+2026-12-29 19:59 UTC | START   | 2.2.1    | transplant tools/pack/grid.py (identical across PR21-family); generate config/pack_grid.csv by running it; run backlog Check
