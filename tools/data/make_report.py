@@ -38,8 +38,10 @@ def tail(path: pathlib.Path, lines: int = TAIL_LINES) -> str:
 
 def counts(data_dir: pathlib.Path) -> list[str]:
     out = []
-    for mode in ("roads", "buildings"):
+    for mode in ("roads", "buildings", "water"):
         path = data_dir / f"{mode}.geojson"
+        if mode == "water" and not path.is_file():
+            continue
         if not path.is_file():
             out.append(f"- {mode}: not produced")
             continue
@@ -47,6 +49,9 @@ def counts(data_dir: pathlib.Path) -> list[str]:
             features = json.loads(path.read_text(encoding="utf-8")).get("features", [])
         except (OSError, ValueError) as exc:
             out.append(f"- {mode}: unreadable ({exc})")
+            continue
+        if mode == "water":
+            out.append(f"- water: {len(features)} features")
             continue
         def has(feature, keys):
             props = feature.get("properties") or {}
@@ -130,6 +135,20 @@ def main() -> int:
     if sha_path.is_file():
         lines += ["", "Extract fingerprint:", "", "```",
                   sha_path.read_text(encoding="utf-8", errors="replace").strip(), "```"]
+
+    # Step 5.2.2: the clipped DEM's line and digest come back as text too, so the
+    # sha256 can be written into config/sources.yaml from this body alone.
+    dem_log = logs / "dem.log"
+    if dem_log.is_file():
+        lines += ["", "DEM clip (tools/terrain/extract_dem.py, step 5.2.2):", "", "```",
+                  tail(dem_log, 12), "```"]
+
+    # Step 5.4.2: the water polygon count comes back as text too, so the
+    # non-zero count for the pilot box is readable from this body alone.
+    water_log = logs / "water.log"
+    if water_log.is_file():
+        lines += ["", "Water polygons (tools/data/extract_water.py, step 5.4.2):", "", "```",
+                  tail(water_log, 12), "```"]
 
     # The extent table is the answer to NOTE 1.4.3 (dark wedges on the map); it is
     # printed on every run, not only when the step fails.

@@ -546,7 +546,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: the digest is recorded and the runner printed a non-zero sample count inside the pilot box.
   - Log: `tools/log.sh DONE 5.2.2 "DEM downloaded on the runner"`
 
-- [ ] **5.2.3** Write the DEM reader.
+- [x] **5.2.3** Write the DEM reader.
   - Do: create `tools/terrain/dem.py` to read the clipped DEM into a `DTM1` tile: bilinear resample onto the 33 x 33 posts, metres to decimetres, `nodata` kept as `-32768`. Standard library only; if the source needs a decoder the standard library does not have, record that in the step's log and in a decision.
   - Check: `python3 -m unittest tools/tests/test_dem.py` (write the test with the reader, on a small fixture).
   - Done when: it says `OK`.
@@ -560,25 +560,25 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
 
 ### 5.3 — Heights into tiles and onto the screen
 
-- [ ] **5.3.1** Compile heights into DTM1 tiles.
+- [x] **5.3.1** Compile heights into DTM1 tiles.
   - Do: create `tools/terrain/compile.py` that cuts the pilot DEM into the tiles of `config/terrain_grid.csv` and writes `out/terrain/pilot/<tile_id>.dtm` through `tools/terrain/dtm.py`, printing how many tiles it wrote and the height range.
   - Check: `python3 tools/terrain/compile.py --pilot && ls out/terrain/pilot/*.dtm | wc -l`
   - Done when: the printed count equals the tiles in `config/terrain_grid.csv` (40 for the pilot).
   - Log: `tools/log.sh DONE 5.3.1 "terrain tiles compiled"`
 
-- [ ] **5.3.2** Build terrain chunk meshes.
+- [x] **5.3.2** Build terrain chunk meshes.
   - Do: create `game/world/terrain/terrain_mesh.gd`: one `ArrayMesh` per `DTM1` tile, built on a `WorkerThreadPool` task and added on the main thread, the pattern of `game/world/roads/road_mesh.gd`. Heights become vertex `y` in metres (`sample / 10.0`).
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tiles.png 5` prints `PASS` (on the runner if needed).
   - Done when: `PASS` appears.
   - Log: `tools/log.sh DONE 5.3.2 "terrain mesh PASS"`
 
-- [ ] **5.3.3** Give the terrain a first material.
+- [x] **5.3.3** Give the terrain a first material.
   - Do: a flat material with a single colour and normals, so the ground reads as ground under the roads; no textures yet.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_material.png 5` prints `PASS`.
   - Done when: `PASS` appears and the picture shows shaded ground, not a flat silhouette.
   - Log: `tools/log.sh DONE 5.3.3 "terrain material"`
 
-- [ ] **5.3.4** Put the ground under the streamed city.
+- [x] **5.3.4** Put the ground under the streamed city.
   - Do: extend `game/scenes/PilotStreamed.tscn` and `game/scripts/pilot_streamed.gd` so the terrain tiles near the camera load with the packs and the roads sit on the ground.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads_on_ground.png 60` prints `PASS: TERRAIN`.
   - Done when: `PASS: TERRAIN` appears in the output, on the runner if needed.
@@ -592,7 +592,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: water is visible at the pack edges in the preview, or the `BLOCKED` line is written.
   - Log: `tools/log.sh DONE 5.4.1 "water plane at sea level in PilotStreamed"`
 
-- [ ] **5.4.2** Extract water polygons.
+- [x] **5.4.2** Extract water polygons.
   - Do: create `tools/data/extract_water.py` for `natural=water` ways and relations inside the pilot box, writing `data/clean/water.geojson`, and add it to the runner's data workflow with the counts in the run report.
   - Check: `python3 -m unittest tools/tests/test_extract_water.py` (write the test with the script).
   - Done when: the test says `OK` and the runner reports a non-zero water polygon count for the pilot box.
@@ -606,7 +606,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
 
 ### 5.5 — Look, publish, gate
 
-- [ ] **5.5.1** Publish the terrain preview.
+- [x] **5.5.1** Publish the terrain preview.
   - Do: add the terrain capture to `tools/preview_scenes.txt` if it is not already listed, then publish a preview release following `docs/RELEASES.md` (next `preview-NNNN` tag on main, never reused).
   - Check: MANUAL — the release exists on GitHub with the terrain PNG attached, or the log says `preview pending` with the exact blocker.
   - Done when: confirmed.
