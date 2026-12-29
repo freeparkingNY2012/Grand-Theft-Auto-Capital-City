@@ -42,3 +42,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:28 UTC | START   | 1.3.4    | confirm data/ stays out of git
 2026-12-29 19:28 UTC | DONE    | 1.3.4    | git check-ignore data/clean/roads.geojson printed 'data/clean/roads.geojson' this session
 2026-12-29 19:29 UTC | START   | 1.3.2    | write tools/data/extract_pilot.py and test it on a hand-written OSM fixture; the DC extract itself can only be read on a runner (1.2.2 BLOCKED)
+2026-12-29 19:36 UTC | FIX     | 1.3.2    | .gitignore had 'data/' which matched tools/data/ too, so the phase-1 scripts never got committed and every data-pilot run failed with 'No such file'; changed to '/data/' and confirmed data/clean/roads.geojson is still ignored
