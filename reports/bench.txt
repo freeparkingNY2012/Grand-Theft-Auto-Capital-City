@@ -1,0 +1,29 @@
+# Frame budget record — step 6.7.2 (tools/bench.sh)
+# First tracked baseline. Written from ci run 52638698422 (head 4114dfafb704
+# 195a53f4e5fac0259ccf1802f412, 2026-12-29 23:41 UTC). Refresh by re-running the
+# Check and recording the new numbers here with the run id — never by editing a
+# number to make a regression invisible.
+#
+# Measured on the GitHub Actions runner (GitHub-hosted ubuntu-latest, Godot 4.4.1,
+# gl_compatibility under xvfb, llvmpipe software rendering). NOT a GPU number —
+# a regression signal, not a real frame rate (D-017).
+#
+# Resolution: 1280x720 (game/project.godot window/size; shot.sh screen).
+#
+# Scope note: this measured the CURRENT probe scene (empty world: environment,
+# camera, label, shot). The full Do list — "run FrameProbe over the pilot with
+# markings and kerbs on" — is blocked on PR #142 (6.5.1/6.6.1) and Lane's
+# 6.4.1/6.7.1 (issue #139) merging. Do not quote this number as "markings and
+# kerbs on".
+scene game/scenes/tests/FrameProbe.tscn
+frames 300
+p95_ms 2.38
+worst_ms 16.67
+mean_ms 2.31
+median_ms 2.09
+worst_after_first_10_ms 2.75
+frames_over_50_ms 0
+budget_p95_ms 16.7
+budget_verdict UNDER BUDGET
+run 52638698422
+head 4114dfafb704195a53f4e5fac0259ccf1802f412
