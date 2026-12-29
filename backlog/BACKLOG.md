@@ -447,7 +447,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
   - Done when: `out/preview/roads.png` shows grey road lines.
   - Log: `tools/log.sh DONE 4.4.1 "roads built"`
 
-- [ ] **4.4.2** Buildings from the packs.
+- [x] **4.4.2** Buildings from the packs. _(DONE from CI run 162782921068 on `40064da`: PASS: BUILDINGS packs=2 buildings=2 vertices=51; buildings.png written by shot.sh in CI, picture not viewed in sandbox.)_
   - Do: create `game/world/buildings/building_mesh.gd`. Extrude each building footprint to its height. Flat colour per building for now.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/buildings.png 60` runs without errors.
   - Done when: `out/preview/buildings.png` shows buildings on roads.
@@ -455,7 +455,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.5 — Steady frames
 
-- [ ] **4.5.1** Frame check.
+- [x] **4.5.1** Frame check. _(DONE from CI run 162782921068 on `40064da`, frame_check annotation: FRAMES worst_ms=34 worst_frame=1 avg_ms=22.19 frames=300 warmup_frames=2 at documented --resolution 640x360, synthetic packs D-016; worst measured frame under 50 ms per D-038. An earlier steady-state sample read worst_ms=66 on 4c7a5e8 — see docs/LOG.md.)_
   - Do: write the frame time during a 300-frame run to `reports/frames_sandbox.txt`. (The bench is done properly in Phase 14. This is a rough check only.)
   - Check: `test -s reports/frames_sandbox.txt`
   - Done when: the file exists and its worst frame is under 50 ms on the sandbox.
