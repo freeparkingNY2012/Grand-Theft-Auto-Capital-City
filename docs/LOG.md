@@ -52,3 +52,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:42 UTC | START   | 1.1.4    | write D-011 pilot size decision; update D-005 line
 2026-12-29 19:43 UTC | DECISION | 1.1.4    | D-011 pilot size (grep D-011 passes this session)
 2026-12-29 19:43 UTC | START   | 1.2.1    | create config/sources.yaml with dc_osm entry
+2026-12-29 19:43 UTC | DONE    | 1.2.1    | sources.yaml started (grep dc_osm passes this session)

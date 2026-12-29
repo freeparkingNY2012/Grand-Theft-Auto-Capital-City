@@ -1,0 +1,6 @@
+# Source list. One entry per downloaded dataset; sha256 recorded after download (step 1.2.3).
+sources:
+  - id: dc_osm
+    url: https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+    licence: ODbL 1.0
+    sha256: TBD
