@@ -1,7 +1,11 @@
 # Status
 
 - Phase: 0 — Foundation
-- Last done step: 0.3.2 (log and status files real; verified this session)
-- Next step: 0.4.1 (GitHub repo + CI) — see `backlog/BACKLOG.md`
-- Blockers: 0.4.1 needs the owner to create the GitHub repository
+- Last done step: 0.4.2 (main pushed to GitHub; verified this session)
+- Next step: 0.4.3 (CI green) — BLOCKED, no CI workflow exists — see `backlog/BACKLOG.md`
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch `main`)
+- Blockers:
+  - 0.4.3 — no `.github/workflows/` directory; no CI run exists to be green.
+  - 0.4.4 — nothing renderable: `tools/bin/godot` missing (download host blocked by sandbox egress) and `out/preview/` empty.
+  - 0.3.3 — `tools/ready.sh` fails [1/5] arena branch != main and [5/5] Godot missing.
 - Latest preview release: none yet

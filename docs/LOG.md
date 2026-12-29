@@ -8,3 +8,8 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:08 UTC | NOTE    | 0.3.1    | honesty and reporting rules added (docs/HONESTY.md); agent prompt updated
 2026-12-29 19:28 UTC | NOTE    | 0.3.1    | rules read: START_HERE rules (1) everything on main, no branches/PRs; (2) talk always, log every step start/finish in docs/LOG.md; (3) never break main, run tools/ready.sh before every push; plus honesty: report only what was run and seen this session
 2026-12-29 19:28 UTC | DONE    | 0.3.2    | log and status ok: docs/LOG.md non-empty, STATUS.md shows Phase: 0 (verified this session)
+2026-12-29 19:28 UTC | BLOCKED | 0.3.3    | ready.sh fails [1/5] arena branch not main (Arena mandate) and [5/5] Godot missing (download host release-assets.githubusercontent.com blocked by sandbox egress)
+2026-12-29 19:31 UTC | DECISION | 0.4.1    | remote exists: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main; repo pre-existed this session, confirmed via gh repo view and git ls-remote)
+2026-12-29 19:31 UTC | DONE    | 0.4.2    | main pushed: git ls-remote origin main prints fa5ac2148c5f29e5605c4dec3f57ed5358dcff16 (origin already set; verified this session)
+2026-12-29 19:31 UTC | BLOCKED | 0.4.3    | no CI workflow exists: no .github/workflows dir, so there is no ci run to be green
+2026-12-29 19:31 UTC | BLOCKED | 0.4.4    | nothing renderable: tools/bin/godot missing (download host blocked) and out/preview empty (workspace cleared); cannot produce PNG to attach to a preview release

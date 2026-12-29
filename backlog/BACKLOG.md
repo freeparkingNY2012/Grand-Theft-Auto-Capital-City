@@ -88,29 +88,33 @@ Goal: the repo, the tools, and the first preview are working on `main`.
 
 ### 0.4 — Remote and first preview (owner does 0.4.1)
 
-- [ ] **0.4.1** Create the GitHub repository.
+- [x] **0.4.1** Create the GitHub repository.
   - Do: MANUAL — the owner creates an empty repository on GitHub (name: `Makemetherepo` or your choice). Copy its URL.
   - Check: MANUAL — the owner posts the URL in a `decision` issue.
   - Done when: the URL is in `docs/STATUS.md`.
   - Log: `tools/log.sh DECISION 0.4.1 "remote created: <url>"`
+  - Note (this session): repo already existed; URL recorded in STATUS.md and confirmed via `gh repo view` + `git ls-remote`.
 
-- [ ] **0.4.2** Push `main` to GitHub.
+- [x] **0.4.2** Push `main` to GitHub.
   - Do: `git remote add origin <url>`, then `git push -u origin main`.
   - Check: `git ls-remote origin main` prints a commit ID.
   - Done when: the command prints a commit ID.
   - Log: `tools/log.sh DONE 0.4.2 "main pushed"`
+  - Note (this session): origin already set; Check run, prints `fa5ac2148c5f29e5605c4dec3f57ed5358dcff16`.
 
-- [ ] **0.4.3** Confirm CI is green on `main`.
+- [ ] **0.4.3** Confirm CI is green on `main`.  **BLOCKED**
   - Do: open the Actions tab and wait for the `ci` run from the push.
   - Check: MANUAL — the run shows a green tick.
   - Done when: green. If red, log `BLOCKED 0.4.3` with the error and fix it as the next step (`FIX`).
   - Log: `tools/log.sh DONE 0.4.3 "ci green"`
+  - BLOCKED (this session): no CI workflow exists — no `.github/workflows/` directory, so there is no `ci` run to be green. Owner decision needed on whether to add a CI workflow.
 
-- [ ] **0.4.4** Publish the first preview.
+- [ ] **0.4.4** Publish the first preview.  **BLOCKED**
   - Do: `git tag preview-0001 && git push origin preview-0001`.
   - Check: MANUAL — the Releases tab shows `Preview 0001` as a pre-release with PNGs attached.
   - Done when: the release is visible. Paste its link in the log.
   - Log: `tools/log.sh DONE 0.4.4 "preview 0001: <link>"`
+  - BLOCKED (this session): nothing renderable — `tools/bin/godot` missing (download host blocked by sandbox egress) and `out/preview/` empty (workspace cleared). No PNG to attach.
 
 ### 0.5 — Gate
 
