@@ -175,3 +175,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:56 UTC | NOTE    | 1.2.2    | annotation read-back works (D-023): check-run 162767925374 annotation verbatim '[failure] Geofabrik download failed for dc_osm (see docs/DECISIONS.md D-023)' on head 719e8ee; curl stderr itself not readable from sandbox; sources.yaml sha d20944f7 from earlier successful runner run stands; will re-probe with curl error captured into annotation
 2026-12-29 19:56 UTC | START   | 2.1.2    | add road/building field tables to docs/tech/DCP1.md (name, kind, unit, src meaning); remote checked, D-025 governs PR #21 overlap
 2026-12-29 19:56 UTC | DONE    | 2.1.2    | grep -c '| ' docs/tech/DCP1.md prints 38 (>10, run this session); road/building tables with offsets geometry columns
+2026-12-29 19:56 UTC | START   | 2.2.1    | write tools/pack/grid.py splitting pilot box into 1 km cells (expect 4x2=8), write config/pack_grid.csv
