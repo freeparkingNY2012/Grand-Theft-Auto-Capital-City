@@ -47,16 +47,19 @@ jobs:
           code=$?
           set -e
           echo "--- filtered ---"
-          grep -E "^(PASS|FAIL|pack |roads built|buildings built)" /tmp/city.log | head -10
+          grep -E "^(PASS|FAIL|pack |roads built|buildings built)" /tmp/city.log | head -6
+          echo "--- frame ---"
+          grep -E "^FRAME\|" /tmp/city.log | head -12
           echo "--- errors ---"
           grep -E "SCRIPT ERROR|Parse Error|^ERROR|ERROR:" /tmp/city.log | grep -vE "libpulse|V-Sync|ALSA" | head -8
           if [ "$code" -eq 0 ] && grep -q "^PASS: BUILDINGS" /tmp/city.log; then
             grep -E "^PASS" /tmp/city.log | while IFS= read -r line; do echo "::notice::$line"; done
+            grep -E "^FRAME\|" /tmp/city.log | while IFS= read -r line; do echo "::notice::$line"; done
             exit 0
           fi
-          { grep -E "^(PASS|FAIL|pack |roads built|buildings built)" /tmp/city.log | tail -8
-            grep -E "SCRIPT ERROR|Parse Error" /tmp/city.log | head -6
-            tail -6 /tmp/city.log; } | head -20 | while IFS= read -r line; do echo "::error::$line"; done
+          { grep -E "^FAIL" /tmp/city.log | head -3
+            grep -E "^FRAME\|" /tmp/city.log | head -12
+            grep -E "SCRIPT ERROR|Parse Error" /tmp/city.log | head -3; } | head -18 | while IFS= read -r line; do echo "::error::$line"; done
           exit 1
 
       - name: Upload the city capture

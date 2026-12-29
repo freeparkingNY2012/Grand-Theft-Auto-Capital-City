@@ -178,6 +178,7 @@ func _maybe_finish() -> void:
 	if int(seen["road"]) < 100:
 		_fail("only %d road pixels in the frame" % int(seen["road"]))
 		return
+	_print_ascii_frame()
 	var line := "packs=%d buildings=%d triangles=%d tallest=%.1f m; hiding them removes %d warm pixels (frame %d, hidden %d); hiding the roads removes %d grey pixels (frame %d, hidden %d); camera %.0f m up looking at (%.0f, 0, %.0f)" % [
 		_buildings_expected, _total_buildings, _total_building_triangles, _tallest_building,
 		building_delta, int(seen["warm"]), int(no_buildings["warm"]),
@@ -230,6 +231,50 @@ func _built_box(first_parent: Node3D, second_parent: Node3D) -> AABB:
 			else:
 				box = box.merge(local)
 	return box
+
+
+## A coarse text picture of the frame: one character per block, so a capture can
+## be read back through the check-run annotations (the PNG itself cannot be
+## downloaded in the sandbox). B building, = road, : other painted, . dark, and
+## a space for sky. The label sits in the top rows and is skipped.
+func _print_ascii_frame() -> void:
+	var image := get_viewport().get_texture().get_image()
+	if image == null:
+		print("FRAME| no image")
+		return
+	var columns := 40
+	var rows := 12
+	var top := 5
+	var block_w := maxi(image.get_width() / columns, 1)
+	var block_h := maxi((image.get_height() - top) / rows, 1)
+	for row in rows:
+		var text := ""
+		for column in columns:
+			var building := 0
+			var road := 0
+			var other := 0
+			for y in block_h:
+				for x in block_w:
+					var px := mini(column * block_w + x, image.get_width() - 1)
+					var py := mini(top + row * block_h + y, image.get_height() - 1)
+					var c := image.get_pixel(px, py)
+					var high := maxf(c.r, maxf(c.g, c.b))
+					var low := minf(c.r, minf(c.g, c.b))
+					if c.r > c.g and c.g > c.b and c.r > 0.3:
+						building += 1
+					elif high - low <= 0.06 and high >= 0.18 and high <= 0.8:
+						road += 1
+					elif high > 0.12:
+						other += 1
+			if building >= maxi(road, other) and building > 0:
+				text += "B"
+			elif road >= other and road > 0:
+				text += "="
+			elif other > 0:
+				text += ":"
+			else:
+				text += " "
+		print("FRAME|" + text)
 
 
 ## Count the frame's pixels once, into the classes the PASS line reports.
