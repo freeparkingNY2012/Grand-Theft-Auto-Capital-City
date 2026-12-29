@@ -112,7 +112,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: green. If red, log `BLOCKED 0.4.3` with the error and fix it as the next step (`FIX`).
   - Log: `tools/log.sh DONE 0.4.3 "ci green"`
 
-- [ ] **0.4.4** Publish the first preview.
+- [x] **0.4.4** Publish the first preview.
   - Do: `git tag preview-0001 && git push origin preview-0001`.
   - Check: MANUAL — the Releases tab shows `Preview 0001` as a pre-release with PNGs attached.
   - Done when: the release is visible. Paste its link in the log.
@@ -120,7 +120,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
 
 ### 0.5 — Gate
 
-- [ ] **0.5** PHASE 0 GATE.
+- [x] **0.5** PHASE 0 GATE.
   - Do: check that 0.1.1 to 0.4.4 are all ticked.
   - Check: `grep -c "\[ \] \*\*0\.[1-4]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`. Then update `docs/STATUS.md` to Phase 1.
