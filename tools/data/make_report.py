@@ -138,6 +138,11 @@ def main() -> int:
         lines += ["", "Per-cell counts (tools/data/cell_counts.py):", "",
                   "```", tail(cells_log, 20), "```"]
 
+    dem_log = logs / "dem.log"
+    if dem_log.is_file():
+        lines += ["", "Elevation tile (tools/terrain/extract_dem.py, step 5.2.2):", "",
+                  "```", tail(dem_log, 30), "```"]
+
     largest_log = logs / "largest.log"
     if largest_log.is_file():
         lines += ["", "Ten largest features by extent (tools/data/largest.py):", "",
