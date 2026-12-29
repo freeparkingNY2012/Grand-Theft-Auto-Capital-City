@@ -94,6 +94,7 @@ jobs:
           }
           run_one check_pilot python3 tools/check_pilot.py
           run_one dem python3 tools/terrain/extract_dem.py
+          run_one dem_plot python3 tools/terrain/plot_dem.py out/preview/pilot_elevation.png
           run_one roads python3 tools/data/extract_pilot.py roads
           run_one buildings python3 tools/data/extract_pilot.py buildings
           run_one coverage python3 tools/data/coverage.py
@@ -117,7 +118,7 @@ jobs:
         run: |
           TAG="data-report-${GITHUB_RUN_NUMBER}"
           ASSETS=""
-          for f in out/preview/pilot_map.png out/preview/pilot_packs.png out/packs/pilot/manifest.json reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt sha256_dem.txt data/clean/pilot_dem.json; do
+          for f in out/preview/pilot_map.png out/preview/pilot_packs.png out/preview/pilot_elevation.png out/packs/pilot/manifest.json reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt sha256_dem.txt data/clean/pilot_dem.json; do
             [ -f "$f" ] && ASSETS="$ASSETS $f"
           done
           if [ -f body.md ]; then NOTES="--notes-file body.md"; else NOTES="--notes no body was composed for this run"; fi
@@ -138,6 +139,7 @@ jobs:
           path: |
             out/preview/pilot_map.png
             out/preview/pilot_packs.png
+            out/preview/pilot_elevation.png
             out/packs/pilot/manifest.json
             reports/coverage_pilot.md
             sha256.txt
