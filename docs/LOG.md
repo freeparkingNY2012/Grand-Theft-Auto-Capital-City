@@ -135,3 +135,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:14 UTC | DONE    | 2.4.1    | reader added: python3 -m unittest tools/tests/test_dcp1_writer.py printed OK exit 0 this session (the Check); read_pack(path) also verified this session to return the same records written (2 roads + 1 building round-tripped)
 2026-12-29 20:14 UTC | START   | 2.4.2    | create tools/tests/test_dcp1_roundtrip.py: write a pack, read it back, check every value equal; same pack twice gives identical bytes
 2026-12-29 20:15 UTC | DONE    | 2.4.2    | round trip ok, deterministic: python3 -m unittest tools/tests/test_dcp1_roundtrip.py printed OK exit 0 this session (2 tests: every value equal after write+read; writing the same pack twice gives identical bytes)
+2026-12-29 20:17 UTC | START   | 2.5.1    | create game/world/streaming/dcp1_reader.gd: static read_pack(path) -> Dictionary mirroring the Python reader
