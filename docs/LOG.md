@@ -40,3 +40,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:37 UTC | START   | 1.2.2    | download DC OSM extract from Geofabrik into data/raw/ exactly as written in step
 2026-12-29 19:37 UTC | BLOCKED | 1.2.2    | cannot download: curl (35) SSL_ERROR_SYSCALL to download.geofabrik.de:443 twice this session; check test -s fails; existing issue #4 (no duplicate) https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
 2026-12-29 19:38 UTC | START   | 1.3.1    | install osmium via pip (does not depend on blocked 1.2.2 download); plain --user refused by PEP 668 earlier for pyyaml, so use --user --break-system-packages in sandbox and log it
+2026-12-29 19:38 UTC | DONE    | 1.3.1    | osmium ok: pip install --user --break-system-packages osmium (4.4.0, PyPI) then python3 -c import osmium prints osmium ok this session; plain --user refused by PEP 668
