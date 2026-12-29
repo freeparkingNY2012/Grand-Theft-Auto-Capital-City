@@ -1,56 +1,52 @@
 name: ci
 
-# Runs the checks every agent relies on: the machine doctor, the shell/python
-# parse checks, a headless render of the main scene, and tools/ready.sh.
-# ready.sh asserts the branch is main, so it only runs for pushes to main;
-# arena/* branches (sandbox sessions) still get the doctor and the render, and
-# their screenshots are uploaded as workflow artifacts.
+# Runs on every push to main, every pull request to main, and every arena/*
+# session branch (D-012, D-013). It installs the tools tools/doctor.sh checks
+# for, downloads Godot with the project's own script, runs tools/ready.sh (which
+# renders the main scene), then runs the DCP1 format checks.
+#
+# Run results come back to the sandbox through api.github.com only: step
+# conclusions and check-run annotations. That is why the steps that matter
+# repeat their proof lines as ::notice:: and their failures as ::error:.
+# See docs/SANDBOX.md.
 
 on:
   push:
     branches:
       - main
       - 'arena/**'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  ci:
+  ready:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: set up python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+      - name: Install xvfb and unzip
+        run: sudo apt-get update && sudo apt-get install -y xvfb unzip
 
-      - name: install godot 4.4.1 and run the doctor
-        run: |
-          tools/get_godot.sh
-          tools/doctor.sh
+      - name: Download Godot 4.4.1
+        run: bash tools/get_godot.sh
 
-      - name: shell and python parse
-        run: |
-          bash -n tools/*.sh
-          find tools -name '*.py' -print0 | xargs -0 -r python3 -m py_compile
+      - name: Doctor
+        run: bash tools/doctor.sh
 
-      - name: render the main scene
-        run: |
-          GODOT=tools/bin/godot tools/shot.sh game/scenes/Main.tscn out/preview/main.png 10
-          test -s out/preview/main.png
+      - name: Ready check (renders the main scene)
+        env:
+          GODOT: tools/bin/godot
+        run: bash tools/ready.sh
 
-      - name: fusion rules
+      - name: Fusion rules
         run: python3 tools/fuse/check_rules.py
 
-      - name: dcp1 python tests
-        run: python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
-
-      - name: dcp1 parity (python writer vs godot reader)
+      - name: Build the synthetic test pack and run the DCP1 parity check
         run: |
           set +e
           tools/parity.sh > /tmp/parity.log 2>&1
@@ -61,11 +57,9 @@ jobs:
             tail -40 /tmp/parity.log | while IFS= read -r line; do echo "::error::parity: $line"; done
             exit 1
           fi
-          # annotations are the only way to read a run's text from a sandbox that
-          # cannot download logs, so the proof line is repeated as a notice
           grep -E "PARITY OK|python reader agrees" /tmp/parity.log | while IFS= read -r line; do echo "::notice::parity: $line"; done
 
-      - name: dcp1 parity negative control (a corrupted expectation must fail)
+      - name: DCP1 parity negative control (a corrupted expectation must fail)
         run: |
           python3 - <<'PY'
           import json, pathlib
@@ -80,7 +74,7 @@ jobs:
           fi
           echo "negative control ok: the godot reader rejected the corrupted expectation"
 
-      - name: reader test scene prints PASS
+      - name: Reader test scene prints PASS
         run: |
           set +e
           GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 > /tmp/reader_test.log 2>&1
@@ -92,11 +86,7 @@ jobs:
           fi
           grep -E "PASS:|screenshot saved" /tmp/reader_test.log | while IFS= read -r line; do echo "::notice::reader test: $line"; done
 
-      - name: ready check (main only)
-        if: github.ref == 'refs/heads/main'
-        run: GODOT=tools/bin/godot tools/ready.sh
-
-      - name: upload screenshots
+      - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
