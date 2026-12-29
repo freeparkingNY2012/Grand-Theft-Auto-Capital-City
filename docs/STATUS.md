@@ -1,8 +1,9 @@
 # Status
 
-- Phase: 0 — Foundation (gate 0.5 open; 0.4.3 claimed by another session). Phase 1 steps 1.1.1-1.1.4 and 1.2.1 are ticked.
-- Last done step: 1.2.1 (source list started). 1.2.2 is BLOCKED on the data download.
-- Next step: 1.2.2 (BLOCKED, needs the owner: see issue #4) — then 1.3.2. 0.4.3 and 0.5 are held by another session.
+- Phase: 1 — Pilot data (downtown DC)
+- Last done step: 1.4.3 (pilot map published: release data-report-8, pilot_map.png 163,118 B; looked at a 900 px copy)
+- Next step: 1.2.2 (download the DC extract) — the only unticked phase-1 step, BLOCKED in the sandbox (issue #4). 1.5 PHASE 1 GATE cannot pass until it is ticked
+- Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
-- Blockers: (a) agent sandbox cannot render and cannot download CI artifacts or release assets; previews are built in CI and described as text on the commit — see D-012 and issue #3; (b) 1.2.2 cannot download the DC OSM extract: Geofabrik is unreachable and the GitHub copy is Git LFS — see issue #4
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (pre-release, `main.png` + `preview-bundle.zip`)
+- Blockers: 1.2.2 (local extract download) blocks 1.5 and every later phase. The data pipeline itself runs on a GitHub runner (D-012) and produces numbers and a map there
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-8 (pilot map data)
