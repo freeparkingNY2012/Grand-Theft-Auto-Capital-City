@@ -76,6 +76,14 @@ class CheckDocsTest(unittest.TestCase):
         self.assertIn("tools/other.py", outside)
         self.assertNotIn("tools/compile.py", outside)
 
+    def test_the_append_only_log_is_not_link_checked(self):
+        (self.root / "docs" / "LOG.md").write_text(
+            "WORKFLOW.md used to say `LOG.md` and `STATUS.md`\n", encoding="utf-8"
+        )
+        _refs, outside, inside = check_docs.collect(self.root)
+        self.assertEqual(outside, {})
+        self.assertEqual(inside, {})
+
     def test_non_path_backticks_are_ignored(self):
         (self.root / "docs" / "OK.md").write_text("run `python3 -m unittest` then `--all`\n", encoding="utf-8")
         _refs, outside, inside = check_docs.collect(self.root)

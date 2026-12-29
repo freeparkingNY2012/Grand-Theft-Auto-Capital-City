@@ -33,6 +33,9 @@ SKIP_DIRS = {
 }
 EXTENSIONS = "py|sh|gd|tscn|tres|md|yaml|yml|csv|json|txt|cfg|geojson|pbf"
 REF = re.compile(rf"`([A-Za-z0-9_][A-Za-z0-9_./-]*\.(?:{EXTENSIONS}))`")
+# Append-only logs quote the names they changed ("WORKFLOW.md said `LOG.md`"), so
+# they are not navigation documents and are not link-checked.
+SKIP_DOCS = {"docs/LOG.md"}
 # The backlog is where work that does not exist yet is named on purpose.
 FORWARD_REFERENCE_DOC = "backlog/BACKLOG.md"
 # A line that marks its reference as future work, e.g.
@@ -57,6 +60,8 @@ def collect(root: Path):
     references: dict[str, set[str]] = {}
     for doc in markdown_files(root):
         rel_doc = doc.relative_to(root).as_posix()
+        if rel_doc in SKIP_DOCS:
+            continue
         text = doc.read_text(encoding="utf-8", errors="ignore")
         for line in text.splitlines():
             marked_forward = bool(FORWARD_MARKER.search(line))
