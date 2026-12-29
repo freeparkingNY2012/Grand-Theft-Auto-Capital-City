@@ -77,6 +77,13 @@ static func build_arrays(roads: Array, origin_mm: Array) -> Dictionary:
     return {"vertices": vertices, "normals": normals, "indices": indices, "roads": roads.size()}
 
 
+## WorkerThreadPool entry point: Godot 4.4 has no get_task_result() in
+## GDScript, so the result comes back through holder (an Array, passed by
+## reference): holder[0] is the build_arrays() Dictionary when the task ends.
+static func build_into(roads: Array, origin_mm: Array, holder: Array) -> void:
+    holder.append(build_arrays(roads, origin_mm))
+
+
 ## ArrayMesh from build_arrays() output, ready to hand to a MeshInstance3D.
 static func mesh_from_arrays(arrays: Dictionary) -> ArrayMesh:
     var mesh := ArrayMesh.new()

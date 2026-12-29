@@ -52,11 +52,12 @@ func _ready() -> void:
 
     var vertex_count := 0
     if problems.is_empty():
+        var holder: Array = []
         var task_id := WorkerThreadPool.add_task(
-            Callable(RoadMesh, "build_arrays").bind(roads, origin_mm), false, "road ribbons")
+            Callable(RoadMesh, "build_into").bind(roads, origin_mm, holder), false, "road ribbons")
         while not WorkerThreadPool.is_task_completed(task_id):
             await get_tree().process_frame
-        var arrays: Dictionary = WorkerThreadPool.get_task_result(task_id)
+        var arrays: Dictionary = holder[0] if not holder.is_empty() else {}
         vertex_count = (arrays.get("vertices", PackedVector3Array()) as PackedVector3Array).size()
         if vertex_count == 0:
             problems.append("road mesh has no vertices")
