@@ -23,3 +23,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:23 UTC | DONE    | 0.4.3a   | workflows-present check exits 0 this session; both YAML files also parsed with PyYAML in a /tmp venv this session; Actions run itself not yet observed (see 0.4.3)
 2026-12-29 19:23 UTC | START   | 0.4.3    | open PR arena branch -> main so the new ci workflow runs on a pull request; confirm green run for exact head commit before ticking
 2026-12-29 19:24 UTC | START   | 0.4.3    | merge PR #8 returned phase-0 work to main (main was stale at 550b24d); now read the ci run for the merge commit fa5ac21 and confirm green before ticking
+2026-12-29 19:26 UTC | DONE    | 0.4.3    | gh api .../commits/fa5ac21/check-runs shows ready completed success; gh run view 52595961485 shows 'ready in 19s' — CI on main is green (run this session)
