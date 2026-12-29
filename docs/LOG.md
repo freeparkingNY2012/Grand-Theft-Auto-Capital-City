@@ -862,3 +862,4 @@
 2026-12-29 21:20 UTC | NOTE    | 4.6      | merge origin/main 9e56445 (PR #64) into this branch: main moved again; only docs/LOG.md differs; my lines re-appended verbatim plus this NOTE; tree resolves to main's files
 2026-12-29 21:30 UTC | NOTE    | 4.6      | merge origin/main 06b45f3 (PR #65, preview-0005 published, PHASE 4 GATE passed) into this branch: main moved again; only docs/LOG.md differs; my lines re-appended verbatim plus this NOTE; tree resolves to main's files
 Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
+2026-12-29 21:05 UTC | START   | 5.2.2    | impl: tools/terrain/extract_dem.py (clip usgs_dem to pilot box via elevation.py reader core, minimal TIFF writer, sha256.txt evidence) + data-pilot run_one + terrain trigger paths; tick from runner data-report body (sample count) on exact head

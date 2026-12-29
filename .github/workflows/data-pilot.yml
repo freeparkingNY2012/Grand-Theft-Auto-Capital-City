@@ -22,12 +22,14 @@ on:
     branches: [main]
     paths:
       - "tools/data/**"
+      - "tools/terrain/**"
       - "config/pilot.yaml"
       - ".github/workflows/data-pilot.yml"
   pull_request:
     branches: [main]
     paths:
       - "tools/data/**"
+      - "tools/terrain/**"
       - "config/pilot.yaml"
       - ".github/workflows/data-pilot.yml"
 
@@ -112,6 +114,7 @@ jobs:
           run_one plot python3 tools/data/plot_pilot.py out/preview/pilot_map.png
           run_one largest python3 tools/data/largest.py --json reports/largest_features.json
           run_one cells python3 tools/data/cell_counts.py --md reports/cell_counts.md
+          run_one extract_dem python3 tools/terrain/extract_dem.py
           run_one fuse python3 tools/fuse/run.py --pilot
           run_one compile python3 tools/pack/compile.py --pilot
           run_one verify python3 tools/pack/verify.py out/packs/pilot
@@ -153,6 +156,7 @@ jobs:
             out/packs/pilot/manifest.json
             reports/coverage_pilot.md
             sha256.txt
+            data/raw/usgs_dem_pilot.tif
             logs/
 
       - name: Report to the pull request in plain text
