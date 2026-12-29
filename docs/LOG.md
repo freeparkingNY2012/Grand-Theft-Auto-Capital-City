@@ -96,3 +96,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | START   | 2.2.1    | write tools/pack/grid.py splitting config/pilot.yaml into 1 km cells (4 wide x 2 tall = 8 packs per D-011) and writing config/pack_grid.csv
 2026-12-29 19:45 UTC | DONE    | 2.2.1    | pack grid: 8 packs: ran python3 tools/pack/grid.py && wc -l < config/pack_grid.csv this session, printed 9; grid.py uses KM_PER_DEG_LON=75.0 / KM_PER_DEG_LAT=111.0 rule-of-thumb behind D-011 (4.05 km x 2.00 km -> 4x2 cells, edges shared exactly); re-run md5 identical
 2026-12-29 19:45 UTC | START   | 2.3.1    | write tools/pack/dcp1.py write_pack(path, pack_id, records) stdlib only, following docs/tech/DCP1.md exactly
+2026-12-29 19:45 UTC | DONE    | 2.3.1    | writer imports: ran python3 -c import dcp1 with tools/pack on path this session, printed 'dcp1 imports'; stdlib only (struct, json, zlib, hashlib, pathlib); smoke write produced magic DCP1 bytes
