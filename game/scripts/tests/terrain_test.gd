@@ -20,7 +20,7 @@ const COLS := 17
 const SPACING_M := 16.0
 const EXPECTED_VERTICES := ROWS * COLS
 const EXPECTED_TRIANGLES := (ROWS - 1) * (COLS - 1) * 2
-const FIXTURE_RELATIVE := "out/terrain/test/T_0_0.dtm"
+const FIXTURE_RELATIVE := "../out/terrain/test/T_0_0.dtm"  # res:// is game/; out/ is repo-root
 const FIXTURE_COLUMNS := 33
 const FIXTURE_ROWS := 33
 
