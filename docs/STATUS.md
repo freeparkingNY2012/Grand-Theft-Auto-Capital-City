@@ -1,7 +1,7 @@
 - Phase: 4 — Streaming and the first real city, in progress. Phase 1 gate (1.5), Phase 2 gate (2.7) and Phase 3 gate (3.6) passed (3.6 ticked right after 3.5.2 in the same PR #43). Phase 4 steps 4.1.1–4.4.1 are ticked on synthetic packs via CI evidence (D-016, D-027).
 - Last done steps: 3.5.2 (real pilot packs compiled on the data-pilot runner, run 52603741209 on `0907a97`; picture opened, every pack non-empty; data-report-39) and 4.4.1 (PR #42, CI run 52603433858 on `00c360c`, `PASS: ROADS packs=2 roads=2 vertices=12`).
 - Next steps: 4.4.2 (buildings from the packs), then 4.5.1 (frame check), 4.6.1 (publish the streamed city), 4.6 gate.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-036) onto main.
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0002 (pre-existing game-render pre-release; not created by this session). Latest data report: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-39 (carries the real `pilot_packs.png` and pack manifest).
 
@@ -51,3 +51,13 @@
 - **4.6.1** publish the streamed city: needs 4.4.2 first, then a preview tag on main.
 - Gate 4.6: open until 4.4.2–4.6.1 are ticked. (3.5.2 and 4.4.1, previously listed here, are done: 3.5.2 on real runner packs in PR #43, 4.4.1 in PR #42; gate 3.6 passed.)
 
+## Pending, needs the platform
+
+- Godot 4.4.1 binary in this sandbox: `release-assets.githubusercontent.com:443` fails SSL (curl 35). Needed for local renders. Issues #3, #11. Recorded in `docs/SANDBOX.md` (main).
+
+## Session note — 2026-12-29, `arena/ac761902` (log and blocker record)
+
+- This session: 0.3.2, 0.3.3, 0.4.1, 0.4.4 re-checked; 1.2.2 closed through the runner (D-021, run 52598055001); 1.5 gate ticked; 2.x and 3.x work here duplicated main's canonical files, so this branch's copies were dropped and its LOG lines kept (see the NOTE lines in `docs/LOG.md`). PRs #22, #30, #41 and #45 merged; each CI run was read on its exact head.
+- Pending, needs the platform (not the owner): Godot 4.4.1 cannot be downloaded in the sandbox (`release-assets.githubusercontent.com` and `objects.githubusercontent.com` refuse TLS). Any render, Godot test scene or parity run must come from CI on `main`.
+- Open, not fixed: the layout bug in the first synthetic preview (content in the top-left of the canvas) was in a file this branch dropped; main's `tools/pack/preview.py` has not been checked for the same issue.
+- On the record, no change made: the grid method. Main's 2.2.1 grid is 8 cells (lon/lat-aligned 4 by 2). A UTM-aligned 1 km grid that keeps every cell touching the box gives 15 cells (measured here: box area 9.36 km², clipped overlaps sum to the box area).
