@@ -263,15 +263,14 @@ def dem_to_tile_samples(grid: DemGrid, bounds_wgs84: dict, columns: int = 33, ro
     return samples
 
 
-def write_dtm_tile(tif_path, out_path, tile_id, bounds_wgs84, post_m,
-                   columns: int = 33, rows: int = 33, source: str = "usgs_dem") -> dict:
-    """Read a DEM GeoTIFF, resample one DTM1 tile over bounds_wgs84, write it.
+def write_dtm_tile_obj(grid, out_path, tile_id, bounds_wgs84, post_m,
+                       columns: int = 33, rows: int = 33, source: str = "usgs_dem"):
+    """Resample an already-read DemGrid into one DTM1 tile file.
 
     bounds_mm is the enclosing EPSG:32618 rectangle of the cell corners (the
-    compile.py rule), main-thread callers pass post_m from the tile grid.
-    Returns the DTM1 header written.
+    compile.py rule); callers pass post_m from the tile grid. Returns
+    (header, samples_dm).
     """
-    grid = read_geotiff(tif_path)
     samples = dem_to_tile_samples(grid, bounds_wgs84, columns, rows)
     corners = [utm.to_utm18n_mm(lon, lat)
                for lon in (float(bounds_wgs84["west"]), float(bounds_wgs84["east"]))
@@ -282,8 +281,21 @@ def write_dtm_tile(tif_path, out_path, tile_id, bounds_wgs84, post_m,
         "south": min(c[1] for c in corners),
         "north": max(c[1] for c in corners),
     }
-    return dtm.write_tile(out_path, tile_id, samples, bounds_wgs84, bounds_mm,
-                          post_m, source)
+    header = dtm.write_tile(out_path, tile_id, samples, bounds_wgs84, bounds_mm,
+                            post_m, source)
+    return header, samples
+
+
+def write_dtm_tile(tif_path, out_path, tile_id, bounds_wgs84, post_m,
+                   columns: int = 33, rows: int = 33, source: str = "usgs_dem") -> dict:
+    """Read a DEM GeoTIFF, resample one DTM1 tile over bounds_wgs84, write it.
+
+    Returns the DTM1 header written.
+    """
+    grid = read_geotiff(tif_path)
+    header, _samples = write_dtm_tile_obj(grid, out_path, tile_id, bounds_wgs84,
+                                          post_m, columns, rows, source)
+    return header
 
 
 def main(argv=None) -> int:
