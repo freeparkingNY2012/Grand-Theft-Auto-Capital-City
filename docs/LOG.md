@@ -9,3 +9,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | FIX     | 0.3.3    | tools/*.sh were mode 100644 so checks written as tools/ready.sh failed with Permission denied (verified this session); chmod +x. ready.sh step 1 now also accepts arena/* session branches; main still accepted
 2026-12-29 19:22 UTC | START   | 0.3.1    | reading START_HERE (twice), WORKFLOW, COMMUNICATION, RELEASES; then HONESTY, VISION, TECHNIQUES, ARCHITECTURE, DECISIONS, STATUS, LOG, BACKLOG
 2026-12-29 19:22 UTC | NOTE    | 0.3.1    | rules read
+2026-12-29 19:22 UTC | START   | 0.3.2    | verify LOG.md non-empty and STATUS.md shows Phase 0
