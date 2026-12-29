@@ -3,3 +3,10 @@ scenes/Main.tscn main
 # 2.5.2: the DCP1 reader test scene prints PASS in the picture. Its fixture pack
 # is built by tools/make_test_pack.py, which tools/capture_previews.sh runs first.
 scenes/tests/ReaderTest.tscn reader_test
+# 4.4.1 / 4.4.2: the streamed city, drawn from out/packs/pilot/. Those packs are
+# built by the preview workflow's "Draw the pack plots without Godot" step
+# before this list is captured, and by ci in the same way. Synthetic records
+# (D-016), so the picture shows three roads, not the Mall.
+scenes/PilotStreamed.tscn pilot_streamed_roads
+scenes/PilotStreamed.tscn pilot_streamed_buildings
+scenes/tests/FrameProbe.tscn frame_probe
