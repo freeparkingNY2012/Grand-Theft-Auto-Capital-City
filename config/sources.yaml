@@ -18,8 +18,8 @@ sources:
     format: hgt (gzipped at source, gunzipped on the runner)
     licence: public domain (USGS)
     attribution: "USGS SRTM"
-    sha256_N38W078: TBD
-    sha256_N38W077: TBD
-    sha256_N39W078: TBD
-    sha256_N39W077: TBD
+    sha256_N38W078: c453eb2ac1a4db7a6fffc362aed812eb5aa6a2bca51d1a67b1da9f18348d71ce  # .github/workflows/data-pilot.yml run 52610034579, srtm_sha256_N38W078 annotation read back 2026-12-29
+    sha256_N38W077: 77c0900448acfdd81f185df19c510b39a0f8468badf045adad66a04157155f4f  # run 52610034579, srtm_sha256_N38W077 annotation read back 2026-12-29
+    sha256_N39W078: 1670132f6b64d2fd76b931e6dce80614d33a972e332e2392a56a797217838825  # run 52610034579, srtm_sha256_N39W078 annotation read back 2026-12-29
+    sha256_N39W077: 74504db754acc43e7df7d872a78d5e083bf079b6540fe416225cc5e6f1f7ce4b  # run 52610034579, srtm_sha256_N39W077 annotation read back 2026-12-29
     note: filled after the runner download (step 5.2.2) from srtm_sha256_<tile> check annotations, the dc_osm pattern (D-032); digests are of the gunzipped .hgt files.

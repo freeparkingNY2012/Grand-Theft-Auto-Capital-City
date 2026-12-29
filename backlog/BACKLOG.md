@@ -516,7 +516,7 @@ Standing constraints for this phase:
   - Done when: both greps pass.
   - Log: `tools/log.sh DONE 5.2.1 "SRTM DEM source listed"`
 
-- [ ] **5.2.2** Download the DEM tiles on a runner and record their fingerprints.
+- [x] **5.2.2** Download the DEM tiles on a runner and record their fingerprints.
   - Do: extend `.github/workflows/data-pilot.yml` (or record a decision for a separate workflow) with a step that downloads the four tiles to `data/raw/srtm/` on the runner and emits each tile's sha256 as a check-run annotation titled `srtm_sha256_<tile>`, the `dc_osm_sha256` pattern from 1.2.2. Then replace each `sha256: TBD` in `config/sources.yaml` with the digest read back from the annotations API.
   - Check: `S=$(grep -o 'sha256: [0-9a-f]\{64\}' config/sources.yaml | head -1 | cut -c9-); test -n "$S" && echo recorded`
   - Done when: it prints `recorded`, and every tile digest in `sources.yaml` was read back from a runner annotation this session (say which run in the log).
