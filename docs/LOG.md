@@ -195,3 +195,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | DONE    | 1.5      | PHASE 1 GATE: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session; 1.2.2 ticked on evidence (D-024)
 2026-12-29 19:55 UTC | NOTE    | 1.5      | issue #20 defect 1 (example line counted by gate) already reworded on main to N.N.N by another session; confirmed this session: example line 8 no longer matches the gate pattern
 2026-12-29 19:59 UTC | START   | 2.1.1    | Write the DCP1 format document docs/tech/DCP1.md
+2026-12-29 19:59 UTC | DONE    | 2.1.1    | DCP1 spec written; test -s docs/tech/DCP1.md passed this session
