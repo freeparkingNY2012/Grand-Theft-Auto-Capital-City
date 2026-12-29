@@ -144,6 +144,7 @@ func _measure_frames() -> void:
 	var worst := 0.0
 	var total := 0.0
 	var lines: Array = []
+	lines.append("display=%s" % DisplayServer.get_name())
 	var prev := Time.get_ticks_usec()
 	for i in 300:
 		await get_tree().process_frame
