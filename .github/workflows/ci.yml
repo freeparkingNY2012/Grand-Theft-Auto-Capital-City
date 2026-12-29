@@ -1,16 +1,23 @@
 name: ci
 
-# Runs on every push to main and every pull request to main.
-# This is the workflow step 0.4.3 ("Confirm CI is green on main") assumes.
-# It installs the same tools tools/doctor.sh checks for, downloads Godot
-# with the project's own script, then runs the same ready check every
-# agent runs before pushing (tools/ready.sh renders the main scene).
+# Runs on every push to main, every pull request to main, and every arena/*
+# session branch (D-012, D-013). It installs the tools tools/doctor.sh checks
+# for, downloads Godot with the project's own script, runs tools/ready.sh (which
+# renders the main scene), then runs the DCP1 format checks.
+#
+# Run results come back to the sandbox through api.github.com only: step
+# conclusions and check-run annotations. That is why the steps that matter
+# repeat their proof lines as ::notice:: and their failures as ::error:.
+# See docs/SANDBOX.md.
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'arena/**'
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,6 +25,7 @@ permissions:
 jobs:
   ready:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -34,3 +42,87 @@ jobs:
         env:
           GODOT: tools/bin/godot
         run: bash tools/ready.sh
+
+      - name: Fusion rules
+        run: python3 tools/fuse/check_rules.py
+
+      - name: Build the synthetic test pack and run the DCP1 parity check
+        run: |
+          set +e
+          tools/parity.sh > /tmp/parity.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/parity.log
+          if [ "$code" -ne 0 ] || ! grep -q "PARITY OK" /tmp/parity.log; then
+            tail -40 /tmp/parity.log | while IFS= read -r line; do echo "::error::parity: $line"; done
+            exit 1
+          fi
+          grep -E "PARITY OK|python reader agrees" /tmp/parity.log | while IFS= read -r line; do echo "::notice::parity: $line"; done
+
+      - name: DCP1 parity negative control (a corrupted expectation must fail)
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          d = json.loads(pathlib.Path("out/packs/test/expected.json").read_text())
+          d["body_sha256"] = "0" * 64
+          pathlib.Path("/tmp/bad_expected.json").write_text(json.dumps(d, indent=2, sort_keys=True) + "\n")
+          PY
+          if tools/bin/godot --headless --path game --script res://tests/dcp1_parity.gd -- \
+               --pack="$PWD/out/packs/test/P_2_1.dcp" --expected=/tmp/bad_expected.json; then
+            echo "::error::the godot reader accepted a wrong body_sha256, so the parity check is not live"
+            exit 1
+          fi
+          echo "negative control ok: the godot reader rejected the corrupted expectation"
+
+      - name: Reader test scene prints PASS
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 > /tmp/reader_test.log 2>&1
+          code=$?
+          cat /tmp/reader_test.log
+          if [ "$code" -ne 0 ] || ! grep -q "PASS" /tmp/reader_test.log; then
+            tail -40 /tmp/reader_test.log | while IFS= read -r line; do echo "::error::reader test: $line"; done
+            exit 1
+          fi
+          grep -E "PASS:|screenshot saved" /tmp/reader_test.log | while IFS= read -r line; do echo "::notice::reader test: $line"; done
+
+      - name: Synthetic pipeline (D-016) - fuse, compile, verify, draw
+        run: |
+          set +e
+          {
+            python3 tools/synthetic/clean_geojson.py
+            python3 tools/fuse/run.py --pilot --twice
+            python3 tools/pack/compile.py --pilot
+            python3 tools/pack/verify.py out/packs/pilot
+            python3 tools/pack/preview.py out/preview/pilot_packs.png
+          } > /tmp/pipeline.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/pipeline.log
+          if [ "$code" -ne 0 ]; then
+            tail -40 /tmp/pipeline.log | while IFS= read -r line; do echo "::error::pipeline: $line"; done
+            exit 1
+          fi
+          grep -E "identical|packs OK|preview:|compile:" /tmp/pipeline.log | while IFS= read -r line; do echo "::notice::pipeline: $line"; done
+
+      - name: Streaming checks 4.1-4.3 (pack index, keep-near, floating origin)
+        run: |
+          set +e
+          for scene in PackIndexTest KeepNearTest OriginTest; do
+            GODOT=tools/bin/godot tools/shot.sh "game/scenes/tests/$scene.tscn" "out/preview/$scene.png" 5 > "/tmp/$scene.log" 2>&1
+            echo "--- $scene ---"
+            cat "/tmp/$scene.log"
+            if ! grep -q "^PASS" "/tmp/$scene.log"; then
+              tail -30 "/tmp/$scene.log" | while IFS= read -r line; do echo "::error::$scene: $line"; done
+              exit 1
+            fi
+            grep -E "^PASS" "/tmp/$scene.log" | while IFS= read -r line; do echo "::notice::$scene: $line"; done
+          done
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-pngs
+          path: out/preview/*.png
+          if-no-files-found: warn
