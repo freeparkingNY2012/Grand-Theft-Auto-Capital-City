@@ -631,11 +631,12 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 ### 6.1 — The tags a road needs
 
-- [ ] **6.1.1** Decide how the missing road tags enter the pack.
+- [x] **6.1.1** Decide how the missing road tags enter the pack.
   - Do: write `docs/tech/DCP2.md` listing the fields Phase 6 needs (`bridge`, `tunnel`, `layer`, `surface`, `width`, `sidewalk`), each with kind/unit/`src` tag, and record the decision in `docs/DECISIONS.md`. Default recommendation: bump `schema` to `2` (DCP1's own rule), keep every `schema 1` file readable by defaulting the new fields, and never rewrite an existing pack.
   - Check: `python3 -m unittest tools/tests/test_docs_paths.py` passes and `grep -c "^| \`bridge\`" docs/tech/DCP2.md` prints `1`.
   - Done when: both hold.
   - Log: `tools/log.sh DONE 6.1.1 "DCP2 road fields agreed"`
+  - Done: `docs/tech/DCP2.md` written (six value columns + six `src` columns appended to the `road` record, `src_enum` gains `UNKNOWN`, container stays `DCP1` `version 1`, `schema 1` files still readable), decision D-054, `docs/tech/DCP2.md` added to the `docs` path test so a rename cannot orphan it.
 
 - [ ] **6.1.2** Carries the new fields through writer, reader and the Python round trip.
   - Do: extend `tools/pack/compile.py` (writer) and `tools/fuse/`'s reader plus `game/scripts/reader.gd` for `schema 2`; a `schema 1` file must still load with the new fields zeroed/empty. Add `tools/tests/test_dcp2_roundtrip.py`.
