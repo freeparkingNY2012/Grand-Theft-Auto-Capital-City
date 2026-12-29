@@ -1,168 +1,98 @@
-extends Node3D
-## Buildings extruded from DCP1 building records (step 4.4.2, flat colour).
+extends RefCounted
+## Buildings from the packs (step 4.4.2): extrude each footprint ring to its
+## height, one flat colour per building.
 ##
-## Each record is a footprint ring: "xy" holds [x_mm, y_mm] int64 pairs in
-## EPSG:32618 millimetres, plus "height_mm". The builder makes a prism per
-## footprint (roof fan + side walls) in local metres relative to origin_mm,
-## like road_mesh.gd: east becomes +X, north becomes -Z. Rings are stored
-## closed (first vertex repeated); the repeated point is dropped here. Rings
-## with fewer than 3 distinct points, and zero-length walls, are skipped.
+## Records carry xy as [x_mm, y_mm] EPSG:32618 millimetres and height_mm.
+## Geometry is built in metres relative to the floating origin: local X is
+## east, local Z is -north, Y is up. A missing or zero height falls back to
+## 10 m so the building is still visible.
 ##
-## Threading mirrors road_mesh.gd: the geometry maths touches no scene
-## state (arrays are built on a WorkerThreadPool task); the ArrayMesh and the
-## MeshInstance3D are made here on the main thread. Usage:
-##
-##     var buildings := Buildings.new()      # preload script, add as child
-##     buildings.build_finished.connect(_on_buildings_done)
-##     buildings.request_buildings("P_1_0", pack["building"], origin.origin_mm)
-##
-## signal build_finished(pack_id, mesh_instance, stats)
-## stats: {"building_count", "skipped", "vertex_count"}
+## Top faces use a triangle fan, which is exact for the convex footprints in
+## the synthetic fixture and for most real building outlines; walls are one
+## quad per ring edge. build_arrays() is pure data so it can run on a
+## WorkerThreadPool thread; make_mesh() must be called on the main thread.
 
-signal build_finished(pack_id: String, mesh_instance: MeshInstance3D, stats: Dictionary)
-
-const DEFAULT_COLOR := Color(0.72, 0.62, 0.52)
-const FALLBACK_HEIGHT_M := 3.2
-const WALL_ROUGHNESS := 0.9
-
-var _pending: Dictionary = {}  # task_id -> {"pack_id", "box"}
+const FALLBACK_HEIGHT_MM := 10_000
 
 
-## Queue one pack's buildings for building on a worker thread. Returns the
-## WorkerThreadPool task id, or -1 when there is nothing to build.
-func request_buildings(pack_id: String, records: Array, origin_mm: Array) -> int:
-	if records.is_empty():
-		return -1
-	var box: Dictionary = {"result": null}
-	var task_id := WorkerThreadPool.add_task(
-		_build_entry.bind(records, origin_mm.duplicate(), box), false,
-		"building_mesh:" + pack_id)
-	_pending[task_id] = {"pack_id": pack_id, "box": box}
-	return task_id
-
-
-## Worker-thread entry point. Pure maths plus one write into the shared box.
-static func _build_entry(records: Array, origin_mm: Array, box: Dictionary) -> void:
-	box["result"] = build_building_arrays(records, origin_mm)
-
-
-func _process(_delta: float) -> void:
-	if _pending.is_empty():
-		return
-	for task_id in _pending.keys():
-		if not WorkerThreadPool.is_task_completed(task_id):
-			continue
-		var info: Dictionary = _pending[task_id]
-		var pack_id := String(info["pack_id"])
-		_pending.erase(task_id)
-		var arrays: Dictionary = info["box"]["result"]
-		var mesh_instance := MeshInstance3D.new()
-		mesh_instance.name = "Buildings_" + pack_id
-		mesh_instance.mesh = make_mesh(arrays)
-		var material := StandardMaterial3D.new()
-		material.albedo_color = DEFAULT_COLOR
-		material.roughness = WALL_ROUGHNESS
-		# Winding of footprint rings is not verified here (no Godot run in the
-		# sandbox); flat colour with culling off never shows a missing face.
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mesh_instance.material_override = material
-		add_child(mesh_instance)
-		build_finished.emit(pack_id, mesh_instance, arrays)
-
-
-## Build one pack's buildings synchronously and return them as a node.
-static func build_mesh_sync(records: Array, origin_mm: Array) -> MeshInstance3D:
-	var arrays := build_building_arrays(records, origin_mm)
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.mesh = make_mesh(arrays)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = DEFAULT_COLOR
-	material.roughness = WALL_ROUGHNESS
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh_instance.material_override = material
-	return mesh_instance
-
-
-## Turn one pack's building records into vertex/normal arrays. Pure maths;
-## safe on a worker thread. Returns {"vertices", "normals", "building_count",
-## "skipped", "vertex_count"}.
-static func build_building_arrays(records: Array, origin_mm: Array) -> Dictionary:
-	var vertices := PackedVector3Array()
+static func build_arrays(records: Array, origin_mm: Array) -> Dictionary:
+	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
-	var built := 0
-	var skipped := 0
-	var origin_x := int(origin_mm[0])
-	var origin_y := int(origin_mm[1])
-
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var ox := float(int(origin_mm[0]))
+	var oy := float(int(origin_mm[1]))
 	for record in records:
-		var xy: Array = record.get("xy", [])
-		if xy.size() < 3:
-			skipped += 1
-			continue
-		var height_m := float(record.get("height_mm", 0)) / 1000.0
-		if height_m <= 0.0:
-			height_m = FALLBACK_HEIGHT_M
-
-		var ring := PackedVector3Array()
-		for point in xy:
-			var east_m := float(int(point[0]) - origin_x) / 1000.0
-			var north_m := float(int(point[1]) - origin_y) / 1000.0
-			var v := Vector3(east_m, 0.0, -north_m)
-			if ring.is_empty() or not _same_xz(ring[ring.size() - 1], v):
-				ring.append(v)
-		if ring.size() >= 2 and _same_xz(ring[0], ring[ring.size() - 1]):
-			ring.remove_at(ring.size() - 1)
+		var ring: Array = record.get("xy", [])
 		if ring.size() < 3:
-			skipped += 1
 			continue
+		var height_m := float(int(record.get("height_mm", 0))) / 1000.0
+		if height_m <= 0.0:
+			height_m = float(FALLBACK_HEIGHT_MM) / 1000.0
+		var tone := _tone_for(int(record.get("osm_id", 0)))
+		var points: Array = []
+		for p in ring:
+			points.append(Vector3((float(int(p[0])) - ox) / 1000.0, 0.0, -(float(int(p[1])) - oy) / 1000.0))
+		# drop a duplicated closing point; walls wrap around instead
+		if points.size() > 1 and points[0].distance_squared_to(points[points.size() - 1]) < 0.000001:
+			points.pop_back()
+		if points.size() < 3:
+			continue
+		# top face (fan) at height, normal up
+		var top_base := verts.size()
+		for pt in points:
+			verts.append(Vector3(pt.x, height_m, pt.z))
+			normals.append(Vector3.UP)
+			colors.append(tone)
+		for i in range(1, points.size() - 1):
+			indices.append_array(PackedInt32Array([top_base, top_base + i, top_base + i + 1]))
+		# walls: one quad per edge
+		for i in points.size():
+			var a: Vector3 = points[i]
+			var b: Vector3 = points[(i + 1) % points.size()]
+			var edge := Vector3(b.x - a.x, 0.0, b.z - a.z)
+			var n := Vector3(edge.z, 0.0, -edge.x)
+			if n.length() > 0.0001:
+				n = n.normalized()
+			else:
+				n = Vector3.RIGHT
+			var wall_base := verts.size()
+			verts.append(Vector3(a.x, 0.0, a.z))
+			verts.append(Vector3(b.x, 0.0, b.z))
+			verts.append(Vector3(b.x, height_m, b.z))
+			verts.append(Vector3(a.x, height_m, a.z))
+			for k in 4:
+				normals.append(n)
+				colors.append(tone.darkened(0.25))
+			indices.append_array(PackedInt32Array([wall_base, wall_base + 1, wall_base + 2, wall_base, wall_base + 2, wall_base + 3]))
+	return {"vertex": verts, "normal": normals, "color": colors, "index": indices, "records": records.size()}
 
-		# Roof fan (seen from above), normal up.
-		for i in range(1, ring.size() - 1):
-			for idx in [0, i, i + 1]:
-				var v: Vector3 = ring[idx]
-				vertices.append(Vector3(v.x, height_m, v.z))
-				normals.append(Vector3.UP)
 
-		# Side walls; normals horizontal and outward (best effort: sign is
-		# derived from ring order; culling is off so visibility never depends on it).
-		var count := ring.size()
-		for i in range(count):
-			var a: Vector3 = ring[i]
-			var b: Vector3 = ring[(i + 1) % count]
-			var dx := b.x - a.x
-			var dz := b.z - a.z
-			if absf(dx) < 1e-6 and absf(dz) < 1e-6:
-				continue
-			var wall_n := Vector3(dz, 0.0, -dx).normalized()
-			var quad := [
-				Vector3(a.x, 0.0, a.z), Vector3(b.x, 0.0, b.z),
-				Vector3(b.x, height_m, b.z), Vector3(a.x, height_m, a.z)]
-			for t in [0, 1, 2, 0, 2, 3]:
-				vertices.append(quad[t])
-				normals.append(wall_n)
-		built += 1
-
-	return {
-		"vertices": vertices,
-		"normals": normals,
-		"building_count": built,
-		"skipped": skipped,
-		"vertex_count": vertices.size(),
-	}
-
-
-static func _same_xz(a: Vector3, b: Vector3) -> bool:
-	return absf(a.x - b.x) < 1e-6 and absf(a.z - b.z) < 1e-6
-
-
-## Make an ArrayMesh from build_building_arrays output. Main thread only.
+## Wrap build_arrays() output in a mesh. Call on the main thread only.
 static func make_mesh(arrays: Dictionary) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	if int(arrays.get("vertex_count", 0)) == 0:
+	if int(arrays.get("vertex", PackedVector3Array()).size()) == 0:
 		return mesh
-	var surface_arrays: Array = []
-	surface_arrays.resize(Mesh.ARRAY_MAX)
-	surface_arrays[Mesh.ARRAY_VERTEX] = arrays["vertices"]
-	surface_arrays[Mesh.ARRAY_NORMAL] = arrays["normals"]
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_arrays)
+	var packed: Array = []
+	packed.resize(Mesh.ARRAY_MAX)
+	packed[Mesh.ARRAY_VERTEX] = arrays["vertex"]
+	packed[Mesh.ARRAY_NORMAL] = arrays["normal"]
+	packed[Mesh.ARRAY_COLOR] = arrays["color"]
+	packed[Mesh.ARRAY_INDEX] = arrays["index"]
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, packed)
 	return mesh
+
+
+static func make_material() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_color = Color.WHITE
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mat
+
+
+## Deterministic flat colour per building, from its osm_id.
+static func _tone_for(osm_id: int) -> Color:
+	var h := float(abs(osm_id) % 997) / 997.0
+	return Color(0.55 + 0.3 * h, 0.48 + 0.2 * (1.0 - h), 0.42)

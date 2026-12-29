@@ -1,9 +1,8 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/pilot_streamed.gd" id="1"]
 [ext_resource type="Script" path="res://world/roads/road_mesh.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/shot_mode.gd" id="3"]
-[ext_resource type="Script" path="res://world/buildings/building_mesh.gd" id="4"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky"]
 sky_top_color = Color(0.25, 0.45, 0.75, 1)
@@ -34,9 +33,6 @@ fov = 60.0
 
 [node name="Roads" type="Node3D" parent="."]
 script = ExtResource("2")
-
-[node name="Buildings" type="Node3D" parent="."]
-script = ExtResource("4")
 
 [node name="UI" type="CanvasLayer" parent="."]
 

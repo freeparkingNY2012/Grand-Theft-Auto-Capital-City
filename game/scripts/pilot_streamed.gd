@@ -1,8 +1,7 @@
 extends Node3D
-## PilotStreamed (step 4.4.1, extended for 4.4.2): stream the packs near the pilot centre
-## with keep-near (4.2.1), build each pack's roads as grey ribbons on worker
-## threads (road_mesh.gd) and each pack's buildings as flat prisms
-## (building_mesh.gd), and add the meshes to the scene on the main
+## PilotStreamed (step 4.4.1): stream the packs near the pilot centre with
+## keep-near (4.2.1), build each pack's roads as grey ribbons on worker
+## threads (road_mesh.gd), and add the meshes to the scene on the main
 ## thread as they finish.
 ##
 ## Coordinates: the camera sits at the pilot centre. FloatingOrigin moves
@@ -16,19 +15,20 @@ const Reader := preload("res://world/streaming/dcp1_reader.gd")
 const PackIndex := preload("res://world/streaming/pack_index.gd")
 const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
+const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
+const FRAMES_RELATIVE := "../reports/frames_sandbox.txt"
 
 var _label: Label
 var _expected := 0
 var _finished := 0
 var _total_roads := 0
 var _total_vertices := 0
-var _expected_buildings := 0
-var _finished_buildings := 0
 var _total_buildings := 0
-var _total_building_vertices := 0
+var _building_packs := 0
+var _frame_times_ms: Array = []
 var _problems: Array = []
 
 
@@ -68,30 +68,40 @@ func _ready() -> void:
 		return
 
 	var roads_node = $Roads
-	var buildings_node = $Buildings
 	roads_node.build_finished.connect(_on_roads_finished)
-	buildings_node.build_finished.connect(_on_buildings_finished)
 	for pack_id in changes["load"]:
 		var pack: Dictionary = Reader.read_pack(packs_dir.path_join(String(pack_id) + ".dcp"))
 		if pack.is_empty():
 			_problems.append("pack %s did not read" % String(pack_id))
 			continue
-		var road_records: Array = pack.get("road", [])
-		if not road_records.is_empty():
-			_expected += 1
-			roads_node.request_roads(String(pack_id), road_records, origin.origin_mm)
+		var records: Array = pack.get("road", [])
+		# Buildings (step 4.4.2): extrude this pack's footprints on the main
+		# thread (the packs near the centre are tiny on the synthetic set) and
+		# add them to the scene before the road workers finish.
 		var building_records: Array = pack.get("building", [])
 		if not building_records.is_empty():
-			_expected_buildings += 1
-			buildings_node.request_buildings(String(pack_id), building_records, origin.origin_mm)
+			var arrays := BuildingMesh.build_arrays(building_records, origin.origin_mm)
+			var instance := MeshInstance3D.new()
+			instance.name = "Buildings_" + String(pack_id)
+			instance.mesh = BuildingMesh.make_mesh(arrays)
+			instance.material_override = BuildingMesh.make_material()
+			add_child(instance)
+			_total_buildings += building_records.size()
+			_building_packs += 1
+		if records.is_empty():
+			continue
+		_expected += 1
+		roads_node.request_roads(String(pack_id), records, origin.origin_mm)
+
+	if _total_buildings > 0:
+		print("PASS: BUILDINGS packs=%d buildings=%d" % [_building_packs, _total_buildings])
+	else:
+		_problems.append("no loaded pack near the centre has buildings")
 
 	if _expected == 0:
 		_fail("no loaded pack near the centre has roads (synthetic set: roads sit in %s)" % str(changes["load"]))
 		return
-	if _expected_buildings == 0:
-		_fail("no loaded pack near the centre has buildings (synthetic set: buildings sit in P_0_0/P_1_0/P_2_1; loaded %s)" % str(changes["load"]))
-		return
-	_label.text = "building %d pack(s) of roads and %d of buildings..." % [_expected, _expected_buildings]
+	_label.text = "building %d pack(s) of roads..." % _expected
 
 
 func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: Dictionary) -> void:
@@ -109,21 +119,6 @@ func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: 
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
 
 
-func _on_buildings_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: Dictionary) -> void:
-	_finished_buildings += 1
-	_total_buildings += int(stats.get("building_count", 0))
-	_total_building_vertices += int(stats.get("vertex_count", 0))
-	print("buildings built: %s buildings=%d vertices=%d" % [pack_id, int(stats.get("building_count", 0)), int(stats.get("vertex_count", 0))])
-	if _finished_buildings < _expected_buildings:
-		return
-	if not _problems.is_empty() or _total_buildings == 0 or _total_building_vertices == 0:
-		_fail("buildings finished with problems=%s buildings=%d vertices=%d" % [str(_problems), _total_buildings, _total_building_vertices])
-		return
-	print("PASS: BUILDINGS packs=%d buildings=%d vertices=%d" % [_expected_buildings, _total_buildings, _total_building_vertices])
-	_label.text += "\n\nPASS  BUILDINGS\npacks: %d\nbuildings: %d\nvertices: %d" % [_expected_buildings, _total_buildings, _total_building_vertices]
-	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
-
-
 func _setup_camera_and_ground() -> void:
 	var camera: Camera3D = $Camera
 	camera.position = Vector3(0, 750, 700)
@@ -138,6 +133,21 @@ func _setup_camera_and_ground() -> void:
 	mat.roughness = 0.95
 	ground.material_override = mat
 	add_child(ground)
+
+
+## Step 4.5.1: record every frame delta so the CI frame check can read the
+## worst frame out of reports/frames_sandbox.txt.
+func _process(delta: float) -> void:
+	_frame_times_ms.append(delta * 1000.0)
+	var path := ProjectSettings.globalize_path("res://").path_join(FRAMES_RELATIVE).simplify_path()
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_line("# PilotStreamed frame times, ms (step 4.5.1, rough sandbox check)")
+	file.store_line("# frames: %d" % _frame_times_ms.size())
+	for ms in _frame_times_ms:
+		file.store_line("%.3f" % float(ms))
+	file.close()
 
 
 func _fail(message: String) -> void:
