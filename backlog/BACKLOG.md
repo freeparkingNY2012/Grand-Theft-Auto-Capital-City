@@ -134,7 +134,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.1 — Pick the pilot box
 
-- [ ] **1.1.1** Read the region file.
+- [x] **1.1.1** Read the region file.
   - Do: open `config/region.yaml`. Find the four `bounds_wgs84` numbers.
   - Check: `grep -c "bounds_wgs84" config/region.yaml` prints `1`.
   - Done when: you can say which number is north.
