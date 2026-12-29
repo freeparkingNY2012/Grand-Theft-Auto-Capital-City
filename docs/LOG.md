@@ -54,3 +54,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:43 UTC | START   | 1.2.1    | create config/sources.yaml with dc_osm entry
 2026-12-29 19:43 UTC | DONE    | 1.2.1    | sources.yaml started (grep dc_osm passes this session)
 2026-12-29 19:43 UTC | START   | 1.2.2    | try download DC extract from Geofabrik once per instructions
+2026-12-29 19:43 UTC | BLOCKED | 1.2.2    | curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.geofabrik.de:443 (single try this session; file absent). Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
+2026-12-29 19:43 UTC | BLOCKED | 1.2.3    | depends on 1.2.2 download: no PBF file to hash (same curl 35 error this session). Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
