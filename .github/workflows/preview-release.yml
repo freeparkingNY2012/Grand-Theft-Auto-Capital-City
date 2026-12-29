@@ -28,10 +28,6 @@ jobs:
       - name: Download Godot 4.4.1
         run: bash tools/get_godot.sh
 
-      - name: Capture preview scenes
-        run: |
-          bash tools/capture_previews.sh out/preview
-          ls -l out/preview
 
       - name: Draw the pack plots without Godot
         continue-on-error: true
@@ -44,6 +40,10 @@ jobs:
           python3 tools/pack/preview.py out/preview/pilot_packs.png
           ls -l out/preview
 
+      - name: Capture preview scenes
+        run: |
+          bash tools/capture_previews.sh out/preview
+          ls -l out/preview
       - name: Make preview bundle
         run: |
           zip -r preview-bundle.zip \

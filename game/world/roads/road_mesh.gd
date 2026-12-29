@@ -77,6 +77,11 @@ func _process(_delta: float) -> void:
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.32, 0.32, 0.33)
 		material.roughness = 0.95
+		# The strip is a flat surface meant to be seen from above. Its winding
+		# reads as a back face from that side (the Z axis is negated to put north
+		# up), so with the default culling the ribbons are invisible in a
+		# top-down shot - which is exactly what the first 4.4.1 picture showed.
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mesh_instance.material_override = material
 		add_child(mesh_instance)
 		build_finished.emit(pack_id, mesh_instance, arrays)
@@ -91,6 +96,9 @@ static func build_mesh_sync(records: Array, origin_mm: Array) -> MeshInstance3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.32, 0.32, 0.33)
 	material.roughness = 0.95
+	# Flat strip meant to be seen from above; its winding reads as a back face
+	# from that side, so the default culling hides it in a top-down shot.
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mesh_instance.material_override = material
 	return mesh_instance
 

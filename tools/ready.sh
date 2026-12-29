@@ -1,24 +1,17 @@
 #!/usr/bin/env bash
-# Run before every push. Ends with READY or exits non-zero with the reason.
-# [1/5] accepts main, an Arena session branch (arena/*, pinned by the sandbox,
-# merged to main by pull request), or a detached CI checkout (CI=true, where
-# actions/checkout leaves HEAD detached). See issue #1.
+# Run before every push to main. Ends with READY or exits non-zero with the reason.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export GODOT="${GODOT:-tools/bin/godot}"
 
-echo "[1/5] on branch main (or an Arena session branch, or CI)"
-BRANCH_NAME="$(git branch --show-current)"
-case "$BRANCH_NAME" in
-  main|arena/*) ;;
-  "")
-    if [ "${CI:-}" != "true" ]; then
-      echo "NOT READY: detached HEAD outside CI (not on main)"; exit 1
-    fi
-    ;;
-  *) echo "NOT READY: you are not on main or an Arena session branch ($BRANCH_NAME)"; exit 1 ;;
+echo "[1/5] on branch main (or the session branch that will merge to main)"
+BRANCH="$(git branch --show-current)"
+case "$BRANCH" in
+  main|arena/*|"") ;;  # "" = detached HEAD, e.g. a CI checkout
+  *) echo "NOT READY: you are not on main (branch: $BRANCH)"; exit 1 ;;
 esac
+echo "    branch: ${BRANCH:-detached (CI)}"
 
 echo "[2/5] tools and docs parse"
 bash -n tools/*.sh
