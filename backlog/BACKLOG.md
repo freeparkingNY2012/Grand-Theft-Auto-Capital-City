@@ -546,7 +546,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: the digest is recorded and the runner printed a non-zero sample count inside the pilot box.
   - Log: `tools/log.sh DONE 5.2.2 "DEM downloaded on the runner"`
 
-- [ ] **5.2.3** Write the DEM reader.
+- [x] **5.2.3** Write the DEM reader.
   - Do: create `tools/terrain/dem.py` to read the clipped DEM into a `DTM1` tile: bilinear resample onto the 33 x 33 posts, metres to decimetres, `nodata` kept as `-32768`. Standard library only; if the source needs a decoder the standard library does not have, record that in the step's log and in a decision.
   - Check: `python3 -m unittest tools/tests/test_dem.py` (write the test with the reader, on a small fixture).
   - Done when: it says `OK`.
