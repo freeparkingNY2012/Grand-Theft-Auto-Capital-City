@@ -13,7 +13,7 @@ REQUIRED = [
     "docs/START_HERE.md", "docs/HONESTY.md", "docs/WORKFLOW.md",
     "docs/COMMUNICATION.md", "docs/RELEASES.md", "docs/VISION.md",
     "docs/TECHNIQUES.md", "docs/ARCHITECTURE.md", "docs/DECISIONS.md",
-    "docs/STATUS.md", "docs/LOG.md",
+    "docs/STATUS.md", "docs/LOG.md", "docs/tech/DCP2.md",
     "backlog/BACKLOG.md",
     "config/region.yaml", "config/pilot.yaml", "config/sources.yaml",
     "tools/doctor.sh", "tools/ready.sh", "tools/log.sh", "tools/shot.sh",
