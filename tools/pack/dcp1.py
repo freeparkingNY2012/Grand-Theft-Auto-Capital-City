@@ -1,323 +1,437 @@
 #!/usr/bin/env python3
-"""DCP1 pack format: writer and reader. See docs/tech/DCP1.md (authority).
+"""DCP1 pack writer and reader. Python standard library only.
 
-Standard library only (struct, json, zlib, hashlib).
+The format is specified in docs/tech/DCP1.md. This module is the reference
+implementation; game/world/streaming/dcp1_reader.gd must agree with it, and
+tools/parity.sh checks that they do.
 
-File layout:
-  magic     4 bytes  ASCII "DCP1"
-  version   1 byte   uint8, currently 1
-  header_len 4 bytes uint32 little-endian
-  header    header_len bytes  UTF-8 JSON, sorted keys, no whitespace
-  body      remaining bytes   zlib-compressed columnar record data
+In-memory record shape
+----------------------
+A record is a dict. Geometry is a list of integer (x_mm, y_mm) points in
+EPSG:32618 millimetres, stored under "xy"; the file's `n_points` column is
+len(record["xy"]), so it is never set by hand.
 
-Body (pre-compression) is a flat byte stream built with this fixed type
-and field order — roads then buildings, fields in the order given by
-ROAD_FIELDS / BUILDING_FIELDS:
-  uint32 little-endian record count for the type
-  one column per field, in field order, values in id-sorted record order
+    road = {
+        "osm_id": 1234,
+        "xy": [(x0, y0), (x1, y1), ...],
+        "highway": "residential",
+        "name": "Pennsylvania Ave NW",
+        "lanes": 4,             # 0 = unknown
+        "oneway": 1,            # 0 unknown, 1 yes, 2 no
+        "maxspeed_kmh": 48,     # 0 = unknown
+        "src_highway": "OSM",   # tag name or index into SRC_ENUM
+        "src_name": "OSM",
+        "src_lanes": "PROC",
+        "src_oneway": "OSM",
+        "src_maxspeed": "PROC",
+    }
 
-Column encodings:
-  i32  delta-coded then zig-zag base-128 varints (little-endian 7-bit
-       groups, high bit = continuation). First value is the delta from 0.
-  str  uint32 little-endian byte length, then the UTF-8 bytes.
-  geom uint32 vertex count, then interleaved zig-zag varints of the
-       fixed-point coordinates (lon*1e7, lat*1e7), delta-coded with the
-       first vertex absolute.
+    building = {
+        "osm_id": 5678,
+        "xy": [(x0, y0), ...],
+        "height_mm": 32000,     # 0 = unknown
+        "levels": 10,           # 0 = unknown
+        "name": "",
+        "src_height": "OSM",
+        "src_levels": "OSM",
+        "src_name": "PROC",
+    }
+
+Anything missing from a record is written as 0 (numbers) or "" (strings) and
+its default src tag is PROC.
+
+Public functions
+----------------
+write_pack(path, pack_id, records, bounds_wgs84=None) -> dict (the header)
+read_pack(path) -> {"header": dict, "<record type>": [record, ...], ...}
 """
-
-from __future__ import annotations
 
 import hashlib
 import json
 import struct
 import zlib
 from pathlib import Path
-from typing import Optional
 
 MAGIC = b"DCP1"
 VERSION = 1
-SCHEMA_VERSION = 1
-ZLIB_LEVEL = 9
+SCHEMA = 1
 
-ROAD_FIELDS = [
-    ("id", "i32"),
-    ("src", "str"),
-    ("highway", "str"),
-    ("name", "str"),
-    ("lanes", "i32"),
-    ("oneway", "str"),
-    ("maxspeed", "i32"),
-    ("geom", "geom"),
-]
-BUILDING_FIELDS = [
-    ("id", "i32"),
-    ("src", "str"),
-    ("building", "str"),
-    ("name", "str"),
-    ("height", "i32"),
-    ("levels", "i32"),
-    ("geom", "geom"),
-]
-TYPE_ORDER = ("roads", "buildings")
-TYPE_FIELDS = {"roads": ROAD_FIELDS, "buildings": BUILDING_FIELDS}
+SRC_ENUM = ["OSM", "TIGER", "COUNTY", "DEM", "AERIAL", "PROC"]
+
+# Fixed field order per record type. Changing either list bumps SCHEMA and the
+# docs/tech/DCP1.md tables in the same commit.
+FIELDS = {
+    "road": [
+        ("osm_id", "i"),
+        ("n_points", "i"),
+        ("x_mm", "id"),
+        ("y_mm", "id"),
+        ("highway", "str"),
+        ("name", "str"),
+        ("lanes", "i"),
+        ("oneway", "i"),
+        ("maxspeed_kmh", "i"),
+        ("src_highway", "e"),
+        ("src_name", "e"),
+        ("src_lanes", "e"),
+        ("src_oneway", "e"),
+        ("src_maxspeed", "e"),
+    ],
+    "building": [
+        ("osm_id", "i"),
+        ("n_points", "i"),
+        ("x_mm", "id"),
+        ("y_mm", "id"),
+        ("height_mm", "i"),
+        ("levels", "i"),
+        ("name", "str"),
+        ("src_height", "e"),
+        ("src_levels", "e"),
+        ("src_name", "e"),
+    ],
+}
+
+RECORD_ORDER = ["road", "building"]
+
+# Fields whose default src tag is PROC when the record does not say otherwise.
+GEOMETRY_FIELDS = ("n_points", "x_mm", "y_mm")
 
 
-# ---------- varints ----------
-
-def _zigzag_encode(n: int) -> int:
-    if n >= 0:
-        return n << 1
-    return ((-n) << 1) - 1
+# ---------------------------------------------------------------- primitives
 
 
-def _zigzag_decode(zz: int) -> int:
-    return (zz >> 1) ^ -(zz & 1)
-
-
-def _write_varint(value: int, out: bytearray) -> None:
-    zz = _zigzag_encode(value)
+def _uvarint(value: int) -> bytes:
+    if value < 0:
+        raise ValueError("uvarint needs a non-negative value")
+    out = bytearray()
     while True:
-        byte = zz & 0x7F
-        zz >>= 7
-        if zz:
+        byte = value & 0x7F
+        value >>= 7
+        if value:
             out.append(byte | 0x80)
         else:
             out.append(byte)
-            return
+            return bytes(out)
 
 
-def _read_varint(raw: memoryview, pos: int) -> tuple[int, int]:
-    result = 0
+def _read_uvarint(buf: bytes, pos: int):
+    value = 0
     shift = 0
     while True:
-        if pos >= len(raw):
-            raise ValueError("varint truncated")
-        byte = raw[pos]
+        if pos >= len(buf):
+            raise ValueError("truncated varint")
+        byte = buf[pos]
         pos += 1
-        result |= (byte & 0x7F) << shift
-        if not (byte & 0x80):
-            return _zigzag_decode(result), pos
+        value |= (byte & 0x7F) << shift
+        if not byte & 0x80:
+            return value, pos
         shift += 7
         if shift > 70:
             raise ValueError("varint too long")
 
 
-# ---------- columns ----------
-
-def _write_i32_column(values: list[int], out: bytearray) -> None:
-    prev = 0
-    for value in values:
-        _write_varint(value - prev, out)
-        prev = value
+def _zigzag(value: int) -> int:
+    return (value << 1) ^ (value >> 63)
 
 
-def _read_i32_column(raw: memoryview, pos: int, count: int) -> tuple[list[int], int]:
-    values = []
-    prev = 0
+def _unzigzag(value: int) -> int:
+    return (value >> 1) ^ -(value & 1)
+
+
+def _enc_int(values):
+    return b"".join(_uvarint(_zigzag(int(v))) for v in values)
+
+
+def _dec_int(buf, pos, count):
+    out = []
     for _ in range(count):
-        delta, pos = _read_varint(raw, pos)
-        prev += delta
-        values.append(prev)
-    return values, pos
+        raw, pos = _read_uvarint(buf, pos)
+        out.append(_unzigzag(raw))
+    return out, pos
 
 
-def _write_str_column(values: list[str], out: bytearray) -> None:
-    for value in values:
-        encoded = value.encode("utf-8")
-        out += struct.pack("<I", len(encoded))
-        out += encoded
-
-
-def _read_str_column(raw: memoryview, pos: int, count: int) -> tuple[list[str], int]:
-    values = []
-    for _ in range(count):
-        if pos + 4 > len(raw):
-            raise ValueError("str length truncated")
-        (length,) = struct.unpack_from("<I", raw, pos)
-        pos += 4
-        if pos + length > len(raw):
-            raise ValueError("str bytes truncated")
-        values.append(bytes(raw[pos:pos + length]).decode("utf-8"))
-        pos += length
-    return values, pos
-
-
-def _to_fixed(value: float) -> int:
-    return round(value * 10000000)
-
-
-def _write_geom_column(values: list[list], out: bytearray) -> None:
-    for vertices in values:
-        vertices = vertices or []
-        out += struct.pack("<I", len(vertices))
-        prev_lon = 0
-        prev_lat = 0
-        for lon, lat in vertices:
-            ix = _to_fixed(float(lon))
-            iy = _to_fixed(float(lat))
-            _write_varint(ix - prev_lon, out)
-            _write_varint(iy - prev_lat, out)
-            prev_lon = ix
-            prev_lat = iy
-
-
-def _read_geom_column(raw: memoryview, pos: int, count: int) -> tuple[list[list], int]:
-    values = []
-    for _ in range(count):
-        if pos + 4 > len(raw):
-            raise ValueError("geom vertex count truncated")
-        (nverts,) = struct.unpack_from("<I", raw, pos)
-        pos += 4
-        vertices = []
-        prev_lon = 0
-        prev_lat = 0
-        for _ in range(nverts):
-            d_lon, pos = _read_varint(raw, pos)
-            d_lat, pos = _read_varint(raw, pos)
-            prev_lon += d_lon
-            prev_lat += d_lat
-            vertices.append((prev_lon / 10000000.0, prev_lat / 10000000.0))
-        values.append(vertices)
-    return values, pos
-
-
-def _column_writer(kind: str):
-    return {"i32": _write_i32_column, "str": _write_str_column, "geom": _write_geom_column}[kind]
-
-
-def _column_reader(kind: str):
-    return {"i32": _read_i32_column, "str": _read_str_column, "geom": _read_geom_column}[kind]
-
-
-def _build_body(records: dict) -> bytes:
+def _enc_delta(values):
     out = bytearray()
-    for type_name in TYPE_ORDER:
-        rows = sorted(records.get(type_name, []), key=lambda r: int(r["id"]))
-        out += struct.pack("<I", len(rows))
-        for field, kind in TYPE_FIELDS[type_name]:
-            if kind == "i32":
-                values = [int(r.get(field, 0)) for r in rows]
-            elif kind == "str":
-                values = [str(r.get(field, "")) for r in rows]
-            else:  # geom
-                values = [r.get(field, []) for r in rows]
-            _column_writer(kind)(values, out)
+    prev = 0
+    for v in values:
+        v = int(v)
+        out += _uvarint(_zigzag(v - prev))
+        prev = v
     return bytes(out)
 
 
-def _fixed_point_bounds(records: dict) -> Optional[dict]:
-    min_lon = min_lat = None
-    max_lon = max_lat = None
-    for type_name in TYPE_ORDER:
-        for record in records.get(type_name, []):
-            for lon, lat in record.get("geom", []) or []:
-                ix = _to_fixed(float(lon))
-                iy = _to_fixed(float(lat))
-                if min_lon is None or ix < min_lon:
-                    min_lon = ix
-                if max_lon is None or ix > max_lon:
-                    max_lon = ix
-                if min_lat is None or iy < min_lat:
-                    min_lat = iy
-                if max_lat is None or iy > max_lat:
-                    max_lat = iy
-    if min_lon is None:
-        return None
-    return {
-        "west": round(min_lon / 10000000.0, 7),
-        "south": round(min_lat / 10000000.0, 7),
-        "east": round(max_lon / 10000000.0, 7),
-        "north": round(max_lat / 10000000.0, 7),
-    }
+def _dec_delta(buf, pos, count):
+    out = []
+    prev = 0
+    for _ in range(count):
+        raw, pos = _read_uvarint(buf, pos)
+        prev += _unzigzag(raw)
+        out.append(prev)
+    return out, pos
 
 
-def write_pack(path, pack_id: str, records: dict) -> None:
-    """Write one DCP1 pack. Same records + pack_id -> byte-identical file."""
-    path = Path(path)
-    body = _build_body(records)
-    compressed = zlib.compress(body, ZLIB_LEVEL)
+def _enc_enum(values):
+    return b"".join(_uvarint(_src_index(v)) for v in values)
+
+
+def _dec_enum(buf, pos, count):
+    out = []
+    for _ in range(count):
+        raw, pos = _read_uvarint(buf, pos)
+        if raw >= len(SRC_ENUM):
+            raise ValueError(f"src index {raw} is outside src_enum")
+        out.append(SRC_ENUM[raw])
+    return out, pos
+
+
+def _enc_str(values):
+    dictionary = []
+    index_of = {}
+    indices = []
+    for v in values:
+        v = "" if v is None else str(v)
+        if v not in index_of:
+            index_of[v] = len(dictionary)
+            dictionary.append(v)
+        indices.append(index_of[v])
+    out = bytearray(_uvarint(len(dictionary)))
+    for word in dictionary:
+        raw = word.encode("utf-8")
+        out += _uvarint(len(raw))
+        out += raw
+    out += b"".join(_uvarint(i) for i in indices)
+    return bytes(out)
+
+
+def _dec_str(buf, pos, count):
+    n_unique, pos = _read_uvarint(buf, pos)
+    dictionary = []
+    for _ in range(n_unique):
+        length, pos = _read_uvarint(buf, pos)
+        if pos + length > len(buf):
+            raise ValueError("truncated string")
+        dictionary.append(buf[pos : pos + length].decode("utf-8"))
+        pos += length
+    out = []
+    for _ in range(count):
+        raw, pos = _read_uvarint(buf, pos)
+        if raw >= n_unique:
+            raise ValueError("string index outside the dictionary")
+        out.append(dictionary[raw])
+    return out, pos
+
+
+def _src_index(value) -> int:
+    if isinstance(value, bool):
+        raise ValueError("a src tag is a name or an index, not a bool")
+    if isinstance(value, int):
+        if not 0 <= value < len(SRC_ENUM):
+            raise ValueError(f"src index {value} is outside src_enum")
+        return value
+    if value is None:
+        return SRC_ENUM.index("PROC")
+    if isinstance(value, str):
+        try:
+            return SRC_ENUM.index(value)
+        except ValueError:
+            raise ValueError(f"unknown src tag {value!r}; known: {SRC_ENUM}")
+    raise ValueError(f"a src tag cannot be {type(value).__name__}")
+
+
+# ---------------------------------------------------------------- columns
+
+
+def _column_values(kind, records, field, points):
+    if field == "n_points":
+        return [len(r.get("xy") or []) for r in records]
+    if field == "x_mm":
+        return points[0]
+    if field == "y_mm":
+        return points[1]
+    if kind == "str":
+        return [r.get(field, "") for r in records]
+    if kind == "e":
+        return [r.get(field, "PROC") for r in records]
+    return [r.get(field, 0) for r in records]
+
+
+def _encode_column(kind, values):
+    if kind == "i":
+        return _enc_int(values)
+    if kind == "id":
+        return _enc_delta(values)
+    if kind == "e":
+        return _enc_enum(values)
+    if kind == "str":
+        return _enc_str(values)
+    raise ValueError(f"unknown column kind {kind}")
+
+
+def _decode_column(kind, buf, pos, count):
+    if kind == "i":
+        return _dec_int(buf, pos, count)
+    if kind == "id":
+        return _dec_delta(buf, pos, count)
+    if kind == "e":
+        return _dec_enum(buf, pos, count)
+    if kind == "str":
+        return _dec_str(buf, pos, count)
+    raise ValueError(f"unknown column kind {kind}")
+
+
+# ---------------------------------------------------------------- writer
+
+
+def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None, extra_header: dict = None) -> dict:
+    """Write one DCP1 file. Returns the header that was written.
+
+    records: {"road": [record, ...], "building": [record, ...]}. A missing or
+    empty record type is allowed. Records are written in the order given.
+    bounds_wgs84: {"west","east","south","north"} in degrees, or None.
+    extra_header: keys to add to the JSON header, e.g. {"synthetic": True} for
+    a pack built from the labelled synthetic set (D-016). Readers ignore keys
+    they do not know (docs/tech/DCP1.md section 2).
+    """
+    unknown = set(records) - set(FIELDS)
+    if unknown:
+        raise ValueError(f"unknown record types: {sorted(unknown)}")
+
+    types = [t for t in RECORD_ORDER if records.get(t)]
+    body = bytearray()
+
+    for rtype in types:
+        rows = list(records[rtype])
+        points = ([], [])
+        for row in rows:
+            for point in row.get("xy") or []:
+                if len(point) != 2:
+                    raise ValueError(f"{rtype} {row.get('osm_id')}: a point is (x_mm, y_mm)")
+                points[0].append(int(point[0]))
+                points[1].append(int(point[1]))
+        for field, kind in FIELDS[rtype]:
+            values = _column_values(kind, rows, field, points)
+            body += _encode_column(kind, values)
+
+    body = bytes(body)
+    compressed = zlib.compress(body, 9)
+
+    if bounds_wgs84 is None:
+        bounds_wgs84 = {"west": 0.0, "east": 0.0, "south": 0.0, "north": 0.0}
     header = {
-        "bounds": _fixed_point_bounds(records),
+        "format": "DCP1",
+        "version": VERSION,
+        "schema": SCHEMA,
+        "pack_id": str(pack_id),
+        "bounds_wgs84": {
+            "west": float(bounds_wgs84["west"]),
+            "east": float(bounds_wgs84["east"]),
+            "south": float(bounds_wgs84["south"]),
+            "north": float(bounds_wgs84["north"]),
+        },
+        "crs_data": "EPSG:4326",
+        "crs_local": "EPSG:32618",
+        "xy_unit": "mm",
+        "record_order": types,
+        "record_counts": {t: len(records[t]) for t in types},
+        "src_enum": list(SRC_ENUM),
+        "body_length": len(compressed),
+        "body_plain_length": len(body),
         "body_sha256": hashlib.sha256(compressed).hexdigest(),
-        "counts": {type_name: len(records.get(type_name, [])) for type_name in TYPE_ORDER},
-        "pack_id": pack_id,
-        "schema_version": SCHEMA_VERSION,
     }
-    header_bytes = json.dumps(header, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "wb") as fh:
-        fh.write(MAGIC)
-        fh.write(struct.pack("B", VERSION))
-        fh.write(struct.pack("<I", len(header_bytes)))
-        fh.write(header_bytes)
-        fh.write(compressed)
+    if extra_header:
+        for key, value in extra_header.items():
+            if key in header:
+                raise ValueError(f"extra_header may not replace the required key {key!r}")
+            header[key] = value
+
+    header_bytes = json.dumps(
+        header, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("wb") as handle:
+        handle.write(MAGIC)
+        handle.write(struct.pack("<H", VERSION))
+        handle.write(struct.pack("<I", len(header_bytes)))
+        handle.write(header_bytes)
+        handle.write(compressed)
+    return header
 
 
-def read_pack(path) -> tuple[dict, dict]:
-    """Read a DCP1 pack. Returns (header, records). Raises ValueError on any
-    bad magic, unsupported version/schema, truncated data or sha256 mismatch."""
-    raw_bytes = Path(path).read_bytes()
-    if len(raw_bytes) < 9:
-        raise ValueError("file too small for DCP1 header")
-    if raw_bytes[:4] != MAGIC:
-        raise ValueError("bad magic (expected DCP1)")
-    version = raw_bytes[4]
+# ---------------------------------------------------------------- reader
+
+
+def read_pack(path) -> dict:
+    """Read one DCP1 file.
+
+    Returns {"header": <header dict>, "<record type>": [record, ...]} for each
+    record type the file holds, with records in the same shape write_pack took.
+    """
+    raw = Path(path).read_bytes()
+    if len(raw) < 10 or raw[:4] != MAGIC:
+        raise ValueError(f"{path}: not a DCP1 file (bad magic)")
+    version, header_length = struct.unpack("<HI", raw[4:10])
     if version != VERSION:
-        raise ValueError(f"unsupported version {version}")
-    (header_len,) = struct.unpack_from("<I", raw_bytes, 5)
-    header_end = 9 + header_len
-    if len(raw_bytes) < header_end:
-        raise ValueError("header truncated")
-    try:
-        header = json.loads(raw_bytes[9:header_end])
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"header is not valid JSON: {exc}") from exc
-    if not isinstance(header, dict):
-        raise ValueError("header is not a JSON object")
-    if header.get("schema_version") != SCHEMA_VERSION:
-        raise ValueError(f"unsupported schema_version {header.get('schema_version')}")
+        raise ValueError(f"{path}: DCP1 version {version} is not supported")
+    header_end = 10 + header_length
+    if header_end > len(raw):
+        raise ValueError(f"{path}: header length {header_length} runs past the end of the file")
+    header = json.loads(raw[10:header_end].decode("utf-8"))
+    if header.get("schema") != SCHEMA:
+        raise ValueError(
+            f"{path}: schema {header.get('schema')} does not match this reader's {SCHEMA}"
+        )
+    body = raw[header_end:]
+    if header.get("body_length") != len(body):
+        raise ValueError(
+            f"{path}: body_length {header.get('body_length')} but {len(body)} bytes are present"
+        )
+    if header.get("body_sha256") != hashlib.sha256(body).hexdigest():
+        raise ValueError(f"{path}: body sha256 does not match the header")
 
-    body = raw_bytes[header_end:]
-    digest = hashlib.sha256(body).hexdigest()
-    if digest != header.get("body_sha256"):
-        raise ValueError("body sha256 mismatch (corrupt pack?)")
-    try:
-        raw = zlib.decompress(body)
-    except zlib.error as exc:
-        raise ValueError(f"body is not a zlib stream: {exc}") from exc
-
-    view = memoryview(raw)
+    plain = zlib.decompress(body)
+    if header.get("body_plain_length") != len(plain):
+        raise ValueError(
+            f"{path}: body_plain_length {header.get('body_plain_length')} but {len(plain)} bytes inflated"
+        )
     pos = 0
-    records: dict[str, list[dict]] = {}
-    for type_name in TYPE_ORDER:
-        count = int(header["counts"].get(type_name, 0))
-        if pos + 4 > len(view):
-            raise ValueError(f"{type_name} count truncated")
-        (body_count,) = struct.unpack_from("<I", view, pos)
-        if body_count != count:
-            raise ValueError(f"{type_name} count mismatch (header {count}, body {body_count})")
-        pos += 4
-        columns: dict[str, list] = {}
-        for field, kind in TYPE_FIELDS[type_name]:
-            columns[field], pos = _column_reader(kind)(view, pos, count)
+    out = {"header": header}
+    for rtype in header.get("record_order", []):
+        if rtype not in FIELDS:
+            raise ValueError(f"{path}: unknown record type {rtype!r}")
+        count = int(header.get("record_counts", {}).get(rtype, 0))
+        columns = {}
+        for field, kind in FIELDS[rtype]:
+            total = count
+            if field in ("x_mm", "y_mm"):
+                if "n_points" not in columns:
+                    raise ValueError(f"{path}: {rtype} has points before n_points")
+                total = sum(columns["n_points"])
+            values, pos = _decode_column(kind, plain, pos, total)
+            columns[field] = values
+
         rows = []
+        cursor = 0
         for i in range(count):
-            row = {field: columns[field][i] for field, _ in TYPE_FIELDS[type_name]}
-            row["geom"] = list(row["geom"]) if row["geom"] else []
+            n = columns["n_points"][i]
+            row = {}
+            for field, _kind in FIELDS[rtype]:
+                if field == "n_points":
+                    continue
+                if field == "x_mm":
+                    row["xy"] = [
+                        (columns["x_mm"][cursor + j], columns["y_mm"][cursor + j])
+                        for j in range(n)
+                    ]
+                elif field == "y_mm":
+                    continue
+                else:
+                    row[field] = columns[field][i]
+            cursor += n
             rows.append(row)
-        records[type_name] = rows
+        out[rtype] = rows
 
-    if pos != len(view):
-        raise ValueError("trailing bytes after body")
-    return header, records
-
-
-def body_sha256(path) -> str:
-    """sha256 of the compressed body bytes of a pack (used by parity checks)."""
-    raw_bytes = Path(path).read_bytes()
-    (header_len,) = struct.unpack_from("<I", raw_bytes, 5)
-    return hashlib.sha256(raw_bytes[9 + header_len:]).hexdigest()
-
-
-# Backwards-friendly alias kept for callers that want the whole digest story.
-__all__ = ["MAGIC", "VERSION", "SCHEMA_VERSION", "write_pack", "read_pack", "body_sha256"]
+    if pos != len(plain):
+        raise ValueError(f"{path}: {len(plain) - pos} unread bytes at the end of the body")
+    return out

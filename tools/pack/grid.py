@@ -1,116 +1,98 @@
 #!/usr/bin/env python3
-"""Tile the pilot box in config/pilot.yaml into packs -> config/pack_grid.csv.
+"""Cut the pilot box into its packs and write config/pack_grid.csv.
 
-The pilot is not one pack; the box in config/pilot.yaml measures about
-4.68 km east-west by 1.99 km north-south (see docs/DECISIONS.md D-011,
-which corrected the old "8 packs" belief). The pack edge comes from the
-canonical region grid: config/region.yaml `grid.tile_m` x `grid.pack_tiles`
-(128 x 8 = 1024 m). The box therefore needs ceil(width/pack_m) by
-ceil(height/pack_m) cells, anchored at the south-west corner; the last cell
-in each axis may overshoot the box so the whole pilot is covered.
+The pilot box (`config/pilot.yaml`) is cut into COLS x ROWS cells, per
+D-011: eight packs for downtown DC, 4 across and 2 up. Cells are equal in
+degrees, which is what the CSV stores; the metre sizes printed below are for
+the log only.
 
-Cell size is computed in metres using WGS84 radii of curvature at the
-pilot's mid latitude, then converted back to degrees for the CSV.
+Output columns: pack_id,west,south,east,north
+Pack ids: P_<col>_<row>, col 0 = west edge, row 0 = south edge.
 
-Output config/pack_grid.csv columns: pack_id,west,south,east,north
-Pack ids look like P_<col>_<row>; col counts west->east from 0,
-row counts south->north from 0. The write is deterministic: same inputs
-give the same bytes.
-
-Usage: python3 tools/pack/grid.py
+Usage: python3 tools/pack/grid.py [--cols 4] [--rows 2] [--out config/pack_grid.csv]
 """
 
-from __future__ import annotations
-
-import csv
+import argparse
 import math
+import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+ROOT = Path(__file__).resolve().parents[2]
+PILOT = ROOT / "config" / "pilot.yaml"
 
-from check_pilot import load_pilot  # PyYAML when importable, else fallback
-
-REGION = ROOT / "config" / "region.yaml"
-OUT = ROOT / "config" / "pack_grid.csv"
-
-# WGS84 flattening, for the lat/lon <-> metre conversions below.
-_A = 6378137.0
-_F = 1.0 / 298.257223563
-_E2 = _F * (2.0 - _F)
+M_PER_DEG_LAT = 110574.0
+M_PER_DEG_LON_AT_EQUATOR = 111320.0
 
 
-def load_region_grid() -> dict:
-    """Read config/region.yaml for the grid block (fallback-safe parser)."""
-    text = REGION.read_text(encoding="utf-8")
-    grid: dict[str, float] = {}
-    section = None
-    for raw in text.splitlines():
-        line = raw.split("#", 1)[0].rstrip()
-        if not line.strip():
-            continue
-        if not line.startswith((" ", "\t")):  # top-level key opens a block
-            section = line.strip().rstrip(":")
-            continue
-        if section != "grid":
-            continue
-        key, _, value = line.strip().partition(":")
-        try:
-            grid[key.strip()] = float(value)
-        except ValueError:
-            pass
-    if "tile_m" not in grid or "pack_tiles" not in grid:
-        print(f"grid: cannot find grid.tile_m/grid.pack_tiles in {REGION}", file=sys.stderr)
-        sys.exit(2)
-    return grid
+def read_bounds(path: Path):
+    """Return (west, east, south, north) from config/pilot.yaml."""
+    text = path.read_text(encoding="utf-8")
+    try:
+        import yaml  # type: ignore
+
+        bord = (yaml.safe_load(text) or {}).get("bounds_wgs84") or {}
+        return tuple(float(bord[k]) for k in ("west", "east", "south", "north"))
+    except ImportError:
+        pass
+    # Stdlib fallback: the four numbers under the bounds_wgs84 key.
+    block = re.search(r"^bounds_wgs84:\s*$(.*?)(?=^\S|\Z)", text, re.M | re.S)
+    if not block:
+        raise SystemExit(f"no bounds_wgs84 block in {path}")
+    values = {}
+    for key, number in re.findall(r"^\s+([a-z]+):\s*(-?\d+(?:\.\d+)?)", block.group(1), re.M):
+        values[key] = float(number)
+    missing = [k for k in ("west", "east", "south", "north") if k not in values]
+    if missing:
+        raise SystemExit(f"bounds_wgs84 in {path} is missing: {', '.join(missing)}")
+    return values["west"], values["east"], values["south"], values["north"]
 
 
-def metres_per_degree(mid_lat_deg: float) -> tuple[float, float]:
-    """(m per degree of latitude, m per degree of longitude) at mid_lat_deg."""
-    phi = math.radians(mid_lat_deg)
-    sin2 = math.sin(phi) ** 2
-    meridional = _A * (1.0 - _E2) / (1.0 - _E2 * sin2) ** 1.5
-    prime_vertical = _A / (1.0 - _E2 * sin2) ** 0.5
-    return meridional * math.pi / 180.0, prime_vertical * math.cos(phi) * math.pi / 180.0
+def build_grid(bounds, cols: int, rows: int):
+    west, east, south, north = bounds
+    if not (west < east and south < north):
+        raise SystemExit(f"pilot box is not a box: {bounds}")
+    dlon = (east - west) / cols
+    dlat = (north - south) / rows
+    cells = []
+    for row in range(rows):
+        for col in range(cols):
+            c_west = west + col * dlon
+            c_east = c_west + dlon
+            c_south = south + row * dlat
+            c_north = c_south + dlat
+            cells.append((f"P_{col}_{row}", c_west, c_south, c_east, c_north))
+    return cells
 
 
-def main() -> int:
-    pilot, parser = load_pilot()
-    b = pilot["bounds_wgs84"]
-    west, east = float(b["west"]), float(b["east"])
-    south, north = float(b["south"]), float(b["north"])
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--cols", type=int, default=4, help="cells across (default 4, see D-011)")
+    ap.add_argument("--rows", type=int, default=2, help="cells up (default 2, see D-011)")
+    ap.add_argument("--out", default=str(ROOT / "config" / "pack_grid.csv"))
+    ap.add_argument("--pilot", default=str(PILOT))
+    args = ap.parse_args(argv)
 
-    grid = load_region_grid()
-    pack_m = grid["tile_m"] * grid["pack_tiles"]
-    mid_lat = (south + north) / 2.0
-    m_lat, m_lon = metres_per_degree(mid_lat)
+    bounds = read_bounds(Path(args.pilot))
+    cells = build_grid(bounds, args.cols, args.rows)
 
-    height_m = (north - south) * m_lat
-    width_m = (east - west) * m_lon
-    rows = math.ceil(height_m / pack_m)
-    cols = math.ceil(width_m / pack_m)
-    cell_deg_lat = pack_m / m_lat
-    cell_deg_lon = pack_m / m_lon
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    lines = ["pack_id,west,south,east,north"]
+    for pack_id, w, s, e, n in cells:
+        lines.append(f"{pack_id},{w:.6f},{s:.6f},{e:.6f},{n:.6f}")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    print(f"grid: pilot parser={parser}")
-    print(f"grid: box west {west} east {east} south {south} north {north}")
-    print(f"grid: pack edge {pack_m:.0f} m (tile_m={grid['tile_m']:.0f} x pack_tiles={grid['pack_tiles']:.0f})")
-    print(f"grid: width {width_m:.1f} m, height {height_m:.1f} m -> {cols} cols x {rows} rows")
-
-    with open(OUT, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["pack_id", "west", "south", "east", "north"])
-        for row in range(rows):
-            for col in range(cols):
-                w.writerow([
-                    f"P_{col}_{row}",
-                    f"{west + col * cell_deg_lon:.7f}",
-                    f"{south + row * cell_deg_lat:.7f}",
-                    f"{west + (col + 1) * cell_deg_lon:.7f}",
-                    f"{south + (row + 1) * cell_deg_lat:.7f}",
-                ])
-    print(f"grid: wrote {OUT} with {cols * rows} packs")
+    west, east, south, north = bounds
+    lat_mid = (south + north) / 2.0
+    width_m = (east - west) * M_PER_DEG_LON_AT_EQUATOR * math.cos(math.radians(lat_mid))
+    height_m = (north - south) * M_PER_DEG_LAT
+    print(
+        f"pilot box {width_m / 1000:.2f} km x {height_m / 1000:.2f} km -> "
+        f"{args.cols} x {args.rows} = {len(cells)} packs, "
+        f"cell {width_m / args.cols:.0f} m x {height_m / args.rows:.0f} m"
+    )
+    print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
     return 0
 
 
