@@ -198,11 +198,29 @@ def window_for_box(info: dict, box: dict) -> dict:
     if right <= left or bottom <= top:
         return {"ok": False, "why": "the box falls outside the tile",
                 "cols": [left, right], "rows": [top, bottom]}
-    cols = int(right) - int(left)
-    rows = int(bottom) - int(top)
-    return {"ok": True, "cols": [int(left), int(right)], "rows": [int(top), int(bottom)],
+    # round to a micrometre of a pixel before truncating, or float noise turns a
+    # box that ends exactly on a post boundary into one post fewer
+    left_r, right_r = round(left, 6), round(right, 6)
+    top_r, bottom_r = round(top, 6), round(bottom, 6)
+    cols = int(right_r) - int(left_r)
+    rows = int(bottom_r) - int(top_r)
+    # A box that crosses the tile edge is clipped, not stretched: say so, because
+    # the samples it loses live in the neighbouring tile.
+    tile_west, tile_east = lon0, lon0 + info["width"] * scale_x
+    tile_north, tile_south = lat0, lat0 - info["length"] * scale_y
+    beyond = []
+    if box["west"] < tile_west:
+        beyond.append(f"west by {(tile_west - box['west']) * 3600:.1f} arc-seconds")
+    if box["east"] > tile_east:
+        beyond.append(f"east by {(box['east'] - tile_east) * 3600:.1f} arc-seconds")
+    if box["north"] > tile_north:
+        beyond.append(f"north by {(box['north'] - tile_north) * 3600:.1f} arc-seconds")
+    if box["south"] < tile_south:
+        beyond.append(f"south by {(tile_south - box['south']) * 3600:.1f} arc-seconds")
+    return {"ok": True, "cols": [int(left_r), int(right_r)], "rows": [int(top_r), int(bottom_r)],
             "samples": cols * rows, "scale": [scale_x, scale_y],
-            "lon0": lon0, "lat0": lat0}
+            "lon0": lon0, "lat0": lat0, "beyond": beyond,
+            "clipped": bool(beyond)}
 
 
 def main() -> int:
@@ -265,6 +283,9 @@ def main() -> int:
         print(f"dem: pilot box covers columns {window['cols'][0]}..{window['cols'][1]} "
               f"rows {window['rows'][0]}..{window['rows'][1]}")
         print(f"dem: samples inside the pilot box: {window['samples']}")
+        if window.get("beyond"):
+            print("dem: the box leaves this tile " + ", ".join(window["beyond"])
+                  + " - those samples are in the neighbouring tile")
         print(f"dem: ground sample distance {window['scale'][0] * 3600:.2f} arc-seconds")
     else:
         print(f"dem: no window: {window.get('why')}")
@@ -299,6 +320,8 @@ def main() -> int:
                 f"- pilot box window: columns {window['cols'][0]}..{window['cols'][1]}, "
                 f"rows {window['rows'][0]}..{window['rows'][1]}",
                 f"- samples inside the pilot box: {window['samples']}",
+                ("- the box leaves this tile: " + ", ".join(window["beyond"])
+                 if window.get("beyond") else "- the box is entirely inside this tile"),
                 f"- ground sample distance: {window['scale'][0] * 3600:.2f} arc-seconds",
             ]
         else:

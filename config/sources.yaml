@@ -22,4 +22,5 @@ sources:
     attribution: "USGS 3D Elevation Program (3DEP)"
     sha256: 8c67738d7c829e9f408958b61fb2526df94a645d89805389c248dac84a9f3d18  # measured by data-pilot run 52614516007 (release data-report-70), 500034664 bytes; USGS republishes the tile, so a new download gets a new digest
     measured: float32 samples, LZW-compressed, 10812 x 10812 pixels in 484 tiles of 512, nodata -999999, EPSG:4269, 1/3 arc-second (about 9.26e-05 degrees)  # from the TIFF's own directory, tools/terrain/extract_dem.py
+    neighbour: n39w077  # the pilot box crosses the east edge of n39w078 by about 5.8 arc-seconds (179 m at this latitude); run 52617870467 measured 112326 samples inside the box, columns 10233..10812 rows 1075..1269, clipped at the tile edge. Widen `url` to this tile before 5.2.3 needs the full box
     note: not downloaded from the Arena sandbox (any non-GitHub/PyPI host is unreachable, docs/SANDBOX.md); the download belongs in .github/workflows/data-pilot.yml on a runner, the D-012/D-021 pattern

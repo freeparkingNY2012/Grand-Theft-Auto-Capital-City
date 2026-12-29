@@ -129,6 +129,20 @@ class Window(unittest.TestCase):
         self.assertEqual(window["cols"], [0, 1])
         self.assertEqual(window["rows"], [1, 2])
 
+    def test_a_box_that_crosses_the_edge_is_clipped_and_says_so(self):
+        # 4 x 4 posts at 1 arc-second from lon -77 east; a box reaching 2 posts
+        # past the east edge must be clipped and reported
+        info = {"width": 4, "length": 4, "pixel_scale": (1.0 / 3600.0, 1.0 / 3600.0, 0.0),
+                "tiepoint": (0.0, 0.0, 0.0, -77.0, 39.0, 0.0)}
+        box = {"west": -77.0 + 1.5 / 3600.0, "east": -77.0 + 5.0 / 3600.0,
+               "south": 39.0 - 2.5 / 3600.0, "north": 39.0 - 1.5 / 3600.0}
+        window = extract_dem.window_for_box(info, box)
+        self.assertTrue(window["ok"], window)
+        self.assertEqual(window["cols"], [1, 4])
+        self.assertTrue(window["clipped"])
+        self.assertEqual(len(window["beyond"]), 1)
+        self.assertIn("east by 1.0 arc-seconds", window["beyond"][0])
+
     def test_a_box_outside_the_tile_is_reported_not_counted(self):
         info = {"width": 4, "length": 4, "pixel_scale": (1.0 / 3600.0, 1.0 / 3600.0, 0.0),
                 "tiepoint": (0.0, 0.0, 0.0, -77.0, 39.0, 0.0)}
