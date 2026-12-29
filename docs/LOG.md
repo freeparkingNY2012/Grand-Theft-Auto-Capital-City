@@ -41,3 +41,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:38 UTC | BLOCKED | 0.4.4    | needs PR #5 merged to main first (owner instruction this session); left open unticked; gh release list shows Preview 0001 already exists from parallel session on main
 2026-12-29 19:38 UTC | BLOCKED | 0.5      | PHASE 0 GATE cannot pass yet: 0.4.3 and 0.4.4 unticked pending PR #5 merge to main; Phase 1 not started (gate rule)
 2026-12-29 19:38 UTC | NOTE    | 1.2.2    | not started per owner instruction: Geofabrik download blocked by sandbox egress and owned by parallel session on record; do not start
+2026-12-29 19:38 UTC | NOTE    | 0.3.3    | PR #5 open and MERGEABLE (checked this session after merging fa5ac21): arena/0272ff8c-grand-theft-auto-capital-city -> main; diff vs main is only DECISIONS.md (D-012/D-013), LOG.md, STATUS.md; branch name logged here per owner instruction
