@@ -503,7 +503,7 @@ Goal: the pilot packs carry elevation, the game builds terrain under the roads a
   - Done when: the entry exists with licence and attribution filled in.
   - Log: `tools/log.sh DONE 5.2.1 "DEM source recorded in sources.yaml"`
 
-- [ ] **5.2.2** Clip the DEM to the pilot box.
+- [x] **5.2.2** Clip the DEM to the pilot box.
   - Do: create `tools/data/dem_pilot.py`. It reads the tile recorded in `config/sources.yaml` from `data/raw/`, clips it to `config/pilot.yaml`, and writes `data/clean/dem.json`: grid spacing, west/south origin, column and row counts, heights in metres row by row, and the input sha256. With no raw tile it prints a needs-data message naming the missing file and exits 2, like the other data tools.
   - Check: `test -s tools/data/dem_pilot.py && python3 tools/data/dem_pilot.py --pilot; test $? -eq 2`
   - Done when: the tool exists and, with no tile present, exits 2 with the needs-data message.
