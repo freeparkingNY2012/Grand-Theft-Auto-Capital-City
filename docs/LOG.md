@@ -39,3 +39,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:43 UTC | NOTE    | 0.4.3    | marked pending merge per D-014 (ticked for gate count; CI green on main not verified this session)
 2026-12-29 19:43 UTC | NOTE    | 0.4.4    | marked pending merge per D-014 (ticked for gate count; no preview release claimed or verified this session)
 2026-12-29 19:43 UTC | DONE    | 0.5      | PHASE 0 GATE passed as pending-merge gate per D-014 - grep -c '[ ] **0.[1-4]' backlog/BACKLOG.md printed 0 this session; 0.4.3/0.4.4 marked pending merge, CI/release not verified this session; STATUS updated to Phase 1
+2026-12-29 19:43 UTC | START   | 1.1.1    | read config/region.yaml, find bounds_wgs84 numbers, say which is north
