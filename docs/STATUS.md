@@ -1,4 +1,4 @@
-- Phase: 5 — Terrain and water (not yet broken down in backlog). Phase 4 gate (4.6) passed this session: grep prints 0 after ticking 4.6.1 from preview-0004 release evidence (verified via gh release view + run 52605677627 success).
+- Phase: 5 — Terrain and water (not yet broken down in backlog). Phase 4 gate (4.6) passed: grep prints 0 after ticking 4.6.1 from preview-0004 release evidence (verified via gh release view + run 52605677627 success).
 - Last done steps: 4.6.1 (streamed city preview published as preview-0004, assets verified) and 4.6 (PHASE 4 GATE).
 - Next steps: break down Phase 5 (terrain and water) in backlog/BACKLOG.md following the house layout, checking open PRs first for a competing breakdown.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
@@ -61,3 +61,10 @@
 - Pending, needs the platform (not the owner): Godot 4.4.1 cannot be downloaded in the sandbox (`release-assets.githubusercontent.com` and `objects.githubusercontent.com` refuse TLS). Any render, Godot test scene or parity run must come from CI on `main`.
 - Open, not fixed: the layout bug in the first synthetic preview (content in the top-left of the canvas) was in a file this branch dropped; main's `tools/pack/preview.py` has not been checked for the same issue.
 - On the record, no change made: the grid method. Main's 2.2.1 grid is 8 cells (lon/lat-aligned 4 by 2). A UTM-aligned 1 km grid that keeps every cell touching the box gives 15 cells (measured here: box area 9.36 km², clipped overlaps sum to the box area).
+
+## Session note — 2026-12-29, `arena/eb19f094` (3.5.2 and gate 3.6)
+
+- 3.5.2: drew `out/preview/pilot_packs.png` here with the four pipeline commands (compile: 8 packs, 3 roads, 3 buildings, synthetic D-016), opened it (8 cells, blue road polylines, three salmon building squares, four empty cells), read the real per-cell counts from release `data-report-22` (roads 577-1707, buildings 86-1389, `empty cells: none (0 of 8)`), and published `preview-0003` from main `012865d` (preview-release run 52604256330, success; assets main.png 96981 B, reader_test.png 32837 B, pilot_packs.png 4542 B, preview-bundle.zip 195865 B).
+- Gate 3.6 ticked on `grep -c "\[ \] \*\*3\.[1-5]" backlog/BACKLOG.md` = 0. STATUS says Phase 4 in progress, not Phase 5: the gate text was written before any Phase 4 work existed, and 4.4.2, 4.5.1, 4.6.1 and gate 4.6 are still open (D-035).
+- The picture in the release was not re-downloaded here (release-assets host EOF); the asset is 4542 B, the same size as the file opened in this session.
+
