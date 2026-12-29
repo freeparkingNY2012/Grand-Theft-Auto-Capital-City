@@ -11,17 +11,14 @@ sources:
     attribution: "© OpenStreetMap contributors"
     sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29, corroborated by dc_osm_sha256 check annotation on data-pilot run 52600679247 (data-report-13) read back 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
     note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.
-  usgs_srtm:
-    what: NASA SRTM 1 arc-second global DEM (SRTMGL1 v003) height tiles covering config/region.yaml; the pilot box in config/pilot.yaml sits entirely in N38W078
-    url: https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/N38W078.SRTMGL1.hgt/N38W078.SRTMGL1.hgt.zip
-    urls_note: one folder per granule; the four tiles the region box needs are N38W078, N38W077, N39W078, N39W077 (tile names are the south-west corner)
-    file: data/raw/srtm/<tile>.SRTMGL1.hgt  # unzipped; one 3601 x 3601 big-endian int16 grid per tile (SRTMGL1 is 1 arc-second, so 3601 corners, not the 1201 of the 3 arc-second SRTMGL3 product)
-    format: hgt (delivered as .zip)
-    licence: public domain (US Government work; NASA/JPL SRTM)
-    attribution: none required; cite NASA/JPL SRTMGL1 v003, DOI 10.5067/MEaSUREs/SRTM/SRTMGL1.003
-    sha256:
-      N38W078: TBD
-      N38W077: TBD
-      N39W078: TBD
-      N39W077: TBD
-    note: LP DAAC requires a NASA Earthdata Login token for this path, so step 5.2.2 has to add a repository secret or use a public mirror before a runner can download it; the older host e4ftl01.cr.usgs.gov is reported by other projects to return 404 for SRTMGL1.003 since the move to Earthdata Cloud (scottstanie/sardem PR #27), which is not tested here. Nothing is downloaded in the Arena sandbox (D-012): neither host is reachable from it.
+  usgs_dem:
+    what: USGS 3D Elevation Program 1/3 arc-second DEM (about 10 m), bare earth, one 1-degree GeoTIFF per tile; the pilot box in config/pilot.yaml sits entirely in n38w078, and the region box in config/region.yaml needs n38w078, n38w077, n39w078 and n39w077
+    url: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n38w078/USGS_13_n38w078.tif
+    urls_note: the staged current folder holds the whole set (StagedProducts/Elevation/13/TIFF/current/); tile names are the south-west corner, one degree, and USGS refreshes a tile in place, so a re-download can get a new digest
+    file: data/raw/dem/USGS_13_<tile>.tif
+    format: GeoTIFF (tiled, deflate-compressed; needs a decoder - see the note)
+    crs: source NAD83 geographic with NAVD88 heights, metres; tools/terrain/resample to EPSG:32618 happens in the pipeline (D-003)
+    licence: public domain (US Government work, USGS 3DEP; usa.gov public-domain label 1.0)
+    attribution: none required; credit U.S. Geological Survey, 3DEP 1/3 arc-second DEM
+    sha256: TBD  # filled from a runner download in step 5.2.2, one digest per tile
+    note: prd-tnm.s3.amazonaws.com is not reachable from the Arena sandbox (D-012), so the download runs on a GitHub runner. The file is a GeoTIFF, which the Python standard library cannot decode; step 5.2.3 has to record how it is decoded (a helper binary on the runner, or a recorded decision to allow one dependency), and 1/3 arc-second is ~10 m, finer than the 16 m post spacing of a DTM1 tile, which the resampler handles.

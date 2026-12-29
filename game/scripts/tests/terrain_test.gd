@@ -1,5 +1,5 @@
 extends Node3D
-## Step 5.1.2: prototype one chunked heightfield in CI.
+## Step 5.1.6: prototype one chunked heightfield in CI.
 ##
 ## Builds a single terrain chunk from a fixed, hand-written height grid (a ramp
 ## plus a pit - no DEM is involved, D-009 spike option (a)) the way the real
@@ -17,7 +17,7 @@ extends Node3D
 ##
 ## Deliberately not in this step: real terrain heights (5.3.3 puts them in the
 ## packs), stitching/LOD between chunks, and the production builder file
-## game/world/terrain/terrain_mesh.gd (5.4.1) - this stays a test scene.
+## game/world/terrain/terrain_mesh.gd (5.3.2) - this stays a test scene.
 
 const CORNERS := 17          # 17 x 17 corner samples, 16 x 16 cells
 const CHUNK_M := 256.0       # metres on a side; the pack tile is 128 m, so 2 x 2
@@ -42,7 +42,7 @@ func _ready() -> void:
 	_box = {"result": null}
 	var heights := make_heights()
 	_task_id = WorkerThreadPool.add_task(
-		_build_entry.bind(heights, _box), false, "terrain_chunk_test:prototype")
+		_build_entry.bind(heights, _box), false, "terrain_test:prototype")
 
 
 ## The height surface the prototype is testing: a plane ramp east to west plus
