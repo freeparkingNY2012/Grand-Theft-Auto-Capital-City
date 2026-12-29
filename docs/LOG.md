@@ -142,3 +142,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | START   | 2.5.2    | adopted ReaderTest scene; run exact Check (expect sandbox BLOCKED)
 2026-12-29 19:52 UTC | BLOCKED | 2.5.2    | Check run exactly here: GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 -> 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1; tools/bin/godot absent too. PASS not seen; scene+script adopted from arena/65490f38, not ticked
 2026-12-29 19:52 UTC | START   | 2.6.1    | adopted parity.sh + fixture builder; run it (expect Godot-half BLOCKED)
+2026-12-29 19:52 UTC | BLOCKED | 2.6.1    | tools/parity.sh run here: [1/3] fixture OK body sha256 4962645a3da7a7c1fb7e3b6929c810273b416ba5a6b8f80a89b0f12f88fc2a71, [2/3] python reader agrees, [3/3] 'PARITY FAILED: no Godot 4.4 at tools/bin/godot' exit 1. PARITY OK not printed; not ticked
+2026-12-29 19:52 UTC | BLOCKED | 2.7      | PHASE 2 GATE: 2.5.1, 2.5.2, 2.6.1 unticked (Godot missing in sandbox, exact errors in BLOCKED lines above). Gate check would print 3 not 0
