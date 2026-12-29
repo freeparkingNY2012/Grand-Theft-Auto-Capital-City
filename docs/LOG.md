@@ -206,3 +206,12 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:58 UTC | DECISION | 2.2.1    | D-027: grid anchor centred on must_contain landmarks east-west; south edge = box south (amends D-026). Reason: SW anchor missed union_station, found by tools/tests/test_pack_grid.py
 2026-12-29 19:58 UTC | DONE    | 2.2.1    | pack grid: 8 packs (python3 tools/pack/grid.py && wc -l < config/pack_grid.csv prints 9, this session); landmarks test passes (tools/tests/test_pack_grid.py, 4 tests OK); UTM agrees with pyproj to 0.000125 m (checked this session in /tmp venv, not committed)
 2026-12-29 19:58 UTC | NOTE    | 2.2.1    | coverage gap recorded in D-027: west 172 m, east 556 m, north 102 m outside packs; no must_contain landmark outside
+2026-12-29 19:58 UTC | START   | 2.3.1    | write tools/pack/dcp1.py: write_pack(path, pack_id, records) per docs/tech/DCP1.md, stdlib only
+2026-12-29 19:59 UTC | DONE    | 2.1.1    | DCP1 spec written: test -s docs/tech/DCP1.md exit 0 (this session); magic DCP1, header, body named
+2026-12-29 19:59 UTC | DONE    | 2.1.2    | field table written: grep -c "| " docs/tech/DCP1.md prints 32 (this session), above 10
+2026-12-29 19:59 UTC | DONE    | 2.2.1    | pack grid: 8 packs. python3 tools/pack/grid.py && wc -l < config/pack_grid.csv prints 9 (this session); anchor per D-027
+2026-12-29 19:59 UTC | DONE    | 2.3.1    | writer imports: python3 -c "...import dcp1; print(dcp1 imports)" prints dcp1 imports (this session)
+2026-12-29 19:59 UTC | DONE    | 2.3.2    | writer test ok: python3 -m unittest tools/tests/test_dcp1_writer.py -> Ran 1 test, OK (this session; synthetic fake roads)
+2026-12-29 19:59 UTC | DONE    | 2.4.1    | reader added (read_pack in tools/pack/dcp1.py). NOTE: this step Check is python3 -m unittest tools/tests/test_dcp1_writer.py -> OK, which does not call read_pack; read_pack is exercised by 2.4.2 (this session)
+2026-12-29 19:59 UTC | DONE    | 2.4.2    | round trip ok, deterministic: python3 -m unittest tools/tests/test_dcp1_roundtrip.py -> Ran 4 tests, OK (this session; synthetic records, not pilot data)
+2026-12-29 19:59 UTC | DONE    | 2.4.2    | note: test_corrupt_body_is_rejected passes this session too

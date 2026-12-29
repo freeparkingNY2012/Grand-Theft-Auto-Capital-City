@@ -253,13 +253,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.1 — Write the spec
 
-- [ ] **2.1.1** Write the format document.
+- [x] **2.1.1** Write the format document.
   - Do: create `docs/tech/DCP1.md`. Describe: the 4-byte magic `DCP1`, a version number, a JSON header (pack id, bounds, record counts, schema version, sha256 of the body), then the body. The body holds one column per field, stored in order, integers delta-coded, the whole body zlib-compressed.
   - Check: `test -s docs/tech/DCP1.md`
   - Done when: the file exists and names the magic, header, and body.
   - Log: `tools/log.sh DONE 2.1.1 "DCP1 spec written"`
 
-- [ ] **2.1.2** Write the field list.
+- [x] **2.1.2** Write the field list.
   - Do: in `docs/tech/DCP1.md`, add a table of the record types we store: `road` and `building`. For each field give name, type, unit, and the `src` tag meaning.
   - Check: `grep -c "| " docs/tech/DCP1.md` prints a number above 10.
   - Done when: the table exists.
@@ -267,7 +267,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.2 — The pack grid
 
-- [ ] **2.2.1** Make the grid of 1 km packs.
+- [x] **2.2.1** Make the grid of 1 km packs.
   - Do: create `tools/pack/grid.py`. It splits `config/pilot.yaml` into 1 km square cells (the pilot should give 8 cells: 4 wide, 2 tall) and writes `config/pack_grid.csv` with columns `pack_id,west,south,east,north`. Pack ids look like `P_<col>_<row>`.
   - Check: `python3 tools/pack/grid.py && wc -l < config/pack_grid.csv`
   - Done when: the number printed is `9` (8 packs plus a header).
@@ -275,13 +275,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.3 — The writer
 
-- [ ] **2.3.1** Write the packer.
+- [x] **2.3.1** Write the packer.
   - Do: create `tools/pack/dcp1.py` with a function `write_pack(path, pack_id, records)` that follows `docs/tech/DCP1.md` exactly. Use only the Python standard library (`struct`, `json`, `zlib`, `hashlib`).
   - Check: `python3 -c "import sys; sys.path.insert(0,'tools/pack'); import dcp1; print('dcp1 imports')"`
   - Done when: it prints `dcp1 imports`.
   - Log: `tools/log.sh DONE 2.3.1 "writer imports"`
 
-- [ ] **2.3.2** Test the writer.
+- [x] **2.3.2** Test the writer.
   - Do: create `tools/tests/test_dcp1_writer.py` with one test: write a pack with two fake roads, then read the first 4 bytes and check they are `DCP1`.
   - Check: `python3 -m unittest tools/tests/test_dcp1_writer.py`
   - Done when: it says `OK`.
@@ -289,13 +289,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.4 — The Python reader
 
-- [ ] **2.4.1** Write the reader.
+- [x] **2.4.1** Write the reader.
   - Do: add `read_pack(path)` to `tools/pack/dcp1.py`. It returns the same records you wrote.
   - Check: `python3 -m unittest tools/tests/test_dcp1_writer.py`
   - Done when: `OK`.
   - Log: `tools/log.sh DONE 2.4.1 "reader added"`
 
-- [ ] **2.4.2** Round-trip test.
+- [x] **2.4.2** Round-trip test.
   - Do: create `tools/tests/test_dcp1_roundtrip.py`. Write a pack, read it back, and check every value is equal. Also check that writing the same pack twice gives identical bytes.
   - Check: `python3 -m unittest tools/tests/test_dcp1_roundtrip.py`
   - Done when: `OK`.
