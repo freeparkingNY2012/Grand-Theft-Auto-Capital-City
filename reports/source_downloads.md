@@ -13,3 +13,4 @@ digest that appears in this table with the run that measured it.
 |---|---|---|---|---|---|
 | 52598055001 | 2026-12-29 | district-of-columbia-latest.osm.pbf | 21155355 bytes | d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6 | release `data-report-5` body |
 | 52601137375 | 2026-12-29 | district-of-columbia-latest.osm.pbf | 21155355 bytes | d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6 | release `data-report-17` body (workflow run 52601137375 on head 3be7c5d, all pipeline steps PASS; same digest as run 52598055001, hence same size) |
+| 52600902620 | 2026-12-29 | district-of-columbia-latest.osm.pbf | 21155355 bytes | d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6 | release `data-report-15` body (same digest: Geofabrik had not refreshed the file between runs) |
