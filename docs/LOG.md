@@ -10,3 +10,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | START   | 0.3.1    | reading START_HERE (twice), WORKFLOW, COMMUNICATION, RELEASES; then HONESTY, VISION, TECHNIQUES, ARCHITECTURE, DECISIONS, STATUS, LOG, BACKLOG
 2026-12-29 19:22 UTC | NOTE    | 0.3.1    | rules read
 2026-12-29 19:22 UTC | START   | 0.3.2    | verify LOG.md non-empty and STATUS.md shows Phase 0
+2026-12-29 19:22 UTC | DONE    | 0.3.2    | log and status ok (check run this session: test -s LOG.md && grep Phase: 0 STATUS.md passed)
