@@ -144,3 +144,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:22 UTC | START   | 3.1.1    | create config/fusion.yaml: per-field source trust order + procedural fallback
 2026-12-29 20:23 UTC | DONE    | 3.1.1    | fusion rules written: test -s config/fusion.yaml exits 0 this session; file lists per-field source trust order and a procedural fallback for height, levels, lanes, name, road_class
 2026-12-29 20:23 UTC | START   | 3.1.2    | create tools/fuse/check_rules.py: load config/fusion.yaml, fail if any field has no fallback
+2026-12-29 20:25 UTC | DONE    | 3.1.2    | rules checked: python3 tools/fuse/check_rules.py printed 'rules OK' exit 0 this session; loads config/fusion.yaml and fails if any field has no fallback (all 5 fields have sources + fallback); fallback parser also verified this session
