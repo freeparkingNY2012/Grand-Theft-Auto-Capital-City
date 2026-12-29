@@ -179,7 +179,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the grep finds it.
   - Log: `tools/log.sh DONE 1.2.1 "sources.yaml started"`
 
-- [ ] **1.2.2** Download the DC map extract.
+- [x] **1.2.2** Download the DC map extract.
   - Do: create folder `data/raw/`. Download the URL from 1.2.1 into it with `curl -L -o data/raw/district-of-columbia-latest.osm.pbf <URL>`.
   - Check: `test -s data/raw/district-of-columbia-latest.osm.pbf`
   - Done when: the file exists. It is about 21 MB.
