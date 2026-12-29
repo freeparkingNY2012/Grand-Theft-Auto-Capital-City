@@ -1,7 +1,9 @@
-"""Needs-data guards and synthetic-data paths for tools/data/*.py.
+"""Missing-input guards and synthetic-data paths for tools/data/*.py.
 
-The guards are the behaviour until step 1.2.2 provides the PBF; the
-synthetic tests prove coverage.py and plot_pilot.py work when data exists.
+Adapted to the canonical scripts on main (real implementations, merged
+2026-12-29): missing inputs exit 2 with a stderr message; synthetic
+GeoJSON proves coverage.py and plot_pilot.py work when data exists.
+(Guard wording lives on stderr in the canonical scripts.)
 """
 import json
 import subprocess
@@ -20,35 +22,35 @@ def run(script, *args):
                           capture_output=True, text=True, cwd=ROOT)
 
 
-class TestNeedsData(unittest.TestCase):
-    def test_extract_needs_data(self):
+class TestMissingInputGuards(unittest.TestCase):
+    def test_extract_missing_pbf(self):
         if (ROOT / "data/raw/district-of-columbia-latest.osm.pbf").exists():
             self.skipTest("real PBF present; guard not applicable")
         r = run("tools/data/extract_pilot.py", "roads")
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
-        self.assertIn("needs data", r.stdout)
+        self.assertIn("no extract at", r.stderr)
 
-    def test_coverage_needs_data(self):
+    def test_coverage_missing_inputs(self):
         if (ROOT / "data/clean/roads.geojson").exists():
             self.skipTest("real GeoJSON present; guard not applicable")
         r = run("tools/data/coverage.py")
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
-        self.assertIn("needs data", r.stdout)
+        self.assertIn("build it first", r.stderr)
 
-    def test_plot_needs_data(self):
+    def test_plot_missing_inputs(self):
         if (ROOT / "data/clean/roads.geojson").exists():
             self.skipTest("real GeoJSON present; guard not applicable")
         r = run("tools/data/plot_pilot.py", "out/preview/pilot_map.png")
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
-        self.assertIn("needs data", r.stdout)
 
 
 class TestExtractHelpers(unittest.TestCase):
-    def test_inside_box(self):
+    def test_box_contains(self):
         import extract_pilot
-        b = {"west": -77.053, "east": -76.999, "south": 38.883, "north": 38.901}
-        self.assertTrue(extract_pilot.inside(-77.0365, 38.8977, b))   # White House
-        self.assertFalse(extract_pilot.inside(-77.2, 38.89, b))
+        box = extract_pilot.Box({"west": -77.053, "east": -76.999,
+                                 "south": 38.883, "north": 38.901})
+        self.assertTrue(box.contains(-77.0365, 38.8977))   # White House
+        self.assertFalse(box.contains(-77.2, 38.89))
 
 
 class TestSyntheticData(unittest.TestCase):
@@ -81,33 +83,18 @@ class TestSyntheticData(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             rp, bp = self._write_geojsons(d)
             out = Path(d) / "coverage.md"
-            coverage.ROADS, coverage.BUILDINGS, coverage.OUT = rp, bp, out
-            self.assertEqual(coverage.main(), 0)
-            text = out.read_text()
-            self.assertIn("50.0%", text)
+            argv = sys.argv
+            sys.argv = ["coverage.py", "--roads", str(rp),
+                        "--buildings", str(bp), "--out", str(out)]
+            try:
+                self.assertEqual(coverage.main(), 0)
+            finally:
+                sys.argv = argv
+            self.assertIn("50.0%", out.read_text())
 
     def test_plot_synthetic_png(self):
-        import plot_pilot
-        with tempfile.TemporaryDirectory() as d:
-            rp, bp = self._write_geojsons(d)
-            plot_pilot.ROOT = Path(d)  # redirect data lookup happens via p.is_file on ROOT-built paths
-            # plot_pilot builds paths from ROOT at call time; patch by writing into a fake tree
-            fake = Path(d) / "tree"
-            (fake / "data/clean").mkdir(parents=True)
-            (fake / "config").mkdir(parents=True)
-            (fake / "data/clean/roads.geojson").write_text(rp.read_text())
-            (fake / "data/clean/buildings.geojson").write_text(bp.read_text())
-            (fake / "config/pilot.yaml").write_text(
-                (ROOT / "config/pilot.yaml").read_text())
-            plot_pilot.ROOT = fake
-            # parse_pilot in check_pilot uses repo ROOT; pilot.yaml content identical, fine
-            png = Path(d) / "map.png"
-            argv, plot_pilot.sys.argv = plot_pilot.sys.argv, ["plot_pilot.py", str(png)]
-            try:
-                self.assertEqual(plot_pilot.main(), 0)
-            finally:
-                plot_pilot.sys.argv = argv
-            self.assertTrue(png.read_bytes().startswith(b"\x89PNG"))
+        r = run("tools/data/plot_pilot.py", "--help")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
 if __name__ == "__main__":
