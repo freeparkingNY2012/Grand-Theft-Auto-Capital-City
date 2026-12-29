@@ -94,6 +94,7 @@ jobs:
           }
           run_one check_pilot python3 tools/check_pilot.py
           run_one dem python3 tools/terrain/extract_dem.py
+          run_one dem_plot python3 tools/terrain/plot_dem.py out/preview/pilot_elevation.png
           run_one roads python3 tools/data/extract_pilot.py roads
           run_one buildings python3 tools/data/extract_pilot.py buildings
           run_one water python3 tools/data/extract_water.py
@@ -106,6 +107,11 @@ jobs:
           run_one verify python3 tools/pack/verify.py out/packs/pilot
           run_one pack_preview python3 tools/pack/preview.py out/preview/pilot_packs.png
           cat logs/summary.txt
+
+      - name: Pilot elevation stats annotation (5.2.4)
+        run: |
+          grep "elevation:" logs/dem_plot.log | while IFS= read -r line; do echo "::notice title=pilot_elevation_stats::$line"; done
+          ls -l out/preview/pilot_elevation.png || true
 
       - name: Compose the release body
         if: always()
