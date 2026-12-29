@@ -66,6 +66,7 @@ func _ready() -> void:
 
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
+	_add_water_plane(west, east, south, north, origin.origin_mm)
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
@@ -179,6 +180,30 @@ func _setup_camera_and_ground() -> void:
 	mat.roughness = 0.95
 	ground.material_override = mat
 	add_child(ground)
+
+
+## Step 5.4.1: a flat, semi-transparent sea-level (0 m) water plane over the
+## loaded pilot packs, so the low ground (Potomac, Tidal Basin, harbour) reads
+## as water. The bounds are the union of the pack bounds in EPSG:32618 mm;
+## x = east, z = -north, as in road_mesh.gd. The plane sits 2 cm above 0 m so
+## it does not z-fight the ground plane. OSM water polygons are step 5.4.2.
+func _add_water_plane(west: int, east: int, south: int, north: int, origin_mm: Array) -> void:
+	var size_x := float(east - west) / 1000.0
+	var size_z := float(north - south) / 1000.0
+	var centre_x := (float((west + east) / 2) - float(origin_mm[0])) / 1000.0
+	var centre_z := -((float((south + north) / 2) - float(origin_mm[1])) / 1000.0)
+	var water := MeshInstance3D.new()
+	water.name = "SeaLevelWater"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(size_x, size_z)
+	water.mesh = plane
+	water.position = Vector3(centre_x, 0.02, centre_z)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.10, 0.30, 0.55, 0.55)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.2
+	water.material_override = mat
+	add_child(water)
 
 
 ## Step 4.5.1: record every frame delta so the CI frame check can read the

@@ -33,6 +33,8 @@ Read from `docs/LOG.md` on `main` and on every `arena/*` branch (`git show <bran
 - None recorded as `BLOCKED` on `main` at the moment. Steps whose Check needs a render are run on CI (D-027), and `get_png.py` brings the picture back, so "no local Godot" no longer blocks a look at a picture.
 
 ## Pending, needs the platform
+- Pending, needs the platform (5.3.1): run `python3 tools/terrain/compile.py --pilot` on the data runner after `data/clean/pilot_dem.json` exists; the sandbox cannot fetch the run artifact (blob host not on allowlist).
+
 
 - Godot 4.4.1 in the sandbox: `tools/get_godot.sh` fails on `release-assets.githubusercontent.com` (`curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL`), and `xvfb-run` is absent. Renders therefore run on CI only. `tools/ready.sh` skips its render sub-check here and says so. Issues #3, #11; `docs/SANDBOX.md`.
 - Allow-list `download.geofabrik.de`, the USGS DEM host and the release-asset host, so data downloads and release assets could be read from a session. Until then data work runs on the runner (D-012/D-021) and results come back as text on `api.github.com`.
