@@ -98,8 +98,9 @@ Option A builder.
 
 ## Recommendation
 
-**Option A first** (own chunked heightfields from pack-sidecar data,
-storage decided in 5.3.1), which is also the lean already recorded in
+**Option A first** (own chunked heightfields built from DTM1 height
+tiles, storage decided as D-042; the DCP1 sidecar wording this note
+first used is superseded by that decision), which is also the lean already recorded in
 D-009. Reasons: it fits the proven streaming and worker-thread patterns,
 keeps terrain deterministic and pack-local, and adds no binary dependency
 to CI. The 5.1.2 prototype must publish vertex/triangle/draw-call counts

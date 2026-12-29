@@ -134,14 +134,14 @@ jobs:
       - name: Terrain chunk prototype (5.1.2)
         run: |
           set +e
-          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainChunkTest.tscn out/preview/terrain_chunk.png 60 > /tmp/terrain_chunk.log 2>&1
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tile.png 60 > /tmp/terrain_tile.log 2>&1
           code=$?
-          cat /tmp/terrain_chunk.log
-          if [ "$code" -ne 0 ] || ! grep -q "^PASS: TERRAIN_CHUNK" /tmp/terrain_chunk.log; then
-            tail -40 /tmp/terrain_chunk.log | while IFS= read -r line; do echo "::error::terrain chunk: $line"; done
+          cat /tmp/terrain_tile.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: TERRAIN_CHUNK" /tmp/terrain_tile.log; then
+            tail -40 /tmp/terrain_tile.log | while IFS= read -r line; do echo "::error::terrain chunk: $line"; done
             exit 1
           fi
-          grep -E "^PASS: TERRAIN_CHUNK|screenshot saved" /tmp/terrain_chunk.log | while IFS= read -r line; do echo "::notice::terrain chunk: $line"; done
+          grep -E "^PASS: TERRAIN_CHUNK|screenshot saved" /tmp/terrain_tile.log | while IFS= read -r line; do echo "::notice::terrain chunk: $line"; done
 
       - name: Frame check 4.5.1 (300-frame PilotStreamed run)
         run: |
