@@ -1,4 +1,5 @@
 extends Node3D
+## Steps 5.1.6 + 5.3.2: chunked heightfield meshes, synthetic then DTM1 fixture.
 ## Step 5.1.6: one chunked heightfield mesh built from a fixed synthetic
 ## height grid (a ramp and a pit, no DEM yet) on a WorkerThreadPool thread,
 ## then turned into an ArrayMesh and added to the scene on the main thread.
@@ -79,39 +80,6 @@ func _build() -> void:
 		lowest = minf(lowest, float(h))
 		highest = maxf(highest, float(h))
 
-	# Step 5.3.2: the same synthetic heights as a DTM1 tile (dm samples)
-	# must build through terrain_mesh.gd into one mesh with the full grid.
-	var TerrainMesh := preload("res://world/terrain/terrain_mesh.gd")
-	var tile_samples: Array = []
-	for j in GRID:
-		var dm_row: Array = []
-		for i in GRID:
-			dm_row.append(int(round(float(heights[j * GRID + i]) * 10.0)))
-		tile_samples.append(dm_row)
-	var half_mm := int(TILE_M * 1000.0 * 0.5)
-	var tile_instance := TerrainMesh.build_mesh_sync(
-		tile_samples, [-half_mm, -half_mm, half_mm, half_mm], [0, 0])
-	var tile_mesh := tile_instance.mesh as ArrayMesh
-	if tile_mesh == null or tile_mesh.get_surface_count() != 1:
-		problems.append("terrain_mesh tile mesh missing or has != 1 surfaces")
-	else:
-		var tile_arrays := TerrainMesh.build_tile_arrays(
-			tile_samples, [-half_mm, -half_mm, half_mm, half_mm], [0, 0])
-		if int(tile_arrays["vertex_count"]) != EXPECTED_VERTICES \
-				or int(tile_arrays["triangle_count"]) != EXPECTED_TRIANGLES:
-			problems.append("terrain_mesh counts %d/%d, expected %d/%d" % [
-				int(tile_arrays["vertex_count"]), int(tile_arrays["triangle_count"]),
-				EXPECTED_VERTICES, EXPECTED_TRIANGLES])
-
-	# Step 5.3.3: the tile mesh takes the first terrain material (flat colour,
-	# shaded by its vertex normals). PASS requires the material to be on the
-	# instance with the expected albedo.
-	var TerrainMaterial := preload("res://world/terrain/terrain_material.gd")
-	var tile_material := TerrainMaterial.apply(tile_instance)
-	if tile_instance.material_override != tile_material \
-			or tile_material.albedo_color != TerrainMaterial.ALBEDO:
-		problems.append("terrain material not applied with expected albedo")
-
 	var counts := "vertices=%d triangles=%d draw_calls=1" % [vertex_count, triangle_count]
 	if problems.is_empty():
 		print("PASS: TERRAIN CHUNK %s grid=%d spacing_m=%.0f tile_m=%.0f worker_thread=%d main_thread=%d height_m=%.1f..%.1f" % [
@@ -121,9 +89,77 @@ func _build() -> void:
 			GRID, POST_M, TILE_M, lowest, highest, worker_thread
 		]
 		label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
+		_build_tile(label)
 	else:
 		_fail(label, problems)
 
+
+## Phase 2 (step 5.3.2): read the synthetic DTM1 fixture tile written by
+## tools/make_test_terrain.py, build its arrays on a worker task, and check
+## the counts against the tile header. Prints PASS: TERRAIN TILES.
+func _build_tile(label: Label) -> void:
+	var fixture_path := ProjectSettings.globalize_path("res://").path_join("../out/terrain/test/T_0_0.dtm").simplify_path()
+	var tile: Dictionary = Heightfield.read_dtm(fixture_path)
+	if tile.is_empty():
+		_fail_tiles(label, ["read_dtm returned nothing for " + fixture_path + " (run tools/make_test_terrain.py first)"])
+		return
+	var header: Dictionary = tile.get("header", {})
+	var box: Dictionary = {"result": null}
+	var task_id := WorkerThreadPool.add_task(_build_tile_worker.bind(tile, box), false, "heightfield-tile")
+	if task_id < 0:
+		_fail_tiles(label, ["WorkerThreadPool refused the tile task"])
+		return
+	WorkerThreadPool.wait_for_task_completion(task_id)
+	var arrays: Dictionary = box.get("result", {})
+	var problems: Array = []
+	var vertex_count := int(arrays.get("vertex_count", 0))
+	var triangle_count := int(arrays.get("triangle_count", 0))
+	if int(header.get("columns", 0)) != 33 or int(header.get("rows", 0)) != 33:
+		problems.append("fixture header %dx%d, expected 33x33" % [int(header.get("columns", 0)), int(header.get("rows", 0))])
+	if str(header.get("tile_id", "")) != "T_0_0" or str(header.get("source", "")) != "PROC":
+		problems.append("fixture identity tile_id=%s source=%s, expected T_0_0/PROC" % [str(header.get("tile_id", "")), str(header.get("source", ""))])
+	if float(header.get("post_m", 0.0)) <= 0.0:
+		problems.append("post_m %s not positive" % str(header.get("post_m", "?")))
+	if vertex_count != 33 * 33:
+		problems.append("expected %d vertices, built %d" % [33 * 33, vertex_count])
+	if triangle_count != 32 * 32 * 2:
+		problems.append("expected %d triangles, built %d" % [32 * 32 * 2, triangle_count])
+	var mesh := Heightfield.make_mesh(arrays)
+	if mesh.get_surface_count() != 1:
+		problems.append("mesh has %d surfaces, expected 1" % mesh.get_surface_count())
+	if not problems.is_empty():
+		_fail_tiles(label, problems)
+		return
+	var instance := MeshInstance3D.new()
+	instance.name = "TerrainTile"
+	instance.mesh = mesh
+	# Step 5.3.3: the tile takes the first terrain material (flat colour,
+	# shaded by its vertex normals). PASS TILES requires the material to be
+	# on the instance with the expected albedo.
+	var TerrainMaterial := preload("res://world/terrain/terrain_material.gd")
+	var applied_material := TerrainMaterial.apply(instance)
+	if instance.material_override != applied_material \
+			or applied_material.albedo_color != TerrainMaterial.ALBEDO:
+		_fail_tiles(label, ["terrain material not applied with expected albedo"])
+		return
+	instance.position = Vector3(-320.0, 0.0, 0.0)
+	add_child(instance)
+	print("PASS: TERRAIN TILES tile=%s vertices=%d triangles=%d post_m=%.3f" % [str(header.get("tile_id", "?")), vertex_count, triangle_count, float(header.get("post_m", 0.0))])
+	label.text += "\nPASS  TERRAIN TILES (DTM1 fixture)"
+
+
+static func _build_tile_worker(tile: Dictionary, box: Dictionary) -> void:
+	box["result"] = Heightfield.build_arrays_from_dtm(tile)
+
+
+func _fail_tiles(label: Label, problems: Array) -> void:
+	var joined := ""
+	for problem in problems:
+		joined += String(problem) + "\n"
+	print("FAIL: TERRAIN TILES " + joined.strip_edges())
+	label.text = "FAIL  TERRAIN TILES\n" + joined
+	label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
+	get_tree().quit(2)
 
 func _setup_camera() -> void:
 	var camera: Camera3D = $Camera

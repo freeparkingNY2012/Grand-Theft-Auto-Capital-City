@@ -87,3 +87,9 @@ Nothing that the owner must do on GitHub: sessions own merges. Two platform asks
 - Merged `origin/main eed8560` (PR #33/#89: 5.4.2 water extract ticked on runner run 73, data-report-73; PR #95). LOG union append; backlog keeps main's 5.4.2 tick and this branch's 5.3.2/5.3.3 ticks (CI 52614843543@174611c, re-verified on merged head 70c29a0 run 52615555080 success).
 - Claims read on main STATUS this session: 5.2.4 claimed arena/2ad51e98 PR #79; 5.3.1 and 5.3.2 claimed arena/8d5546ab; 5.4.3 (draw water from polygons) unclaimed and unblocked by 5.4.2 — that is this branch's next work step after the PR #5 check. 5.3.4/5.4.1 not named as claimed there; re-check before claiming.
 - PR #5 merge rule unchanged: merge only if CI is green on its exact head and it reports MERGEABLE at that moment; otherwise leave OPEN with this note standing.
+
+## Session note — 2026-12-29, `arena/0272ff8c` (merge main ab6b3a1 PR77; PR #5 second conflict)
+
+- PR #5 was CONFLICTING vs `ab6b3a1` (PR #77, arena/8d5546ab) at the check after CI run 52616069752 went green on `6877005`. PR #77 ticked 5.3.2 on main via D-045 convergence: `terrain_mesh.gd` dropped there, `read_dtm` ported into `heightfield.gd`, TerrainTest phase 2 prints PASS: TERRAIN TILES; it also landed its own `compile.py`/`plot_dem.py` as NOTE-only (5.3.1/5.2.4 unticked, fixture-verified).
+- This merge takes main's copies of compile/plot/TerrainTest/heightfield; this branch's `terrain_mesh.gd` and `test_plot_dem.py` are dropped (main's plot CLI differs). What remains uniquely here: `terrain_material.gd`, rewired onto the phase-2 tile instance in TerrainTest (PASS: TERRAIN TILES now also requires the material albedo). The 5.3.3 tick therefore needs the new merged head's CI green before PR #5 can merge.
+- Next after PR #5: 5.4.3 (unclaimed per main STATUS at eed8560; re-check claims), then 5.3.4 / 5.4.1 if unclaimed.
