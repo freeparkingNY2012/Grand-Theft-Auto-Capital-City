@@ -1,7 +1,7 @@
 name: ci
 
-# Runs on every push to main, every pull request to main, and every arena/*
-# session branch (D-012, D-013). It installs the tools tools/doctor.sh checks
+# Runs on pushes and pull requests to main (D-051, amending D-012/D-013).
+# It installs the tools tools/doctor.sh checks
 # for, downloads Godot with the project's own script, runs tools/ready.sh (which
 # renders the main scene), then runs the DCP1 format checks.
 #
@@ -14,7 +14,6 @@ on:
   push:
     branches:
       - main
-      - 'arena/**'
   pull_request:
     branches: [main]
   workflow_dispatch:

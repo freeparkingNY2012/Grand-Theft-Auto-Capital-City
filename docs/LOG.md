@@ -1033,5 +1033,14 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 21:49 UTC | NOTE    | 5.4.3    | wired water_mesh.gd into PilotStreamed: preload + _build_water_polygons (loads data/clean/water.geojson, graceful skip if absent, builds polygon mesh on main thread) + _make_water_material + PASS: WATER print; plane kept as fallback; Check still BLOCKED (no Godot: get_godot.sh exit 35, no xvfb-run)
 
 2026-12-29 22:17 UTC | NOTE    | 5        | Reran the #125 PR job (52620757067); reconciled the append-only LOG with #124 and updated STATUS to remove the resolved runner blockade.
-2026-12-29 21:42 UTC | NOTE    | session | reconciliation merge: merged origin/main (PR #108 landed, tip advanced) into branch; LOG union (main canonical + this session's unique lines: 5.4.3 START/BLOCKED). water_mesh.gd preserved. ready.sh READY.
-2026-12-29 21:57 UTC | NOTE    | 5.4.3    | FIX3: replaced ** power operator with explicit multiplication (a2, a3, a4, a5, a6) to match codebase convention (existing code uses x*x not x**2); gdparse clean.
+
+2026-12-29 22:22 UTC | NOTE    | 5.3.3    | Closed superseded PR(s); closed:winner:merge = #5:#113:056226d.
+2026-12-29 22:22 UTC | NOTE    | 0.5      | Closed superseded PR(s); closed:winner:merge = #10,#13:#15:d6d9ca5/#22:de322f3.
+2026-12-29 22:22 UTC | NOTE    | 2.7      | Closed superseded PR(s); closed:winner:merge = #28:#9:d49e594.
+2026-12-29 22:22 UTC | NOTE    | 3.5.2    | Closed superseded PR(s); closed:winner:merge = #51:#50:897a833.
+2026-12-29 22:22 UTC | NOTE    | 4.4.2    | Closed superseded PR(s); closed:winner:merge = #71:#27:497e9e3.
+2026-12-29 22:22 UTC | NOTE    | 5.2.4    | Closed superseded PR(s); closed:winner:merge = #102:#124:c2b9c74.
+2026-12-29 22:22 UTC | NOTE    | 5.3.4    | Closed superseded PR(s); closed:winner:merge = #114:#108:a382257/#124:c2b9c74.
+2026-12-29 22:22 UTC | NOTE    | 5.4.1    | Closed superseded PR(s); closed:winner:merge = #117:#124:c2b9c74.
+2026-12-29 22:22 UTC | NOTE    | 5        | Merged #125 at 645c807 on exact-head PR run 52626115033; confirmed five STATUS lines. D-050 proposes visual audit disposition; D-051 removes the duplicate branch-push trigger.
+2026-12-29 22:22 UTC | NOTE    | 5.3.1    | Existing #103 compiler and #105 runner: verified all 40 asset names from run 52616474013 against terrain_grid.csv, 59,705 bytes total. Local Check lacks pilot_dem.json (release download EOF); dispatched existing data-pilot workflow for fresh evidence.
