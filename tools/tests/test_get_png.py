@@ -73,10 +73,20 @@ class CollectPartsTest(unittest.TestCase):
             get_png.collect_parts(comments, "roads.png")
         self.assertIn("missing part(s) [2] of 3", str(caught.exception))
 
-    def test_two_different_payloads_for_one_index_are_refused(self) -> None:
-        comments = [comment("roads.png", 1, 1, "QUJD"), comment("roads.png", 1, 1, "REVG")]
-        with self.assertRaises(get_png.PngPartsError):
+    def test_the_newest_comment_wins_when_a_picture_is_posted_again(self) -> None:
+        """Every workflow run posts the same name again; the latest is the one used."""
+        old = comment("roads.png", 1, 1, "QUJD")
+        old["createdAt"] = "2026-12-29T20:00:00Z"
+        new = comment("roads.png", 1, 1, "REVG")
+        new["createdAt"] = "2026-12-29T21:00:00Z"
+        self.assertEqual(get_png.collect_parts([new, old], "roads.png"), ["REVG"])
+        self.assertEqual(get_png.collect_parts([old, new], "roads.png"), ["REVG"])
+
+    def test_parts_that_disagree_about_the_count_are_refused(self) -> None:
+        comments = [comment("roads.png", 1, 2, "QUJD"), comment("roads.png", 2, 3, "REVG")]
+        with self.assertRaises(get_png.PngPartsError) as caught:
             get_png.collect_parts(comments, "roads.png")
+        self.assertIn("disagree", str(caught.exception))
 
     def test_no_parts_for_that_name_is_refused(self) -> None:
         with self.assertRaises(get_png.PngPartsError):

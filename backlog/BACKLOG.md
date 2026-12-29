@@ -605,7 +605,8 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: the test says `OK` and the runner reports a non-zero water polygon count for the pilot box.
   - Log: `tools/log.sh DONE 5.4.2 "water polygons extracted"`
 
-- [ ] **5.4.3** Draw the water from polygons.
+- [x] **5.4.3** Draw the water from polygons.
+  - Note (2026-12-29): taken over from session `2ad51e98` after its `BLOCKED` line (PR #79: `xvfb-run: command not found`, CI read-back 403). Water surface is 0 m for every ring because the clean water polygons carry no height (the extract keeps natural/water/name only); that is stated in `tools/water/project.py` and the `level_mm` field rather than invented per feature. Holes are not subtracted (an island inside a lake is covered).
   - Do: create `game/world/water/water_mesh.gd` from the water polygons at the height the data gives, replacing the plane where polygons exist, and add it to the streamed scene.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60` prints `PASS: WATER`.
   - Done when: `PASS: WATER` appears, on the runner if needed.

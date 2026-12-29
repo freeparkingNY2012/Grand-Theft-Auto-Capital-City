@@ -59,14 +59,15 @@ def parse_part(body: str) -> tuple[str, int, int, str] | None:
 
 
 def collect_parts(comments: list[dict], name: str) -> list[str]:
-    """Join the parts for one picture, newest comment first for each index.
+    """Join the parts for one picture, newest comment winning for each index.
 
-    Numbering is one-based and must run from 1 to the total the comments claim.
-    A missing number, two different payloads for the same number, or a part that
-    claims a different total is refused rather than guessed at.
+    A picture is posted again every time a workflow runs, so the same part
+    number appears more than once with different text. The newest comment for a
+    number is the one used, which is what a session wants: the latest render on
+    the pull request. Numbering is one-based and must run from 1 to the total the
+    newest parts claim; a gap or a disagreement is refused rather than guessed at.
     """
-    by_index: dict[int, str] = {}
-    totals: dict[int, set[int]] = {}
+    by_index: dict[int, tuple[str, int, str]] = {}
     for comment in comments:
         parsed = parse_part(comment.get("body", ""))
         if parsed is None:
@@ -74,19 +75,22 @@ def collect_parts(comments: list[dict], name: str) -> list[str]:
         part_name, index, total, payload = parsed
         if part_name != name:
             continue
-        if index in by_index and by_index[index] != payload:
-            raise PngPartsError(f"{name}: part {index} appears twice with different text")
-        by_index[index] = payload
-        totals.setdefault(index, set()).add(total)
+        stamp = str(comment.get("createdAt") or "")
+        previous = by_index.get(index)
+        if previous is None or stamp >= previous[0]:
+            by_index[index] = (stamp, total, payload)
     if not by_index:
         raise PngPartsError(f"{name}: no posted parts")
-    if len({t for ts in totals.values() for t in ts}) != 1:
+    totals = {total for _, total, _ in by_index.values()}
+    if len(totals) != 1:
         raise PngPartsError(f"{name}: parts disagree about how many there are")
-    total = next(iter(totals[1])) if 1 in totals else max(by_index)
+    total = totals.pop()
+    if max(by_index) > total:
+        raise PngPartsError(f"{name}: part {max(by_index)} of {total}")
     missing = [i for i in range(1, total + 1) if i not in by_index]
     if missing:
         raise PngPartsError(f"{name}: missing part(s) {missing} of {total}")
-    return [by_index[i] for i in range(1, total + 1)]
+    return [by_index[i][2] for i in range(1, total + 1)]
 
 
 def decode_parts(parts: list[str]) -> bytes:
