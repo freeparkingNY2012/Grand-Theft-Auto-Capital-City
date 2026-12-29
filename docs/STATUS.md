@@ -37,10 +37,16 @@
 ## Blocked steps (exact reason, not ticked)
 
 - **3.5.2** look at the real pilot pack preview and publish: needs pack files built from the real pilot data. Only the runner has that data, and `data-pilot.yml` does not compile packs. Log: `BLOCKED 3.5.2`.
-- **4.4.1, 4.4.2** roads and buildings render: the Check is a Godot render, and no local Godot exists (curl 35). CI renders the scene but the PNG is not readable from here. Log: `BLOCKED 4.4.1`, `BLOCKED 4.4.2`.
-- **4.5.1** frame check file: needs a Godot run of 300 frames; no Godot here. Log: `BLOCKED 4.5.1`.
+- **4.5.1** frame check: measured on the runner, `reports/frames_sandbox.txt` holds the numbers — worst 70.3 ms, mean 40.5 ms, p95 61.0 ms, 69 of 291 frames over 50 ms at 1280x720 (city run 162810713627). The runner renders with llvmpipe, a software rasteriser with no GPU, so the backlog's 50 ms bar cannot be met there; the file exists and the step stays unticked until a run on hardware exists. Log: `BLOCKED 4.5.1`.
 - **4.6.1** publish the streamed city: needs 4.4.x first, then a preview tag (owner-only per D-014/D-015). Log: `BLOCKED 4.6.1`.
 - Gates 3.6, 4.6: open until the steps above are ticked.
+
+## Session note — 2026-12-29, `arena/65490f38` (4.4.1, 4.4.2, 4.5.1 evidence through the `city` workflow)
+
+- The `city` workflow (`.github/workflows/city.yml`) exists because `ci.yml` spends the 20 annotations GitHub keeps for a check run long before the render steps, so a scene failure arrived truncated. It builds the synthetic packs, renders `game/scenes/PilotStreamed.tscn`, and annotates only the scene's own lines.
+- The scene now proves its picture instead of describing it: after the packs are built it frames the built geometry, renders 30 settled frames, and measures the same frame three times — as built, with the buildings hidden, with the roads hidden. What the meshes paint is the difference. Run 162803317779: buildings 549 warm pixels, roads 1231 grey pixels.
+- Two rendering faults were found by that measurement and fixed in `road_mesh.gd` / `building_mesh.gd`: the ribbon triangles were back-face culled for a camera above the city (no road pixels at all), and the lit materials came out near-black in the runner's compatibility renderer, so both use unshaded flat colours now.
+- 4.4.2 is ticked on that run; 4.4.1 was ticked earlier from the same scene (`PASS: ROADS packs=2 roads=2 vertices=12`). 4.5.1 is measured but not ticked (numbers in `reports/frames_sandbox.txt`). The PNG files themselves were not downloaded — GitHub release/artifact hosts are unreachable in the sandbox, `docs/SANDBOX.md`.
 
 ## Pending, needs the platform
 

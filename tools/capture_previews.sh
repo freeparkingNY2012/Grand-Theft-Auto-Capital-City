@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Captures every scene listed in tools/preview_scenes.txt. Format per line: <scene.tscn> <name>
+# Captures every scene listed in tools/preview_scenes.txt.
+# Format per line: <scene.tscn> <name> [frames]  (frames default to 30)
 set -euo pipefail
 OUTDIR="${1:-out/preview}"
 mkdir -p "$OUTDIR"
@@ -11,7 +12,17 @@ if [ -f tools/make_test_pack.py ]; then
   python3 tools/make_test_pack.py || echo "warning: could not build the DCP1 test pack; the reader scene will report what it sees"
 fi
 
-while read -r scene name; do
+# The streamed city scene (4.4.1/4.4.2) reads out/packs/pilot, so build the
+# synthetic packs first (stdlib Python, no network, D-016). If that fails the
+# scene renders FAIL, which is honest.
+if [ -f tools/pack/compile.py ]; then
+  python3 tools/synthetic/clean_geojson.py \
+    && python3 tools/fuse/run.py --pilot \
+    && python3 tools/pack/compile.py --pilot \
+    || echo "warning: could not build the synthetic packs; the streamed city scene will report what it sees"
+fi
+
+while read -r scene name frames; do
   [[ -z "${scene:-}" || "$scene" == \#* ]] && continue
-  tools/shot.sh "game/$scene" "$OUTDIR/$name.png"
+  tools/shot.sh "game/$scene" "$OUTDIR/${name}.png" "${frames:-30}"
 done < tools/preview_scenes.txt
