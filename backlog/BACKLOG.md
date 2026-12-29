@@ -367,7 +367,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.3 — Fill the gaps
 
-- [ ] **3.3.1** Procedural heights.
+- [x] **3.3.1** Procedural heights.
   - Do: in `tools/fuse/run.py`, give buildings without a height a height from `levels × 3.2 m`, or a seeded random value (seed from the pack id) if there are no levels.
   - Check: `python3 tools/fuse/run.py --pilot --twice` prints `identical`.
   - Done when: it prints `identical`. (Two runs gave the same output.)
