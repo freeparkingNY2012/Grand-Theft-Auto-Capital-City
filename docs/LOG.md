@@ -50,3 +50,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:27 UTC | DECISION | 1.1.4    | D-011 pilot size: 4 km by 2 km around the Mall (8 packs of 1 km), not one pack, because Lincoln Memorial and Capitol are 4 km apart; grep -q D-011 docs/DECISIONS.md exited 0 this session
 2026-12-29 19:27 UTC | START   | 1.2.1    | create config/sources.yaml with dc_osm entry (Geofabrik DC extract URL, ODbL 1.0, sha256 TBD)
 2026-12-29 19:27 UTC | DONE    | 1.2.1    | sources.yaml started: grep -q dc_osm config/sources.yaml exited 0 this session; entry has Geofabrik URL, licence ODbL 1.0, sha256 TBD
+2026-12-29 19:27 UTC | START   | 1.2.2    | download DC extract with curl -L to data/raw/ exactly as written; data/ is git-ignored
