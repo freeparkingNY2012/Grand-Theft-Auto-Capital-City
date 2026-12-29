@@ -42,3 +42,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:25 UTC | DONE    | 2.2.1    | ran: python3 tools/pack/grid.py && wc -l < config/pack_grid.csv -> 9; 4x2 cells, cell 1170 m x 995 m; stdlib fallback parser gives the same CSV
 2026-12-29 19:25 UTC | DONE    | 2.3.1    | ran: python3 -c 'import dcp1' -> 'dcp1 imports'; writer follows docs/tech/DCP1.md, stdlib only
 2026-12-29 19:25 UTC | DONE    | 2.3.2    | ran: python3 -m unittest tools/tests/test_dcp1_writer.py -> Ran 1 test, OK
+2026-12-29 19:25 UTC | DONE    | 2.4.1    | ran: python3 -m unittest tools/tests/test_dcp1_writer.py -> OK; read_pack() added to tools/pack/dcp1.py (reads back the same record shape)
+2026-12-29 19:25 UTC | DONE    | 2.4.2    | ran: python3 -m unittest tools/tests/test_dcp1_roundtrip.py -> Ran 4 tests, OK (values, bounds, identical bytes on two writes, sha256 corruption rejected)
