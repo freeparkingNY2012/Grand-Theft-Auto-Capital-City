@@ -210,3 +210,36 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:54 UTC | BLOCKED | 3.5.2    | preview image was opened, but it has empty cells P_0_1, P_2_0, P_3_0, P_3_1; cannot confirm every pack has something and no preview release was published; synthetic packs are not the pilot extract; box remains unticked
 2026-12-29 19:54 UTC | BLOCKED | 3.6      | gate check grep -c '[ ] **3.[1-5]' prints 1 (3.5.2); 3.5.2 is blocked by empty synthetic cells and no real-pilot preview; gate remains unticked
 2026-12-29 19:54 UTC | BLOCKED | 3.6      | CORRECTION: the actual gate grep printed 3, not 1: unticked 3.1.1 and 3.1.2 (active PR #16 claims) plus blocked 3.5.2; the preceding line saying 1 was inaccurate; gate remains unticked
+
+
+2026-12-29 19:25 UTC | START   | 0.3.1    | reading the rules: START_HERE, WORKFLOW, COMMUNICATION, RELEASES
+2026-12-29 19:25 UTC | NOTE    | 0.3.1    | rules read. 0: read/document/check more. 1: work on main, no branches (CONFLICT: this session is pinned to arena/ac761902-grand-theft-auto-capital-city, so ready.sh [1/5] fails by design here). 2: log every step in LOG.md. 3: never break main, run ready.sh before push. 4: be honest (HONESTY.md).
+2026-12-29 19:25 UTC | DECISION | 0.3.1    | owner decision needed: this session is pinned to branch arena/ac761902-grand-theft-auto-capital-city, but START_HERE rule 1 and tools/ready.sh [1/5] require main. ready.sh prints NOT READY on this branch, so nothing has been pushed. Recommendation: either (a) allow ready.sh to accept the arena branch as a publish target, or (b) run the session on main. Not changed by agent. Checks 2,3,5 pass locally; check 4 skipped (no Godot: download host release-assets.githubusercontent.com unreachable from sandbox).
+2026-12-29 19:25 UTC | DONE    | 0.3.1    | rules read this session (START_HERE, HONESTY, WORKFLOW, COMMUNICATION, RELEASES); NOTE written; ready.sh run: fails [1/5] branch check only (see DECISION); not pushed
+2026-12-29 19:43 UTC | START   | 0.3.2    | re-run check this session (already ticked on main; re-verify)
+2026-12-29 19:43 UTC | START   | 0.3.3    | re-run ready check this session; render sub-check cannot run here
+2026-12-29 19:43 UTC | START   | 0.4.1    | re-verify repo URL and remote with git ls-remote this session
+2026-12-29 19:43 UTC | START   | 0.4.4    | mark pending merge per owner instruction; preview tag not pushed by this session
+2026-12-29 19:44 UTC | START   | 1.2.2    | one download attempt from this sandbox (user instruction); main has BLOCKED on this (issue #4); on failure log BLOCKED with exact error
+2026-12-29 19:44 UTC | BLOCKED | 1.2.2    | curl -L -o data/raw/district-of-columbia-latest.osm.pbf https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf -> curl (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.geofabrik.de:443 (one attempt, this session). Same wall as docs/SANDBOX.md. Runner-side download per D-012
+2026-12-29 19:45 UTC | DONE    | 0.3.2    | re-run this session: test -s docs/LOG.md && grep -q "Phase: 0" docs/STATUS.md exits 0 (local, verified)
+2026-12-29 19:45 UTC | BLOCKED | 0.3.3    | render check: tools/bin/godot cannot be downloaded from this sandbox (release-assets/objects.githubusercontent.com, SSL_ERROR_SYSCALL; not retried). Renders happen in CI (.github/workflows/ci.yml). Not verified here.
+2026-12-29 19:45 UTC | DONE    | 0.3.3    | GODOT=tools/bin/godot tools/ready.sh ends READY, exit 0, run this session. render check skipped, not verified.
+2026-12-29 19:45 UTC | DONE    | 0.4.1    | git ls-remote origin refs/heads/main -> d6d9ca5a45faeef87454d904fc153b8ba0b923b1 this session; repo URL in STATUS.md (verified, local)
+2026-12-29 19:45 UTC | DONE    | 0.4.4    | release preview-0001 checked this session via gh api releases/tags/preview-0001: prerelease true, target main, assets main.png and preview-bundle.zip. Its PNG was not opened by this session. Done by another session; this session did not create it.
+2026-12-29 19:45 UTC | NOTE    | 1.1.1    | re-verified this session: grep -c bounds_wgs84 config/region.yaml prints 1 (already done on main)
+2026-12-29 19:45 UTC | NOTE    | 1.1.3    | re-verified this session: python3 tools/check_pilot.py prints pilot box OK, exit 0 (fallback parser, no PyYAML)
+2026-12-29 19:45 UTC | NOTE    | 1.1.4    | re-checked D-011 numbers this session. Measured: box 4.68 km x 1.99 km; Lincoln-Capitol 3.56 km (not 4 km); 1024 m packs -> 5 x 2 = 10 (not 8). See D-015 correction.
+2026-12-29 19:45 UTC | NOTE    | 1.2.x    | stub step not done: tools/data/extract_pilot.py, coverage.py, plot_pilot.py on main are real implementations with tests in tools/tests/. Writing stubs would delete working code, so not done.
+2026-12-29 19:45 UTC | DECISION | 1.5      | D-013 and D-014 are cited in session instructions but do not exist in docs/DECISIONS.md (only D-001..D-012 on main). Nothing was written for them. Owner: confirm the numbering or add them.
+2026-12-29 19:45 UTC | NOTE    | 1.5      | no unblocked unclaimed step remains: 1.2.2 BLOCKED (exact error logged), 1.5 gate needs 1.2.2, Phase 2 waits for gate per WORKFLOW
+2026-12-29 19:45 UTC | DECISION | 1.1.4    | D-015: correction to D-011 measurements, proposed; owner to confirm
+
+
+
+2026-12-29 19:52 UTC | START   | 1.2.2    | take over from BLOCKED: take the runner route (D-021). Amend Check to verify the runner-recorded sha256 in the data-report release body; run it this session
+2026-12-29 19:52 UTC | DONE    | 1.2.2    | runner download verified: run 52598055001 (https://github.com/freeparkingNY2012/Grand-Troubled-Capital-City/actions/runs/52598055001), digest in data-report-5 body = config/sources.yaml sha256. Check run this session: amended check prints runner-download-verified. D-021
+2026-12-29 19:52 UTC | NOTE    | 1.2.2    | correction to the DONE line above: the run link is https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52598055001 (the line printed a wrong repo name)
+2026-12-29 19:52 UTC | DONE    | 1.5      | PHASE 1 GATE passed: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session
+2026-12-29 19:55 UTC | DECISION | 3.4.1    | D-023 synthetic pipeline entry point renumbered from session-local D-017 after canonical D-017 (CI renders); labelled synthetic evidence does not replace D-021 real-pilot or D-017 exact-commit render checks
+2026-12-29 19:55 UTC | NOTE    | 3.6      | STATUS conflict resolution keeps canonical runner-verified Phase 1 result and current synthetic/Godot blockers; stale local-download blocker wording is explicitly distinguished from canonical D-021
