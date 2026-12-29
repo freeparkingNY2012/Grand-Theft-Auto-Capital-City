@@ -127,3 +127,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | DONE    | 2.1.1    | DCP1 spec written (adopted from arena/65490f38; test -s passes here, magic/header/body present)
 2026-12-29 19:52 UTC | START   | 2.1.2    | verify field table row count in adopted DCP1.md
 2026-12-29 19:52 UTC | DONE    | 2.1.2    | field table written (grep -c '| ' = 50 > 10 here; adopted file)
+2026-12-29 19:52 UTC | START   | 2.2.1    | run adopted tools/pack/grid.py; expect 9 lines
