@@ -156,6 +156,19 @@ jobs:
               print(f"::warning::frames: worst frame {worst:.3f} ms is not under 50 ms (4.5.1 Done-when open)")
           PY
 
+      - name: Terrain chunk prototype 5.1.2 (TerrainChunkTest scene)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainChunkTest.tscn out/preview/terrain_chunk.png 30 > /tmp/terrain_chunk.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/terrain_chunk.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS" /tmp/terrain_chunk.log; then
+            tail -40 /tmp/terrain_chunk.log | while IFS= read -r line; do echo "::error::TerrainChunkTest: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS" /tmp/terrain_chunk.log | while IFS= read -r line; do echo "::notice::TerrainChunkTest: $line"; done
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
