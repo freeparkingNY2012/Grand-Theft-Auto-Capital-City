@@ -168,6 +168,45 @@ jobs:
           fi
           grep -E "^PASS:|screenshot saved" /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::notice::pilot streamed: $line"; done
 
+      - name: PilotStreamed water polygons (5.4.3)
+        run: |
+          # The water polygons are runner-produced in real life (5.4.2); this step
+          # writes the synthetic stand-in so the exact Check can run in ci at all
+          # (tools/make_test_water.py, labelled SYNTHETIC per D-016).
+          python3 tools/make_test_water.py
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60 > /tmp/water.log 2>&1
+          code=$?
+          cat /tmp/water.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: WATER" /tmp/water.log; then
+            # Annotations are capped at 10 per level and this log repeats itself,
+            # so the failures are also written to the step summary, and the
+            # "report" step below posts the whole log to the pull request.
+            { echo "### water.log, first 60 lines"; echo '```'; head -60 /tmp/water.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            grep -E "PASS:|water_mesh:|SCRIPT ERROR|ERROR" /tmp/water.log | head -8 | while IFS= read -r line; do echo "::error::water: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS:|PASS: WATER|screenshot saved" /tmp/water.log | while IFS= read -r line; do echo "::notice::water: $line"; done
+
+      - name: Report the water log to the pull request (5.4.3)
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -f /tmp/water.log ]; then echo "no water.log this run"; exit 0; fi
+          {
+            echo "## water.log from this run (step 5.4.3)"
+            echo ""
+            echo "The sandbox cannot read job logs (docs/SANDBOX.md); text here is readable through api.github.com."
+            echo ""
+            echo '```'
+            grep -vE "^$" /tmp/water.log | head -120
+            echo '```'
+          } > water_comment.md
+          head -c 60000 water_comment.md > water_comment_trimmed.md
+          gh pr comment "$PR" --body-file water_comment_trimmed.md
+
       - name: Frame check 4.5.1 (300-frame PilotStreamed run)
         run: |
           set +e

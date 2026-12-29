@@ -36,6 +36,11 @@ downloaded, because the Godot release asset lives on a blocked host).
   comment are text, so they are readable from the sandbox:
   - `tools/data/make_report.py` writes the release body: counts, the extract's
     sha256, and the last lines of any step that failed.
+  - A failing `ci` step can do the same: the water step (5.4.3) writes its log's
+    first 60 lines to the job's step summary and a following step posts the whole
+    log as a PR comment on pull-request runs. Do that instead of relying on
+    annotations: check-run annotations cap at ten per level, so one repeated error
+    line (e.g. `ERROR: Condition "err != 1" is true`) can hide the real cause.
   - The `data-pilot` workflow also posts the run's log tails as a PR comment, and
     posts `pilot_map.png` at 900 px as **base64 in chunks**. Join the parts,
     `base64 -d`, and open the PNG — that is how a sandbox agent can actually look

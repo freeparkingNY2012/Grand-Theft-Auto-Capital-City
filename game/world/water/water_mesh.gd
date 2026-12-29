@@ -43,8 +43,8 @@ static func _meridional_arc(phi: float) -> float:
 
 ## WGS84 lon/lat (degrees) -> UTM 18N (easting, northing) metres.
 static func to_utm18n(lon: float, lat: float) -> Vector2:
-	var phi := rad(lat)
-	var lam := rad(lon)
+	var phi := deg_to_rad(lat)
+	var lam := deg_to_rad(lon)
 	var sin_phi := sin(phi)
 	var cos_phi := cos(phi)
 	var tan_phi := tan(phi)
