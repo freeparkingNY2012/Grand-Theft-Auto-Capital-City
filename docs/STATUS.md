@@ -1,9 +1,9 @@
-- Phase: 4 — Streaming and the first real city, in progress. Phase 1 gate (1.5), Phase 2 gate (2.7) and Phase 3 gate (3.6) passed. Phase 4 steps 4.1.1–4.5.1 are ticked on synthetic packs via CI evidence (D-016, D-027); open: 4.6.1 (this PR) and the 4.6 gate.
-- Last done steps: 4.4.2 + 4.5.1 (ticked on main via the PR #27 merge `497e9e3` and PR #56 `c02aa47`), 4.4.1 (PR #42), and 3.5.2 (real pilot packs on the runner, run 52603741209 on `0907a97`, data-report-39; landed via PR #50 `897a833`).
-- Next steps: merge PR #58 (4.6.1 capture gate, D-040), tag preview-0004 on main, verify the release carries roads.png + buildings.png, tick 4.6.1, then the 4.6 gate.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #58 (`arena/b5a81c9e`) carries the 4.6.1 capture fix onto main.
+- Phase: 5 — Terrain and water (not yet broken down in backlog/BACKLOG.md; Phases 5–17 are listed only). Gates passed: 1.5, 2.7, 3.6 and 4.6. No unticked steps remain in Phases 0–4.
+- Last done steps: 4.6.1 + 4.6 gate (ticked on main via PR #60 `c89d6bb`; preview-0004 assets re-read via the API this session: roads.png + buildings.png attached), 4.4.2/4.5.1 (PR #27/#56), 4.4.1 (PR #42), 3.5.2 (real packs, run 52603741209, data-report-39; via PR #50).
+- Next steps: none tickable in Phases 0–4. PR #58 (this branch) only hardens capture_previews.sh with the PASS gate (D-041) and the synthetic label in preview notes. After that, work is the fallback set: re-read docs/backlog, verify doc paths and Checks, and break down Phase 5 when a step is claimed for it.
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #58 (`arena/b5a81c9e`) carries the capture PASS gate (D-041) onto main; 4.6.1/4.6 themselves landed via PR #60.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0003 (this session, from main `012865d`: main.png, reader_test.png, pilot_packs.png 4542 B, preview-bundle.zip)
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 (tag on main, assets include roads.png and buildings.png at 80938 B each, read via the API this session; PNGs not downloaded here — asset host unreachable in the sandbox).
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 
