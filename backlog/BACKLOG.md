@@ -297,13 +297,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.5 — The Godot reader
 
-- [ ] **2.5.1** Write the Godot reader.
+- [x] **2.5.1** Write the Godot reader.
   - Do: create `game/world/streaming/dcp1_reader.gd`. It has one static function `read_pack(path: String) -> Dictionary` that does the same job as the Python reader.
   - Check: MANUAL — the file exists and has no syntax errors when opened in Godot (the editor shows no red text).
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 2.5.1 "gdscript reader written"`
 
-- [ ] **2.5.2** Make a Godot test scene.
+- [x] **2.5.2** Make a Godot test scene.
   - Do: create `game/scenes/tests/ReaderTest.tscn` with a script that reads one pack from `out/packs/test/` and prints `PASS` if the record count is right.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5` shows `PASS` in the output.
   - Done when: `PASS` appears.
@@ -311,7 +311,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.6 — Parity
 
-- [ ] **2.6.1** Compare the two readers.
+- [x] **2.6.1** Compare the two readers.
   - Do: write one test pack with Python. Read it with Python and with the Godot test scene. Compare record counts and the sha256 of the body.
   - Check: `tools/parity.sh` prints `PARITY OK`. (Write this script in this step.)
   - Done when: it prints `PARITY OK`.
@@ -319,7 +319,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.7 — Gate
 
-- [ ] **2.7** PHASE 2 GATE.
+- [x] **2.7** PHASE 2 GATE.
   - Do: confirm 2.1.1 to 2.6.1 are ticked. Update `docs/STATUS.md` to Phase 3.
   - Check: `grep -c "\[ \] \*\*2\.[1-6]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.

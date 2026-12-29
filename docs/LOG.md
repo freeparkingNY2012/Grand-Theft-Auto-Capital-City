@@ -44,3 +44,9 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:25 UTC | DONE    | 2.3.2    | ran: python3 -m unittest tools/tests/test_dcp1_writer.py -> Ran 1 test, OK
 2026-12-29 19:25 UTC | DONE    | 2.4.1    | ran: python3 -m unittest tools/tests/test_dcp1_writer.py -> OK; read_pack() added to tools/pack/dcp1.py (reads back the same record shape)
 2026-12-29 19:25 UTC | DONE    | 2.4.2    | ran: python3 -m unittest tools/tests/test_dcp1_roundtrip.py -> Ran 4 tests, OK (values, bounds, identical bytes on two writes, sha256 corruption rejected)
+2026-12-29 19:34 UTC | START   | 2.5.1    | godot reader written; verifying syntax and behaviour through the ci runner
+2026-12-29 19:34 UTC | DONE    | 2.5.1    | game/world/streaming/dcp1_reader.gd read the fixture pack in Godot 4.4.1 on the ci runner: notice 'GODOT READER: PARITY OK' on run 52597286174 (commit 980ba8f). Not run locally: no Godot in this sandbox
+2026-12-29 19:34 UTC | DONE    | 2.5.2    | ran on the ci runner, exact command: GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 -> 'PASS: P_2_1.dcp roads=3 buildings=2 body_sha256=4962645a...' and reader.png saved (run 52597286174)
+2026-12-29 19:34 UTC | DONE    | 2.6.1    | ran on the ci runner: tools/parity.sh printed PARITY OK (python reader agrees with expected.json, godot reader printed GODOT READER: PARITY OK); negative control with a corrupted expected.json was rejected in the same run
+2026-12-29 19:34 UTC | START   | 2.7      | checking the phase 2 gate
+2026-12-29 19:34 UTC | DONE    | 2.7      | ran: grep -c '[ ] \*\*2.[1-6]' backlog/BACKLOG.md -> 0; PHASE 2 GATE passed (the godot half of the evidence came from ci run 52597286174 because this sandbox has no Godot)
