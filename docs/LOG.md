@@ -28,3 +28,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:24 UTC | DONE    | 1.1.4    | ran: grep -q D-011 docs/DECISIONS.md -> found; D-011 written, D-005 marked superseded for pilot size
 2026-12-29 19:24 UTC | START   | 1.2.1    | writing config/sources.yaml with the dc_osm entry
 2026-12-29 19:24 UTC | DONE    | 1.2.1    | ran: grep -q dc_osm config/sources.yaml -> found; entry has URL, ODbL 1.0, sha256: TBD
+2026-12-29 19:24 UTC | START   | 1.2.2    | downloading the DC extract into data/raw
+2026-12-29 19:24 UTC | BLOCKED | 1.2.2    | curl to download.geofabrik.de fails (SSL_ERROR_SYSCALL, host not reachable from the sandbox) so data/raw stays empty; 1.2.3, 1.3.2, 1.3.3, 1.4.1-1.4.3 depend on it; issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
