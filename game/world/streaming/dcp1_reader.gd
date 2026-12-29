@@ -87,9 +87,13 @@ static func read_pack(path: String) -> Dictionary:
 		push_error("DCP1: %s header has no body_plain_length" % path)
 		return {}
 	var payload := body.slice(2, body.size() - 4)
-	var plain := _inflate(payload, plain_length)
-	if plain.size() != plain_length:
-		plain = _inflate(body, plain_length)
+	# An empty pack (no roads, no buildings) has plain_length 0. Godot refuses
+	# to decompress into a zero-size buffer, so there is nothing to inflate.
+	var plain := PackedByteArray()
+	if plain_length > 0:
+		plain = _inflate(payload, plain_length)
+		if plain.size() != plain_length:
+			plain = _inflate(body, plain_length)
 	if plain.size() != plain_length:
 		push_error("DCP1: %s body did not inflate to %d bytes" % [path, plain_length])
 		return {}
