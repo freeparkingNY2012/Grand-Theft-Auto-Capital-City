@@ -153,3 +153,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:53 UTC | START   | 3.2.1    | run adopted fuse/run.py on SYNTHETIC clean data (D-016)
 2026-12-29 19:53 UTC | DONE    | 3.2.1    | records fused on SYNTHETIC data, not the pilot extract (fuse/run.py --pilot: 3 roads + 3 buildings, data/fused/{roads,buildings}.json present here)
 2026-12-29 19:53 UTC | START   | 3.2.2    | run adopted test_fuse.py
+2026-12-29 19:53 UTC | DONE    | 3.2.2    | fusion test ok (8 tests OK here; synthetic fixtures)
