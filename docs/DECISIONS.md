@@ -1,5 +1,8 @@
 # Decisions
 
+Format: number, status, decision, and why. Changing a decision means a new entry that supersedes the old one.
+
+
 **D-001 — Godot 4.4.1 native, Forward+ as the quality target.** Accepted. Reason: the target is a high visual bar on a personal desktop; native gives the best renderer and threading. The sandbox uses the Compatibility renderer under a virtual display for smoke tests and screenshots.
 
 **D-002 — Region is the Baltimore–DC corridor box in `config/region.yaml`.** Accepted. The east edge is Baltimore City for now; Baltimore County is the alternative.
@@ -39,4 +42,3 @@
 
 **D-024 — A step is ticked when its Check has run on the exact commit, in the sandbox or on a runner, and the DONE line says where.** Accepted (agent decision, 2026-12-29; renumbered from PR #21's local D-014 during integration, main's D-014 kept above). Reason: some Checks need a display, a GPU, a host or a data file the sandbox cannot reach (issues #3, #4, #11; `docs/SANDBOX.md`). Blocking every such step would stall the project behind hardware it does not control, so the Check runs on a GitHub runner through `.github/workflows/ci.yml`, the result is read back through `api.github.com` (step conclusions, check-run annotations, release bodies), and the DONE line states "on the runner, run <id>, commit <sha>" instead of claiming a local run. A Check that has run nowhere this session is never ticked; it is logged BLOCKED with its exact error.
 
-Format: number, status, decision, and why. Changing a decision means a new entry that supersedes the old one.

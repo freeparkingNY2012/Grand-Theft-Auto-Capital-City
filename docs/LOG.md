@@ -226,3 +226,12 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:49 UTC | DONE    | 3.2.2    | ran: python3 -m unittest tools/tests/test_fuse.py -> 8 tests OK, including a building with no height getting a fallback height with src_height=PROC; synthetic fixtures
 2026-12-29 19:49 UTC | START   | 3.3.1    | procedural heights with a seed from the pack id
 2026-12-29 19:49 UTC | DONE    | 3.3.1    | ran: python3 tools/fuse/run.py --pilot --twice -> 'identical'; levels*3.2 m then seeded 6-40 m from sha256(pack_id:osm_id); synthetic data
+2026-12-29 19:56 UTC | DONE    | 2.1.1    | DCP1 spec written - test -s docs/tech/DCP1.md exit 0 re-verified this session on integrated PR21 files (arena/65490f38)
+2026-12-29 19:56 UTC | DONE    | 2.1.2    | field table written - grep -c '| ' docs/tech/DCP1.md printed 50 this session (>10)
+2026-12-29 19:56 UTC | DONE    | 2.2.1    | pack grid: 8 packs - python3 tools/pack/grid.py printed 4x2=8 this session, wc -l config/pack_grid.csv = 9; D-011 correction (10 packs of 1024 m measured) recorded in docs/DECISIONS.md, grid implementation unchanged here
+2026-12-29 19:56 UTC | DONE    | 2.3.1    | writer imports - python3 -c import dcp1 printed dcp1 imports this session
+2026-12-29 19:56 UTC | DONE    | 2.3.2    | writer test ok - python3 -m unittest tools/tests/test_dcp1_writer.py OK (1 test) this session
+2026-12-29 19:56 UTC | DONE    | 2.4.1    | reader added - same writer test OK this session (read_pack round-trips in roundtrip tests)
+2026-12-29 19:56 UTC | DONE    | 2.4.2    | round trip ok, deterministic - python3 -m unittest tools/tests/test_dcp1_roundtrip.py OK (4 tests) this session
+2026-12-29 19:56 UTC | FIX     | 4.3.1    | OriginTest CI failure on PR21 head 81a0fb2 run 52601176319: 'a local coordinate of 9750000 mm is larger than threshold plus one step' - cause was test asserting fixed start-point local magnitude during 10 km walk-away; fixed test to assert camera local coordinate (simulated biggest camera local 707107 mm <= 1000000 threshold this session); Godot run itself not verified in sandbox (no Godot), CI on new head is the check
+2026-12-29 19:56 UTC | NOTE    | 2.7      | Phase 2 gate re-verified this session: grep -c '[ ] **2.[1-6]' backlog/BACKLOG.md printed 0 on integrated branch
