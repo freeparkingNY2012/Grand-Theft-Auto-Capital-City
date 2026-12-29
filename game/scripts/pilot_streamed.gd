@@ -1,8 +1,9 @@
 extends Node3D
-## PilotStreamed (step 4.4.1): stream the packs near the pilot centre with
-## keep-near (4.2.1), build each pack's roads as grey ribbons on worker
-## threads (road_mesh.gd), and add the meshes to the scene on the main
-## thread as they finish.
+## PilotStreamed (steps 4.4.1/4.4.2): stream the packs near the pilot centre
+## with keep-near (4.2.1), build each pack's roads as grey ribbons on worker
+## threads (road_mesh.gd), extrude each pack's buildings to their heights in
+## a flat colour (building_mesh.gd, built here on the main thread — the
+## synthetic packs are tiny), and add the meshes to the scene as they finish.
 ##
 ## Coordinates: the camera sits at the pilot centre. FloatingOrigin moves
 ## its origin there, and road vertices are metres relative to the same
@@ -15,6 +16,7 @@ const Reader := preload("res://world/streaming/dcp1_reader.gd")
 const PackIndex := preload("res://world/streaming/pack_index.gd")
 const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
+const Buildings := preload("res://world/buildings/building_mesh.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
@@ -24,6 +26,7 @@ var _expected := 0
 var _finished := 0
 var _total_roads := 0
 var _total_vertices := 0
+var _total_buildings := 0
 var _problems: Array = []
 
 
@@ -69,6 +72,23 @@ func _ready() -> void:
 		if pack.is_empty():
 			_problems.append("pack %s did not read" % String(pack_id))
 			continue
+		var building_records: Array = pack.get("building", [])
+		if not building_records.is_empty():
+			var mesh: ArrayMesh = Buildings.build_buildings(
+				building_records,
+				Vector2(float(origin.origin_mm[0]), float(origin.origin_mm[1])))
+			if mesh.get_surface_count() > 0:
+				var instance := MeshInstance3D.new()
+				instance.name = "Buildings_" + String(pack_id)
+				instance.mesh = mesh
+				var mat := StandardMaterial3D.new()
+				mat.albedo_color = Color(0.8, 0.68, 0.55)
+				mat.roughness = 0.9
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+				instance.material_override = mat
+				add_child(instance)
+				_total_buildings += building_records.size()
+				print("buildings built: %s buildings=%d" % [String(pack_id), building_records.size()])
 		var records: Array = pack.get("road", [])
 		if records.is_empty():
 			continue
@@ -88,11 +108,11 @@ func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: 
 	print("roads built: %s roads=%d vertices=%d" % [pack_id, int(stats.get("road_count", 0)), int(stats.get("vertex_count", 0))])
 	if _finished < _expected:
 		return
-	if not _problems.is_empty() or _total_roads == 0 or _total_vertices == 0:
-		_fail("finished with problems=%s roads=%d vertices=%d" % [str(_problems), _total_roads, _total_vertices])
+	if not _problems.is_empty() or _total_roads == 0 or _total_vertices == 0 or _total_buildings == 0:
+		_fail("finished with problems=%s roads=%d vertices=%d buildings=%d" % [str(_problems), _total_roads, _total_vertices, _total_buildings])
 		return
-	print("PASS: ROADS packs=%d roads=%d vertices=%d" % [_expected, _total_roads, _total_vertices])
-	_label.text = "PASS  ROADS\npacks built: %d\nroads: %d\nvertices: %d" % [_expected, _total_roads, _total_vertices]
+	print("PASS: ROADS packs=%d roads=%d vertices=%d buildings=%d" % [_expected, _total_roads, _total_vertices, _total_buildings])
+	_label.text = "PASS  ROADS+BUILDINGS\npacks built: %d\nroads: %d\nbuildings: %d\nvertices: %d" % [_expected, _total_roads, _total_buildings, _total_vertices]
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
 
 
