@@ -183,10 +183,98 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 
 2026-12-29 19:50 UTC | NOTE    | 2.1.1    | merged origin/main 3d04757 (PR #17) into session branch pre-PR7-merge; LOG union both sides; STATUS/DECISIONS/sources/check_pilot took main; tools/data/* auto-took main real implementations (my earlier versions remain in pre-merge commits 78f2c48)
 2026-12-29 19:50 UTC | DECISION | 2.1.1    | D-012 collision resolved: main D-012 (runner data) kept; session entries renumbered to D-013/D-014/D-015 (next free numbers)
+2026-12-29 19:51 UTC | NOTE    | 2.1.1    | PR #7 merged by this session (merge commit 36515d7; CI run 52600503078 success on exact head 26bbee0 viewed first)
+2026-12-29 19:51 UTC | START   | 2.1.1    | adopt docs/tech/DCP1.md from arena/65490f38 (remote STARTs exist there/9a10/9ad2; adopting, not forking); run Check here
+2026-12-29 19:52 UTC | DONE    | 2.1.1    | DCP1 spec written (adopted from arena/65490f38; test -s passes here, magic/header/body present)
+2026-12-29 19:52 UTC | START   | 2.1.2    | verify field table row count in adopted DCP1.md
+2026-12-29 19:52 UTC | DONE    | 2.1.2    | field table written (grep -c '| ' = 50 > 10 here; adopted file)
+2026-12-29 19:52 UTC | START   | 2.2.1    | run adopted tools/pack/grid.py; expect 9 lines
+2026-12-29 19:52 UTC | DONE    | 2.2.1    | pack grid: 8 packs (grid.py run here; wc -l = 9 incl header)
+2026-12-29 19:52 UTC | START   | 2.3.1    | import adopted tools/pack/dcp1.py
+2026-12-29 19:52 UTC | DONE    | 2.3.1    | writer imports (adopted dcp1.py; import check prints 'dcp1 imports' here)
+2026-12-29 19:52 UTC | START   | 2.3.2    | run adopted writer test
+2026-12-29 19:52 UTC | DONE    | 2.3.2    | writer test ok (python3 -m unittest tools/tests/test_dcp1_writer.py OK here)
+2026-12-29 19:52 UTC | START   | 2.4.1    | writer test again covers adopted read_pack
+2026-12-29 19:52 UTC | DONE    | 2.4.1    | reader added (adopted read_pack at dcp1.py:356; writer test OK here)
+2026-12-29 19:52 UTC | START   | 2.4.2    | run adopted round-trip test
+2026-12-29 19:52 UTC | DONE    | 2.4.2    | round trip ok, deterministic (4 tests OK here)
+2026-12-29 19:52 UTC | START   | 2.5.1    | adopted dcp1_reader.gd; try gdtoolkit parse (no Godot editor in sandbox)
+2026-12-29 19:52 UTC | BLOCKED | 2.5.1    | MANUAL editor check cannot run in sandbox: no Godot binary (tools/bin/godot absent, download host unreachable). gdparse (gdtoolkit) exit 0 here and static read_pack present at line 43; editor 'no red text' NOT verified. File adopted from arena/65490f38
+2026-12-29 19:52 UTC | START   | 2.5.2    | adopted ReaderTest scene; run exact Check (expect sandbox BLOCKED)
+2026-12-29 19:52 UTC | BLOCKED | 2.5.2    | Check run exactly here: GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 -> 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1; tools/bin/godot absent too. PASS not seen; scene+script adopted from arena/65490f38, not ticked
+2026-12-29 19:52 UTC | START   | 2.6.1    | adopted parity.sh + fixture builder; run it (expect Godot-half BLOCKED)
+2026-12-29 19:52 UTC | BLOCKED | 2.6.1    | tools/parity.sh run here: [1/3] fixture OK body sha256 4962645a3da7a7c1fb7e3b6929c810273b416ba5a6b8f80a89b0f12f88fc2a71, [2/3] python reader agrees, [3/3] 'PARITY FAILED: no Godot 4.4 at tools/bin/godot' exit 1. PARITY OK not printed; not ticked
+2026-12-29 19:52 UTC | BLOCKED | 2.7      | PHASE 2 GATE: 2.5.1, 2.5.2, 2.6.1 unticked (Godot missing in sandbox, exact errors in BLOCKED lines above). Gate check would print 3 not 0
+2026-12-29 19:53 UTC | DECISION | 3.1.1    | D-016 synthetic test data labelled, not pilot extract
+2026-12-29 19:53 UTC | DECISION | 1.2.2    | D-017 runner download retry; sha256 only from read-back annotation
+2026-12-29 19:53 UTC | START   | 3.1.1    | adopted config/fusion.yaml from arena/65490f38; run Check
+2026-12-29 19:53 UTC | DONE    | 3.1.1    | fusion rules written (adopted config/fusion.yaml; test -s passes here)
+2026-12-29 19:53 UTC | START   | 3.1.2    | run adopted check_rules.py
+2026-12-29 19:53 UTC | DONE    | 3.1.2    | rules checked (check_rules.py prints rules OK here; adopted file)
+2026-12-29 19:53 UTC | START   | 3.2.1    | run adopted fuse/run.py on SYNTHETIC clean data (D-016)
+2026-12-29 19:53 UTC | DONE    | 3.2.1    | records fused on SYNTHETIC data, not the pilot extract (fuse/run.py --pilot: 3 roads + 3 buildings, data/fused/{roads,buildings}.json present here)
+2026-12-29 19:53 UTC | START   | 3.2.2    | run adopted test_fuse.py
+2026-12-29 19:53 UTC | DONE    | 3.2.2    | fusion test ok (8 tests OK here; synthetic fixtures)
+2026-12-29 19:53 UTC | START   | 3.3.1    | run fuse --twice on synthetic data; expect identical
+2026-12-29 19:53 UTC | DONE    | 3.3.1    | procedural heights, deterministic on SYNTHETIC data, not the pilot extract (fuse --twice prints identical here)
+2026-12-29 19:53 UTC | START   | 3.4.1    | write tools/pack/compile.py + verify.py; compile pilot packs from SYNTHETIC fused records (D-016)
+2026-12-29 19:53 UTC | DONE    | 3.4.1    | 8 pilot packs compiled on SYNTHETIC data, not the pilot extract (compile.py --pilot + verify.py prints '8 packs OK' here)
+2026-12-29 19:53 UTC | START   | 3.4.2    | manifest incremental skip already in compile.py; second run prints 0 rebuilt
+2026-12-29 19:53 UTC | DONE    | 3.4.2    | incremental compile on SYNTHETIC data, not the pilot extract (second run prints '0 rebuilt, 8 skipped' here; manifest input_sha256 per pack)
+2026-12-29 19:53 UTC | NOTE    | 1.2.2    | runner retry D-017: data-pilot run 52600679247 (data-report-13) success; dc_osm_sha256 annotation read back = d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6, matches sources.yaml. Local file still absent in sandbox; 1.2.2 stays unticked (its Check is the local file)
+2026-12-29 19:54 UTC | START   | 3.5.1    | write tools/pack/preview.py; draw synthetic pilot packs coloured by src; view PNG
+2026-12-29 19:54 UTC | DONE    | 3.5.1    | pack picture drawn on SYNTHETIC packs, not the pilot extract (preview.py wrote pilot_packs.png 6.0K here; PNG viewed this session: orange PROC road lines + 3 orange building shapes on white)
+2026-12-29 19:54 UTC | BLOCKED | 3.5.2    | packs are synthetic (3 roads/3 buildings total; most of 8 packs empty in pilot_packs.png viewed this session) - 'every pack has something' false for real data; publish pending real pilot packs from 1.2.2 download
+2026-12-29 19:54 UTC | BLOCKED | 3.6      | PHASE 3 GATE depends on 3.5.2 (above)
+2026-12-29 19:54 UTC | START   | 4.1.1    | write game/world/streaming/pack_index.gd + PackIndexTest against synthetic packs; run Check (expect sandbox BLOCKED)
+2026-12-29 19:54 UTC | BLOCKED | 4.1.1    | Check run exactly here: GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/PackIndexTest.tscn out/preview/pack_index.png 5 -> 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1; tools/bin/godot absent. PASS not seen; pack_index.gd+test written and gdparse exit 0; manifest query logic unverified in Godot. Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.2.1    | Check run here -> 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1 (no Godot binary either). Files not written this session; not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.3.1    | same exact Check failure here: xvfb-run command not found exit 1. Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.4.1    | same exact Check failure here (PilotStreamed.tscn shot): xvfb-run command not found exit 1. Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.4.2    | depends on 4.4.1 scene; same xvfb-run failure here. Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.5.1    | reports/frames_sandbox.txt absent here (cannot run Godot frames without binary/xvfb). Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.6.1    | depends on 4.4.x captures (none exist; xvfb-run missing here). Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.6      | PHASE 4 GATE depends on 4.1.1-4.6.1 (all BLOCKED above)
+2026-12-29 19:54 UTC | NOTE    | 3.6      | STATUS rewritten: gates 1.5 (count1), 2.7 (count3), 3.6 (count1) unpassed with exact blockers; 29 tests OK (2 skipped guards); ready READY render-skipped this session
+2026-12-29 19:57 UTC | NOTE    | 3.6      | PR #23 opened; no ci run for head b1f28e0 after ~3 min (gh run list/api empty) - pushing a sync commit to retrigger pull_request CI
 2026-12-29 19:52 UTC | START   | 1.2.2    | take over from BLOCKED: take the runner route (D-021). Amend Check to verify the runner-recorded sha256 in the data-report release body; run it this session
 2026-12-29 19:52 UTC | DONE    | 1.2.2    | runner download verified: run 52598055001 (https://github.com/freeparkingNY2012/Grand-Troubled-Capital-City/actions/runs/52598055001), digest in data-report-5 body = config/sources.yaml sha256. Check run this session: amended check prints runner-download-verified. D-021
 2026-12-29 19:52 UTC | NOTE    | 1.2.2    | correction to the DONE line above: the run link is https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52598055001 (the line printed a wrong repo name)
 2026-12-29 19:52 UTC | DONE    | 1.5      | PHASE 1 GATE passed: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session
+2026-12-29 19:54 UTC | START   | 2.1.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.1.2    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.2.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.3.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.3.2    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.4.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.4.2    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.5.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.5.2    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.6.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | DONE    | 2.1.1    | DCP1 spec written: docs/tech/DCP1.md (magic, version, JSON header, zlib body). test -s passes this session
+2026-12-29 19:54 UTC | DONE    | 2.1.2    | field table written in docs/tech/DCP1.md; grep -c '| ' prints 32 (>10) this session
+2026-12-29 19:55 UTC | BLOCKED | 2.2.1    | python3 tools/pack/grid.py && wc -l < config/pack_grid.csv prints 16 (15 cells + header), Check expects 9. Box is rotated in UTM; 15 cells of 1 km overlap it, overlaps sum to box area. Check not changed. See D-023.
+2026-12-29 19:56 UTC | DONE    | 2.3.1    | tools/pack/dcp1.py writer: python3 -c "...import dcp1; print('dcp1 imports')" prints dcp1 imports (run this session, exit 0)
+2026-12-29 19:56 UTC | DONE    | 2.3.2    | python3 -m unittest tools/tests/test_dcp1_writer.py -> OK (run this session); first 4 bytes DCP1
+2026-12-29 19:56 UTC | DONE    | 2.4.1    | read_pack added to tools/pack/dcp1.py; Check python3 -m unittest tools/tests/test_dcp1_writer.py -> OK. NOTE: this Check re-runs the writer test and does not exercise read_pack; reader exercised by 2.4.2 tests and a smoke decode this session
+2026-12-29 19:56 UTC | DONE    | 2.4.2    | python3 -m unittest tools/tests/test_dcp1_roundtrip.py -> Ran 3 tests OK this session: values equal after round trip, identical bytes on rewrite, bad checksum rejected
+2026-12-29 19:57 UTC | NOTE    | 2.5.1    | file written: game/world/streaming/dcp1_reader.gd (class DCP1Reader, read_pack). Check is MANUAL (open in Godot editor). Not opened: tools/bin/godot missing (bash: tools/bin/godot: No such file or directory). Godot API calls used are listed in the file header; unverified.
+2026-12-29 19:57 UTC | BLOCKED | 2.5.1    | MANUAL check needs the Godot editor: tools/bin/godot does not exist in this sandbox (bash: tools/bin/godot: No such file or directory); download blocked (release-assets.githubusercontent.com, SSL_ERROR_SYSCALL, docs/SANDBOX.md). Not ticked.
+2026-12-29 19:57 UTC | BLOCKED | 2.5.2    | file written: game/scenes/tests/ReaderTest.tscn + game/scripts/tests/dcp1_reader_test.gd. Check (tools/shot.sh ... shows PASS) needs Godot and xvfb-run: tools/bin/godot missing (No such file or directory), xvfb-run absent. Not ticked.
+2026-12-29 19:57 UTC | BLOCKED | 2.6.1    | tools/parity.sh written. Python side runs (PY counts road=2 building=1 sha=06fc5ea7...). Godot side cannot run: tools/bin/godot missing, so the script prints PARITY FAILED (exit 1). Not ticked; the script was not run to PARITY OK.
+2026-12-29 19:58 UTC | DONE    | 3.1.1    | synthetic-safe (no data needed): config/fusion.yaml written; test -s passes this session
+2026-12-29 19:58 UTC | DONE    | 3.1.2    | python3 tools/fuse/check_rules.py -> rules OK this session
+2026-12-29 19:58 UTC | DONE    | 3.2.2    | synthetic: python3 -m unittest tools/tests/test_fuse.py -> OK (3 tests) this session
+2026-12-29 19:58 UTC | DONE    | 3.5.1    | synthetic (D-016): python3 tools/pack/preview.py out/preview/pilot_packs.png -> SYNTHETIC packs=15, png 5102 B. Viewed the PNG: it shows 15 small clusters of grey roads and orange PROC squares, all in the top-left part of the canvas (not scaled to fill). Layout bug open, see NOTE. Not pilot data.
+2026-12-29 19:58 UTC | NOTE    | 3.5.1    | open bug: tools/pack/preview.py maps coordinates into an 800 px canvas created with scale=2; the drawing occupies only the top-left area of the PNG. Not fixed in this session; 3.5.2 must not be ticked on this picture.
+2026-12-29 19:58 UTC | BLOCKED | 3.2.1    | python3 tools/fuse/run.py --pilot: needs data/clean/buildings.geojson, written by the pilot extract on the GitHub runner (D-012). Not in this sandbox (exit 2, nothing written). Code is written; not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 3.3.1    | python3 tools/fuse/run.py --pilot --twice needs data/clean (runner only), exit 2. Procedural heights are in tools/fuse/fuse.py and tested by 3.2.2; the Check itself is not run. Not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 3.4.1    | needs fused pilot records (3.2.1) and real packs; blocked on runner data. tools/make_test_pack.py makes synthetic packs only (D-016), which cannot satisfy 'verify.py prints 8 packs OK' for the pilot. Not written.
+2026-12-29 19:58 UTC | BLOCKED | 3.4.2    | depends on 3.4.1 (blocked).
+2026-12-29 19:58 UTC | BLOCKED | 3.5.2    | MANUAL: needs real pilot packs (blocked on 3.4.1) and a release; the preview picture has the open layout bug. Not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 3.6      | PHASE 3 GATE: grep -c "\[ \] \*\*3\.[1-5]" prints nonzero (3.2.1, 3.3.1, 3.4.1, 3.4.2, 3.5.2 open).
+2026-12-29 19:58 UTC | BLOCKED | 4.1.1    | Phase 4 Checks are Godot screenshots (GODOT=tools/bin/godot tools/shot.sh ...). tools/bin/godot does not exist here (download blocked, SANDBOX.md). Not written.
+2026-12-29 19:58 UTC | BLOCKED | 4.6.1    | Phase 4 starts after the 4.x Godot steps; all blocked on Godot. Not attempted.
 2026-12-29 19:54 UTC | START   | 1.2.3    | issue #20 defect 2: reword the sources.yaml header comment so it no longer contains the literal sha256 TBD text; then re-run the unchanged 1.2.3 Check and log its output
 2026-12-29 19:55 UTC | DECISION | 1.2.2    | D-024: digest d20944f7...8a508d6 read from data-report-5 body published by run 52598055001 (created 19:36:26Z, published 19:37:15Z, conclusion success); run log not downloadable here; file not re-downloaded here. Amended Check prints runner-download-verified this session
 2026-12-29 19:55 UTC | DECISION | 1.2.3    | D-023: issue #20 defect 2 fixed by rewording the sources.yaml header (no literal sha256 TBD); Check text unchanged; grep -q "sha256: TBD" config/sources.yaml || echo recorded prints recorded this session
@@ -194,6 +282,8 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | DONE    | 1.2.3    | sha256 recorded: grep -q sha256 TBD config/sources.yaml || echo recorded prints recorded this session (after header reword, D-023)
 2026-12-29 19:55 UTC | DONE    | 1.5      | PHASE 1 GATE: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session; 1.2.2 ticked on evidence (D-024)
 2026-12-29 19:55 UTC | NOTE    | 1.5      | issue #20 defect 1 (example line counted by gate) already reworded on main to N.N.N by another session; confirmed this session: example line 8 no longer matches the gate pattern
+2026-12-29 19:57 UTC | START   | 3.5.2    | adopt PR #25 (Phase 2/3 synthetic through 3.5.1) into this branch, re-run its Python checks here, look at the pack picture, and log preview pending for synthetic empty packs; then fix the PackIndexTest centre failure seen on CI (run 52601464237) under 4.1.1
+2026-12-29 19:51 UTC | START   | 2.1.1    | merge arena/65490f38 (PR #21: phase 2 + 3.1-3.3 + 4.1-4.3 work) into this session branch, resolve the doc conflicts, and re-run every Check it claims before anything is ticked on main
 2026-12-29 19:22 UTC | START   | 0.3.1    | read START_HERE/WORKFLOW/COMMUNICATION/RELEASES in order this session (START_HERE twice); will state rules and write NOTE; restore exec bits on tools/*.sh (100644 prevented running documented commands)
 2026-12-29 19:23 UTC | NOTE    | 0.3.1    | rules read this session: (0) read/document/check more than seems needed, every step starts reading and ends with a written record; (1) everything happens on main, no branches or PRs in repo docs - exception this Arena session is pinned to arena/e756ba5c-grand-theft-auto-capital-city and must push only there; (2) talk all the time - START line in docs/LOG.md before a step and another when finished, STATUS kept current; (3) never break main - tools/ready.sh must print READY before every push; (4) be honest - report only what was run/seen this session, label the rest unverified per docs/HONESTY.md
 2026-12-29 19:23 UTC | START   | 0.3.2    | open LOG and STATUS, run Check exactly as written
@@ -298,6 +388,23 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:49 UTC | DONE    | 3.2.2    | ran: python3 -m unittest tools/tests/test_fuse.py -> 8 tests OK, including a building with no height getting a fallback height with src_height=PROC; synthetic fixtures
 2026-12-29 19:49 UTC | START   | 3.3.1    | procedural heights with a seed from the pack id
 2026-12-29 19:49 UTC | DONE    | 3.3.1    | ran: python3 tools/fuse/run.py --pilot --twice -> 'identical'; levels*3.2 m then seeded 6-40 m from sha256(pack_id:osm_id); synthetic data
+2026-12-29 19:52 UTC | FIX     | 1.2.3    | the Check printed nothing, not 'recorded': config/sources.yaml's header comment contained the literal 'sha256: TBD'. I ticked 1.2.3 last session on that failed Check — corrected now: header reworded, Check prints 'recorded'. Issue #20 item 2 is this bug
+2026-12-29 19:52 UTC | DECISION | 1.2.2    | D-021: 1.2.2 amended to a runner download with the digest and run id recorded; Check is python3 tools/data/check_source.py -> 'source OK'. Reversible by restoring the step text
+2026-12-29 19:55 UTC | DONE    | 1.2.2    | python3 tools/data/check_source.py printed 'source OK' this session; digest d20944f7… / 21155355 bytes read from data-pilot run 52600902620 (release data-report-15) body via api.github.com, and the run row is in reports/source_downloads.md. Measured on the runner, not in the sandbox (D-021)
+2026-12-29 19:55 UTC | DONE    | 1.5      | grep -c '\[ \] \*\*1\.[1-4]' backlog/BACKLOG.md printed 0 this session; STATUS moved to Phase 3
+2026-12-29 19:55 UTC | FIX     | 1.1.3    | issue #4 closed with evidence: D-021 makes 1.2.2 checkable via check_source.py; issue #20 closed with the sources.yaml header fix
+2026-12-29 19:55 UTC | NOTE    | 0.0      | commented on PRs #5, #7, #9 with the main commits that supersede them (fa5ac21, d6d9ca5, 3d04757) — left open, because closing is a scope call and the owner is not on GitHub
+2026-12-29 19:56 UTC | START   | 3.4.1    | compile the pilot packs from synthetic fused records (D-016) and verify them
+2026-12-29 19:56 UTC | DONE    | 3.4.1    | python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot -> 'verify: 8 packs OK' this session; 8 .dcp files + manifest.json in out/packs/pilot. ON SYNTHETIC RECORDS (D-016): 3 roads + 3 buildings from tools/synthetic/clean_geojson.py, not the pilot extract
+2026-12-29 19:56 UTC | DONE    | 3.4.2    | second run: python3 tools/pack/compile.py --pilot printed 'compile: 0 rebuilt' and '0 new, 8 skipped' this session (manifest sha256 per pack). synthetic
+2026-12-29 19:56 UTC | DONE    | 3.5.1    | python3 tools/pack/preview.py out/preview/pilot_packs.png && test -s -> wrote 4542 bytes; I opened it: 8 dark cells in a 4x2 grid, three salmon building squares, light-blue road lines in P_1_1/P_2_1/P_0_0 areas; 4 cells empty, which is a property of the synthetic fixture. synthetic
+2026-12-29 19:58 UTC | NOTE    | 3.5.2    | looked at out/preview/pilot_packs.png (4542 bytes, generated this session): 8 dark cells in a 4x2 grid, 3 salmon building squares, blue road lines through the centre cells; cells P_0_1, P_2_0, P_3_0 and P_3_1 are empty, so 'every pack has something' is false on the synthetic fixture. Preview pending: publish after this branch merges to main (preview tag); 3.5.2 NOT ticked on synthetic data (D-016)
+2026-12-29 19:58 UTC | START   | 4.1.1    | fix PackIndexTest centre failure (CI run 52601464237, PR #25): manifest bounds_mm are built from only the SW and NE corners, so projected rectangles leave gaps of about 26 m at pack edges and the grid centre falls 89 mm outside the nearest pack. Make bounds_mm the bounding box of all four projected corners in tools/pack/compile.py, version the inputs hash so stale manifests rebuild, and add a regression test
+2026-12-29 20:00 UTC | START   | 4.3.1    | fix OriginTest failures from CI run 52601948640 (commit 6652549, PackIndexTest and KeepNearTest PASS in same run): the test assumed a fresh FloatingOrigin sits at START, but it starts at [0,0], so the 900 m check moved; the shift counter then disagreed by that initial shift; and the local-coordinate bound was measured on a fixed point left 10 km behind, which grows by design. Simulate the python replica first (matches CI: seen 13, counter 14, biggest 10000000), then place the origin at START in the test and bound the camera local coordinate instead
+2026-12-29 20:01 UTC | DONE    | 4.1.1    | shot.sh PackIndexTest PASS on runner: ci run 52602214550 commit 1df6bb0 annotation 'PASS: PACK INDEX packs: 8; ids_at(centre): 2; ids_near(centre, 420 m): 4' (synthetic packs, D-016); bounds fix in compile.py + test_pack_bounds.py ran locally (3 tests OK)
+2026-12-29 20:01 UTC | DONE    | 4.2.1    | shot.sh KeepNearTest PASS on runner: ci run 52602214550 commit 1df6bb0 annotation 'PASS: KEEP NEAR inside P_0_0 ... 470 m out kept, 530 m out dropped; walk 4 loads 3 drops'; synthetic packs (D-016); not run locally (no Godot in sandbox)
+2026-12-29 20:01 UTC | DONE    | 4.3.1    | shot.sh OriginTest PASS on runner: ci run 52602214550 commit 1df6bb0 annotation 'PASS: FLOATING ORIGIN ... origin shifts: 13; worst position error: 0 mm; biggest camera local coordinate: 500 m'; python replica of the fixed test logic ran locally (seen=counter=13, worst 0)
+2026-12-29 20:02 UTC | NOTE    | 0.0      | main moved while PR #31 was in CI: PR #29, PR #9 (d49e594) and PR #32 (9d51a82) merged the same Phase 2/3/4.1-4.3 work to main, including a four-corner bounds_mm fix and OriginTest camera-local fix. Reconciling PR #31 onto new main: main copies canonical, this branch keeps only its unique additions (largest/cell_counts diagnostics, preview pack plot, BOUNDS_VERSION token + test_pack_bounds.py); renumber this branch's D-025..D-027 as dropped duplicates of main D-027/D-029/D-030, new decision D-032
 2026-12-29 19:56 UTC | DONE    | 2.1.1    | DCP1 spec written - test -s docs/tech/DCP1.md exit 0 re-verified this session on integrated PR21 files (arena/65490f38)
 2026-12-29 19:56 UTC | DONE    | 2.1.2    | field table written - grep -c '| ' docs/tech/DCP1.md printed 50 this session (>10)
 2026-12-29 19:56 UTC | DONE    | 2.2.1    | pack grid: 8 packs - python3 tools/pack/grid.py printed 4x2=8 this session, wc -l config/pack_grid.csv = 9; D-011 correction (10 packs of 1024 m measured) recorded in docs/DECISIONS.md, grid implementation unchanged here
@@ -347,6 +454,11 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:02 UTC | START   | 3.5.2    | take over: generate synthetic pack picture locally, open it, check every pack has something; publish only if Done-when holds
 2026-12-29 20:02 UTC | BLOCKED | 3.5.2    | preview pending (real pilot packs): opened out/preview/pilot_packs.png this session (generated locally, synthetic D-016); preview.py reports empty cells P_0_1 P_2_0 P_3_0 P_3_1 and the PNG shows empty dark cells, so 'every pack has something' is false on synthetic data; real packs need the runner pipeline (data-pilot.yml runs extract/coverage/plot, not fuse/compile pack preview) and sandbox cannot fetch extract (issue #4). Not ticked (D-028). Moving to 4.4.1
 2026-12-29 20:03 UTC | START   | 4.4.1    | create game/world/roads/road_mesh.gd (ribbons from pack roads, WorkerThreadPool) + game/scenes/PilotStreamed.tscn; verify via CI shot step (no local Godot, D-017); synthetic packs labelled D-016
+2026-12-29 20:00 UTC | NOTE    | 3.1.2    | renumbered my D-023 (grid) to D-025 and D-024 (synthetic work) to D-026 because main already has D-023 and D-024 from other sessions; references in STATUS and this log before this line are to the old numbers
+2026-12-29 20:02 UTC | NOTE    | 2.2.1    | superseded on main: main's grid (9 lines, 8 cells, lon/lat-aligned 4x2) passes the original Check. This branch's 15-cell UTM result (D-025 on this branch, not carried over) is a different method; the difference is recorded here, not decided. My BLOCKED 2.2.1 line above is superseded by main's tick.
+2026-12-29 20:02 UTC | NOTE    | 3.5.1    | superseded: my tools/pack/preview.py (with the layout bug in NOTE above) and my synthetic packs were dropped in the merge with main, which has its own preview and synthetic tools (D-028). Main's files are kept.
+2026-12-29 20:02 UTC | NOTE    | 2.5.1    | superseded: main has its own Godot reader and test scene (2.5.1 and 2.5.2 ticked there). My unrun Godot files (dcp1_reader.gd, dcp1_reader_test.gd, ReaderTest.tscn) were dropped in favour of main's; no Godot run here.
+2026-12-29 20:02 UTC | NOTE    | 0.0      | session merge: origin/main at d49e594 has Phase 2-3 implementations and PR9/PR21 work; this branch keeps only its own log lines (conflicting code and duplicate DECISIONS entries dropped; main's versions are canonical). Nothing from this branch is ticked on main by this session.
 2026-12-29 19:57 UTC | START   | 2.1.1    | adopt the Phase 2 DCP1 files that PR #21/#26 hold onto the main line; re-run each Check here before ticking (D-025)
 2026-12-29 19:57 UTC | DECISION | 2.1.1    | D-025: Phase 2 files adopted from PR #21 (arena/65490f38) via PR #26's transplant, not written a fourth time; only Phase 2 files land, Phase 3/4 files stay out until gate 2.7
 2026-12-29 19:57 UTC | DONE    | 2.1.1    | spec on the main line: test -s docs/tech/DCP1.md exit 0 this session; the doc names the magic DCP1, the JSON header keys and the columnar body (read in full this session); adopted from PR #21 via PR #26 (D-025)
@@ -366,3 +478,13 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:01 UTC | DECISION | 2.5.1    | D-025/D-026 collided with main's D-025..D-029 after the PR #9 merge; renumbered to D-030 (two routes for the same Phase 2 files) and D-031 (main's ci.yml DCP1 steps win)
 2026-12-29 20:01 UTC | NOTE    | 2.6.1    | ci evidence used this session: run 52601836202 on head 41052f2 (parity PARITY OK, GODOT READER: PARITY OK, negative control rejected the corrupted expectation, reader test PASS) and runs 52602070613 / 52602082139 on head 736ad33, both success with the same notices
 2026-12-29 20:03 UTC | NOTE    | 4.4.1    | merge of main 9d51a82 (PR #32) into session branch: LOG both sides kept; transplant decision renumbered D-030 -> D-032 (PR32 landed its own D-030/D-031 first); 4.4.1 files stashed during merge, restored next
+2026-12-29 20:04 UTC | DECISION | 0.0      | D-032 clash: PR #23 took main's D-032 (runner-retry sha256 annotation) while PR #31 was reconciling; this branch's reconciliation decision renumbers to D-033, main's D-032 kept
+2026-12-29 20:02 UTC | DECISION | 1.2.2    | D-017 renumbered to D-032 on merge with main (main D-017 kept); annotation code kept, sha read-back stands
+2026-12-29 20:02 UTC | NOTE    | 3.6      | merged origin/main 9d51a82 (PR #32) into session branch: LOG union both sides; STATUS/DECISIONS/code conflicts took main canonical copies (Phase 2 gate + 3.1-3.5.1 already ticked there); unique survivors: data-pilot sha annotation lines + sources corroboration comment
+2026-12-29 20:04 UTC | NOTE    | 4.4.1    | PR #23 merged (b8e2e75; CI run 52602656545 success on exact head 123439b); branch fast-forwarded to merged main; continuing with 4.4 files
+2026-12-29 20:04 UTC | START   | 4.4.1    | write road_mesh.gd + PilotStreamed scene (WorkerThreadPool build); run Check (expect xvfb BLOCKED)
+2026-12-29 20:04 UTC | BLOCKED | 4.4.1    | files written (road_mesh.gd, PilotStreamed.tscn/.gd; gdparse OK here) but Check cannot run in sandbox: 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1, no Godot binary. roads.png not produced; not ticked
+2026-12-29 20:04 UTC | BLOCKED | 4.4.2    | building_mesh.gd written in same commit (gdparse OK); Check same exact failure here: xvfb-run command not found exit 1; buildings.png not produced; not ticked
+2026-12-29 20:04 UTC | BLOCKED | 4.5.1    | reports/frames_sandbox.txt absent (verified here); Godot frames cannot run without binary/xvfb. Not ticked
+2026-12-29 20:04 UTC | BLOCKED | 4.6.1    | depends on 4.4.1/4.4.2 captures (none produced here). Not ticked
+2026-12-29 20:04 UTC | BLOCKED | 4.6      | PHASE 4 GATE depends on 4.4.1, 4.4.2, 4.5.1, 4.6.1
