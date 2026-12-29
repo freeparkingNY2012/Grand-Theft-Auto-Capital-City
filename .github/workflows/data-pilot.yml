@@ -108,6 +108,13 @@ jobs:
           run_one verify python3 tools/pack/verify.py out/packs/pilot
           run_one pack_preview python3 tools/pack/preview.py out/preview/pilot_packs.png
           cat logs/summary.txt
+          # Step 5.4.2 asks for a non-zero water polygon count for the pilot box.
+          # The release body carries it (make_report.py), but an annotation is the
+          # shortest text channel a sandbox agent can read back without it.
+          if [ -f logs/water.log ]; then
+            WATER_LINE="$(grep -m1 '^extract_water: wrote ' logs/water.log || echo 'extract_water: no water line')"
+            echo "::notice title=water_polygons::${WATER_LINE}"
+          fi
 
       - name: Compose the release body
         if: always()
