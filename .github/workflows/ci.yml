@@ -137,3 +137,27 @@ jobs:
           name: preview-pngs
           path: out/preview/*.png
           if-no-files-found: error
+
+  # tools/ready.sh refuses to run anywhere but main, so the one place the project's
+  # own pre-push check can run is here, on main itself. This is what step 0.4.3 asks
+  # for, kept green by every merge instead of by one agent's memory.
+  ready:
+    name: tools/ready.sh
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install Godot 4.4.1 and the display libraries
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            xvfb libgl1 libglu1-mesa libgl1-mesa-dri \
+            libxcursor1 libxinerama1 libxi6 libxrandr2 libfontconfig1
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+          tools/get_godot.sh
+
+      - name: ready
+        run: GODOT=tools/bin/godot tools/ready.sh
