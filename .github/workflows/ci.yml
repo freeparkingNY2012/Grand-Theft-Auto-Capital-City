@@ -146,6 +146,22 @@ jobs:
           fi
           grep -E "^PASS" /tmp/buildings.log | while IFS= read -r line; do echo "::notice::buildings: $line"; done
 
+      - name: Frame probe 4.5.1 (300 frames, writes reports/frames_sandbox.txt)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/FrameProbe.tscn out/preview/frame_probe.png 5 > /tmp/frames.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/frames.log
+          if [ ! -s reports/frames_sandbox.txt ]; then
+            tail -40 /tmp/frames.log | while IFS= read -r line; do echo "::error::frame probe: $line"; done
+            exit 1
+          fi
+          # the frame count comes from the probe itself; shot.sh only renders a png
+          cat reports/frames_sandbox.txt
+          grep -E "^worst_ms|^median_ms|^frames_over|^verdict" reports/frames_sandbox.txt | while IFS= read -r line; do echo "::notice::frames: $line"; done
+          if [ "$code" -ne 0 ]; then echo "::error::frame probe exited $code"; exit 1; fi
+
       - name: Post the streamed pictures as text, in chunks
         if: always()
         env:
