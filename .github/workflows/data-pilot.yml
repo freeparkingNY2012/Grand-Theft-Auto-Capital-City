@@ -5,7 +5,9 @@ name: data-pilot
 # the plot run here, on a runner with open network.
 #
 # What it produces: a pre-release tagged data-report-<run number> carrying
-# pilot_map.png, coverage_pilot.md and sha256.txt when they exist. The body is
+# pilot_map.png, pilot_packs.png (the compiled packs drawn by
+# tools/pack/preview.py, step 3.5.2), coverage_pilot.md, the pack manifest
+# and sha256.txt when they exist. The body is
 # written by tools/data/make_report.py and carries the counts, the extract
 # fingerprint, and the output of any step that failed. That body matters:
 # release assets, job logs and artifacts are all served from hosts the sandbox
@@ -20,13 +22,17 @@ on:
     branches: [main]
     paths:
       - "tools/data/**"
+      - "tools/terrain/**"
       - "config/pilot.yaml"
+      - "config/sources.yaml"
       - ".github/workflows/data-pilot.yml"
   pull_request:
     branches: [main]
     paths:
       - "tools/data/**"
+      - "tools/terrain/**"
       - "config/pilot.yaml"
+      - "config/sources.yaml"
       - ".github/workflows/data-pilot.yml"
 
 permissions:
@@ -47,6 +53,9 @@ jobs:
       - name: Install the map reader
         run: python3 -m pip install --disable-pip-version-check osmium
 
+      - name: Install the DEM decoder (rasterio, decision D-044)
+        run: python3 -m pip install --disable-pip-version-check rasterio numpy
+
       - name: Download the DC extract
         run: |
           mkdir -p data/raw
@@ -58,6 +67,18 @@ jobs:
           SHA="$(cut -d' ' -f1 sha256.txt)"
           echo "::notice title=dc_osm_sha256::$SHA"
           echo "dc_osm sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Download the USGS DEM tile (step 5.2.2)
+        run: |
+          mkdir -p data/raw
+          curl -fsSL --retry 3 -o data/raw/USGS_13_n39w078.tif \
+            https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n39w078/USGS_13_n39w078.tif
+          ls -l data/raw/USGS_13_n39w078.tif
+          DEM_SHA="$(sha256sum data/raw/USGS_13_n39w078.tif | cut -d' ' -f1)"
+          printf '%s  %s\n' "$DEM_SHA" data/raw/USGS_13_n39w078.tif | tee sha256_dem.txt
+          echo "bytes $(stat -c %s data/raw/USGS_13_n39w078.tif) data/raw/USGS_13_n39w078.tif" | tee -a sha256_dem.txt
+          echo "::notice title=usgs_dem_sha256::$DEM_SHA"
+          echo "usgs_dem sha256: $DEM_SHA" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run the pilot pipeline, capturing every step's output
         run: |
@@ -72,12 +93,17 @@ jobs:
             fi
           }
           run_one check_pilot python3 tools/check_pilot.py
+          run_one dem python3 tools/terrain/extract_dem.py
           run_one roads python3 tools/data/extract_pilot.py roads
           run_one buildings python3 tools/data/extract_pilot.py buildings
           run_one coverage python3 tools/data/coverage.py
           run_one plot python3 tools/data/plot_pilot.py out/preview/pilot_map.png
           run_one largest python3 tools/data/largest.py --json reports/largest_features.json
           run_one cells python3 tools/data/cell_counts.py --md reports/cell_counts.md
+          run_one fuse python3 tools/fuse/run.py --pilot
+          run_one compile python3 tools/pack/compile.py --pilot
+          run_one verify python3 tools/pack/verify.py out/packs/pilot
+          run_one pack_preview python3 tools/pack/preview.py out/preview/pilot_packs.png
           cat logs/summary.txt
 
       - name: Compose the release body
@@ -91,7 +117,7 @@ jobs:
         run: |
           TAG="data-report-${GITHUB_RUN_NUMBER}"
           ASSETS=""
-          for f in out/preview/pilot_map.png reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt; do
+          for f in out/preview/pilot_map.png out/preview/pilot_packs.png out/packs/pilot/manifest.json reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt sha256_dem.txt data/clean/pilot_dem.json; do
             [ -f "$f" ] && ASSETS="$ASSETS $f"
           done
           if [ -f body.md ]; then NOTES="--notes-file body.md"; else NOTES="--notes no body was composed for this run"; fi
@@ -111,8 +137,12 @@ jobs:
           if-no-files-found: warn
           path: |
             out/preview/pilot_map.png
+            out/preview/pilot_packs.png
+            out/packs/pilot/manifest.json
             reports/coverage_pilot.md
             sha256.txt
+            sha256_dem.txt
+            data/clean/pilot_dem.json
             logs/
 
       - name: Report to the pull request in plain text
@@ -178,6 +208,39 @@ jobs:
           print(f"{len(parts)} parts")
           PY
           for f in part*.md; do gh pr comment "$PR" --body-file "$f"; done
+
+      - name: Post a copy of the pack picture as text, in chunks
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -f out/preview/pilot_packs.png ]; then
+            echo "no pack picture this run, nothing to post"
+            exit 0
+          fi
+          base64 -w0 out/preview/pilot_packs.png > packs.b64
+          wc -c packs.b64
+          python3 - <<'PY'
+          import pathlib
+          data = pathlib.Path("packs.b64").read_text().strip()
+          chunk = 58000
+          parts = [data[i:i + chunk] for i in range(0, len(data), chunk)]
+          for i, part in enumerate(parts, 1):
+              body = "\n".join([
+                  f"## pilot_packs.png, part {i} of {len(parts)}",
+                  "",
+                  "The sandbox cannot download release assets or artifacts, so the pack picture comes back as text.",
+                  "Join the parts in order, base64-decode to a .png. Full size is on the data-report release.",
+                  "",
+                  "```base64",
+                  part,
+                  "```",
+              ])
+              pathlib.Path(f"packpart{i}.md").write_text(body)
+          print(f"{len(parts)} parts")
+          PY
+          for f in packpart*.md; do gh pr comment "$PR" --body-file "$f"; done
 
       - name: Fail the job if a pipeline step failed
         if: always()

@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Captures every scene listed in tools/preview_scenes.txt.
-# Format per line: <scene.tscn> <name> [frames]  (frames default to 30)
+# Captures every scene listed in tools/preview_scenes.txt. Format per line: <scene.tscn> <name>
 set -euo pipefail
 OUTDIR="${1:-out/preview}"
 mkdir -p "$OUTDIR"
@@ -12,17 +11,24 @@ if [ -f tools/make_test_pack.py ]; then
   python3 tools/make_test_pack.py || echo "warning: could not build the DCP1 test pack; the reader scene will report what it sees"
 fi
 
-# The streamed city scene (4.4.1/4.4.2) reads out/packs/pilot, so build the
-# synthetic packs first (stdlib Python, no network, D-016). If that fails the
-# scene renders FAIL, which is honest.
-if [ -f tools/pack/compile.py ]; then
-  python3 tools/synthetic/clean_geojson.py \
-    && python3 tools/fuse/run.py --pilot \
-    && python3 tools/pack/compile.py --pilot \
-    || echo "warning: could not build the synthetic packs; the streamed city scene will report what it sees"
+# PilotStreamed (4.6.1) reads out/packs/pilot/manifest.json, so compile the
+# labelled synthetic pilot packs (D-016) before capturing. Stdlib Python, no
+# network. If this fails the scene renders FAIL, which is honest.
+if [ -f tools/pack/compile.py ] && [ -f tools/synthetic/clean_geojson.py ]; then
+  if python3 tools/synthetic/clean_geojson.py && python3 tools/fuse/run.py --pilot && python3 tools/pack/compile.py --pilot; then
+    echo "built synthetic pilot packs for PilotStreamed captures"
+  else
+    echo "warning: could not build synthetic pilot packs; PilotStreamed will report what it sees"
+  fi
 fi
 
-while read -r scene name frames; do
+while read -r scene name; do
   [[ -z "${scene:-}" || "$scene" == \#* ]] && continue
-  tools/shot.sh "game/$scene" "$OUTDIR/${name}.png" "${frames:-30}"
+  # PilotStreamed builds road meshes on worker threads; the step 4.4 Check
+  # uses 60 frames, so capture it after 60 frames rather than the default 30.
+  if [ "$scene" = "scenes/PilotStreamed.tscn" ]; then
+    tools/shot.sh "game/$scene" "$OUTDIR/$name.png" 60
+  else
+    tools/shot.sh "game/$scene" "$OUTDIR/$name.png"
+  fi
 done < tools/preview_scenes.txt

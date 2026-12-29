@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   ready:
@@ -90,10 +91,10 @@ jobs:
         run: |
           set +e
           {
-            python3 tools/synthetic/clean_geojson.py
-            python3 tools/fuse/run.py --pilot --twice
-            python3 tools/pack/compile.py --pilot
-            python3 tools/pack/verify.py out/packs/pilot
+            python3 tools/synthetic/clean_geojson.py &&
+            python3 tools/fuse/run.py --pilot --twice &&
+            python3 tools/pack/compile.py --pilot &&
+            python3 tools/pack/verify.py out/packs/pilot &&
             python3 tools/pack/preview.py out/preview/pilot_packs.png
           } > /tmp/pipeline.log 2>&1
           code=$?
@@ -119,18 +120,77 @@ jobs:
             grep -E "^PASS" "/tmp/$scene.log" | while IFS= read -r line; do echo "::notice::$scene: $line"; done
           done
 
-      - name: Road ribbons 4.4.1 (PilotStreamed scene, synthetic packs)
+      - name: Terrain chunk prototype (5.1.6)
         run: |
           set +e
-          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60 > /tmp/roads.log 2>&1
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tile.png 5 > /tmp/terrain_tile.log 2>&1
           code=$?
-          set -e
-          cat /tmp/roads.log
-          if [ "$code" -ne 0 ] || ! grep -q "^PASS" /tmp/roads.log; then
-            tail -40 /tmp/roads.log | while IFS= read -r line; do echo "::error::PilotStreamed: $line"; done
+          cat /tmp/terrain_tile.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: TERRAIN CHUNK" /tmp/terrain_tile.log; then
+            tail -40 /tmp/terrain_tile.log | while IFS= read -r line; do echo "::error::terrain chunk: $line"; done
             exit 1
           fi
-          grep -E "^PASS|roads built" /tmp/roads.log | while IFS= read -r line; do echo "::notice::PilotStreamed: $line"; done
+          grep -E "^PASS: TERRAIN CHUNK|screenshot saved" /tmp/terrain_tile.log | while IFS= read -r line; do echo "::notice::terrain chunk: $line"; done
+
+      - name: PilotStreamed scene builds roads and buildings (4.4.1/4.4.2)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60 > /tmp/pilot_streamed.log 2>&1
+          code=$?
+          cat /tmp/pilot_streamed.log
+          if [ "$code" -ne 0 ] || ! grep -q "PASS: ROADS" /tmp/pilot_streamed.log || ! grep -q "PASS: BUILDINGS" /tmp/pilot_streamed.log; then
+            tail -40 /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
+            exit 1
+          fi
+          grep -E "PASS:|screenshot saved" /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::notice::pilot streamed: $line"; done
+
+      - name: Frame check 4.5.1 (300-frame PilotStreamed run)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/frames.png 300 > /tmp/frames.log 2>&1
+          cat /tmp/frames.log
+          python3 - <<'PY'
+          import pathlib, sys
+          p = pathlib.Path("reports/frames_sandbox.txt")
+          if not p.is_file():
+              print("::error::frames: reports/frames_sandbox.txt missing")
+              sys.exit(1)
+          values = [float(x) for x in p.read_text().splitlines() if x and not x.startswith("#")]
+          if not values:
+              print("::error::frames: no frame times recorded")
+              sys.exit(1)
+          worst = max(values)
+          print(f"::notice::frames: {len(values)} frames, worst {worst:.3f} ms, mean {sum(values)/len(values):.3f} ms")
+          print(f"::notice::frames: first 5 ms: {[round(v,3) for v in values[:5]]}")
+          print(f"::notice::frames: worst after first 10 frames: {max(values[10:]):.3f} ms")
+          if worst >= 50.0:
+              # Step 4.5.1 stays unticked (BLOCKED in LOG with these numbers);
+              # this step only guards the backlog Check itself: the file exists.
+              print(f"::warning::frames: worst frame {worst:.3f} ms is not under 50 ms (4.5.1 Done-when open)")
+          PY
+
+      - name: Post the streamed pictures as text, in chunks
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+        run: |
+          # A push to an arena/* branch carries no pull_request payload, so the
+          # request is looked up from the branch name. No open request: nothing
+          # to post to, and that is not a failure.
+          pr="$EVENT_PR"
+          if [ -z "$pr" ]; then
+            pr=$(gh pr list --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty' || true)
+          fi
+          if [ -z "$pr" ]; then
+            echo "no open pull request for $GITHUB_REF_NAME, nothing to post"
+            exit 0
+          fi
+          for shot in roads buildings; do
+            if [ -f "out/preview/$shot.png" ]; then
+              python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$pr" --label "$shot.png (streamed city, phase 4.4)" || true
+            fi
+          done
 
       - name: Buildings 4.4.2 (PilotStreamed scene, synthetic packs)
         run: |
