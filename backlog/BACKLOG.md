@@ -573,7 +573,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: the printed count equals the tiles in `config/terrain_grid.csv` (40 for the pilot).
   - Log: `tools/log.sh DONE 5.3.1 "terrain tiles compiled"`
 
-- [ ] **5.3.2** Build terrain chunk meshes.
+- [x] **5.3.2** Build terrain chunk meshes.
   - Do: create `game/world/terrain/terrain_mesh.gd`: one `ArrayMesh` per `DTM1` tile, built on a `WorkerThreadPool` task and added on the main thread, the pattern of `game/world/roads/road_mesh.gd`. Heights become vertex `y` in metres (`sample / 10.0`).
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tiles.png 5` prints `PASS` (on the runner if needed).
   - Done when: `PASS` appears.
