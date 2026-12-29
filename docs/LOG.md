@@ -31,3 +31,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:36 UTC | DONE    | 0.5      | PHASE 0 GATE passed: grep -c '\[ \] \*\*0\.[1-4]' backlog/BACKLOG.md printed 0 this session; STATUS.md set to Phase 1
 2026-12-29 19:36 UTC | DONE    | 1.1.1    | region read: grep -c bounds_wgs84 config/region.yaml printed 1 this session; four numbers west -77.3932590, east -76.5296757, north 39.4210052 (Towson, MD), south 38.7851837
 2026-12-29 19:37 UTC | START   | 1.1.2    | write config/pilot.yaml with exactly the content the step specifies (downtown_dc box + four must_contain landmarks)
+2026-12-29 19:37 UTC | DONE    | 1.1.2    | pilot.yaml written: test -s config/pilot.yaml exits 0 this session; file matches the step's content exactly (downtown_dc, west -77.0530 east -76.9990 south 38.8830 north 38.9010, four must_contain landmarks)

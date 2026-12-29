@@ -1,0 +1,11 @@
+name: downtown_dc
+bounds_wgs84:
+  west: -77.0530
+  east: -76.9990
+  south: 38.8830
+  north: 38.9010
+must_contain:
+  - { name: lincoln_memorial, lon: -77.0502, lat: 38.8893 }
+  - { name: capitol, lon: -77.0091, lat: 38.8899 }
+  - { name: white_house, lon: -77.0365, lat: 38.8977 }
+  - { name: union_station, lon: -77.0063, lat: 38.8973 }
