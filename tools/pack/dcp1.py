@@ -49,13 +49,16 @@ def _infer_type(values):
 
 
 def _flatten_points(column_values):
-    """Flatten a points column into a flat list of ints, in order.
+    """Build the flat int sequence for a points column, with per-record counts.
 
     ``column_values`` is the list of the field's value for each record; each
-    value is a list of (x, y) pairs. All points are flattened in record order.
+    value is a list of (x, y) pairs. The column is a single delta-coded int
+    sequence: for each record, a point count, then that record's x and y
+    values in order. The reader walks it the same way (see ``read_pack``).
     """
     flat = []
     for points in column_values:
+        flat.append(len(points))
         for point in points:
             flat.append(int(point[0]))
             flat.append(int(point[1]))
@@ -159,5 +162,109 @@ def write_pack(path, pack_id, records, bounds=None):
 
 
 def read_pack(path):
-    """Read a DCP1 pack from ``path`` and return the records (see 2.4.1)."""
-    raise NotImplementedError("read_pack is added in step 2.4.1")
+    """Read a DCP1 pack from ``path`` and return the records.
+
+    Returns a list of dicts, the same records ``write_pack`` was given. The
+    field schema comes from the header. Integers are delta-decoded; points
+    columns are walked as per-record (count, x, y, ...) segments.
+    """
+    with open(path, "rb") as fh:
+        data = fh.read()
+
+    if data[:4] != MAGIC:
+        raise ValueError("not a DCP1 file (bad magic)")
+    version = data[4]
+    if version != VERSION:
+        raise ValueError("unsupported DCP1 version %d" % version)
+    header_len = struct.unpack("<I", data[5:9])[0]
+    header = json.loads(data[9 : 9 + header_len].decode("utf-8"))
+    body = zlib.decompress(data[9 + header_len :])
+
+    if hashlib.sha256(zlib.compress(body)).hexdigest() != header["body_sha256"]:
+        raise ValueError("body sha256 mismatch")
+
+    field_names = header["field_names"]
+    field_types = header["field_types"]
+    field_kinds = header.get("field_kinds", [KIND_SCALAR] * len(field_names))
+    record_count = header["record_count"]
+
+    pos = 0
+    columns = []
+    for name, t, kind in zip(field_names, field_types, field_kinds):
+        tag = body[pos : pos + 1].decode("ascii")
+        pos += 1
+        if tag != t:
+            raise ValueError("type tag mismatch for field %s: %r != %r" % (name, tag, t))
+        values, pos = _decode_column(body, pos, t, kind, record_count)
+        columns.append(values)
+
+    records = []
+    for i in range(record_count):
+        rec = {}
+        for name, values in zip(field_names, columns):
+            rec[name] = values[i]
+        records.append(rec)
+    return records
+
+
+def _delta_decode(buf, pos, count):
+    """Delta-decode ``count`` signed 32-bit ints from ``buf`` at ``pos``."""
+    values = []
+    prev = 0
+    for _ in range(count):
+        (d,) = struct.unpack_from("<i", buf, pos)
+        pos += 4
+        prev = prev + d
+        values.append(prev)
+    return values, pos
+
+
+def _decode_column(buf, pos, type_tag, kind, record_count):
+    """Decode one column's values from ``buf`` at ``pos``.
+
+    Returns (values, new_pos). ``values`` is a list of length ``record_count``.
+    """
+    if type_tag == TYPE_INT:
+        if kind == KIND_POINTS:
+            # The whole column is one continuous delta-coded int sequence:
+            # per record, a count, then that record's x, y values. Decode
+            # incrementally, carrying ``prev`` across records and points.
+            values = []
+            prev = 0
+            for _ in range(record_count):
+                (d,) = struct.unpack_from("<i", buf, pos)
+                pos += 4
+                prev = prev + d
+                count = prev
+                points = []
+                for _ in range(count):
+                    (dx,) = struct.unpack_from("<i", buf, pos)
+                    pos += 4
+                    prev = prev + dx
+                    x = prev
+                    (dy,) = struct.unpack_from("<i", buf, pos)
+                    pos += 4
+                    prev = prev + dy
+                    y = prev
+                    points.append((x, y))
+                values.append(points)
+            return values, pos
+        values, pos = _delta_decode(buf, pos, record_count)
+        return values, pos
+    if type_tag == TYPE_FLOAT:
+        values = []
+        for _ in range(record_count):
+            (v,) = struct.unpack_from("<f", buf, pos)
+            pos += 4
+            values.append(v)
+        return values, pos
+    if type_tag == TYPE_STRING:
+        values = []
+        for _ in range(record_count):
+            (len_,) = struct.unpack_from("<H", buf, pos)
+            pos += 2
+            s = buf[pos : pos + len_].decode("utf-8")
+            pos += len_
+            values.append(s)
+        return values, pos
+    raise ValueError("unknown type tag: %r" % type_tag)

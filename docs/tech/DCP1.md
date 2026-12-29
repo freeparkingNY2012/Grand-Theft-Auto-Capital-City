@@ -124,9 +124,14 @@ multipolygon relation (step 1.3.3).
 | `points`         | points | metres  | list of `(x, y)` in UTM 18N metres, delta-coded per coordinate, closed ring |
 
 `points` is a compound value: each point is two delta-coded ints (`x`, `y`). A
-reader decodes the column as a flat sequence of ints and pairs them up. The
-column type tag for `points` is `i` (int); the pairing is a property of the
-field, declared by the schema, not by the storage type.
+reader decodes the column as a flat sequence of ints. To keep per-record
+boundaries, a points column is a single continuous delta-coded int sequence
+where each record contributes a **point count** followed by that record's
+`x`, `y` values in order: `count, x1, y1, x2, y2, ...`. The reader walks it
+incrementally — read a count, then that many points — for every record. The
+column type tag for `points` is `i` (int); the count-prefix and pairing are a
+property of the field, declared by the schema (`field_kinds`), not by the
+storage type.
 
 ## Versioning
 
