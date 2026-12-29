@@ -166,3 +166,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:54 UTC | BLOCKED | 3.5.2    | packs are synthetic (3 roads/3 buildings total; most of 8 packs empty in pilot_packs.png viewed this session) - 'every pack has something' false for real data; publish pending real pilot packs from 1.2.2 download
 2026-12-29 19:54 UTC | BLOCKED | 3.6      | PHASE 3 GATE depends on 3.5.2 (above)
 2026-12-29 19:54 UTC | START   | 4.1.1    | write game/world/streaming/pack_index.gd + PackIndexTest against synthetic packs; run Check (expect sandbox BLOCKED)
+2026-12-29 19:54 UTC | BLOCKED | 4.1.1    | Check run exactly here: GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/PackIndexTest.tscn out/preview/pack_index.png 5 -> 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1; tools/bin/godot absent. PASS not seen; pack_index.gd+test written and gdparse exit 0; manifest query logic unverified in Godot. Not ticked
