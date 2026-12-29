@@ -1,0 +1,65 @@
+name: preview-release
+
+# Builds a preview pre-release from a preview-NNNN tag, per docs/RELEASES.md:
+# captures every scene in tools/preview_scenes.txt, zips the project folder,
+# and creates a pre-release with the PNGs and preview-bundle.zip attached.
+# Tags are made on main only (see docs/RELEASES.md). Running this workflow
+# by hand (workflow_dispatch) only uploads the captures and the bundle as
+# workflow artifacts; it does not create a release.
+
+on:
+  push:
+    tags:
+      - "preview-*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xvfb, unzip and zip
+        run: sudo apt-get update && sudo apt-get install -y xvfb unzip zip
+
+      - name: Download Godot 4.4.1
+        run: bash tools/get_godot.sh
+
+      - name: Capture preview scenes
+        run: |
+          bash tools/capture_previews.sh out/preview
+          ls -l out/preview
+
+      - name: Make preview bundle
+        run: |
+          zip -r preview-bundle.zip \
+            game config tools docs backlog README.md .gitignore \
+            -x 'tools/bin/*' 'game/.godot/*'
+
+      - name: Upload captures and bundle as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ github.ref_name }}
+          path: |
+            out/preview/*.png
+            preview-bundle.zip
+
+      - name: Create pre-release (tag pushes only)
+        if: startsWith(github.ref, 'refs/tags/preview-')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          NUM="${TAG#preview-}"
+          gh release create "$TAG" \
+            --prerelease \
+            --title "Preview ${NUM} — first preview render" \
+            --notes "Preview ${NUM}, built from tag ${TAG} at commit ${GITHUB_SHA}.
+
+          What you are looking at: the PNGs attached were captured from the scenes listed in tools/preview_scenes.txt with tools/capture_previews.sh (Godot 4.4.1, software rendering in CI). preview-bundle.zip contains the project folder at this commit.
+
+          Known problems: see the entries around this tag in docs/LOG.md. This preview is a pre-release, never a stable release." \
+            out/preview/*.png preview-bundle.zip
