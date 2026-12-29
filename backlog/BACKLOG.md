@@ -638,11 +638,12 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
   - Log: `tools/log.sh DONE 6.1.1 "DCP2 road fields agreed"`
   - Done: `docs/tech/DCP2.md` written (six value columns + six `src` columns appended to the `road` record, `src_enum` gains `UNKNOWN`, container stays `DCP1` `version 1`, `schema 1` files still readable), decision D-054, `docs/tech/DCP2.md` added to the `docs` path test so a rename cannot orphan it.
 
-- [ ] **6.1.2** Carries the new fields through writer, reader and the Python round trip.
+- [x] **6.1.2** Carries the new fields through writer, reader and the Python round trip.
   - Do: extend `tools/pack/compile.py` (writer) and `tools/fuse/`'s reader plus `game/scripts/reader.gd` for `schema 2`; a `schema 1` file must still load with the new fields zeroed/empty. Add `tools/tests/test_dcp2_roundtrip.py`.
   - Check: `python3 -m unittest tools/tests/test_dcp2_roundtrip.py tools/tests/test_dcp1_roundtrip.py` prints `OK`.
   - Done when: it prints `OK` and a `schema 1` fixture still reads.
   - Log: `tools/log.sh DONE 6.1.2 "road fields round-trip in schema 2"`
+  - Verified: `python3 -m unittest tools/tests/test_dcp2_roundtrip.py tools/tests/test_dcp1_roundtrip.py` → `Ran 14 tests ... OK` (local). The Godot half ran on ci run [52631599845](https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52631599845), head `fbca2b1`: `parity: PARITY OK` and `reader test: PASS: P_2_1.dcp roads=3 buildings=2 body_sha256=df55ae6c…` — the GDScript reader read a `schema 2` pack. Measured growth: 14.4 bytes per road record uncompressed.
 
 - [ ] **6.1.3** Extract the tags, and derive the ones OSM leaves out.
   - Do: widen `ROAD_KEYS` in `tools/data/extract_pilot.py`, tag derived values `PROC` (width from class, surface by class, sidewalk inside the pilot box), and print one count line.
