@@ -94,7 +94,7 @@ jobs:
           }
           run_one check_pilot python3 tools/check_pilot.py
           run_one dem python3 tools/terrain/extract_dem.py
-          run_one dem_plot python3 tools/terrain/plot_dem.py out/preview/pilot_elevation.png
+          run_one dem_plot bash -c 'python3 tools/terrain/plot_dem.py out/preview/pilot_elevation.png && test -s out/preview/pilot_elevation.png'
           run_one roads python3 tools/data/extract_pilot.py roads
           run_one buildings python3 tools/data/extract_pilot.py buildings
           run_one water python3 tools/data/extract_water.py
