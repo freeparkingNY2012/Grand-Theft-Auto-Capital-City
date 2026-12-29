@@ -129,3 +129,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | DONE    | 2.1.2    | field table written (grep -c '| ' = 50 > 10 here; adopted file)
 2026-12-29 19:52 UTC | START   | 2.2.1    | run adopted tools/pack/grid.py; expect 9 lines
 2026-12-29 19:52 UTC | DONE    | 2.2.1    | pack grid: 8 packs (grid.py run here; wc -l = 9 incl header)
+2026-12-29 19:52 UTC | START   | 2.3.1    | import adopted tools/pack/dcp1.py
