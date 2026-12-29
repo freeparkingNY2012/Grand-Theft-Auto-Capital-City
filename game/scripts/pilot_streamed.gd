@@ -17,10 +17,12 @@ const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
 const Heightfield := preload("res://world/terrain/heightfield.gd")
+const WaterMesh := preload("res://world/water/water_mesh.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
 const TERRAIN_RELATIVE := "../out/terrain/pilot"
+const WATER_RELATIVE := "../data/clean/water.geojson"
 const FRAMES_RELATIVE := "../reports/frames_sandbox.txt"
 
 var _label: Label
@@ -123,6 +125,7 @@ func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: 
 	_label.text = "PASS  ROADS\npacks built: %d\nroads: %d\nvertices: %d" % [_expected, _total_roads, _total_vertices]
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
 	_load_terrain()
+	_load_water()
 
 
 func _setup_camera_and_ground() -> void:
@@ -257,5 +260,43 @@ func _fail_terrain(message: String) -> void:
 	_problems.append(message)
 	print("FAIL: TERRAIN " + message)
 	_label.text = "FAIL  TERRAIN\n" + message
+	_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
+	get_tree().quit(2)
+
+
+## Step 5.4.3: draw the OSM water polygons (data/clean/water.geojson from
+## the runner, step 5.4.2) at just above sea level, over the 5.4.1 plane.
+## Built on the main thread like the buildings (the polygon count is small;
+## Geometry2D triangulation stays off worker threads). Missing file is a
+## NOTE (plane only, e.g. a clean-checkout preview capture); a file that
+## reads but builds nothing fails loudly as FAIL: WATER.
+func _load_water() -> void:
+	var water_path := ProjectSettings.globalize_path("res://").path_join(WATER_RELATIVE).simplify_path()
+	if not FileAccess.file_exists(water_path):
+		print("water: no polygons at %s (sea-level plane only)" % water_path)
+		return
+	var water: Dictionary = WaterMesh.read_water(water_path)
+	if water.is_empty():
+		_fail_water("water file did not read: " + water_path)
+		return
+	var arrays: Dictionary = WaterMesh.build_arrays(water, _origin_mm)
+	if int(arrays.get("triangle_count", 0)) == 0:
+		_fail_water("water polygons built no triangles (features=%d)" % int(water.get("features", 0)))
+		return
+	var instance := MeshInstance3D.new()
+	instance.name = "WaterPolygons"
+	instance.mesh = WaterMesh.make_mesh(arrays)
+	instance.material_override = WaterMesh.make_material()
+	add_child(instance)
+	print("PASS: WATER features=%d polygons=%d triangles=%d holes_skipped=%d" % [
+		int(water.get("features", 0)), int(arrays.get("polygons", 0)),
+		int(arrays.get("triangle_count", 0)), int(arrays.get("holes_skipped", 0))])
+	_label.text += "\nPASS  WATER\npolygons: %d" % int(arrays.get("polygons", 0))
+
+
+func _fail_water(message: String) -> void:
+	_problems.append(message)
+	print("FAIL: WATER " + message)
+	_label.text = "FAIL  WATER\n" + message
 	_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
 	get_tree().quit(2)
