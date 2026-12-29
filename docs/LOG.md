@@ -119,3 +119,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:50 UTC | DONE    | 3.4.2    | second compile this session printed 0 rebuilt on SYNTHETIC test data (D-016); manifest sha256 skip verified
 2026-12-29 19:50 UTC | START   | 4.1.1    | GDScript + test scene for CI evidence (sandbox cannot run Godot); synthetic packs D-016 for 4.1
 2026-12-29 19:50 UTC | START   | 4.2.1    | GDScript + test scene for CI evidence (sandbox cannot run Godot); synthetic packs D-016 for 4.1
+2026-12-29 19:50 UTC | START   | 4.3.1    | GDScript + test scene for CI evidence (sandbox cannot run Godot); synthetic packs D-016 for 4.1
