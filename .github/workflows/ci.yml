@@ -67,15 +67,43 @@ jobs:
           done < tools/preview_scenes.txt
           test "$count" -gt 0
 
-      - name: put the pictures in the log as base64
-        # The sandbox agents cannot reach github's release-asset hosts, but they
-        # can read a run's log through api.github.com. This block is how a
-        # render gets eyeballed without a GPU: decode PNG_BASE64_BEGIN/END.
+      - name: measure every frame (fails on a uniform or black frame)
         run: |
+          set -euo pipefail
           for f in out/preview/*.png; do
-            echo "PNG_BASE64_BEGIN $f"
-            base64 -w 3000 "$f"
-            echo "PNG_BASE64_END $f"
+            python3 tools/frame_stats.py "$f" --check
+          done
+
+      - name: put each frame in the job summary as base64
+        # Why: a session with no GPU cannot open a frame, and it cannot reach
+        # github's log/artifact hosts to read one out of this run. It *can* read
+        # the check-run summary through api.github.com, so the frame goes there,
+        # shrunk by tools/png_thumb.py to fit the ~64 KB summary limit.
+        # Decode with: base64 -d > frame.png
+        run: |
+          set -euo pipefail
+          n=$(ls -1 out/preview/*.png | wc -l)
+          budget=$(( 50000 / n ))
+          if [ "$budget" -gt 20000 ]; then budget=20000; fi
+          {
+            echo "## Rendered frames"
+            echo
+            echo "$n frame(s) from \`tools/preview_scenes.txt\`. Each block is a base64 PNG shrunk to fit"
+            echo "the summary size limit; decode one with \`base64 -d > frame.png\` and open it."
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          for f in out/preview/*.png; do
+            name="$(basename "$f")"
+            python3 tools/png_thumb.py "$f" "/tmp/$name.thumb.png" --width 320 --max-b64 "$budget" \
+              > "/tmp/$name.b64" 2> "/tmp/$name.report"
+            {
+              echo "### $name"
+              cat "/tmp/$name.report"
+              echo '```'
+              cat "/tmp/$name.b64"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "base64 for $name: $(wc -c < "/tmp/$name.b64") chars" >&2
           done
 
       - uses: actions/upload-artifact@v4
