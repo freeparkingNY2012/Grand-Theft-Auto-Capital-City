@@ -1,9 +1,9 @@
-- Phase: 4 — Streaming and the first real city, in progress. Phase 1 gate (1.5), Phase 2 gate (2.7) and Phase 3 gate (3.6) passed (3.6 ticked right after 3.5.2; landed on main via PR #50). Phase 4 steps 4.1.1–4.4.1 are ticked on synthetic packs via CI evidence (D-016, D-027).
-- Last done steps: 3.5.2 (real pilot packs compiled on the data-pilot runner, run 52603741209 on `0907a97`; picture opened, every pack non-empty; data-report-39) and 4.4.1 (PR #42, CI run 52603433858 on `00c360c`, `PASS: ROADS packs=2 roads=2 vertices=12`).
-- Next steps: 4.4.2 (buildings from the packs), then 4.5.1 (frame check), 4.6.1 (publish the streamed city), 4.6 gate.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). The 3.5.2 runner pipeline (D-037; earlier D-035/D-036) landed on main via PR #50 (`897a833`), which carried this session's commits; duplicate PR #43 was closed (D-030 precedent).
+- Phase: 4 — Streaming and the first real city, in progress. Phase 1 gate (1.5), Phase 2 gate (2.7) and Phase 3 gate (3.6) passed. Phase 4 steps 4.1.1–4.5.1 are ticked on synthetic packs via CI evidence (D-016, D-027); open: 4.6.1 (this PR) and the 4.6 gate.
+- Last done steps: 4.4.2 + 4.5.1 (ticked on main via the PR #27 merge `497e9e3` and PR #56 `c02aa47`), 4.4.1 (PR #42), and 3.5.2 (real pilot packs on the runner, run 52603741209 on `0907a97`, data-report-39; landed via PR #50 `897a833`).
+- Next steps: merge PR #58 (4.6.1 capture gate, D-040), tag preview-0004 on main, verify the release carries roads.png + buildings.png, tick 4.6.1, then the 4.6 gate.
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #58 (`arena/b5a81c9e`) carries the 4.6.1 capture fix onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0002 (pre-existing game-render pre-release; not created by this session). Latest data report: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-39 (carries the real `pilot_packs.png` and pack manifest).
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0003 (this session, from main `012865d`: main.png, reader_test.png, pilot_packs.png 4542 B, preview-bundle.zip)
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 
@@ -57,3 +57,10 @@
 - Pending, needs the platform (not the owner): Godot 4.4.1 cannot be downloaded in the sandbox (`release-assets.githubusercontent.com` and `objects.githubusercontent.com` refuse TLS). Any render, Godot test scene or parity run must come from CI on `main`.
 - Open, not fixed: the layout bug in the first synthetic preview (content in the top-left of the canvas) was in a file this branch dropped; main's `tools/pack/preview.py` has not been checked for the same issue.
 - On the record, no change made: the grid method. Main's 2.2.1 grid is 8 cells (lon/lat-aligned 4 by 2). A UTM-aligned 1 km grid that keeps every cell touching the box gives 15 cells (measured here: box area 9.36 km², clipped overlaps sum to the box area).
+
+## Session note — 2026-12-29, `arena/eb19f094` (3.5.2 and gate 3.6)
+
+- 3.5.2: drew `out/preview/pilot_packs.png` here with the four pipeline commands (compile: 8 packs, 3 roads, 3 buildings, synthetic D-016), opened it (8 cells, blue road polylines, three salmon building squares, four empty cells), read the real per-cell counts from release `data-report-22` (roads 577-1707, buildings 86-1389, `empty cells: none (0 of 8)`), and published `preview-0003` from main `012865d` (preview-release run 52604256330, success; assets main.png 96981 B, reader_test.png 32837 B, pilot_packs.png 4542 B, preview-bundle.zip 195865 B).
+- Gate 3.6 ticked on `grep -c "\[ \] \*\*3\.[1-5]" backlog/BACKLOG.md` = 0. STATUS says Phase 4 in progress, not Phase 5: the gate text was written before any Phase 4 work existed, and 4.4.2, 4.5.1, 4.6.1 and gate 4.6 are still open (D-035).
+- The picture in the release was not re-downloaded here (release-assets host EOF); the asset is 4542 B, the same size as the file opened in this session.
+
