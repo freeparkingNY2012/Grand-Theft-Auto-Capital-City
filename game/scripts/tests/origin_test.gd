@@ -41,25 +41,31 @@ func _ready() -> void:
 		if shift != [0, 0]:
 			shifts_seen += 1
 			max_shift = max(max_shift, abs(int(shift[0])), abs(int(shift[1])))
-		# a fixed piece of world geometry near the start, carried across shifts
+		# a fixed piece of world geometry near the start, carried across shifts:
+		# the round trip must stay exact wherever the origin has moved to
 		var local := origin.to_local(point)
 		var back := origin.to_world(local)
 		var error: int = abs(int(back[0]) - int(point[0])) + abs(int(back[1]) - int(point[1]))
 		worst_error = max(worst_error, error)
-		biggest_local = max(biggest_local, abs(int(local[0])), abs(int(local[1])))
+		# the bounded-local invariant is about the CAMERA: after update() the
+		# origin is within the threshold of the camera. A fixed point left
+		# behind grows local by design (it is 10 km behind by the end), so it
+		# must not be the thing asserted here.
+		var camera_local := origin.to_local(camera)
+		biggest_local = max(biggest_local, abs(int(camera_local[0])), abs(int(camera_local[1])))
 
 	var travelled := STEPS * STEP_MM
 	lines.append("walked %d m in %d steps" % [travelled, STEPS])
 	lines.append("origin shifts: %d, biggest single shift %d m" % [shifts_seen, max_shift / 1000])
 	lines.append("worst position error: %d mm" % worst_error)
-	lines.append("biggest local coordinate: %d m" % (biggest_local / 1000))
+	lines.append("biggest camera-local coordinate: %d m" % (biggest_local / 1000))
 
 	if shifts_seen == 0:
 		problems.append("the origin never moved over a %d m walk" % travelled)
 	if worst_error > 1:
 		problems.append("position error %d mm is above the 1 mm limit" % worst_error)
 	if biggest_local > FloatingOrigin.THRESHOLD_MM + STEP_MM:
-		problems.append("a local coordinate of %d mm is larger than the threshold plus one step" % biggest_local)
+		problems.append("a camera-local coordinate of %d mm is larger than the threshold plus one step" % biggest_local)
 	if origin.shifts != shifts_seen:
 		problems.append("the shift counter says %d, the walk saw %d" % [origin.shifts, shifts_seen])
 
