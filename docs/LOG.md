@@ -710,3 +710,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:16 UTC | START   | 4.4.2    | wire building_mesh.gd (extend to node pattern like road_mesh.gd, fix z sign on north, drop closed ring dup) into PilotStreamed + ci.yml step; godot evidence must come from CI (D-017); suite run locally stays Python-only
 2026-12-29 20:18 UTC | DONE    | 4.4.2    | buildings built; CI run 52605211467 on head a41d2f7 success; annotations: 'PASS: BUILDINGS packs=2 buildings=2 vertices=51' (P_1_0 buildings=1 vertices=30; P_2_1 buildings=1 vertices=21); shot.sh PilotStreamed.tscn out/preview/buildings.png 60 exited 0; picture not viewable in sandbox (asset host blocked)
 2026-12-29 20:31 UTC | START   | 5.0      | Write Phase 5 (Terrain and water) breakdown in backlog/BACKLOG.md
+2026-12-29 20:32 UTC | DONE    | 5.0      | Phase 5 breakdown written (5.1.1-5.5); tools/ready.sh printed READY this session
