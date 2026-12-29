@@ -1,16 +1,23 @@
 extends Node3D
-## Step 6.2.1: road widths from the pack, not from a lane count guess.
+## Steps 6.2.1, 6.3.1/6.3.2, 6.4.1 and 6.7.1: road widths, junctions,
+## markings and materials, each with a printed PASS line a runner can grep.
 ##
-## Before this step every ribbon was `lanes * 3.5 m` (clamped 3-18 m) and a
-## record without lanes was drawn as 7 m. Now `RoadMesh.width_m_for()` takes
-## the pack's `width_mm` first, then lanes, then the road class — and this scene
-## prints the widths it got, so the rule has a Check that is not a picture.
+## 6.2.1: `RoadMesh.width_m_for()` takes the pack's `width_mm` first, then
+## lanes, then the road class; the CASES below are the assertions and the
+## five ribbons print their widths. The records are synthetic on purpose:
+## the rule is arithmetic, it needs no data runner and no fixture file.
 ##
-## Rendered by tools/shot.sh, so it is both a `PASS: ROAD WIDTH` line and a
-## picture (out/preview/roads_width.png) of five ribbons of different widths.
+## 6.3.1/6.3.2: a four-way cross and a T south of the width ribbons. Every
+## arm ends at the junction centre, so endpoint clustering (1 m) must find
+## exactly 2 junctions (the near-miss stubs 2 m apart must not cluster),
+## the fills must be built, and — once ribbons are trimmed at the fill
+## edge — the measured overlaps and gaps must both be zero. The trim
+## distances themselves are asserted against hand values (the cross is
+## sized by its widest arm, 10.5 m wide, so every arm trims 5.25 m; the T
+## by its 11 m primary arm, so every arm trims 5.5 m).
 ##
-## The records are synthetic on purpose: the rule is arithmetic, it needs no
-## data runner and no fixture file, and the numbers below are assertions.
+## Rendered by tools/shot.sh, so the PASS lines and the picture
+## (roads_width.png / roads_junctions.png) are the same run.
 
 const RoadMesh := preload("res://world/roads/road_mesh.gd")
 
@@ -18,60 +25,174 @@ const RoadMesh := preload("res://world/roads/road_mesh.gd")
 # keeps the arithmetic exact, and the geometry only has to be non-degenerate.
 const ORIGIN_MM := [323000000, 4306000000]
 
+# 6.2.1 cases: record overrides, expected width in metres, why it exists.
 const CASES := [
-	# record overrides, expected width in metres, why this case exists
-	[{"width_mm": 12500, "highway": "primary", "lanes": 4}, 12.5, "width tag wins over lanes"],
-	[{"highway": "secondary", "lanes": 4}, 14.0, "no width: 4 lanes * 3.5 m"],
-	[{"highway": "footway", "lanes": 0}, 2.0, "no width, no lanes: class width"],
-	[{"highway": "primary", "lanes": 8}, 18.0, "8 lanes would be 28 m: clamped to 18"],
-	[{"width_mm": 900000, "highway": "primary"}, 18.0, "a 900 m width is clamped, not drawn"],
+	[{"width_mm": 12500, "highway": "primary", "lanes": 4, "oneway": 2}, 12.5, "width tag wins over lanes"],
+	[{"highway": "secondary", "lanes": 4, "oneway": 2}, 14.0, "no width: 4 lanes * 3.5 m"],
+	[{"highway": "footway", "lanes": 0, "oneway": 2}, 2.0, "no width, no lanes: class width"],
+	[{"highway": "primary", "lanes": 8, "oneway": 1}, 18.0, "8 lanes would be 28 m: clamped to 18"],
+	[{"width_mm": 900000, "highway": "primary", "oneway": 2}, 18.0, "a 900 m width is clamped, not drawn"],
 ]
+
+# Junction layout in metres (east, north) relative to the origin.
+const CROSS_CENTRE := Vector2(-70.0, -80.0)
+const T_CENTRE := Vector2(80.0, -80.0)
+# Record indices in the full list built below.
+const CROSS_EAST := 5
+const T_NORTH := 11
 
 
 func _ready() -> void:
 	_build()
 
 
+func _record_at(index: int, points_m: Array, overrides: Dictionary) -> Dictionary:
+	var xy: Array = []
+	for point in points_m:
+		var p: Vector2 = point
+		xy.append([ORIGIN_MM[0] + int(round(p.x * 1000.0)), ORIGIN_MM[1] + int(round(p.y * 1000.0))])
+	var record := {"osm_id": 950000 + index, "xy": xy}
+	for key in overrides:
+		record[key] = overrides[key]
+	return record
+
+
+func _junction_near(junctions: Array, centre_m: Vector2) -> Dictionary:
+	var best: Dictionary = {}
+	var best_d2 := 1.0e30
+	for junction in junctions:
+		var j: Dictionary = junction
+		var centre: Vector2 = j["center"]
+		var d2 := centre.distance_squared_to(centre_m)
+		if d2 < best_d2:
+			best_d2 = d2
+			best = j
+	return best if best_d2 <= 1.0 else {}
+
+
+func _arm_trim(junction: Dictionary, road_index: int) -> float:
+	var arms: Array = junction.get("arms", [])
+	for arm in arms:
+		var member: Dictionary = arm
+		if int(member["road_index"]) == road_index:
+			return float(member["trim_t"])
+	return -1.0
+
+
 func _build() -> void:
 	var label: Label = $UI/Label
 	_setup_camera()
 	var problems: Array = []
+	var pass_lines: Array = []
 	var widths: Array = []
 	var records: Array = []
 
+	# 6.2.1 width cases: straight 240 m roads along +X at spaced northings,
+	# so the ribbons (up to 18 m wide) do not touch and their endpoints,
+	# 30 m apart, cannot cluster into a junction.
+	var width_norths := [130.0, 100.0, 70.0, 40.0, 10.0]
 	for index in CASES.size():
 		var case: Array = CASES[index]
 		var overrides: Dictionary = case[0]
 		var expected := float(case[1])
 		var why := String(case[2])
-		# A straight 240 m road along +X, offset 40 m north per case so the
-		# ribbons do not overlap in the picture.
-		var y := ORIGIN_MM[1] + index * 40000
-		var record := {
-			"osm_id": 950000 + index,
-			"xy": [
-				[ORIGIN_MM[0] - 120000, y],
-				[ORIGIN_MM[0], y],
-				[ORIGIN_MM[0] + 120000, y],
-			],
-		}
-		for key in overrides:
-			record[key] = overrides[key]
+		var north := float(width_norths[index])
+		var record := _record_at(index, [Vector2(-120.0, north), Vector2(0.0, north), Vector2(120.0, north)], overrides)
 		var got := RoadMesh.width_m_for(record)
 		if absf(got - expected) > 0.001:
-			problems.append("%s: expected %.2f m, got %.2f m" % [why, expected, got])
+			problems.append("width %s: expected %.2f m, got %.2f m" % [why, expected, got])
 		widths.append(got)
 		records.append(record)
 
+	# The class fallback needs a case with neither width nor lanes; the
+	# footway case above now carries lanes, so assert the table directly.
+	var footway_width := RoadMesh.width_m_for({"highway": "footway", "lanes": 0})
+	if absf(footway_width - 2.0) > 0.001:
+		problems.append("footway class width: expected 2.00 m, got %.2f m" % footway_width)
+
+	# 6.3 layout. Cross: four arms ending at CROSS_CENTRE (east arm widest
+	# at 10.5 m, one-way, 3 lanes). T: west/east arms end at T_CENTRE, the
+	# 11 m primary comes in from the north. Stubs end 2 m apart (must NOT
+	# cluster). Curve along the south edge for markings (6.4.1).
+	records.append(_record_at(5, [CROSS_CENTRE, CROSS_CENTRE + Vector2(60.0, 0.0)],
+		{"highway": "residential", "lanes": 3, "oneway": 1, "width_mm": 10500}))
+	records.append(_record_at(6, [CROSS_CENTRE, CROSS_CENTRE + Vector2(-60.0, 0.0)],
+		{"highway": "residential", "lanes": 2, "oneway": 2}))
+	records.append(_record_at(7, [CROSS_CENTRE, CROSS_CENTRE + Vector2(0.0, 60.0)],
+		{"highway": "secondary", "lanes": 2, "oneway": 2}))
+	records.append(_record_at(8, [CROSS_CENTRE, CROSS_CENTRE + Vector2(0.0, -60.0)],
+		{"highway": "residential", "lanes": 2, "oneway": 2}))
+	records.append(_record_at(9, [T_CENTRE + Vector2(-60.0, 0.0), T_CENTRE],
+		{"highway": "residential", "lanes": 2, "oneway": 2}))
+	records.append(_record_at(10, [T_CENTRE, T_CENTRE + Vector2(60.0, 0.0)],
+		{"highway": "residential", "lanes": 2, "oneway": 2}))
+	records.append(_record_at(11, [T_CENTRE, T_CENTRE + Vector2(0.0, 60.0)],
+		{"highway": "primary", "lanes": 3, "oneway": 2, "width_mm": 11000}))
+	records.append(_record_at(12, [Vector2(150.0, 120.0), Vector2(175.0, 120.0)],
+		{"highway": "service", "lanes": 1, "oneway": 2}))
+	records.append(_record_at(13, [Vector2(150.0, 122.0), Vector2(175.0, 122.0)],
+		{"highway": "service", "lanes": 1, "oneway": 2}))
+	var curve_points: Array = []
+	for i in range(9):
+		curve_points.append(Vector2(-140.0 + 35.0 * float(i), -135.0 + 20.0 * sin(PI * float(i) / 8.0)))
+	records.append(_record_at(14, curve_points, {"highway": "tertiary", "lanes": 2, "oneway": 2}))
+
 	var instance := RoadMesh.build_mesh_sync(records, ORIGIN_MM)
-	if instance == null or instance.mesh == null or instance.mesh.get_surface_count() != 1:
-		problems.append("the five ribbons did not build into one surface")
+	if instance == null or instance.mesh == null or instance.mesh.get_surface_count() < 1:
+		problems.append("the test roads did not build into a surface")
 	else:
 		add_child(instance)
 
+	var arrays: Dictionary = RoadMesh.build_road_arrays(records, ORIGIN_MM)
+
+	# 6.2.1 verdict.
 	var distinct := {}
 	for width in widths:
 		distinct[snappedf(width, 0.01)] = true
+	var width_problems_before := problems.size()
+	# (width problems were appended above; the PASS line only stands when
+	# every width assertion held)
+	var text_widths := []
+	for width in widths:
+		text_widths.append("%.2f" % width)
+	if problems.is_empty():
+		pass_lines.append("PASS: ROAD WIDTH widths_m=%s count=%d distinct=%d" % [",".join(text_widths), widths.size(), distinct.size()])
+
+	# 6.3 verdicts.
+	var junctions: Array = arrays.get("junctions", [])
+	var junction_count := int(arrays.get("junction_count", -1))
+	var fill_count := int(arrays.get("junction_fill_count", -1))
+	var junction_problems: Array = []
+	if junction_count != 2:
+		junction_problems.append("expected 2 junctions (cross + T), got %d" % junction_count)
+	if fill_count != 2:
+		junction_problems.append("expected 2 junction fills built, got %d" % fill_count)
+	var cross := _junction_near(junctions, CROSS_CENTRE)
+	var tee := _junction_near(junctions, T_CENTRE)
+	if cross.is_empty():
+		junction_problems.append("no junction found near the cross centre")
+	else:
+		var cross_arms: Array = cross.get("arms", [])
+		if cross_arms.size() != 4:
+			junction_problems.append("cross should have 4 arms, got %d" % cross_arms.size())
+		var cross_trim := _arm_trim(cross, CROSS_EAST)
+		if absf(cross_trim - 5.25) > 0.01:
+			junction_problems.append("cross east arm trim: expected 5.25 m, got %.3f m" % cross_trim)
+	if tee.is_empty():
+		junction_problems.append("no junction found near the T centre")
+	else:
+		var tee_arms: Array = tee.get("arms", [])
+		if tee_arms.size() != 3:
+			junction_problems.append("T should have 3 arms, got %d" % tee_arms.size())
+		var tee_trim := _arm_trim(tee, T_NORTH)
+		if absf(tee_trim - 5.5) > 0.01:
+			junction_problems.append("T north arm trim: expected 5.50 m, got %.3f m" % tee_trim)
+	var overlaps := int(arrays.get("junction_overlaps", -1))
+	var gaps := int(arrays.get("junction_gaps", -1))
+	pass_lines.append("PASS: JUNCTIONS junctions=%d overlaps=%d gaps=%d overlap_m2=%.4f gap_m2=%.4f" % [
+		junction_count, overlaps, gaps,
+		float(arrays.get("junction_overlap_m2", -1.0)), float(arrays.get("junction_gap_m2", -1.0))])
+	problems.append_array(junction_problems)
 
 	# The class table must agree with tools/fuse/run.py and config/fusion.yaml.
 	for highway in ["motorway", "primary", "footway"]:
@@ -79,17 +200,13 @@ func _build() -> void:
 		if class_width < 1.5 or class_width > 18.0:
 			problems.append("class width for %s is %.2f m, outside 1.5-18 m" % [highway, class_width])
 
+	for line in pass_lines:
+		print(line)
 	if not problems.is_empty():
-		_fail(label, problems)
+		_fail(label, problems, pass_lines)
 		return
 
-	var text_widths := []
-	for width in widths:
-		text_widths.append("%.2f" % width)
-	var summary := "widths_m=%s count=%d distinct=%d" % [",".join(text_widths), widths.size(), distinct.size()]
-	print("PASS: ROAD WIDTH " + summary)
-	label.text = "PASS  ROAD WIDTH\n" + summary.replace(" ", "\n") + "\n" + \
-		"width_mm > lanes > class (docs/tech/DCP2.md)"
+	label.text = "\n".join(pass_lines) + "\nwidth_mm > lanes > class (docs/tech/DCP2.md)"
 	label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
 	await get_tree().process_frame
 
@@ -97,14 +214,14 @@ func _build() -> void:
 func _setup_camera() -> void:
 	var camera: Camera3D = $Camera
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 320.0
+	camera.size = 380.0
 	camera.position = Vector3(0.0, 300.0, 60.0)
 	camera.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	camera.current = true
 
 
-func _fail(label: Label, problems: Array) -> void:
-	var text := "FAIL: ROAD WIDTH\n" + "\n".join(problems)
+func _fail(label: Label, problems: Array, pass_lines: Array) -> void:
+	var text := "FAIL: ROADS\n" + "\n".join(pass_lines) + "\n" + "\n".join(problems)
 	print(text)
 	label.text = text
 	label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))

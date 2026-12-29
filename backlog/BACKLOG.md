@@ -663,11 +663,12 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 ### 6.3 — Junctions
 
-- [ ] **6.3.1** Find the junctions and draw them as polygons.
+- [x] **6.3.1** Find the junctions and draw them as polygons.
   - Do: `game/world/roads/road_junctions.gd`, pure data on a worker thread like `road_mesh.gd`: cluster endpoints within 1 m, intersect the incoming ribbons, emit one convex fill per junction.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_junctions.png 10` prints `PASS: JUNCTIONS junctions=` with a count above zero.
   - Done when: it prints the count.
   - Log: `tools/log.sh DONE 6.3.1 "junction polygons"`
+  - Done: `road_junctions.gd` clusters endpoints (grid hash, 1 m) into junctions of at least two arms from at least two roads and emits one convex fill per junction — the hull of a square per arm sized by the widest incoming road, fan-triangulated in `road_mesh.gd`'s arrays. `RoadsTest` asserts exactly 2 junctions (cross + T; the 2 m-apart stubs must not cluster) and arm trims of 5.25 m / 5.5 m. Ribbon trimming is 6.3.2, next.
 
 - [ ] **6.3.2** Stop the ribbons at the junction edge, so nothing overlaps and nothing gaps.
   - Do: trim each ribbon to its junction polygon, keep the strips contiguous, and count both the overlaps and the gaps in the test scene.
