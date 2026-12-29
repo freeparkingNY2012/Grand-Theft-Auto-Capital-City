@@ -540,7 +540,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: `listed` is printed.
   - Log: `tools/log.sh DONE 5.2.1 "DEM source listed"`
 
-- [ ] **5.2.2** Download the DEM on a runner and record its fingerprint.
+- [x] **5.2.2** Download the DEM on a runner and record its fingerprint.
   - Do: extend `.github/workflows/data-pilot.yml` to download the DEM and clip it to the pilot box with a new `tools/terrain/extract_dem.py`, printing the sample count and the source sha256 the way the OSM steps do. Write the digest into `config/sources.yaml`.
   - Check: `grep -q "sha256: TBD" config/sources.yaml || echo recorded`, plus the runner's own report line in the `data-report-<run>` body (D-021 pattern).
   - Done when: the digest is recorded and the runner printed a non-zero sample count inside the pilot box.
