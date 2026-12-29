@@ -169,3 +169,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | DECISION | 1.2.2    | D-023: runner download sha256 also published as dc_osm_sha256 CI annotation; sources.yaml sha updated only from read-back values (D-017 number already used on main for renders)
 2026-12-29 19:55 UTC | DECISION | 1.3.2    | D-024: keep real tools/data implementations on main; add missing coverage/plot tests on synthetic fixtures instead of stubs
 2026-12-29 19:55 UTC | DECISION | 0.3.3    | ready.sh arena/* acceptance kept per D-013 on main (user-assigned D-012 already used on main for runner data); no duplicate D-012 entry
+2026-12-29 19:56 UTC | START   | 2.1.1    | write docs/tech/DCP1.md (magic, header, body); remote checked: no START on main log, PR #21 has its own (D-022/D-025 govern)
+2026-12-29 19:56 UTC | DECISION | 2.1.1    | D-025: PR #21 remote STARTs noted; D-022 parallel-draft adjudication followed, no PR #21 files read/copied
