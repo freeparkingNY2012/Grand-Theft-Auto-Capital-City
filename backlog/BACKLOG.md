@@ -463,13 +463,13 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.6 — Preview and gate
 
-- [ ] **4.6.1** Publish the streamed city.
+- [x] **4.6.1** Publish the streamed city.
   - Do: add `game/scenes/PilotStreamed.tscn` and the `buildings.png` and `roads.png` captures to `tools/preview_scenes.txt`. Run the preview workflow (tag `preview-NNNN`).
   - Check: MANUAL — the release exists with the PNGs attached.
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 4.6.1 "streamed city released: <link>"`
 
-- [ ] **4.6** PHASE 4 GATE.
+- [x] **4.6** PHASE 4 GATE.
   - Do: confirm 4.1.1 to 4.6.1 are ticked. Update `docs/STATUS.md` to Phase 5 (Terrain and water, to be written when we get there).
   - Check: `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.

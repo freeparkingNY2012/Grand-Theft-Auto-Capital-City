@@ -1,9 +1,9 @@
-- Phase: 4 — Streaming and the first real city, in progress. Phase 1 (1.5), Phase 2 (2.7) and Phase 3 (3.6) gates passed; 3.5.2 was ticked this session against preview release `preview-0003`. Open in Phase 4: 4.4.2, 4.5.1, 4.6.1 and gate 4.6 (4.1.1 to 4.4.1 already ticked). Phase 5 is not written in the backlog yet, so STATUS stops at Phase 4.
-- Last done steps: 3.5.2 (pack picture looked at and published in `preview-0003`) and 3.6 (PHASE 3 GATE, gate grep prints 0). Earlier: 3.4.1, 3.4.2, 3.5.1 (synthetic) and 4.1.1-4.4.1 (CI evidence).
-- Next steps: 4.4.2 (buildings from the packs), then 4.5.1 (rough frame check) and 4.6.1 (publish the streamed city).
+- Phase: 5 — Terrain and water (not yet broken down in backlog; phases 5-17 are written when the phase before them passes its gate). Phase 4 gate (4.6) passed this session: gate grep prints 0 after ticks.
+- Last done steps: 4.6.1 (release preview-0004, verified via gh this session) and 4.6 PHASE 4 GATE; before that 4.4.2/4.5.1 (CI runs 52604101771 / 52603208882, arena/9922baed).
+- Next steps: break down Phase 5 (Terrain and water) in backlog/BACKLOG.md per the layout rule, then its first step. Real (non-synthetic) pilot packs now exist on the runner (data-report-39); PilotStreamed in-game still demonstrates on synthetic packs until packs are fetched onto a machine that can run Godot.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0003 (this session, from main `012865d`: main.png, reader_test.png, pilot_packs.png 4542 B, preview-bundle.zip)
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 (streamed city roads/buildings captures, CI-built from tag on c02aa47; PNGs not viewed in sandbox). Latest data report: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-39 (carries the real `pilot_packs.png` and pack manifest).
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 
