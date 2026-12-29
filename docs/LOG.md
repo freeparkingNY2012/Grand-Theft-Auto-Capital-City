@@ -27,3 +27,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:29 UTC | NOTE    | 0.5      | phase 0 gate 0.5 is not ticked yet: 0.4.3 is claimed by another session. Taking the phase-1 steps that need no Godot and no download (1.1.x, 1.2.x) meanwhile, as the session instruction says to take the next step that does not depend on a blocker. 1.1.1 starts now.
 2026-12-29 19:29 UTC | START   | 1.1.1    | read config/region.yaml and check the bounds_wgs84 count
 2026-12-29 19:29 UTC | DONE    | 1.1.1    | config/region.yaml read: north is 39.4210052 (Towson MD), south 38.7851837, west -77.3932590, east -76.5296757, EPSG:32618; grep -c bounds_wgs84 prints 1 (run this session)
+2026-12-29 19:29 UTC | START   | 1.1.2    | write config/pilot.yaml with the exact content the step lists
