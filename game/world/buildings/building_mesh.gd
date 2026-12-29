@@ -10,8 +10,11 @@ const DEFAULT_COLOR := Color(0.72, 0.62, 0.52)
 
 
 static func _to_local(point: Array, origin_mm: Vector2) -> Vector3:
+	# Same convention as road_mesh.gd: east = +X, north = -Z. (This file
+	# originally used +Z for north, which mirrored buildings against the
+	# roads when both were in one scene; fixed for step 4.4.2 integration.)
 	return Vector3((float(point[0]) - origin_mm.x) / 1000.0, 0.0,
-			(float(point[1]) - origin_mm.y) / 1000.0)
+			-(float(point[1]) - origin_mm.y) / 1000.0)
 
 
 static func build_buildings(records: Array, origin_mm: Vector2) -> ArrayMesh:
@@ -38,17 +41,23 @@ static func build_buildings(records: Array, origin_mm: Vector2) -> ArrayMesh:
 		for i in range(ring.size()):
 			var a: Vector3 = ring[i]
 			var b: Vector3 = ring[(i + 1) % ring.size()]
-			var n := Vector3(b.z - a.z, 0.0, a.x - b.x).normalized()
+			# Outward for a CCW ring in the east/north plane (the synthetic
+			# rings and GeoJSON exterior rings): (b-a) x UP in the
+			# east=+X, north=-Z frame. The previous formula pointed inward
+			# once Z was flipped to match road_mesh.gd.
+			var n := Vector3(-(b.z - a.z), 0.0, b.x - a.x).normalized()
 			var quad := [
 				Vector3(a.x, 0.0, a.z), Vector3(b.x, 0.0, b.z),
 				Vector3(b.x, height_m, b.z), Vector3(a.x, height_m, a.z)]
 			for idx in [0, 1, 2, 0, 2, 3]:
 				verts.append(quad[idx])
 				normals.append(n)
+	var mesh := ArrayMesh.new()
+	if verts.is_empty():
+		return mesh
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
-	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
