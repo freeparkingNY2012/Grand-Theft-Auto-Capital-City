@@ -281,7 +281,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
   - Done when: it prints `dcp1 imports`.
   - Log: `tools/log.sh DONE 2.3.1 "writer imports"`
 
-- [ ] **2.3.2** Test the writer.
+- [x] **2.3.2** Test the writer.
   - Do: create `tools/tests/test_dcp1_writer.py` with one test: write a pack with two fake roads, then read the first 4 bytes and check they are `DCP1`.
   - Check: `python3 -m unittest tools/tests/test_dcp1_writer.py`
   - Done when: it says `OK`.
