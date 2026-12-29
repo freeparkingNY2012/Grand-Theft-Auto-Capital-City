@@ -67,6 +67,7 @@ func _ready() -> void:
 
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
+	_add_water(west, east, south, north)
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
@@ -208,6 +209,26 @@ func _lift_m(pack_id: String) -> float:
 	return mm / 1000.0
 
 
+## Sea-level water surface (step 5.4.4): one flat plane at y=0 (DEM sea
+## level) sized to the whole pack grid extent, semi-transparent blue, so
+## ground below sea level reads as the Potomac / Tidal Basin / harbour.
+## OSM water polygons are deliberately deferred (step text); this is the
+## level plane only. Centred on the floating origin (the grid centre).
+func _add_water(west: int, east: int, south: int, north: int) -> void:
+	var water := MeshInstance3D.new()
+	water.name = "Water"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(float(east - west) / 1000.0, float(north - south) / 1000.0)
+	water.mesh = plane
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.15, 0.35, 0.60, 0.55)
+	mat.roughness = 0.25
+	water.material_override = mat
+	add_child(water)
+	print("water: sea-level plane at y=0 size %.0f x %.0f m" % [plane.size.x, plane.size.y])
+
+
 func _setup_camera_and_ground() -> void:
 	var camera: Camera3D = $Camera
 	camera.position = Vector3(0, 750, 700)
@@ -216,6 +237,9 @@ func _setup_camera_and_ground() -> void:
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(2400, 2000)
+	# Backdrop only: terrain (5.4.3) and water (5.4.4) sit at/above y=0, so
+	# park the placeholder plane below them to avoid z-fighting at sea level.
+	ground.position.y = -1.0
 	ground.mesh = plane
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.3, 0.35, 0.28)
