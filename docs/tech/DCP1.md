@@ -78,6 +78,53 @@ Same input records, same pack id and bounds → byte-identical file: fixed
 column order, fixed zlib level, sorted header keys, no timestamps anywhere
 in the file. Step 2.4.2 tests this.
 
-## Fields
+## Fields (schema version 1)
 
-Added in step 2.1.2: the field table for `road` and `building` records.
+Record types stored in a pack: `road` and `building`. Every record carries
+every field of its type; missing source values are filled by the fusion
+step (phase 3) before packing, never left null in a pack.
+
+`src` is the provenance tag of the record's fields as fused (phase 3,
+`config/fusion.yaml`): which source won for the record's fields. Values:
+`OSM`, `TIGER`, `COUNTY`, `CITY`, `DEM`, `AERIAL`, or `PROC` when the value
+was filled procedurally because no source had it. Schema v1 stores one
+`src` string per record; per-field provenance inside a fused record lives
+in `data/fused/` (prior to packing), and the pack keeps the record-level
+tag the game colours by (step 3.5.1).
+
+### `road`
+
+| Name | Kind | Unit | Meaning |
+|---|---|---|---|
+| `id` | int64-delta | — | stable integer id within the pack |
+| `name` | utf8 | — | road name, `""` when unnamed |
+| `highway` | utf8 | — | OSM highway class, e.g. `motorway`, `primary`, `residential` |
+| `lanes` | int64-delta | lanes | number of lanes, `0` when unknown before fusion |
+| `oneway` | int64-delta | — | `1` one-way, `0` two-way |
+| `maxspeed_kmh` | float64 | km/h | speed limit, `0` when unknown before fusion |
+| `length_m` | float64 | m | polyline length inside the pack |
+| `node_offsets` | int64-delta | nodes | `count+1` cumulative node-start indexes into `node_lons`/`node_lats` (first entry 0, last entry total nodes) |
+| `node_lons` | float64 | degrees | flat longitude of every road node, in record order |
+| `node_lats` | float64 | degrees | flat latitude of every road node, in record order |
+| `src` | utf8 | — | provenance tag (see above) |
+
+### `building`
+
+| Name | Kind | Unit | Meaning |
+|---|---|---|---|
+| `id` | int64-delta | — | stable integer id within the pack |
+| `name` | utf8 | — | building name, `""` when unnamed |
+| `height_m` | float64 | m | height above ground |
+| `levels` | int64-delta | storeys | number of floors, `0` when unknown |
+| `area_m2` | float64 | m² | footprint area |
+| `ring_offsets` | int64-delta | points | `count+1` cumulative point-start indexes into `ring_lons`/`ring_lats` (first entry 0, last entry total points) |
+| `ring_lons` | float64 | degrees | flat longitude of every footprint-ring point, in record order |
+| `ring_lats` | float64 | degrees | flat latitude of every footprint-ring point, in record order |
+| `src` | utf8 | — | provenance tag (see above) |
+
+Variable-length geometry uses the offsets columns: `node_lons` holds every
+road's node longitudes concatenated, and `node_offsets[i]`/`[i+1]` delimit
+road `i`. Building rings work the same way with `ring_offsets`. A column
+whose values are flat concatenations (`node_lons`, `ring_lats`, …) has a
+value count equal to the last offset, not to `record_counts[record_type]`;
+the header's column list is the only place this is spelled out, per column.
