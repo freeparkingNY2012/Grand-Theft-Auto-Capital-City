@@ -35,11 +35,18 @@ var _total_buildings := 0
 var _total_building_triangles := 0
 var _tallest_building := 0.0
 var _finishing := false
+var _bench := false
+var _bench_from := 60
+var _frame_times: Array = []
+var _last_frame_usec := 0
+var _frame := 0
+var _frames := 60
 var _problems: Array = []
 
 
 func _ready() -> void:
 	_label = $UI/Label
+	_read_frames()
 	_setup_camera_and_ground()
 
 	var packs_dir := ProjectSettings.globalize_path("res://").path_join(PACKS_RELATIVE).simplify_path()
@@ -101,6 +108,59 @@ func _ready() -> void:
 		_fail("no loaded pack near the centre has buildings (synthetic set: a building sits in P_1_0)")
 		return
 	_label.text = "building %d pack(s) of roads, %d of buildings..." % [_expected, _buildings_expected]
+
+
+## Read --frames from the command line. A long run is the frame check (step
+## 4.5.1): time every frame after the warm-up and after the pixel measurement,
+## then print the summary a few frames before tools/shot.sh takes the picture.
+func _read_frames() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--frames="):
+			_frames = maxi(int(arg.substr(9)), 20)
+	_bench = _frames >= 300
+
+
+func _process(_delta: float) -> void:
+	_frame += 1
+	if not _bench:
+		return
+	if _frame > _bench_from:
+		var now := Time.get_ticks_usec()
+		if _last_frame_usec > 0:
+			_frame_times.append(float(now - _last_frame_usec) / 1000.0)
+		_last_frame_usec = now
+	if _frame == _frames - 8:
+		_report_frame_times()
+
+
+## Worst, mean and p95 frame time over the measured frames. The warm-up frames
+## (shader compilation, first draws) and the pixel measurement are excluded.
+func _report_frame_times() -> void:
+	var measured := _frame_times.size()
+	if measured == 0:
+		print("FRAMES| no frames measured")
+		return
+	var worst := 0.0
+	var worst_at := 0
+	var total := 0.0
+	var over_50 := 0
+	for i in measured:
+		var ms := float(_frame_times[i])
+		total += ms
+		if ms > worst:
+			worst = ms
+			worst_at = i
+		if ms > 50.0:
+			over_50 += 1
+	var sorted := _frame_times.duplicate()
+	sorted.sort()
+	var p95 := float(sorted[mini(int(float(measured) * 0.95), measured - 1)])
+	print("FRAMES| %d frames measured after frame %d: worst %.1f ms at measured frame %d, mean %.1f ms, p95 %.1f ms, frames over 50 ms: %d" % [
+		measured, _bench_from, worst, worst_at, total / float(measured), p95, over_50])
+	if worst < 50.0:
+		print("PASS: FRAMES worst %.1f ms under 50 ms over %d measured frames" % [worst, measured])
+	else:
+		print("FAIL: CITY worst frame %.1f ms is over 50 ms over %d measured frames" % [worst, measured])
 
 
 func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: Dictionary) -> void:
