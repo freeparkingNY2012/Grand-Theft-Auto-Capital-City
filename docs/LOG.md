@@ -72,3 +72,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | NOTE    | 2.1.1    | merged main (d6d9ca5): phase 0 gate already ticked there per D-014 wording, phase 1 data ran on a runner under D-012. Phase 2 exists complete on arena/65490f38, so per D-017 this session adopts those files instead of writing a second DCP1
 2026-12-29 19:45 UTC | START   | 2.1.1    | adopt docs/tech/DCP1.md from arena/65490f38 commit 6610b36 (D-017: do not fork the format) and verify the file here
 2026-12-29 19:45 UTC | DONE    | 2.1.1    | ran: test -s docs/tech/DCP1.md -> exit 0 (this session, after adopting the file from arena/65490f38 commit 6610b36, per D-017). The document names the magic, the 10-byte prefix, all 15 header keys and the columnar body; 135 lines
+2026-12-29 19:45 UTC | START   | 2.1.2    | add/verify the field tables in docs/tech/DCP1.md and run the row-count check
