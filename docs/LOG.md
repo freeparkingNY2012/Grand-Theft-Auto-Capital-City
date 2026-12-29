@@ -171,3 +171,10 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:53 UTC | START   | 3.4.1    | session f0ca2010, under D-016 (synthetic data only for the run; step ticked only if its Check passes as written)
 2026-12-29 19:53 UTC | START   | 3.4.2    | session f0ca2010, under D-016 (synthetic data only for the run; step ticked only if its Check passes as written)
 2026-12-29 19:53 UTC | START   | 4.1.1    | session f0ca2010, under D-016 (synthetic data only for the run; step ticked only if its Check passes as written)
+2026-12-29 19:54 UTC | DONE    | 2.1.1    | docs/tech/DCP1.md written (magic, header, body). test -s passes, run this session
+2026-12-29 19:54 UTC | DONE    | 2.1.2    | field table in DCP1.md, grep -c '| ' prints 37 (> 10), run this session
+2026-12-29 19:54 UTC | DONE    | 2.2.1    | pack grid: 10 packs (5x2) in UTM metres; python3 tools/pack/grid.py && wc -l prints 11, run this session. D-019
+2026-12-29 19:54 UTC | DONE    | 2.3.1    | dcp1 imports, run this session
+2026-12-29 19:54 UTC | DONE    | 2.3.2    | python3 -m unittest tools/tests/test_dcp1_writer.py: OK (4 tests), run this session
+2026-12-29 19:54 UTC | DONE    | 2.4.1    | read_pack added; python3 -m unittest tools/tests/test_dcp1_writer.py: OK (5 tests incl. read-back), run this session
+2026-12-29 19:54 UTC | DONE    | 2.4.2    | round trip, deterministic bytes, corruption refused: python3 -m unittest tools/tests/test_dcp1_roundtrip.py OK (4 tests), run this session
