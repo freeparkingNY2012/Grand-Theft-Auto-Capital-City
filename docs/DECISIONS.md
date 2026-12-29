@@ -21,3 +21,9 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 **D-009 — Terrain approach: Godot chunked meshes first; Terrain3D only after a spike.** Proposed.
 
 **D-010 — Global illumination: SDFGI first, VoxelGI as the fallback.** Proposed. Decided on the GPU machine.
+
+**D-012 — Pinned `arena/*` session branches are allowed; work on the session branch and open one PR to `main` at the end; do not merge it.** Reason: session platform rule outranks the docs' main-only workflow.
+
+**D-013 — Do not write new CI workflows; the existing ones come in with the PR.** Reason: `ci` and `preview-release` workflows already added as step 0.4.3a.
+
+**D-014 — Phase 0 can close as `pending merge`; Phase 1 can start on the session branch.** Reason: parallel sessions would otherwise idle behind merges they cannot perform.

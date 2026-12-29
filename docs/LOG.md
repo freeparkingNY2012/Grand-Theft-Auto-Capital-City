@@ -34,3 +34,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:23 UTC | DONE    | 0.4.3a   | workflows-present check exits 0 this session; both YAML files also parsed with PyYAML in a /tmp venv this session; Actions run itself not yet observed (see 0.4.3)
 2026-12-29 19:23 UTC | START   | 0.4.3    | open PR arena branch -> main so the new ci workflow runs on a pull request; confirm green run for exact head commit before ticking
 2026-12-29 19:41 UTC | NOTE    | 0.4.2    | merged origin/main fa5ac21 (canonical history; 491ee3e not found via gh api 422 this session) into session branch; LOG union kept both sides, STATUS/ready.sh took main versions (ready.sh superset incl detached CI)
+2026-12-29 19:41 UTC | DECISION | D-012    | pinned arena/* branches allowed; one PR to main at end; do not merge
+2026-12-29 19:41 UTC | DECISION | D-013    | do not write new CI workflows; existing ones come in with the PR
+2026-12-29 19:41 UTC | DECISION | D-014    | Phase 0 closes pending merge; Phase 1 starts on session branch
