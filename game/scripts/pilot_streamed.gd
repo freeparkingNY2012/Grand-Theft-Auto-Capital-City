@@ -156,6 +156,7 @@ func _maybe_finish() -> void:
 	_roads_node.visible = true
 	for i in 2:
 		await get_tree().process_frame
+	_print_ascii_frame()
 	var building_delta := int(seen["warm"]) - int(no_buildings["warm"])
 	var road_delta := int(seen["road"]) - int(no_roads["road"])
 	if _total_buildings == 0:
@@ -168,8 +169,9 @@ func _maybe_finish() -> void:
 			int(seen["strict"]), int(no_buildings["strict"])])
 		return
 	if road_delta < 100:
-		_fail("hiding the roads changes %d grey pixels (frame has %d, hidden %d)" % [
-			road_delta, int(seen["road"]), int(no_roads["road"])])
+		_fail("hiding the roads changes %d grey pixels; painted %d -> %d, dark %d -> %d" % [
+			road_delta, int(seen["painted"]), int(no_roads["painted"]),
+			int(seen["dark"]), int(no_roads["dark"])])
 		return
 	if int(seen["building"]) < 200:
 		_fail("only %d warm building pixels in the frame (%d strongly warm, %d road, %d non-background)" % [
@@ -178,7 +180,6 @@ func _maybe_finish() -> void:
 	if int(seen["road"]) < 100:
 		_fail("only %d road pixels in the frame" % int(seen["road"]))
 		return
-	_print_ascii_frame()
 	var line := "packs=%d buildings=%d triangles=%d tallest=%.1f m; hiding them removes %d warm pixels (frame %d, hidden %d); hiding the roads removes %d grey pixels (frame %d, hidden %d); camera %.0f m up looking at (%.0f, 0, %.0f)" % [
 		_buildings_expected, _total_buildings, _total_building_triangles, _tallest_building,
 		building_delta, int(seen["warm"]), int(no_buildings["warm"]),
