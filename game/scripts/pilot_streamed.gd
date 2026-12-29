@@ -141,8 +141,33 @@ func _maybe_finish() -> void:
 	for i in 30:
 		await get_tree().process_frame
 	var seen := _measure_frame()
+	# Differential measurement: the same frame again with the buildings hidden,
+	# and once more with the roads hidden. The difference is what those meshes
+	# paint, so a coincidence of colours elsewhere in the scene cannot pass.
+	_buildings_node.visible = false
+	for i in 2:
+		await get_tree().process_frame
+	var no_buildings := _measure_frame()
+	_buildings_node.visible = true
+	_roads_node.visible = false
+	for i in 2:
+		await get_tree().process_frame
+	var no_roads := _measure_frame()
+	_roads_node.visible = true
+	for i in 2:
+		await get_tree().process_frame
+	var building_delta := int(seen["warm"]) - int(no_buildings["warm"])
+	var road_delta := int(seen["road"]) - int(no_roads["road"])
 	if _total_buildings == 0:
 		_fail("buildings were requested but none were built")
+		return
+	if building_delta < 200:
+		_fail("hiding the buildings changes %d warm pixels (frame has %d, hidden %d)" % [
+			building_delta, int(seen["warm"]), int(no_buildings["warm"])])
+		return
+	if road_delta < 100:
+		_fail("hiding the roads changes %d grey pixels (frame has %d, hidden %d)" % [
+			road_delta, int(seen["road"]), int(no_roads["road"])])
 		return
 	if int(seen["building"]) < 200:
 		_fail("only %d warm building pixels in the frame (%d strongly warm, %d road, %d non-background)" % [
@@ -151,14 +176,15 @@ func _maybe_finish() -> void:
 	if int(seen["road"]) < 100:
 		_fail("only %d road pixels in the frame" % int(seen["road"]))
 		return
-	var line := "packs=%d buildings=%d triangles=%d tallest=%.1f m, %d warm building pixels (%d strongly warm) and %d road pixels on screen, camera %.0f m up looking at (%.0f, 0, %.0f)" % [
+	var line := "packs=%d buildings=%d triangles=%d tallest=%.1f m; hiding them removes %d warm pixels (frame %d, hidden %d); hiding the roads removes %d grey pixels (frame %d, hidden %d); camera %.0f m up looking at (%.0f, 0, %.0f)" % [
 		_buildings_expected, _total_buildings, _total_building_triangles, _tallest_building,
-		int(seen["building"]), int(seen["strict"]), int(seen["road"]),
+		building_delta, int(seen["warm"]), int(no_buildings["warm"]),
+		road_delta, int(seen["road"]), int(no_roads["road"]),
 		$Camera.position.y, $Camera.position.x, $Camera.position.z]
 	print("PASS: BUILDINGS " + line)
-	_label.text = "PASS  ROADS + BUILDINGS\nroads: %d in %d pack(s)\nbuildings: %d in %d pack(s), tallest %.1f m\npixels: %d building, %d road" % [
+	_label.text = "PASS  ROADS + BUILDINGS\nroads: %d in %d pack(s)\nbuildings: %d in %d pack(s), tallest %.1f m\npixels painted by the meshes: %d building, %d road" % [
 		_total_roads, _expected, _total_buildings, _buildings_expected, _tallest_building,
-		int(seen["building"]), int(seen["road"])]
+		building_delta, road_delta]
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
 
 
