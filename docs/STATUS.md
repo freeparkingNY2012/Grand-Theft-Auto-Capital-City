@@ -1,7 +1,8 @@
 # Status
 
 - Phase: 0 — Foundation
-- Last done step: 0.3.3 (ready check ends READY this session; render sub-check skipped — no Godot binary in sandbox, download host unreachable)
-- Next step: 0.4.1 (create the GitHub repository; owner step — repo already exists, verifying) — see `backlog/BACKLOG.md`
-- Blockers: 0.4.1 needs the owner to create the GitHub repository
+- Last done step: 0.4.1 (GitHub repository exists — verified this session with `gh repo view` and `git ls-remote`)
+- Next step: 0.4.2 (push `main` to GitHub) — see `backlog/BACKLOG.md`
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City
+- Blockers: 0.4.2 blocked in Arena sessions (session branch must be used; `main` updates via PR merge) — see BLOCKED log line and issue
 - Latest preview release: none yet
