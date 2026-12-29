@@ -98,3 +98,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | START   | 2.3.1    | write tools/pack/dcp1.py write_pack(path, pack_id, records) stdlib only, following docs/tech/DCP1.md exactly
 2026-12-29 19:45 UTC | DONE    | 2.3.1    | writer imports: ran python3 -c import dcp1 with tools/pack on path this session, printed 'dcp1 imports'; stdlib only (struct, json, zlib, hashlib, pathlib); smoke write produced magic DCP1 bytes
 2026-12-29 19:45 UTC | START   | 2.3.2    | create tools/tests/test_dcp1_writer.py: write pack with two fake roads, check first 4 bytes are DCP1
+2026-12-29 19:45 UTC | DONE    | 2.3.2    | writer test ok: ran python3 -m unittest tools/tests/test_dcp1_writer.py this session, Ran 1 test OK
