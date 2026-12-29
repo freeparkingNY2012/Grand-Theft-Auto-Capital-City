@@ -1,6 +1,6 @@
 extends RefCounted
-## Chunked heightfield meshes from a height grid (step 5.1.2 prototype;
-## production pack integration is step 5.4.1).
+## Chunked heightfield meshes from a height grid (step 5.1.6 prototype;
+## production pack integration is step 5.3.2).
 ##
 ## Input: `heights` is an Array of rows, each row an Array of heights in
 ## metres. Row 0 is the south edge, the last row the north edge; column 0 is

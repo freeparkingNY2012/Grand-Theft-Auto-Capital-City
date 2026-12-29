@@ -1,5 +1,5 @@
 extends Node3D
-## Step 5.1.2: terrain chunk prototype. Builds one chunked heightfield from a
+## Step 5.1.6: terrain chunk prototype. Builds one chunked heightfield from a
 ## fixed synthetic height grid (no DEM yet) on a WorkerThreadPool task, adds
 ## it to the scene on the main thread, and prints PASS with the mesh counts
 ## the spike decision (5.1.3) needs: vertices, triangles, and draw calls
@@ -39,7 +39,7 @@ func _ready() -> void:
 		heights.append(row)
 
 	_box = {"result": null}
-	_task_id = WorkerThreadPool.add_task(_build_entry.bind(heights, POST_M, _box), false, "terrain_chunk_test")
+	_task_id = WorkerThreadPool.add_task(_build_entry.bind(heights, POST_M, _box), false, "terrain_test")
 	_label.text = "building terrain chunk on worker thread..."
 
 
@@ -61,7 +61,7 @@ func _process(_delta: float) -> void:
 		problems.append("triangles %d, expected %d" % [int(arrays.get("triangle_count", 0)), expected_triangles])
 
 	var instance := MeshInstance3D.new()
-	instance.name = "TerrainChunk"
+	instance.name = "TerrainChunk"  # one chunk mesh
 	instance.mesh = TerrainMesh.make_mesh(arrays)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.35, 0.42, 0.3)
