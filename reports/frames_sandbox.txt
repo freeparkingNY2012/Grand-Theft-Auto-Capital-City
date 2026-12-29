@@ -1,0 +1,27 @@
+# Frame times for the streamed city (step 4.5.1)
+#
+# Measured where a Godot binary and a display exist: the GitHub runner
+# (ubuntu-latest, xvfb, Godot 4.4.1, --rendering-method gl_compatibility,
+# software OpenGL via llvmpipe - no GPU). The agent sandbox itself has no
+# Godot and no display, so this file records the runner's numbers and says so
+# (see docs/SANDBOX.md). tools/shot.sh, scene game/scenes/PilotStreamed.tscn.
+#
+# run:     city workflow, check run 162810713627
+# commit:  2a0e766 (4.4.2/4.5.1 branch head at the time of the run)
+# scene:   2 packs streamed (P_1_0 and P_1_1), 2 road ribbons, 2 buildings
+# window:  291 frames after frame 60 (warm-up and the pixel measurement excluded)
+# viewport 1280x720
+#
+# worst frame:        70.3 ms
+# mean frame:         40.5 ms
+# p95 frame:          61.0 ms
+# frames over 50 ms:  69 of 291
+#
+# Same scene, earlier run (162803317779, commit 7bf422a): worst 60.0 ms,
+# mean 53.3 ms, p95 55.0 ms, 291 of 291 frames over 50 ms. The spread between
+# the two runs is the shared runner, not the scene.
+#
+# Reading: the 50 ms bar in the backlog assumes hardware rendering. A software
+# rasteriser filling 1280x720 cannot hold it, so step 4.5.1 stays unticked and
+# the number is carried into docs/STATUS.md as a blocker. Phase 14 is where the
+# steady-frame work is measured properly.
