@@ -381,7 +381,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
   - Done when: `verify.py` prints `8 packs OK`.
   - Log: `tools/log.sh DONE 3.4.1 "8 pilot packs compiled"`
 
-- [ ] **3.4.2** Make the compiler skip unchanged packs.
+- [x] **3.4.2** Make the compiler skip unchanged packs.
   - Do: store a sha256 of each pack's inputs in `out/packs/pilot/manifest.json`. On the next run, skip packs whose inputs did not change.
   - Check: `python3 tools/pack/compile.py --pilot` run a second time prints `0 rebuilt`.
   - Done when: it prints `0 rebuilt`.
