@@ -116,3 +116,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:43 UTC | DONE    | 1.3.1    | osmium installed: python3 -c 'import osmium; print("osmium ok")' printed 'osmium ok' exit 0 this session; pip --user refused (PEP 668 externally-managed), so used python3 -m pip install --user --break-system-packages osmium (osmium 4.4.0 in user site-packages, visible to system python3)
 2026-12-29 19:43 UTC | START   | 1.3.4    | confirm data/ is in .gitignore so extracted data stays out of git
 2026-12-29 19:43 UTC | DONE    | 1.3.4    | data ignored by git: git check-ignore data/clean/roads.geojson printed 'data/clean/roads.geojson' this session; data/ is in .gitignore
+2026-12-29 20:00 UTC | DECISION | 1.1.4    | D-019 applied: D-011 corrected from 8 to 10 packs (box measures 4.67 km x 2.00 km -> 5 columns x 2 rows on the 1 km grid); step 2.2.1 Check updated to expect 11 lines (10 packs + header)
+2026-12-29 20:00 UTC | DECISION | 0.5      | D-018 applied: gate 0.5 Check text now states it counts unticked steps, excluding those marked 'pending merge'; Check command unchanged, still prints 0
