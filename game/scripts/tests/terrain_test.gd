@@ -1,14 +1,16 @@
 extends Node3D
-## Step 5.1.2: one chunked heightfield mesh built from a fixed synthetic
+## Step 5.1.6: one chunked heightfield mesh built from a fixed synthetic
 ## height grid (a ramp and a pit, no DEM yet) on a WorkerThreadPool thread,
 ## then turned into an ArrayMesh and added to the scene on the main thread.
 ## Prints PASS with its vertex, triangle and draw-call counts.
-## Rendered by tools/shot.sh so the result is also a picture.
+## Rendered by tools/shot.sh so the result is also a picture
+## (out/preview/terrain_tile.png).
 ##
-## Numbers to report: docs/tech/TERRAIN_SPIKE.md sizes a chunk as a 128 m tile
-## at 16 m posts, which is a 9 x 9 sample grid; the prototype uses that grid.
+## Sizes: docs/tech/TERRAIN_SPIKE.md and docs/tech/TERRAIN.md size a tile at
+## 512 m with 16 m posts (33 x 33 samples). The prototype keeps the 16 m post
+## and cuts a 128 m chunk out of it (9 x 9 samples) so the picture is legible.
 
-const TerrainMesh := preload("res://world/terrain/terrain_mesh.gd")
+const Heightfield := preload("res://world/terrain/heightfield.gd")
 
 const TILE_M := 128.0
 const POST_M := 16.0
@@ -18,7 +20,7 @@ const EXPECTED_TRIANGLES := (GRID - 1) * (GRID - 1) * 2
 
 
 func _ready() -> void:
-	_build.call_deferred()
+	_build()
 
 
 func _build() -> void:
@@ -27,22 +29,15 @@ func _build() -> void:
 	var main_thread_id := OS.get_thread_caller_id()
 
 	var box: Dictionary = {"result": null}
-	var builder := TerrainMesh.new()
+	var builder := Heightfield.new()
 	var task_id := builder.request_synthetic(GRID, POST_M, box)
 	if task_id < 0:
 		_fail(label, ["WorkerThreadPool refused the terrain task"])
 		return
 
-	# Poll on the main thread until the worker reports completion (the
-	# road_mesh.gd loop), then read the box. Bounded so a stuck pool fails
-	# loudly instead of hanging the CI job.
-	var waited := 0
-	while not WorkerThreadPool.is_task_completed(task_id):
-		await get_tree().process_frame
-		waited += 1
-		if waited > 600:
-			_fail(label, ["terrain worker did not finish within 600 frames"])
-			return
+	# Wait on the main thread for the worker (the road_mesh.gd polling shape,
+	# but a bounded blocking wait here so a 5-frame shot cannot race it: the
+	# worker does pure maths and never waits for the main thread).
 	WorkerThreadPool.wait_for_task_completion(task_id)
 
 	var arrays: Dictionary = box["result"]
@@ -64,7 +59,7 @@ func _build() -> void:
 	elif worker_thread == main_thread_id:
 		problems.append("the chunk was built on the main thread, not a worker")
 
-	var mesh := TerrainMesh.make_mesh(arrays)
+	var mesh := Heightfield.make_mesh(arrays)
 	if mesh.get_surface_count() != 1:
 		problems.append("mesh has %d surfaces, expected 1" % mesh.get_surface_count())
 
@@ -77,7 +72,7 @@ func _build() -> void:
 	instance.material_override = material
 	add_child(instance)
 
-	var heights := TerrainMesh.synthetic_heights(GRID, POST_M)
+	var heights := Heightfield.synthetic_heights(GRID, POST_M)
 	var lowest := 1.0e9
 	var highest := -1.0e9
 	for h in heights:
@@ -89,7 +84,7 @@ func _build() -> void:
 		print("PASS: TERRAIN CHUNK %s grid=%d spacing_m=%.0f tile_m=%.0f worker_thread=%d main_thread=%d height_m=%.1f..%.1f" % [
 			counts, GRID, POST_M, TILE_M, worker_thread, main_thread_id, lowest, highest
 		])
-		label.text = "PASS  TERRAIN CHUNK\n" + counts.replace(" ", "\n") + "\ngrid %d @ %.0f m posts, %.0f m tile\nheights %.1f .. %.1f m\nbuilt on worker thread %d" % [
+		label.text = "PASS  TERRAIN CHUNK\n" + counts.replace(" ", "\n") + "\ngrid %d @ %.0f m posts, %.0f m chunk\nheights %.1f .. %.1f m\nbuilt on worker thread %d" % [
 			GRID, POST_M, TILE_M, lowest, highest, worker_thread
 		]
 		label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))

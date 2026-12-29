@@ -1,5 +1,5 @@
 extends RefCounted
-## Terrain heightfield chunk (step 5.1.2 prototype).
+## Terrain heightfield chunk (step 5.1.6 prototype).
 ##
 ## One chunk is a regular grid of heights (metres) over a square patch of
 ## ground. build_arrays() turns a height grid into vertex/normal/index arrays
@@ -8,7 +8,7 @@ extends RefCounted
 ## (the game/world/roads/road_mesh.gd pattern).
 ##
 ## The prototype grid is synthetic — a ramp and a pit, no DEM yet (the DEM
-## arrives in 5.2 and the pack integration in 5.4). Coordinates follow the
+## arrives in 5.2, the DTM1 tile build in 5.3.2). Coordinates follow the
 ## game convention: east is +X, north is -Z, Y is up, all in metres.
 ##
 ## Triangles are wound so the front face (and the vertex normals) point up,
@@ -23,7 +23,7 @@ const PIT_EAST_M := 24.0
 const PIT_NORTH_M := 24.0
 
 
-## Synthetic height grid for the 5.1.2 prototype: a ramp rising to the east
+## Synthetic height grid for the 5.1.6 prototype: a ramp rising to the east
 ## (20 m at the west edge, 3% slope) with a round pit north-east of centre.
 ## Fixed constants only, so two runs give the same heights. Row j is north of
 ## row j-1; column i is east of i-1. Origin is the chunk centre.
@@ -96,7 +96,7 @@ static func build_arrays(heights: PackedFloat32Array, grid: int, spacing_m: floa
 ## task id, or -1 when the pool refused.
 func request_synthetic(grid: int, spacing_m: float, box: Dictionary) -> int:
 	return WorkerThreadPool.add_task(
-		build_synthetic.bind(grid, spacing_m, box), false, "terrain_mesh")
+		build_synthetic.bind(grid, spacing_m, box), false, "heightfield")
 
 
 ## Worker-thread entry point: build the synthetic chunk's arrays into the
