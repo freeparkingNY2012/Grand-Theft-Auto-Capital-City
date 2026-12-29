@@ -1,7 +1,9 @@
 # Status
 
-- Phase: 0 — Foundation
-- Last done step: 0.3.2 (log and status files real)
-- Next step: 0.3.3 (run the ready check) — see `backlog/BACKLOG.md`
-- Blockers: 0.3.3 BLOCKED — `tools/ready.sh` [1/5] requires branch `main`, but the arena override pins this session to `arena/3fe95c3a-...` and forbids switching to/pushing `main`. Also, `tools/bin/godot` cannot be downloaded (this sandbox blocks `release-assets.githubusercontent.com`), so any render check would be skipped, and Phase 1 data download (`download.geofabrik.de`) is blocked. Issues #1, #3, #11. 0.4.1's GitHub repo already exists (origin is set).
-- Latest preview release: none yet
+- Phase: 1 — Pilot data (downtown DC)
+- Last done step: 1.4.3 (pilot map published: release data-report-8, pilot_map.png 163,118 B; looked at a 900 px copy)
+- Next step: 1.2.2 (download the DC extract) — the only unticked phase-1 step, BLOCKED in the sandbox (issue #4). 1.5 PHASE 1 GATE cannot pass until it is ticked
+- Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
+- Blockers: 1.2.2 (local extract download) blocks 1.5 and every later phase. The data pipeline itself runs on a GitHub runner (D-012) and produces numbers and a map there
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-8 (pilot map data)
