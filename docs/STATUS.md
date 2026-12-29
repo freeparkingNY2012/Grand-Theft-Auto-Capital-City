@@ -1,6 +1,6 @@
 - Phase: 5 in progress — Phase 5 (terrain and water) is broken down in `backlog/BACKLOG.md` (5.1.1 to 5.5 gate) and its first implemented step, 5.1.2, was ticked this session on CI evidence. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked.
-- Last done steps: 5.1.2 (chunked heightfield prototype, PASS on CI run 52608436455 at head de87dc5). Before that: 4.6.1 (streamed city published) and 4.6 (PHASE 4 GATE).
-- Next step: 5.1.1 (terrain spike notes) — open PR #74 on `arena/cd4a25e8` claims it. Until that merges, the next step that does not depend on the spike is 5.2.1 (add the SRTM DEM source to `config/sources.yaml` and `docs/ASSETS.md`).
+- Last done steps: 5.2.1 (SRTM DEM source in `config/sources.yaml` + `docs/ASSETS.md`) and 5.1.2 (chunked heightfield prototype, PASS on CI run 52608436455 at head de87dc5).
+- Next step: 5.1.1 (terrain spike notes) — open PR #74 on `arena/cd4a25e8` claims it; 5.1.3 depends on those notes. 5.2.2 (download the DEM on a runner) is blocked on issue #80: the SRTM product needs a NASA Earthdata Login token, which is the owner's call. 5.1.2 is done.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
@@ -12,6 +12,7 @@
 - The saved PNG was not opened: no Godot or display in the sandbox and the artifact host is unreachable (`docs/SANDBOX.md`). What the picture shows is unverified here.
 - Deliberately not done in this step: no DEM data (5.2.x), no LOD and no stitching between chunks, no entry in `tools/preview_scenes.txt` (5.5.1's job), and no `game/world/terrain/terrain_mesh.gd` — the prototype stays a test scene so 5.4.1 writes the production builder.
 - 5.1.1 was not taken: open PR #74 (branch `arena/cd4a25e8`, mergeable, updated 20:34Z this session) claims it.
+- 5.2.1 ticked: `config/sources.yaml` now lists `usgs_srtm` (NASA SRTMGL1 v003, 1 arc-second, public domain, Earthdata Cloud URL, four tiles for the region box, `sha256: TBD` per tile) and `docs/ASSETS.md` has its row. Check ran as written (both greps pass); the file still parses as YAML and `tools/data/check_source.py` still prints `source OK`. Issue #80 asks the owner for the Earthdata token that 5.2.2 needs.
 - Filed issue #73 this session (a bug report, no code change): the packs silently drop every feature whose centroid falls outside the pilot box. On data-pilot run 39 that is 185 roads and 86 buildings between the fuse and compile counts. Reproduced here on a synthetic fixture; the owner has to pick the rule.
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)

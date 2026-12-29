@@ -11,3 +11,17 @@ sources:
     attribution: "© OpenStreetMap contributors"
     sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29, corroborated by dc_osm_sha256 check annotation on data-pilot run 52600679247 (data-report-13) read back 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
     note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.
+  usgs_srtm:
+    what: NASA SRTM 1 arc-second global DEM (SRTMGL1 v003) height tiles covering config/region.yaml; the pilot box in config/pilot.yaml sits entirely in N38W078
+    url: https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/N38W078.SRTMGL1.hgt/N38W078.SRTMGL1.hgt.zip
+    urls_note: one folder per granule; the four tiles the region box needs are N38W078, N38W077, N39W078, N39W077 (tile names are the south-west corner)
+    file: data/raw/srtm/<tile>.SRTMGL1.hgt  # unzipped; one 3601 x 3601 big-endian int16 grid per tile (SRTMGL1 is 1 arc-second, so 3601 corners, not the 1201 of the 3 arc-second SRTMGL3 product)
+    format: hgt (delivered as .zip)
+    licence: public domain (US Government work; NASA/JPL SRTM)
+    attribution: none required; cite NASA/JPL SRTMGL1 v003, DOI 10.5067/MEaSUREs/SRTM/SRTMGL1.003
+    sha256:
+      N38W078: TBD
+      N38W077: TBD
+      N39W078: TBD
+      N39W077: TBD
+    note: LP DAAC requires a NASA Earthdata Login token for this path, so step 5.2.2 has to add a repository secret or use a public mirror before a runner can download it; the older host e4ftl01.cr.usgs.gov is reported by other projects to return 404 for SRTMGL1.003 since the move to Earthdata Cloud (scottstanie/sardem PR #27), which is not tested here. Nothing is downloaded in the Arena sandbox (D-012): neither host is reachable from it.
