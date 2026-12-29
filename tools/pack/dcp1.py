@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """DCP1 pack writer and reader. Python standard library only.
 
-The format is specified in docs/tech/DCP1.md. This module is the reference
-implementation; game/world/streaming/dcp1_reader.gd must agree with it, and
-tools/parity.sh checks that they do.
+The format is specified in docs/tech/DCP1.md, and the schema 2 additions in
+docs/tech/DCP2.md (D-054). This module is the reference implementation;
+game/world/streaming/dcp1_reader.gd must agree with it, and tools/parity.sh
+checks that they do.
+
+write_pack() writes `schema 2` by default (pass schema=1 for the older record
+list); read_pack() accepts both and, for a schema 1 file, reports the twelve
+schema 2 road fields as 0/"" with src = "UNKNOWN".
 
 In-memory record shape
 ----------------------
@@ -24,6 +29,19 @@ len(record["xy"]), so it is never set by hand.
         "src_lanes": "PROC",
         "src_oneway": "OSM",
         "src_maxspeed": "PROC",
+        # schema 2 (docs/tech/DCP2.md); absent means 0/"" with src "UNKNOWN"
+        "width_mm": 15200,      # 0 = unknown
+        "bridge": 0,            # 0 no, 1 yes, 2 viaduct
+        "tunnel": 0,            # 0 no, 1 yes, 2 culvert
+        "layer": 0,             # signed OSM layer, 0 = ground level
+        "surface": "",          # OSM surface value, "" = unknown
+        "sidewalk": 0,          # 0 unknown, 1 no, 2 both, 3 left, 4 right
+        "src_width": "OSM",
+        "src_bridge": "UNKNOWN",
+        "src_tunnel": "UNKNOWN",
+        "src_layer": "UNKNOWN",
+        "src_surface": "UNKNOWN",
+        "src_sidewalk": "UNKNOWN",
     }
 
     building = {
@@ -54,9 +72,14 @@ from pathlib import Path
 
 MAGIC = b"DCP1"
 VERSION = 1
-SCHEMA = 1
+# `schema 2` appends twelve road columns (docs/tech/DCP2.md, D-054). The
+# container version stays 1 so a schema 1 reader still sees a DCP1 file, and
+# this reader accepts both record schemas on the way in.
+SCHEMA = 2
+SCHEMAS_READABLE = (1, 2)
 
-SRC_ENUM = ["OSM", "TIGER", "COUNTY", "DEM", "AERIAL", "PROC"]
+SRC_ENUM = ["OSM", "TIGER", "COUNTY", "DEM", "AERIAL", "PROC", "UNKNOWN"]
+SRC_ENUM_V1 = SRC_ENUM[:6]
 
 # Fixed field order per record type. Changing either list bumps SCHEMA and the
 # docs/tech/DCP1.md tables in the same commit.
@@ -76,6 +99,20 @@ FIELDS = {
         ("src_lanes", "e"),
         ("src_oneway", "e"),
         ("src_maxspeed", "e"),
+        # schema 2 (docs/tech/DCP2.md): appended, never interleaved, so a
+        # schema 1 body is exactly the first ROAD_V1_FIELDS columns of this one.
+        ("width_mm", "i"),
+        ("bridge", "i"),
+        ("tunnel", "i"),
+        ("layer", "i"),
+        ("surface", "str"),
+        ("sidewalk", "i"),
+        ("src_width", "e"),
+        ("src_bridge", "e"),
+        ("src_tunnel", "e"),
+        ("src_layer", "e"),
+        ("src_surface", "e"),
+        ("src_sidewalk", "e"),
     ],
     "building": [
         ("osm_id", "i"),
@@ -92,6 +129,39 @@ FIELDS = {
 }
 
 RECORD_ORDER = ["road", "building"]
+
+# How many columns the `road` record had in schema 1. A schema 1 body carries
+# these and nothing after them.
+ROAD_V1_FIELDS = 14
+
+# The schema 2 road fields and their "nobody said" values, used for a schema 1
+# file (the columns are absent) and never written as if they were data.
+NEW_ROAD_DEFAULTS = {
+    "width_mm": 0,
+    "bridge": 0,
+    "tunnel": 0,
+    "layer": 0,
+    "surface": "",
+    "sidewalk": 0,
+    "src_width": "UNKNOWN",
+    "src_bridge": "UNKNOWN",
+    "src_tunnel": "UNKNOWN",
+    "src_layer": "UNKNOWN",
+    "src_surface": "UNKNOWN",
+    "src_sidewalk": "UNKNOWN",
+}
+
+
+def fields_for(rtype: str, schema: int):
+    """The column list of one record type in one schema version."""
+    fields = FIELDS[rtype]
+    if schema == 1 and rtype == "road":
+        return fields[:ROAD_V1_FIELDS]
+    return fields
+
+
+def src_enum_for(schema: int):
+    return SRC_ENUM_V1 if schema == 1 else SRC_ENUM
 
 # Fields whose default src tag is PROC when the record does not say otherwise.
 GEOMETRY_FIELDS = ("n_points", "x_mm", "y_mm")
@@ -251,7 +321,9 @@ def _column_values(kind, records, field, points):
     if kind == "str":
         return [r.get(field, "") for r in records]
     if kind == "e":
-        return [r.get(field, "PROC") for r in records]
+        # A field nobody supplied says UNKNOWN, never PROC: PROC means this
+        # compiler derived the value from the road class.
+        return [r.get(field, NEW_ROAD_DEFAULTS.get(field, "PROC")) for r in records]
     return [r.get(field, 0) for r in records]
 
 
@@ -282,7 +354,8 @@ def _decode_column(kind, buf, pos, count):
 # ---------------------------------------------------------------- writer
 
 
-def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None, extra_header: dict = None) -> dict:
+def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None, extra_header: dict = None,
+               schema: int = SCHEMA) -> dict:
     """Write one DCP1 file. Returns the header that was written.
 
     records: {"road": [record, ...], "building": [record, ...]}. A missing or
@@ -295,6 +368,8 @@ def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None, extra_heade
     unknown = set(records) - set(FIELDS)
     if unknown:
         raise ValueError(f"unknown record types: {sorted(unknown)}")
+    if schema not in SCHEMAS_READABLE:
+        raise ValueError(f"schema {schema} is not writable; known: {list(SCHEMAS_READABLE)}")
 
     types = [t for t in RECORD_ORDER if records.get(t)]
     body = bytearray()
@@ -308,7 +383,7 @@ def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None, extra_heade
                     raise ValueError(f"{rtype} {row.get('osm_id')}: a point is (x_mm, y_mm)")
                 points[0].append(int(point[0]))
                 points[1].append(int(point[1]))
-        for field, kind in FIELDS[rtype]:
+        for field, kind in fields_for(rtype, schema):
             values = _column_values(kind, rows, field, points)
             body += _encode_column(kind, values)
 
@@ -320,7 +395,7 @@ def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None, extra_heade
     header = {
         "format": "DCP1",
         "version": VERSION,
-        "schema": SCHEMA,
+        "schema": schema,
         "pack_id": str(pack_id),
         "bounds_wgs84": {
             "west": float(bounds_wgs84["west"]),
@@ -333,7 +408,7 @@ def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None, extra_heade
         "xy_unit": "mm",
         "record_order": types,
         "record_counts": {t: len(records[t]) for t in types},
-        "src_enum": list(SRC_ENUM),
+        "src_enum": list(src_enum_for(schema)),
         "body_length": len(compressed),
         "body_plain_length": len(body),
         "body_sha256": hashlib.sha256(compressed).hexdigest(),
@@ -378,9 +453,10 @@ def read_pack(path) -> dict:
     if header_end > len(raw):
         raise ValueError(f"{path}: header length {header_length} runs past the end of the file")
     header = json.loads(raw[10:header_end].decode("utf-8"))
-    if header.get("schema") != SCHEMA:
+    schema = header.get("schema")
+    if schema not in SCHEMAS_READABLE:
         raise ValueError(
-            f"{path}: schema {header.get('schema')} does not match this reader's {SCHEMA}"
+            f"{path}: schema {schema} is not one this reader knows {list(SCHEMAS_READABLE)}"
         )
     body = raw[header_end:]
     if header.get("body_length") != len(body):
@@ -402,7 +478,7 @@ def read_pack(path) -> dict:
             raise ValueError(f"{path}: unknown record type {rtype!r}")
         count = int(header.get("record_counts", {}).get(rtype, 0))
         columns = {}
-        for field, kind in FIELDS[rtype]:
+        for field, kind in fields_for(rtype, schema):
             total = count
             if field in ("x_mm", "y_mm"):
                 if "n_points" not in columns:
@@ -416,7 +492,7 @@ def read_pack(path) -> dict:
         for i in range(count):
             n = columns["n_points"][i]
             row = {}
-            for field, _kind in FIELDS[rtype]:
+            for field, _kind in fields_for(rtype, schema):
                 if field == "n_points":
                     continue
                 if field == "x_mm":
@@ -428,6 +504,11 @@ def read_pack(path) -> dict:
                     continue
                 else:
                     row[field] = columns[field][i]
+            if schema == 1 and rtype == "road":
+                # The twelve schema 2 columns are not in this file: report them
+                # as nobody said, not as data.
+                for name, value in NEW_ROAD_DEFAULTS.items():
+                    row[name] = value
             cursor += n
             rows.append(row)
         out[rtype] = rows

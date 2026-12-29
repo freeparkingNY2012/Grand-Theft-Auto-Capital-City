@@ -63,7 +63,9 @@ So a `schema 2` reader reads everything a `schema 1` reader reads, and an old re
 
 ## 5. Size
 
-Per road record, before compression: six `svarint`s (`width_mm` around 10 000 mm is 2 bytes, the four flags 1 byte each, so about 6–7 bytes) plus six `uvarint`s of `src` indices (1 byte each), so about 12–13 bytes. A `surface` `str` column costs one dictionary entry per distinct value (a handful) plus 1 byte per record. Against a record that already spends two `id` `svarint`s on coordinates (5 bytes each before delta compression), this is a small increase; the exact number is measured in 6.1.2 over the pilot and recorded there, not guessed here.
+Per road record, before compression: six `svarint`s (`width_mm` around 10 000 mm is 2 bytes, the four flags 1 byte each, so about 6–7 bytes) plus six `uvarint`s of `src` indices (1 byte each), so about 12–13 bytes. A `surface` `str` column costs one dictionary entry per distinct value (a handful) plus 1 byte per record. Against a record that already spends two `id` `svarint`s on coordinates (5 bytes each before delta compression), this is a small increase. Measured in 6.1.2 (`tools/tests/test_dcp2_roundtrip.py`, 20 primary roads with every new field set): **14.4 bytes per road record** uncompressed, body plain length only. The estimate above was 12–13; the difference is the 4-lane `width_mm` needing three varint bytes.
+
+A `schema 1` file written by the same writer is byte-identical to what the writer produced before this change (`tools/tests/test_dcp2_roundtrip.py::test_schema1_pack_from_disk_shape`), which is what lets old packs stay where they are.
 
 ## 6. What is deliberately not in `schema 2`
 
