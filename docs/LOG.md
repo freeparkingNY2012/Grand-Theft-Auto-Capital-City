@@ -125,3 +125,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:07 UTC | DONE    | 2.1.1    | DCP1 spec written: test -s docs/tech/DCP1.md exits 0 this session; file names the magic DCP1, the version field, the JSON header (pack_id, bounds, records, schema, body_sha256, body_len), and the columnar delta-coded zlib body
 2026-12-29 20:07 UTC | START   | 2.1.2    | add the road/building field table to docs/tech/DCP1.md; check grep -c '| ' > 10
 2026-12-29 20:07 UTC | DONE    | 2.1.2    | field table written: grep -c '| ' docs/tech/DCP1.md printed 28 this session (above 10); table covers road and building fields with name, type, unit, and src tag meaning
+2026-12-29 20:08 UTC | START   | 2.2.1    | create tools/pack/grid.py: project pilot box to EPSG:32618, split into 1 km cells, write config/pack_grid.csv (expect 10 packs + header = 11 lines)
