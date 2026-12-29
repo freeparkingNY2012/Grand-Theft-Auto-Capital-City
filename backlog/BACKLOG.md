@@ -489,7 +489,7 @@ Goal: the pilot city sits on a chunked terrain mesh with the Potomac and Anacost
   - Done when: the heightmap file exists and is non-empty.
   - Log: `tools/log.sh DONE 5.1.1 "synthetic heightmap generated"`
 
-- [ ] **5.1.2** Test heightmap determinism.
+- [x] **5.1.2** Test heightmap determinism.
   - Do: create `tools/tests/test_terrain_heightmap.py` checking that two runs produce identical height values and that river cells are at `0.0`.
   - Check: `python3 -m unittest tools/tests/test_terrain_heightmap.py`
   - Done when: it prints `OK`.
