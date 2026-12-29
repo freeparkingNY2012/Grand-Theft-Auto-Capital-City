@@ -1,7 +1,7 @@
 # Current session update — 5.3.4 (retained alongside main)
-- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 is done for 5.1.1–5.1.7, 5.2.1–5.2.3, 5.3.1, 5.3.2, 5.3.4 and 5.4.2. Open: 5.2.4, 5.3.3, 5.4.1, 5.4.3, 5.5.1 and the 5.5 gate.
+- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 is done for 5.1.1–5.1.7, 5.2.1–5.2.3, 5.3.1, 5.3.2, 5.3.4 and 5.4.2. Open: 5.2.4, 5.4.1, 5.4.3, 5.5.1 and the 5.5 gate; 5.3.3 is ticked on the merged main.
 - Last done step: 5.3.4, ground under the streamed city. Exact implementation head `d466c7156435a19c713320d4c37544bd5d7ce3a8` passed CI runs 52617731209 and 52617739433; the runner printed `PASS: TERRAIN tiles=26 vertices=28314 road_samples=12`, `PASS: ROADS packs=2 roads=2 vertices=12`, and `PASS: BUILDINGS packs=2 buildings=2`. The capture used the labelled synthetic DTM1 grid in `out/terrain/test/pilot`; real pilot DTM tiles were not exercised in this session. The PNG was decoded from the PR comment and inspected.
-- Next free step in the latest open-branch claim scan: 5.4.1 (sea-level water plane; its current claims are BLOCKED). 5.2.4 and 5.4.3 still have active START claims, and 5.3.3 has an active START claim.
+- Next free step in the latest open-branch claim scan: 5.4.1 (sea-level water plane; its current claims are BLOCKED). 5.2.4 and 5.4.3 still have active START claims; 5.3.3 is done on the merged main.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #108 carries the 5.3.4 implementation and this status update. PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 
 ## Main status at merge b5dc99e (retained)
