@@ -1,21 +1,26 @@
 # Status
 
-- Phase: 1 — Pilot data (downtown DC). Phase 1 gate (1.5) NOT passed.
-- Last done step: 1.4.3 (pilot map published: release `data-report-8`, pilot_map.png 163,118 B; looked at a 900 px copy).
-- Next step: 1.2.2 (download the DC extract) — BLOCKED in the sandbox (issue #4). 1.5 cannot be ticked until 1.2.2 is ticked.
+- Phase: 3 — The offline compiler. Phase 0, 1 and 2 gates are ticked (0.5, 1.5, 2.7).
+- Last done step: 1.5 (PHASE 1 GATE — `grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md` printed 0 this session), 1.2.2 (extract recorded from data-pilot run 52600902620 / `data-report-15`), 2.7 (DCP1 gate, merged from PR #21 and re-checked here).
+- Next step: 3.4.1 (compile the packs) on synthetic data per D-016, then 3.4.2, 3.5.1, 3.5.2, 3.6 gate.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main, green on `ready`)
-- Blockers: 1.2.2 (local extract download) blocks 1.5 and every later phase. The data pipeline itself runs on a GitHub runner (D-012) and produces the numbers and the map there.
-
-
-- Phase: 2 — The pack format (DCP1). Phase 2 gate (2.7) passed. Phase 1 gate (1.5) is still blocked by 1.2.2.
-- Last done step: 3.1.2 (fusion priority file and its validator), 2.7 (DCP1 gate) — see `docs/LOG.md`
-- Next step: 3.2.1 (fuse the records) on synthetic test data, per D-016 — then 3.3.x, 3.4.x, 4.1, 4.2, 4.3
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-8 (pilot map data)
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-15 (pilot map + extent table)
 
 ## Blockers (exact, this session)
 
-1. **1.2.2 download blocked.** `curl -L ... https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf` → `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.geofabrik.de:443` (exit 35). Issue #4. Retried once this session, no more. Gate 1.5 cannot be ticked, so 1.5 and every step whose Done-when needs the real pilot extract stay open.
-2. **Local render blocked.** `tools/get_godot.sh` → `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`; no `tools/bin/godot`, no display. `tools/ready.sh` [4/5] therefore prints "skipped". Renders and Godot checks run on a runner (D-012, D-014).
-3. **CI logs and artifacts unreadable here.** `productionresultssa*.blob.core.windows.net` and the artifact host are unreachable, so run results are read through the check-run and annotation API, and release bodies.
+1. **Local render impossible.** `tools/get_godot.sh` → `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`; no `tools/bin/godot`; no display; no `/dev/dri`. `tools/ready.sh` [4/5] prints "skipped". Every Godot check runs on a runner (D-012, D-017) and is read through check-run annotations. Issues #3, #11.
+2. **CI logs, artifacts and release assets unreadable.** `productionresultssa*.blob.core.windows.net`, `release-assets.githubusercontent.com` and the artifact host return 000/EOF. Results are read via `api.github.com`: release bodies, PR comments, check-run text.
+3. **Data host unreachable.** `download.geofabrik.de` returns 000 here; 1.2.2 is closed by D-021 on the runner's measurement, not by a local file. Any step that needs the real records in the sandbox (as opposed to a runner run) stays open.
+
+## Pending, needs the platform
+
+Nothing that the owner must do on GitHub: this session owns merges. Two platform-level requests remain, recorded here so they are not lost:
+
+- **Allow-list** `download.geofabrik.de`, `release-assets.githubusercontent.com`, the Actions artifact host and `productionresultssa*.blob.core.windows.net` for the sandbox. With those, a session could download data, open a render and read a log directly, and D-012/D-017 would become unnecessary.
+- **A GPU or a display** on the machine that runs `tools/ready.sh`, so Forward+ look decisions (D-010, phase 9) can be judged instead of only smoke-tested.
+
+## Not done, and why
+
+- The pilot map's dark wedges are *diagnosed*, not yet fixed: `tools/data/largest.py` (run 15) shows no single feature large enough to make them (largest building 322.9 m, largest road 912.7 m in a 4.68 km box), so they are layered small features, most likely dense motorway/ramp ways drawn in the road colour over the building fills. See the NOTE in `docs/LOG.md`.
+- Phase 4 scenes exist (`game/scenes/tests/*.tscn`, `keep_near.gd`, `floating_origin.gd`, `pack_index.gd`) but steps 4.1.1, 4.2.1, 4.3.1 are unticked until their scenes print PASS on a runner.

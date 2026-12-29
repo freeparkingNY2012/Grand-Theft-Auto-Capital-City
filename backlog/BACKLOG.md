@@ -173,7 +173,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the grep finds it.
   - Log: `tools/log.sh DONE 1.2.1 "sources.yaml started"`
 
-- [ ] **1.2.2** Obtain the DC map extract (amended by D-021, 2026-12-29).
+- [x] **1.2.2** Obtain the DC map extract (amended by D-021, 2026-12-29).
   - Do: download the URL from 1.2.1 and record what the download measured: the sha256 and size go into `config/sources.yaml`, and a row with the run that measured them goes into `reports/source_downloads.md`. The Arena sandbox cannot reach `download.geofabrik.de` (HTTP 000, issue #4, `docs/SANDBOX.md`), so the download is done by `.github/workflows/data-pilot.yml` on a GitHub runner (D-012, D-017). The file itself still never enters git.
   - Check: `python3 tools/data/check_source.py`
   - Done when: it prints `source OK`, which requires the digest in `config/sources.yaml` to appear in `reports/source_downloads.md` with the run that measured it — a copied number with no run behind it fails.
@@ -233,7 +233,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.5 — Gate
 
-- [ ] **1.5** PHASE 1 GATE.
+- [x] **1.5** PHASE 1 GATE.
   - Do: confirm 1.1.1 to 1.4.3 are ticked. Update `docs/STATUS.md` to Phase 2.
   - Check: `grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
