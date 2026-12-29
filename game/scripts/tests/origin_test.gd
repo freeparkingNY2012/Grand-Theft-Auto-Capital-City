@@ -64,7 +64,7 @@ func _ready() -> void:
 	worst_error = max(worst_error, abs(int(back[0]) - int(point[0])) + abs(int(back[1]) - int(point[1])))
 
 	var travelled := STEPS * STEP_MM
-	lines.append("walked %d m in %d steps" % [travelled, STEPS])
+	lines.append("walked %d m in %d steps" % [travelled / 1000, STEPS])
 	lines.append("origin shifts: %d, biggest single shift %d m" % [shifts_seen, max_shift / 1000])
 	lines.append("worst position error: %d mm" % worst_error)
 	lines.append("camera's worst distance from the origin: %d m" % (worst_camera / 1000))

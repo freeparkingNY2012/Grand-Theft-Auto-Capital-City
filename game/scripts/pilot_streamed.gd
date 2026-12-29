@@ -1,10 +1,12 @@
 extends Node3D
 ## Steps 4.4.1 and 4.4.2: draw one compiled pack as geometry.
 ##
-## Reads out/packs/pilot/manifest.json, picks a pack (P_2_1 when it exists),
-## reads that pack with the Godot DCP1 reader, turns its roads into ribbons and
-## its buildings into extruded blocks, then frames the result from above and
-## prints PASS with the counts.
+## Reads out/packs/pilot/manifest.json, reads every pack in it with the Godot
+## DCP1 reader, turns their roads into ribbons and their buildings into extruded
+## blocks, then frames the whole pilot box from above and prints PASS with the
+## counts. Every pack, not one: with the synthetic fixture (D-016) a single pack
+## holds one road and one building, and a picture of one short line proves
+## little.
 ##
 ## Which halves are built is decided by the output picture's name, so the two
 ## Checks in the backlog work through tools/shot.sh without extra arguments:
@@ -22,7 +24,6 @@ const RoadMesh := preload("res://world/roads/road_mesh.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
 
 const MANIFEST_RELATIVE := "../out/packs/pilot/manifest.json"
-const PREFERRED_PACK := "P_2_1"
 
 var _problems: Array = []
 var _lines: Array = []
@@ -48,22 +49,45 @@ func _ready() -> void:
 		_problems.append("the manifest has no packs")
 		_report(mode)
 		return
-	var pack_id := PREFERRED_PACK
-	if not table.has(pack_id):
-		pack_id = String(table.keys()[0])
-	var entry: Dictionary = table[pack_id]
-	var centre: Array = entry.get("centre_mm", [0, 0])
-	var pack_path := manifest_path.get_base_dir().path_join(pack_id + ".dcp")
-
-	var pack: Dictionary = Reader.read_pack(pack_path)
-	if pack.is_empty():
-		_problems.append("reader returned nothing for " + pack_path)
+	var pack_ids: Array = table.keys()
+	pack_ids.sort()
+	var centre: Array = [0, 0]
+	var west := 0
+	var south := 0
+	var east := 0
+	var north := 0
+	var first := true
+	for pack_id in pack_ids:
+		var bounds: Array = table[pack_id].get("bounds_mm", [])
+		if bounds.size() != 4:
+			continue
+		if first:
+			west = int(bounds[0]); south = int(bounds[1])
+			east = int(bounds[2]); north = int(bounds[3])
+			first = false
+		else:
+			west = min(west, int(bounds[0])); south = min(south, int(bounds[1]))
+			east = max(east, int(bounds[2])); north = max(north, int(bounds[3]))
+	if first:
+		_problems.append("the manifest has no pack with bounds")
 		_report(mode)
 		return
+	centre = [(west + east) / 2, (south + north) / 2]
 
-	var roads: Array = pack.get("road", [])
-	var buildings: Array = pack.get("building", [])
-	_lines.append("pack %s: %d roads, %d buildings" % [pack_id, roads.size(), buildings.size()])
+	var roads: Array = []
+	var buildings: Array = []
+	var read_packs := 0
+	for pack_id in pack_ids:
+		var pack_path := manifest_path.get_base_dir().path_join(String(pack_id) + ".dcp")
+		var pack: Dictionary = Reader.read_pack(pack_path)
+		if pack.is_empty():
+			_lines.append("pack %s could not be read" % String(pack_id))
+			continue
+		read_packs += 1
+		roads.append_array(pack.get("road", []))
+		buildings.append_array(pack.get("building", []))
+	_lines.append("packs: %d read of %d, %d roads, %d buildings" % [
+		read_packs, pack_ids.size(), roads.size(), buildings.size()])
 	if bool(manifest.get("synthetic", false)):
 		_lines.append("records are synthetic (D-016)")
 

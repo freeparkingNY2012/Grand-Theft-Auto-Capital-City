@@ -143,3 +143,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:04 UTC | DONE    | 4.1.1    | runner: PackIndexTest PASS in CI — 'PACK INDEX packs: 8; ids_at(own centre): 8 of 8 packs; ids_near(10 km away, 420 m): 0; ids_near(centre, 100 km): 8' (check-run annotation, commit before the D-022 fix). Godot renders are not viewable from the sandbox
 2026-12-29 20:04 UTC | DONE    | 4.2.1    | runner: KeepNearTest PASS in CI — 'KEEP NEAR inside P_0_0: loaded 1, unloaded 0; 470 m out: kept P_0_0=true, loaded 1; 530 m out: P_0_0 loaded=false, unloaded 1; walk: 4 loads, 3 drops, 1 loaded at the end' (check-run annotation)
 2026-12-29 20:05 UTC | START   | 4.4.1    | write road_mesh.gd, building_mesh.gd, PilotStreamed.tscn and make CI render them; the pictures come back as base64 PR comments
+2026-12-29 20:08 UTC | START   | 4.3.1    | runner printed PASS for OriginTest; fix the walk-length line which printed 10000000 m instead of 10000 m
