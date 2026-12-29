@@ -188,3 +188,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:58 UTC | DONE    | 2.4.2    | round trip ok, deterministic: unittest Ran 3 tests OK this session (equal values, identical bytes, corruption rejected)
 2026-12-29 19:58 UTC | START   | 2.5.1    | write game/world/streaming/dcp1_reader.gd static read_pack per docs/tech/DCP1.md; verify via CI annotation (no Godot in sandbox)
 2026-12-29 19:58 UTC | NOTE    | 2.5.1    | reader + tools/make_test_pack.py written (synthetic test pack 3 records, python read-back OK this session); tick pending CI annotation on exact head (no Godot locally)
+2026-12-29 19:58 UTC | START   | 2.5.2    | create ReaderTest.tscn+script reading out/packs/test/test_pack.dcp1 printed PASS expected; local run will fail without Godot (log BLOCKED exact), tick only from CI annotation
