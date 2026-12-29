@@ -514,13 +514,13 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: it says `OK`.
   - Log: `tools/log.sh DONE 5.1.4 "height tile round trip ok"`
 
-- [ ] **5.1.5** Write the terrain approach notes.
+- [x] **5.1.5** Write the terrain approach notes.
   - Do: create `docs/tech/TERRAIN_SPIKE.md` comparing (a) Godot chunked `ArrayMesh` heightfields built from `DTM1` tiles on worker threads like `road_mesh.gd`, against (b) the Terrain3D addon (licence, Godot 4.4.x compatibility, whether its data fits the tile streaming model, edit-time vs runtime data). End with a recommendation.
   - Check: `test -s docs/tech/TERRAIN_SPIKE.md`
   - Done when: the file exists and names both options and the recommendation.
   - Log: `tools/log.sh DONE 5.1.5 "terrain spike written"`
 
-- [ ] **5.1.6** Prototype one heightfield chunk in CI.
+- [x] **5.1.6** Prototype one heightfield chunk in CI.
   - Do: add a test scene under `game/scenes/tests/` that builds one chunked heightfield mesh from a fixed synthetic height grid (a ramp and a pit, no DEM yet) on a worker thread, prints `PASS` with its vertex and triangle counts and saves a picture via `tools/shot.sh`. Wire it into `.github/workflows/ci.yml` the way the other test scenes are wired.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tile.png 5` prints `PASS` (on the runner if the sandbox has no Godot, D-027).
   - Done when: `PASS` appears.
@@ -534,7 +534,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
 
 ### 5.2 — Elevation data
 
-- [ ] **5.2.1** Add the DEM source to the source list.
+- [x] **5.2.1** Add the DEM source to the source list.
   - Do: add a `usgs_dem` entry to `config/sources.yaml`: what it is (USGS 1/3 arc-second DEM, or 1 m lidar where a county publishes it), the URL, the licence, the CRS of the source, and `sha256:` written as the word TBD until a download records it.
   - Check: `grep -q usgs_dem config/sources.yaml && echo listed`
   - Done when: `listed` is printed.

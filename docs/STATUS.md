@@ -1,9 +1,17 @@
-- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 was broken down in `backlog/BACKLOG.md` this session (5.1 to 5.5); 5.1.1 to 5.1.4 are done: the height tile format, the tile grid, the writer/reader and its test.
-- Last done steps: 5.1.4 (DTM1 round trip: 6 tests OK here). Also this session: 5.1.1-5.1.3 (terrain spec, 512 m grid -> 40 tiles, `tools/terrain/dtm.py`), 4.6.1 and 4.6 (streamed city published, PHASE 4 GATE), 3.5.2 and 3.6 (pack picture, PHASE 3 GATE).
-- Next step: 5.2.1 (add the elevation source to `config/sources.yaml`), then 5.2.2, which needs the runner because `download.geofabrik.de` and the USGS host are unreachable from the sandbox.
+- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. In Phase 5, 5.1.1-5.1.6, 5.2.1 are ticked; 5.1.7 (decide the terrain approach) is next, then 5.2.2 which needs the runner.
+- Last done steps: 5.1.6 (heightfield chunk prototype PASS on the runner at head 37341a3), 5.1.5 (terrain spike notes, artifact already on main from PR #74, Check run here), 5.2.1 (USGS 3DEP source in `config/sources.yaml` + `docs/ASSETS.md`).
+- Next step: 5.1.7 (record the terrain decision from `docs/tech/TERRAIN_SPIKE.md` and the 5.1.6 numbers), then 5.2.2, which needs a runner because the USGS host is unreachable from the sandbox; its decoder question for the GeoTIFF is noted in the source entry for 5.2.3.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
+
+## Session note — 2026-12-29, `arena/baea7b5e` (5.1.5, 5.1.6, 5.2.1)
+
+- This branch came in as a Phase 0/2 branch, was reconciled onto `main` (main's files canonical, D-030 precedent), and then took Phase 5 steps that were unclaimed: 5.1.5 (ticked from the artifact main already had), 5.1.6 (the chunk prototype, built here) and 5.2.1 (the DEM source entry).
+- 5.1.6 evidence: `.github/workflows/ci.yml` has a step "Terrain chunk prototype 5.1.6" that runs `game/scenes/tests/TerrainTest.tscn` through `tools/shot.sh`; on head 37341a3 both check-runs (162797133460, 162797107586) report success with `terrain tile: PASS: TERRAIN CHUNK chunk 256 x 256 m, 16 m spacing, 17 corners; vertices 289, triangles 512; heights min -5.44 m max 5.12 m mean 2.43 m; thread worker 5 (main 1)` and `screenshot saved: .../out/preview/terrain_tile.png`. The arrays are built on a `WorkerThreadPool` task and the `ArrayMesh` on the main thread (`road_mesh.gd` pattern). The PNG was not opened here (no Godot/display, artifact host unreachable).
+- Main rewrote the Phase 5 breakdown while this branch was working, so the prototype was first written against the old 5.1.2 and is now main's 5.1.6 with main's scene name; the first DEM entry written here was SRTM and was replaced by main's `usgs_dem` (USGS 3DEP 1/3 arc-second, public domain, no token needed).
+- Filed issue #73 (packs silently drop features whose centroid is outside the pilot box: 185 roads / 86 buildings between fuse and compile in data-pilot run 39; reproduced on a synthetic fixture) and issue #80 (the SRTM token question, now moot for `usgs_dem`; left open for the owner).
+- Deliberately not done: 5.1.7 (the decision entry) and 5.2.2 onwards; no new CI workflow (D-014); no `terrain_mesh.gd` production builder (main's 5.3.2); no entry in `tools/preview_scenes.txt` (5.5.1's job); the spike document's stale title line was noted, not edited.
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 
