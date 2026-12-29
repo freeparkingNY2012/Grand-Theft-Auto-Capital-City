@@ -126,3 +126,80 @@ def write_pack(path, pack_id, records, bounds=None):
         f.write(header_bytes)
         f.write(compressed)
     return header
+
+
+def _decode_column(kind, raw, pos, count):
+    values = []
+    if kind == "int64-delta":
+        prev = 0
+        for i in range(count):
+            (delta,) = struct.unpack_from("<q", raw, pos)
+            pos += 8
+            prev = delta if i == 0 else prev + delta
+            values.append(prev)
+    elif kind == "float64":
+        for _ in range(count):
+            (v,) = struct.unpack_from("<d", raw, pos)
+            pos += 8
+            values.append(v)
+    elif kind == "utf8":
+        for _ in range(count):
+            (n,) = struct.unpack_from("<I", raw, pos)
+            pos += 4
+            values.append(raw[pos:pos + n].decode("utf-8"))
+            pos += n
+    else:  # pragma: no cover - schema is fixed above
+        raise ValueError(f"unknown column kind {kind!r}")
+    return values, pos
+
+
+def read_pack_with_header(path):
+    """Return (header, records) for a DCP1 pack; raises ValueError if corrupt."""
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:4] != MAGIC:
+        raise ValueError("not a DCP1 pack (bad magic)")
+    (header_len,) = struct.unpack_from("<I", data, 4)
+    header = json.loads(data[8:8 + header_len].decode("utf-8"))
+    body = data[8 + header_len:8 + header_len + header["body_len"]]
+    if len(body) != header["body_len"]:
+        raise ValueError("truncated DCP1 body")
+    raw = zlib.decompress(body)
+    if len(raw) != header["body_raw_len"]:
+        raise ValueError("DCP1 body length mismatch")
+    if hashlib.sha256(raw).hexdigest() != header["body_sha256"]:
+        raise ValueError("DCP1 body sha256 mismatch")
+    decoded = {}  # (record_type, column name) -> values
+    pos = 0
+    for col in header["columns"]:
+        rtype, name, kind = col["record_type"], col["name"], col["kind"]
+        geom_key, off_name, lons_name, lats_name = GEOMETRY[rtype]
+        if name == off_name:
+            count = header["record_counts"][rtype] + 1
+        elif name in (lons_name, lats_name):
+            count = decoded[(rtype, off_name)][-1]
+        else:
+            count = header["record_counts"][rtype]
+        values, pos = _decode_column(kind, raw, pos, count)
+        decoded[(rtype, name)] = values
+    records = []
+    for rtype in ("road", "building"):
+        geom_key, off_name, lons_name, lats_name = GEOMETRY[rtype]
+        scalar = [n for n, _, _ in FIELDS[rtype]
+                  if n not in (off_name, lons_name, lats_name)]
+        offsets = decoded[(rtype, off_name)]
+        lons = decoded[(rtype, lons_name)]
+        lats = decoded[(rtype, lats_name)]
+        for i in range(header["record_counts"][rtype]):
+            rec = {"type": rtype}
+            for name in scalar:
+                rec[name] = decoded[(rtype, name)][i]
+            rec[geom_key] = [[lons[j], lats[j]]
+                             for j in range(offsets[i], offsets[i + 1])]
+            records.append(rec)
+    return header, records
+
+
+def read_pack(path):
+    """Return the records of a DCP1 pack, in the same shape write_pack took."""
+    return read_pack_with_header(path)[1]
