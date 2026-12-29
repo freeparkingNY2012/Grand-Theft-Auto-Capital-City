@@ -447,7 +447,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
   - Done when: `out/preview/roads.png` shows grey road lines.
   - Log: `tools/log.sh DONE 4.4.1 "roads built"`
 
-- [ ] **4.4.2** Buildings from the packs.
+- [x] **4.4.2** Buildings from the packs.
   - Do: create `game/world/buildings/building_mesh.gd`. Extrude each building footprint to its height. Flat colour per building for now.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/buildings.png 60` runs without errors.
   - Done when: `out/preview/buildings.png` shows buildings on roads.
@@ -455,7 +455,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.5 — Steady frames
 
-- [ ] **4.5.1** Frame check.
+- [x] **4.5.1** Frame check.
   - Do: write the frame time during a 300-frame run to `reports/frames_sandbox.txt`. (The bench is done properly in Phase 14. This is a rough check only.)
   - Check: `test -s reports/frames_sandbox.txt`
   - Done when: the file exists and its worst frame is under 50 ms on the sandbox.
