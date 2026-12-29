@@ -17,6 +17,7 @@ const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
 const WaterPlane := preload("res://world/water/water_plane.gd")  # step 5.4.1
+const WaterMesh := preload("res://world/water/water_mesh.gd")  # step 5.4.3
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
@@ -59,6 +60,26 @@ func _ready() -> void:
 			east = maxi(east, int(b[2])); north = maxi(north, int(b[3]))
 	var centre_mm := [(west + east) / 2, (south + north) / 2]
 
+	# Overall WGS84 bounds (centre for the water polygon conversion, 5.4.3).
+	# Per-pack bounds_wgs84 ride in the manifest next to bounds_mm.
+	var geo_west := 1.0e9
+	var geo_south := 1.0e9
+	var geo_east := -1.0e9
+	var geo_north := -1.0e9
+	var have_geo := false
+	for entry in (manifest.get("packs", {}) as Dictionary).values():
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var gb: Dictionary = entry.get("bounds_wgs84", {})
+		if gb.is_empty():
+			continue
+		geo_west = minf(geo_west, float(gb.get("west", 1.0e9)))
+		geo_east = maxf(geo_east, float(gb.get("east", -1.0e9)))
+		geo_south = minf(geo_south, float(gb.get("south", 1.0e9)))
+		geo_north = maxf(geo_north, float(gb.get("north", -1.0e9)))
+		have_geo = true
+	var centre_lonlat := Vector2((geo_west + geo_east) * 0.5, (geo_south + geo_north) * 0.5)
+
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
 
@@ -75,6 +96,9 @@ func _ready() -> void:
 		add_child(water)
 		print("PASS: WATER_PLANE size_m=%.1fx%.1f centre_m=(%.1f, %.1f) y=%.2f" % [
 			water_size.x, water_size.y, water_centre.x, water_centre.y, WaterPlane.WATER_Y_M])
+
+	# Step 5.4.3: water polygons over the plane where polygon data exists.
+	_add_water_polygons(origin.origin_mm, centre_lonlat, have_geo)
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
@@ -117,6 +141,53 @@ func _ready() -> void:
 		_fail("no loaded pack near the centre has roads (synthetic set: roads sit in %s)" % str(changes["load"]))
 		return
 	_label.text = "building %d pack(s) of roads..." % _expected
+
+
+## Step 5.4.3: load the water polygons and draw them over the plane.
+## Real data wins: data/clean/water.geojson (written by the data-pilot
+## runner, step 5.4.2) when present in the workspace; otherwise the
+## labelled synthetic fixture under game/tests/fixtures, so the check
+## still runs on CI's synthetic packs (D-016). No file or no drawable
+## rings prints a notice only — the plane stays the water surface.
+func _add_water_polygons(origin_mm: Array, centre_lonlat: Vector2, have_centre: bool) -> void:
+	if not have_centre:
+		print("water polygons: no bounds_wgs84 in manifest, skipped (plane only)")
+		return
+	var real_path := ProjectSettings.globalize_path("res://").path_join("../data/clean/water.geojson").simplify_path()
+	var path := ""
+	var source := ""
+	if FileAccess.file_exists(real_path):
+		path = real_path
+		source = "data/clean/water.geojson"
+	elif FileAccess.file_exists("res://tests/fixtures/water_fixture.geojson"):
+		path = "res://tests/fixtures/water_fixture.geojson"
+		source = "synthetic-fixture"
+	else:
+		print("water polygons: no geojson found, plane only")
+		return
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		print("water polygons: cannot open %s, plane only" % source)
+		return
+	var doc: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if typeof(doc) != TYPE_DICTIONARY:
+		print("water polygons: %s is not a JSON object, plane only" % source)
+		return
+	var rings := WaterMesh.rings_mm_from_geojson(doc, centre_lonlat, origin_mm)
+	var arrays := WaterMesh.build_arrays(rings, origin_mm)
+	if int(arrays.get("triangle_count", 0)) == 0:
+		print("water polygons: no drawable rings from %s (rings=%d skipped=%d), plane only" % [
+			source, rings.size(), int(arrays.get("skipped", 0))])
+		return
+	var instance := MeshInstance3D.new()
+	instance.name = "WaterPolygons"
+	instance.mesh = WaterMesh.make_mesh(arrays)
+	instance.material_override = WaterMesh.make_material()
+	add_child(instance)
+	print("PASS: WATER polygons=%d triangles=%d skipped=%d source=%s" % [
+		int(arrays["polygon_count"]), int(arrays["triangle_count"]),
+		int(arrays["skipped"]), source])
 
 
 func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: Dictionary) -> void:

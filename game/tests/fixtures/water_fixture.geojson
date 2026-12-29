@@ -1,0 +1,31 @@
+{
+  "type": "FeatureCollection",
+  "name": "SYNTHETIC water fixture for step 5.4.3 (D-016) - NOT pilot data",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"name": "Fixture River (synthetic D-016)", "natural": "water", "water": "river", "src": "synthetic-fixture"},
+      "geometry": {"type": "Polygon", "coordinates": [[
+        [-77.052, 38.8845], [-77.030, 38.8855], [-76.999, 38.8862],
+        [-76.999, 38.8892], [-77.030, 38.8884], [-77.052, 38.8875],
+        [-77.052, 38.8845]
+      ]]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Fixture Basin (synthetic D-016)", "natural": "water", "water": "pond", "src": "synthetic-fixture"},
+      "geometry": {"type": "Polygon", "coordinates": [[
+        [-77.050, 38.8910], [-77.040, 38.8910], [-77.040, 38.8935],
+        [-77.050, 38.8935], [-77.050, 38.8910]
+      ]]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Fixture Basin NE (synthetic D-016)", "natural": "water", "water": "pond", "src": "synthetic-fixture"},
+      "geometry": {"type": "MultiPolygon", "coordinates": [[[
+        [-77.030, 38.8930], [-77.027, 38.8930], [-77.027, 38.8950],
+        [-77.030, 38.8950], [-77.030, 38.8930]
+      ]]]}
+    }
+  ]
+}
