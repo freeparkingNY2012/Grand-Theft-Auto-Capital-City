@@ -1,3 +1,16 @@
+# Current session update — 5.2.4 (this branch, PR #107)
+
+- 5.2.4 pilot elevation, done on the runner: data-pilot run 52616940524 / data-report-104 printed `PASS dem_plot` and `elevation: min=-5.64 max=31.63 mean=10.12 m samples=112905 picture=out/preview/pilot_elevation.png`. The 579x195 PNG was posted on PR #107 as two base64 text comments and viewed here: 112905 grey pixels, 0 nodata magenta, dark low ground south and south-west, bright band up to ~31 m in the north-east.
+- Code: `tools/terrain/plot_dem.py` (pre-existing from PR #77) now exits 2 with a clear stderr line when the clipped DEM or the tile dir is missing, and is wired into `.github/workflows/data-pilot.yml` as `run_one dem_plot`, into the release assets/artifact paths, and into `tools/data/make_report.py` as the `Pilot elevation (tools/terrain/plot_dem.py, step 5.2.4):` section. Tests: `tools/tests/test_plot_dem.py` (5, synthetic DEMR1 ramp labelled PROC, D-016) and 2 new in `tools/tests/test_make_report.py`; full suite 84 tests OK (2 skipped).
+- 5.2.4 is ticked in `backlog/BACKLOG.md` on this branch only; main still shows it unticked.
+
+# Current session update — 5.3.4 (retained alongside main)
+- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 is done for 5.1.1–5.1.7, 5.2.1–5.2.3, 5.3.1–5.3.4, 5.4.2 and 5.5.1. Open: 5.2.4, 5.4.1, 5.4.3 and the 5.5 gate.
+- Last done step: 5.3.4, ground under the streamed city. Implementation head `450b514451e129d76cdb3ebbac6a18018225062d` passed CI runs 52619047178 and 52619055269; the runner printed `PASS: TERRAIN tiles=26 vertices=28314 road_samples=12`, `PASS: ROADS packs=2 roads=2 vertices=12`, and `PASS: BUILDINGS packs=2 buildings=2`. The capture used the labelled synthetic DTM1 grid in `out/terrain/test/pilot`; real pilot DTM tiles were not exercised in this session. The PNG was decoded from an earlier identical implementation run and inspected.
+- Remaining Phase 5 work: 5.2.4, the visual Check for 5.4.1, 5.4.3 and the 5.5 gate. Preview 0007 already publishes the separate 5.5.1 terrain-tile capture.
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #108 carries the 5.3.4 implementation and this status update. PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
+
+## Main status at merge b5dc99e (retained)
 # Status
 
 - Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 runs 5.1 to 5.5; ticked on `main`: 5.1.1-5.1.7 (DTM1 spec, grid, writer/reader, round trip, terrain approach notes, heightfield chunk prototype, D-043), 5.2.1-5.2.4 (DEM source, DEM downloaded and clipped on the runner, DEM reader, pilot elevation drawn and counted), 5.3.3 (terrain material v1: single-colour rough shaded `StandardMaterial3D` over gradient normals; verified by code read this session, CI step `Terrain material (5.3.3)` green on run 52617987317; picture not viewed) and 5.4.2 (water polygons extracted).
