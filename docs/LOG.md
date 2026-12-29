@@ -122,3 +122,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 
 2026-12-29 19:50 UTC | NOTE    | 2.1.1    | merged origin/main 3d04757 (PR #17) into session branch pre-PR7-merge; LOG union both sides; STATUS/DECISIONS/sources/check_pilot took main; tools/data/* auto-took main real implementations (my earlier versions remain in pre-merge commits 78f2c48)
 2026-12-29 19:50 UTC | DECISION | 2.1.1    | D-012 collision resolved: main D-012 (runner data) kept; session entries renumbered to D-013/D-014/D-015 (next free numbers)
+2026-12-29 19:54 UTC | START   | 1.2.2    | runner route (D-021 on PR #22 and session instruction): dispatch data-pilot on this branch head, read sha256 + bytes from that run's data-report body, record run ID in sources.yaml, amend Check to verify it. Note: PR #22 (arena/ac761902) also claims 1.2.2 from older run 52598055001; this session's run is the evidence used here
