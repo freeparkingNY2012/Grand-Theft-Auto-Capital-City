@@ -151,6 +151,7 @@ def write_pack(path, pack_id, records):
 
     header = {
         "pack_id": pack_id,
+        "record_type": rtype,
         "bounds": _derive_bounds(records, fields),
         "record_count": len(records),
         "schema_version": SCHEMA_VERSION,
@@ -206,21 +207,20 @@ def read_pack(path):
     if hashlib.sha256(body).hexdigest() != header["sha256"]:
         raise ValueError("sha256 mismatch: body is corrupt")
 
-    # Detect type: try each schema, decoding exactly record_count values per
-    # column; pick the one that consumes the whole body cleanly.
+    # Decode columns using the schema named by the header's record_type.
+    rtype = header.get("record_type")
+    if rtype not in SCHEMA:
+        raise ValueError(f"unknown record_type: {rtype}")
     count = header["record_count"]
-    for rtype, fields in SCHEMA.items():
-        columns = []
-        offset = 0
-        try:
-            for _name, kind in fields:
-                values, offset = _decode_column(kind, body, offset, count)
-                columns.append(values)
-        except struct.error:
-            continue  # this schema does not match the body
-        if offset == len(body):
-            records = []
-            for i in range(count):
-                records.append({name: columns[j][i] for j, (name, _k) in enumerate(fields)})
-            return records
-    raise ValueError("could not decode pack with any known schema")
+    fields = SCHEMA[rtype]
+    columns = []
+    offset = 0
+    for _name, kind in fields:
+        values, offset = _decode_column(kind, body, offset, count)
+        columns.append(values)
+    if offset != len(body):
+        raise ValueError("body not fully consumed: schema mismatch")
+    records = []
+    for i in range(count):
+        records.append({name: columns[j][i] for j, (name, _k) in enumerate(fields)})
+    return records

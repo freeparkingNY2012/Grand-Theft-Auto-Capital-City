@@ -43,6 +43,7 @@ closing `}`. The header is a single JSON object on one line and contains:
 | field            | type    | meaning                                                        |
 |------------------|---------|----------------------------------------------------------------|
 | `pack_id`        | string  | pack identifier, e.g. `P_0_0`                                |
+| `record_type`    | string  | record type held in the body: `road` or `building`             |
 | `bounds`         | object  | pack bounds in metres: `west, south, east, north`             |
 | `record_count`   | integer | number of records in the body                                  |
 | `schema_version` | integer | schema version of the record fields (see field table below)   |
