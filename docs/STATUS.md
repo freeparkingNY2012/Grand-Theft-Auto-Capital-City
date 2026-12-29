@@ -1,8 +1,8 @@
 # Status
 
 - Phase: 1 — Pilot data (downtown DC)
-- Last done step: 1.2.3 (extract fingerprint recorded: d20944f7…, 21,155,355 bytes, measured by the runner)
-- Next step: 1.3.2 (extract roads) — its script is written, the extract it reads cannot be downloaded here (1.2.2 BLOCKED, issue #4)
+- Last done step: 1.4.3 (pilot map published: release data-report-8, pilot_map.png 163,118 B; looked at a 900 px copy)
+- Next step: 1.2.2 (download the DC extract) — the only unticked phase-1 step, BLOCKED in the sandbox (issue #4). 1.5 PHASE 1 GATE cannot pass until it is ticked
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
-- Blockers: 1.2.2 and everything below it needs the DC map extract, which the sandbox cannot download (issues #4 and #10)
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001
+- Blockers: 1.2.2 (local extract download) blocks 1.5 and every later phase. The data pipeline itself runs on a GitHub runner (D-012) and produces numbers and a map there
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-8 (pilot map data)
