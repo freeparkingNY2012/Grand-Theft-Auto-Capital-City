@@ -1,8 +1,8 @@
 # Status
 
 - Phase: 0 — Foundation
-- Last done step: 0.3.1 (rules read, NOTE logged)
-- Next step: 0.3.2 (log and status files) — see `backlog/BACKLOG.md`
-- Branch: this session runs on `arena/ac761902-grand-theft-auto-capital-city`, not `main`. `tools/ready.sh` [1/5] requires `main` and fails here. Open decision for owner, see DECISION line in docs/LOG.md.
-- Blockers: 0.4.1 needs the owner to create the GitHub repository
+- Last done step: 0.4.3a (ci and preview-release workflows added; check run this session)
+- Next step: 0.4.3 (confirm CI green) — see `backlog/BACKLOG.md`
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
+- Blockers: none for 0.4.1 (stale blocker cleared)
 - Latest preview release: none yet
