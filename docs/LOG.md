@@ -346,3 +346,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:01 UTC | START   | 4.4.1    | road ribbons: game/world/roads/road_mesh.gd + game/scenes/PilotStreamed.tscn (WorkerThreadPool build, main-thread add); exact Check via CI (no Godot here, curl 35)
 2026-12-29 20:01 UTC | START   | 4.4.2    | buildings extruded flat colour in same PilotStreamed scene; tick only from CI PASS line
 2026-12-29 20:03 UTC | FIX     | 4.4.1    | CI run 52602609444 parse error: WorkerThreadPool.get_task_result not in Godot 4.4; switch to holder-dictionary captured by task callable (standard 4.4 pattern)
+2026-12-29 20:04 UTC | START   | 4.5.1    | frame check: 300-frame PilotStreamed run writes reports/frames_sandbox.txt; CI step asserts worst < 50 ms
+2026-12-29 20:04 UTC | DONE    | 4.4.1    | CI run 52602812704 on 5008e1f exact: shot PilotStreamed 60 frames errors none, PASS ROADS 2 records in 4 packs, roads.png saved. PNG NOT viewed here (artifact host blocked); grey-line visual unverified this session
+2026-12-29 20:04 UTC | DONE    | 4.4.2    | CI run 52602812704 on 5008e1f exact: PASS BUILDINGS 2 records in 4 packs (flat colour extrusions); buildings.png is same PilotStreamed capture, not viewed here
