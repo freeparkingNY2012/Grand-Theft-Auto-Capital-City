@@ -174,3 +174,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:54 UTC | BLOCKED | 4.5.1    | reports/frames_sandbox.txt absent here (cannot run Godot frames without binary/xvfb). Not ticked
 2026-12-29 19:54 UTC | BLOCKED | 4.6.1    | depends on 4.4.x captures (none exist; xvfb-run missing here). Not ticked
 2026-12-29 19:54 UTC | BLOCKED | 4.6      | PHASE 4 GATE depends on 4.1.1-4.6.1 (all BLOCKED above)
+2026-12-29 19:54 UTC | NOTE    | 3.6      | STATUS rewritten: gates 1.5 (count1), 2.7 (count3), 3.6 (count1) unpassed with exact blockers; 29 tests OK (2 skipped guards); ready READY render-skipped this session
