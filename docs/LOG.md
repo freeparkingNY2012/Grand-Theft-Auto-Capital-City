@@ -736,3 +736,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:44 UTC | DECISION | 5.1.3    | D-042: terrain approach decided (supersedes D-009)
 2026-12-29 20:44 UTC | START   | 5.2.1    | add usgs_srtm entry to config/sources.yaml + SRTM row in docs/ASSETS.md
 2026-12-29 20:44 UTC | DONE    | 5.2.1    | SRTM DEM source listed (usgs_srtm in sources.yaml + ASSETS.md row; both greps pass here)
+2026-12-29 20:44 UTC | START   | 5.2.2    | extend data-pilot.yml with SRTM tile download + srtm_sha256 annotations; dispatch on runner; record digests read back
