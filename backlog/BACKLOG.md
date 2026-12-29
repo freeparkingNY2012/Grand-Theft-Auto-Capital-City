@@ -239,7 +239,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.5 — Gate
 
-- [ ] **1.5** PHASE 1 GATE.
+- [x] **1.5** PHASE 1 GATE.
   - Do: confirm 1.1.1 to 1.4.3 are ticked. Update `docs/STATUS.md` to Phase 2.
   - Check: `grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
