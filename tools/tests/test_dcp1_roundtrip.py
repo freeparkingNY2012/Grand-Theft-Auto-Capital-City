@@ -17,11 +17,11 @@ S = dcp1.SRC_CODES
 
 def pack_records():
     roads = [
-        {"id": 1000000000001, "name": "Constitution Avenue", "class": "primary", "lanes": 4,
+        {"id": 1000000000001, "name": "Constitution Avenue", "class": "primary", "centreline": "0 0;50 0;100 0", "lanes": 4,
          "width_m": 14.25, "src_lanes": S["OSM"], "src_width": S["PROC"]},
-        {"id": 999999999999, "name": "", "class": "service", "lanes": -1,
+        {"id": 999999999999, "name": "", "class": "service", "centreline": "5 5;6 5", "lanes": -1,
          "width_m": 3.0, "src_lanes": S["NONE"], "src_width": S["PROC"]},
-        {"id": 5, "name": "Rue de l'Église — ünïcode", "class": "tertiary", "lanes": 2,
+        {"id": 5, "name": "Rue de l'Église — ünïcode", "class": "tertiary", "centreline": "1 1;2 2;3 1", "lanes": 2,
          "width_m": 9.0, "src_lanes": S["OSM"], "src_width": S["OSM"]},
     ]
     buildings = [

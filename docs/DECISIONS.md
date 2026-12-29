@@ -44,3 +44,7 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 
 **D-020 — Duplicate Phase 1 files: main's copy is kept.** Accepted (owner instruction). When two session branches add the same file name, the one already on main wins. Session f0ca2010 dropped its `config/sources.yaml`, `tools/check_pilot.py`, `tools/data/{coverage,extract_pilot,plot_pilot}.py` stubs in favour of main's files. Its own `tools/data/test_stubs.py` now tests main's code.
 
+
+**D-022 — DCP1 header carries `payload_len`.** Accepted (session f0ca2010 decision, recorded in the file). The header gains `payload_len`, the byte length of the body after decompression. The reader checks it after inflating and refuses the pack on a mismatch. Reason: a corrupt or truncated body can inflate to the wrong size, and that must be caught before any column is read. Status: in docs/tech/DCP1.md, tools/pack/dcp1.py and its tests.
+
+**D-023 — Road records carry `centreline`.** Accepted (session f0ca2010 decision, recorded in the file). Each road record has a `centreline` field: its polyline in pack-local metres, written as `x y;x y;...`. Reason: the packs must draw roads from their geometry, and the drawing step (3.5.1) and the Godot loader need the line itself. Status: in docs/tech/DCP1.md and the road field list of tools/pack/dcp1.py.

@@ -27,8 +27,8 @@ TYPES = ("road", "building")
 # (name, encoding) per record type, in the order the spec gives them (§2).
 FIELDS = {
     "road": [
-        ("id", "i64d"), ("name", "str"), ("class", "str"), ("lanes", "i64d"),
-        ("width_m", "f64"), ("src_lanes", "u8"), ("src_width", "u8"),
+        ("id", "i64d"), ("name", "str"), ("class", "str"), ("centreline", "str"),
+        ("lanes", "i64d"), ("width_m", "f64"), ("src_lanes", "u8"), ("src_width", "u8"),
     ],
     "building": [
         ("id", "i64d"), ("name", "str"), ("height_m", "f64"), ("levels", "i64d"),
@@ -94,6 +94,7 @@ def encode_pack(pack_id: str, records: dict) -> bytes:
         "fields": {t: [[n, e] for n, e in FIELDS[t]] for t in TYPES},
         "body_len": len(body),
         "body_sha256": hashlib.sha256(body).hexdigest(),
+        "payload_len": len(payload),
     }
     hdr = json.dumps(header, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return MAGIC + struct.pack("<H", VERSION) + struct.pack("<I", len(hdr)) + hdr + body
@@ -181,6 +182,8 @@ def read_pack(path_or_bytes):
         payload = memoryview(zlib.decompress(body))
     except zlib.error as exc:
         raise DCP1Error("body is not valid zlib: %s" % exc) from None
+    if len(payload) != header["payload_len"]:
+        raise DCP1Error("payload_len mismatch: header %d, decompressed %d" % (header["payload_len"], len(payload)))
 
     records, pos = {}, 0
     for rtype in TYPES:

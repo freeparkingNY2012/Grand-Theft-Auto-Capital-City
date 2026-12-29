@@ -14,9 +14,9 @@ def fake_records():
     return {
         "bounds": {"west": 0.0, "south": 0.0, "east": 1000.0, "north": 1000.0},
         "road": [
-            {"id": 101, "name": "Test Ave", "class": "primary", "lanes": 2,
+            {"id": 101, "name": "Test Ave", "class": "primary", "centreline": "0 0;50 0;100 0", "lanes": 2,
              "width_m": 7.5, "src_lanes": dcp1.SRC_CODES["OSM"], "src_width": dcp1.SRC_CODES["PROC"]},
-            {"id": 102, "name": "", "class": "residential", "lanes": -1,
+            {"id": 102, "name": "", "class": "residential", "centreline": "0 10;100 10", "lanes": -1,
              "width_m": 6.0, "src_lanes": dcp1.SRC_CODES["NONE"], "src_width": dcp1.SRC_CODES["PROC"]},
         ],
         "building": [],

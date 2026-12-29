@@ -178,3 +178,21 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:54 UTC | DONE    | 2.3.2    | python3 -m unittest tools/tests/test_dcp1_writer.py: OK (4 tests), run this session
 2026-12-29 19:54 UTC | DONE    | 2.4.1    | read_pack added; python3 -m unittest tools/tests/test_dcp1_writer.py: OK (5 tests incl. read-back), run this session
 2026-12-29 19:54 UTC | DONE    | 2.4.2    | round trip, deterministic bytes, corruption refused: python3 -m unittest tools/tests/test_dcp1_roundtrip.py OK (4 tests), run this session
+2026-12-29 19:58 UTC | DECISION | 2.4.2    | D-022 payload_len in DCP1 header; D-023 centreline road field (see DECISIONS.md)
+2026-12-29 19:58 UTC | DONE    | 3.1.1    | fusion rules written: test -s config/fusion.yaml passes, run this session
+2026-12-29 19:58 UTC | DONE    | 3.1.2    | rules checked: python3 tools/fuse/check_rules.py prints 'rules OK', run this session
+2026-12-29 19:58 UTC | DONE    | 3.2.2    | fusion test ok: python3 -m unittest tools/tests/test_fuse.py OK (5 tests), run this session
+2026-12-29 19:58 UTC | NOTE    | 3.2.1    | SYNTHETIC ONLY (D-016): python3 tools/fuse/run.py --input out/synthetic/clean gives 60 roads, 120 buildings. Check as written (--pilot) fails: data/clean absent. Not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 3.2.1    | Check as written needs --pilot and data/clean (real pilot extract) which is not built in this sandbox. Synthetic run recorded above. Not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 3.3.1    | Check as written: run.py --pilot --twice, needs real pilot data (absent). Synthetic --twice prints identical (NOTE only). Not ticked.
+2026-12-29 19:58 UTC | NOTE    | 3.4.1    | SYNTHETIC ONLY (D-016): tools/pack/compile.py --fused out/synthetic/fused writes 10 packs; tools/pack/verify.py prints 10 packs OK. D-019 gives 10 packs; 3.4.1 text says 8 (stale).
+2026-12-29 19:58 UTC | BLOCKED | 3.4.1    | Check as written: compile.py --pilot needs real pilot data (absent); Done-when text says 8 packs, D-019 says 10. Not ticked.
+2026-12-29 19:58 UTC | NOTE    | 3.4.2    | SYNTHETIC ONLY (D-016): second compile.py --fused run prints 0 rebuilt, 10 unchanged (manifest input_sha256).
+2026-12-29 19:58 UTC | BLOCKED | 3.4.2    | Check as written needs --pilot (real data, absent). Synthetic run recorded as NOTE. Not ticked.
+2026-12-29 19:58 UTC | NOTE    | 3.5.1    | SYNTHETIC ONLY (D-016): tools/pack/preview.py out/synthetic/preview/synthetic_packs.png wrote 60 roads, 120 buildings; picture viewed, PNG non-empty. Pilot path not run.
+2026-12-29 19:58 UTC | BLOCKED | 3.5.1    | Check as written writes out/preview/pilot_packs.png from real pilot packs (absent). Synthetic picture recorded as NOTE. Not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 2.5.1    | game/world/streaming/dcp1_reader.gd written; Check is MANUAL (open in Godot editor). No Godot in sandbox, so not verified. Not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 2.5.2    | Godot not available in sandbox (tools/bin/godot absent; download blocked, D-013). tools/parity.sh exits 2 PARITY NOT RUN.
+2026-12-29 19:58 UTC | BLOCKED | 2.6.1    | Godot not available in sandbox. Python side of parity ran (6 roads, 10 buildings, body sha256 printed); Godot side not run. Not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 1.2.2    | Runner (data-pilot run 52601011659, head 6514079) downloaded the PBF and sha256 matched config/sources.yaml. Check as written is test -s on the sandbox file, which is absent here. Not ticked.
+2026-12-29 19:58 UTC | BLOCKED | 4.1.1    | game/world/streaming/pack_index.gd and game/scripts/tests/pack_index_test.gd written. Check needs Godot and tools/shot.sh (absent). Python reference tests OK (4 tests, synthetic packs). Not ticked.

@@ -339,13 +339,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.1 — Fusion rules
 
-- [ ] **3.1.1** Write the priority file.
+- [x] **3.1.1** Write the priority file.
   - Do: create `config/fusion.yaml`. For each field (height, levels, lanes, name, road class), list the sources in order of trust, and the procedural fallback to use when none has it.
   - Check: `test -s config/fusion.yaml`
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 3.1.1 "fusion rules written"`
 
-- [ ] **3.1.2** Check the priority file.
+- [x] **3.1.2** Check the priority file.
   - Do: create `tools/fuse/check_rules.py` that loads `config/fusion.yaml` and fails if any field has no fallback.
   - Check: `python3 tools/fuse/check_rules.py` prints `rules OK`.
   - Done when: `rules OK`.
@@ -359,7 +359,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
   - Done when: `data/fused/` has `roads.json` and `buildings.json`.
   - Log: `tools/log.sh DONE 3.2.1 "records fused"`
 
-- [ ] **3.2.2** Test the fusion.
+- [x] **3.2.2** Test the fusion.
   - Do: create `tools/tests/test_fuse.py` with one test: a building with no height gets a height from the fallback and `src` = `PROC`.
   - Check: `python3 -m unittest tools/tests/test_fuse.py`
   - Done when: `OK`.

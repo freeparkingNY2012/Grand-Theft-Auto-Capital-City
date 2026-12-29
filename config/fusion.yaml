@@ -1,0 +1,42 @@
+{
+  "_comment": "Fusion rules (phase 3, step 3.1.1). Written as JSON, which is valid YAML, so tools/fuse needs no PyYAML. Sources are listed in order of trust, highest first. The first source that has a value wins, and its src tag is kept on the field (docs/tech/DCP1.md §2.3). fallback is used when no source has a value; it is always PROC (seeded procedural rule, step 3.3.1).",
+  "seed_rule": "PROC values are seeded from the pack id: sha256(pack_id) first 8 bytes as an unsigned integer. The same pack id always gives the same value.",
+  "fields": {
+    "height_m": {
+      "unit": "metres",
+      "sources": [
+        {"src": "OSM", "tag": "height", "parse": "number"},
+        {"src": "OSM", "tag": "building:levels", "parse": "levels_x3.2"}
+      ],
+      "fallback": {"src": "PROC", "rule": "seeded_uniform", "min": 6.0, "max": 30.0}
+    },
+    "levels": {
+      "unit": "count",
+      "sources": [
+        {"src": "OSM", "tag": "building:levels", "parse": "integer"}
+      ],
+      "fallback": {"src": "NONE", "rule": "unknown", "value": -1}
+    },
+    "lanes": {
+      "unit": "count",
+      "sources": [
+        {"src": "OSM", "tag": "lanes", "parse": "integer"}
+      ],
+      "fallback": {"src": "PROC", "rule": "class_default", "by": "class", "default": 2}
+    },
+    "name": {
+      "unit": "text",
+      "sources": [
+        {"src": "OSM", "tag": "name", "parse": "text"}
+      ],
+      "fallback": {"src": "NONE", "rule": "empty", "value": ""}
+    },
+    "road_class": {
+      "unit": "OSM highway value",
+      "sources": [
+        {"src": "OSM", "tag": "highway", "parse": "text"}
+      ],
+      "fallback": {"src": "PROC", "rule": "constant", "value": "unclassified"}
+    }
+  }
+}

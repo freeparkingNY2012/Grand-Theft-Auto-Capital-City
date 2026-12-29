@@ -25,10 +25,13 @@ Status: version 1, written in step 2.1.1 (session f0ca2010). The writer is `tool
 | `fields` | object | per type, the ordered list of `[name, type]` pairs (§2) |
 | `body_len` | int | byte length of the compressed body |
 | `body_sha256` | string | lowercase hex sha256 of the **compressed** body bytes |
+| `payload_len` | int | byte length of the **uncompressed** payload (§3). Added in v1 before any pack was released (D-022) so that the Godot reader can size its decompression buffer |
 
-The reader checks `magic`, `version`, `body_len` and `body_sha256` before it decompresses anything.
+The reader checks `magic`, `version`, `body_len` and `body_sha256` before it decompresses anything, and `payload_len` after.
 
 ## 2. Record types and fields
+
+Road geometry was missing from the first draft of this spec; `centreline` was added to v1 before any pack was released (D-023).
 
 Types: `road`, `building`. The body stores the types in this order: `road`, then `building`. A type with zero records is still listed in `counts` with `0`.
 
@@ -45,6 +48,7 @@ Column encodings (§3):
 | `id` | i64d | OSM way id | always OSM |
 | `name` | str | text, `""` when the tag is absent | OSM `name` tag |
 | `class` | str | OSM `highway` value, e.g. `primary` | OSM `highway` tag |
+| `centreline` | str | closed or open polyline as `x y;x y;...` in metres, EPSG:32618, at least two points | OSM way geometry (the road ribbon is built from it in phase 4) |
 | `lanes` | i64d | count; `-1` when unknown | OSM `lanes` tag (src_lanes) |
 | `width_m` | f64 | metres, total carriageway width | OSM if given, otherwise PROC from the class rule (src_width) |
 | `src_lanes` | u8 | src code of `lanes` | see §2.3 |
