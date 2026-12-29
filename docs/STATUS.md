@@ -19,6 +19,8 @@
 3. **The data host is unreachable.** `download.geofabrik.de` returns 000; step 1.2.2 is closed on the runner's measurement (D-021).
 
 ## Pending, needs the platform
+- Pending, needs the platform (5.3.1): run `python3 tools/terrain/compile.py --pilot` on the data runner after `data/clean/pilot_dem.json` exists; the sandbox cannot fetch the run artifact (blob host not on allowlist).
+
 
 - Sandbox host access to `release-assets.githubusercontent.com` (Godot download) and `xvfb-run`: both unreachable/missing here (issues #3, #11; `tools/get_godot.sh` this session: `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL`), so Godot renders run only on CI and come back as text/PASS lines. No owner action on GitHub can change this; recorded here so it is not lost.
 ## Session f69bd247 (2026-12-29) — what changed, what is blocked
