@@ -198,19 +198,21 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: it prints `osmium ok`.
   - Log: `tools/log.sh DONE 1.3.1 "osmium installed"`
 
-- [ ] **1.3.2** Extract the roads inside the pilot box.
+- [ ] **1.3.2** Extract the roads inside the pilot box.  **BLOCKED**
   - Do: create `tools/data/extract_pilot.py`. It reads the PBF with osmium, keeps ways with a `highway` tag whose nodes are inside `config/pilot.yaml`, and writes `data/clean/roads.geojson`. Keep the tags `highway`, `name`, `lanes`, `oneway`, `maxspeed`.
   - Check: `python3 tools/data/extract_pilot.py roads && python3 -c "import json; print(len(json.load(open('data/clean/roads.geojson'))['features']), 'roads')"`
   - Done when: it prints a number above 500.
   - Log: `tools/log.sh DONE 1.3.2 "roads: <number> features"`
+  - BLOCKED (this session): needs `data/raw/district-of-columbia-latest.osm.pbf` from 1.2.2, which is blocked (geofabrik host unreachable).
 
-- [ ] **1.3.3** Extract the buildings inside the pilot box.
+- [ ] **1.3.3** Extract the buildings inside the pilot box.  **BLOCKED**
   - Do: same script, mode `buildings`. Ways or relations with a `building` tag. Keep `building`, `height`, `building:levels`, `name`.
   - Check: `python3 tools/data/extract_pilot.py buildings && python3 -c "import json; print(len(json.load(open('data/clean/buildings.geojson'))['features']), 'buildings')"`
   - Done when: it prints a number above 1000.
   - Log: `tools/log.sh DONE 1.3.3 "buildings: <number> features"`
+  - BLOCKED (this session): needs `data/raw/district-of-columbia-latest.osm.pbf` from 1.2.2, which is blocked (geofabrik host unreachable).
 
-- [ ] **1.3.4** Make the data folder safe to lose.
+- [x] **1.3.4** Make the data folder safe to lose.
   - Do: confirm `data/` is in `.gitignore`.
   - Check: `git check-ignore data/clean/roads.geojson`
   - Done when: the path prints.

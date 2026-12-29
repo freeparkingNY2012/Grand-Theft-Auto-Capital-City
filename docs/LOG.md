@@ -26,3 +26,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:39 UTC | BLOCKED | 1.2.2    | download.geofabrik.de blocked by sandbox egress (SSL_ERROR_SYSCALL HTTP 000); cannot fetch DC PBF; 1.2.3/1.3.2/1.3.3 depend on it
 2026-12-29 19:39 UTC | START   | 1.3.1    | install osmium map reader
 2026-12-29 19:40 UTC | DONE    | 1.3.1    | osmium installed: pip install --user refused (PEP 668), used python3 -m pip install --break-system-packages osmium; Check python3 -c 'import osmium; print(osmium ok)' prints osmium ok exit 0; venv .venv also created as fallback
+2026-12-29 19:40 UTC | START   | 1.3.4    | confirm data/ is gitignored
+2026-12-29 19:40 UTC | DONE    | 1.3.4    | data ignored by git: git check-ignore data/clean/roads.geojson prints the path, exit 0; data/ is in .gitignore
+2026-12-29 19:40 UTC | BLOCKED | 1.3.2    | needs data/raw/district-of-columbia-latest.osm.pbf from 1.2.2 which is blocked (geofabrik host unreachable)
+2026-12-29 19:40 UTC | BLOCKED | 1.3.3    | needs data/raw/district-of-columbia-latest.osm.pbf from 1.2.2 which is blocked (geofabrik host unreachable)
