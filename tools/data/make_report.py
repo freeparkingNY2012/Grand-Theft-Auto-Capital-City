@@ -101,6 +101,11 @@ def main() -> int:
 
     # The extent table is the answer to NOTE 1.4.3 (dark wedges on the map); it is
     # printed on every run, not only when the step fails.
+    cells_log = logs / "cells.log"
+    if cells_log.is_file():
+        lines += ["", "Per-cell counts (tools/data/cell_counts.py):", "",
+                  "```", tail(cells_log, 20), "```"]
+
     largest_log = logs / "largest.log"
     if largest_log.is_file():
         lines += ["", "Ten largest features by extent (tools/data/largest.py):", "",
