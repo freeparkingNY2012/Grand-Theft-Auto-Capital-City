@@ -143,6 +143,12 @@ def main() -> int:
         lines += ["", "DEM clip (tools/terrain/extract_dem.py, step 5.2.2):", "", "```",
                   tail(dem_log, 12), "```"]
 
+    # Step 5.2.4: the pilot elevation stats come back as text too.
+    plot_log = logs / "dem_plot.log"
+    if plot_log.is_file():
+        lines += ["", "Pilot elevation (tools/terrain/plot_dem.py, step 5.2.4):", "", "```",
+                  tail(plot_log, 6), "```"]
+
     # Step 5.4.2: the water polygon count comes back as text too, so the
     # non-zero count for the pilot box is readable from this body alone.
     water_log = logs / "water.log"
