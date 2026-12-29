@@ -187,3 +187,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:58 UTC | START   | 2.4.2    | create tools/tests/test_dcp1_roundtrip.py: equality, deterministic bytes, corruption rejected
 2026-12-29 19:58 UTC | DONE    | 2.4.2    | round trip ok, deterministic: unittest Ran 3 tests OK this session (equal values, identical bytes, corruption rejected)
 2026-12-29 19:58 UTC | START   | 2.5.1    | write game/world/streaming/dcp1_reader.gd static read_pack per docs/tech/DCP1.md; verify via CI annotation (no Godot in sandbox)
+2026-12-29 19:58 UTC | NOTE    | 2.5.1    | reader + tools/make_test_pack.py written (synthetic test pack 3 records, python read-back OK this session); tick pending CI annotation on exact head (no Godot locally)
