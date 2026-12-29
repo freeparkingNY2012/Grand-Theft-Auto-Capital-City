@@ -18,3 +18,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | DONE    | 0.4.1    | ran this session: gh repo view freeparkingNY2012/Grand-Theft-Auto-Capital-City -> url https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City, default=main
 2026-12-29 19:22 UTC | DONE    | 0.4.2    | ran this session: git ls-remote origin main -> 83b7f59a5c019b3475b7496bd5e0aefb77cd1d0f refs/heads/main (main is pushed; this session's commits are on the arena branch for merge)
 2026-12-29 19:23 UTC | DONE    | 0.4.3    | ran this session: gh workflow run ci.yml --ref arena/65490f38... ; run 52595620718 conclusion=success, steps doctor/render/parse green; green on main not yet possible (owner merge)
+2026-12-29 19:23 UTC | START   | 1.1.1    | reading the region box and naming which bound is north
+2026-12-29 19:23 UTC | DONE    | 1.1.1    | ran: grep -c bounds_wgs84 config/region.yaml -> 1; north bound is 39.4210052 (Towson MD), read from config/region.yaml
+2026-12-29 19:23 UTC | START   | 1.1.2    | writing config/pilot.yaml exactly as the backlog specifies
