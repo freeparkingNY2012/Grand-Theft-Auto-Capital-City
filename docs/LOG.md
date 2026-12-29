@@ -1084,3 +1084,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 23:29 UTC | START   | 6.3.2    | trim ribbons at junction polygons, overlaps=0 gaps=0 (claim: issue #139)
 2026-12-29 23:30 UTC | START   | 6.4.1    | lane markings: centre line two-way, dashes per divider, +2 cm (claim: issue #139)
 2026-12-29 23:31 UTC | START   | 6.7.1    | one material per road class, procedural tints (claim: issue #139)
+2026-12-29 23:34 UTC | FIX     | 6.7.1    | PilotStreamed gate failed on 2266277 (run 52637601247): tail-40 read-back hid the cause; fixing read-back to head lines + removing suspect constructs (slice/lambda/static-var)

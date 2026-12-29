@@ -218,8 +218,7 @@ static func find_junctions(points_by_road: Array, half_widths: Array, radius_m: 
 ## degenerate input (the caller treats that as no fill).
 static func convex_hull(points: Array) -> Array:
 	var sorted_points: Array = points.duplicate()
-	sorted_points.sort_custom(func(a: Vector2, b: Vector2) -> bool:
-		return a.x < b.x or (a.x == b.x and a.y < b.y))
+	sorted_points.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
 	var unique: Array = []
 	for point in sorted_points:
 		var candidate: Vector2 = point

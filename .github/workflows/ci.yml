@@ -151,10 +151,37 @@ jobs:
           code=$?
           cat /tmp/pilot_streamed.log
           if [ "$code" -ne 0 ] || ! grep -q "PASS: ROADS" /tmp/pilot_streamed.log || ! grep -q "PASS: BUILDINGS" /tmp/pilot_streamed.log; then
-            tail -40 /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
+            # Head, not tail (D-053): a script that fails to load floods
+            # the tail with one repeated symptom line and hides its cause.
+            { echo "### pilot_streamed.log, first 60 lines"; echo '```'; head -60 /tmp/pilot_streamed.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            grep -E "SCRIPT ERROR|Parse Error|road_mesh:|road_junctions:|road_markings:|pilot_streamed:" /tmp/pilot_streamed.log | head -8 | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
+            if ! grep -qE "SCRIPT ERROR|Parse Error" /tmp/pilot_streamed.log; then
+              head -8 /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
+            fi
             exit 1
           fi
           grep -E "PASS:|screenshot saved" /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::notice::pilot streamed: $line"; done
+
+      - name: Report the PilotStreamed log to the pull request (4.4.1)
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # Same read-back as the water step (D-053): the sandbox cannot
+          # read job logs, and a tail-only annotation hides the cause.
+          if [ ! -f /tmp/pilot_streamed.log ]; then echo "no pilot_streamed.log this run"; exit 0; fi
+          {
+            echo "## pilot_streamed.log from this run (first PilotStreamed step)"
+            echo ""
+            echo "The sandbox cannot read job logs (docs/SANDBOX.md); text here is readable through api.github.com."
+            echo ""
+            echo '```'
+            grep -vE "^$" /tmp/pilot_streamed.log | head -120
+            echo '```'
+          } > pilot_comment.md
+          head -c 60000 pilot_comment.md > pilot_comment_trimmed.md
+          gh pr comment "$PR" --body-file pilot_comment_trimmed.md
 
       - name: PilotStreamed roads, buildings, and terrain (4.4.1/4.4.2/5.3.4)
         run: |
