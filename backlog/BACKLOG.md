@@ -477,11 +477,90 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ---
 
-## PHASES 5–17 (not yet broken down)
+## PHASE 5 — Terrain and water
+
+Goal: the ground under the city has real elevation from the open elevation data, and the Potomac and the Tidal Basin are water, not grass. Every new field carries a `src` tag, the DCP1 schema bump is recorded, and the pictures show the hill and the river.
+
+### 5.1 — Elevation data
+
+- [ ] **5.1.1** Write down where the elevation comes from.
+  - Do: add the elevation layer to `config/sources.yaml` (an open DEM that covers the pilot box, for example the USGS 3DEP 1 m or 1/3 arc-second tile service), its licence, and `src: DEM`. Add `config/terrain.yaml` with the sample spacing (the tile is 128 m; start at 32 m) and the height unit (metres).
+  - Check: `test -s config/terrain.yaml && grep -q "DEM" config/sources.yaml`
+  - Done when: both files exist and name the source.
+  - Log: `tools/log.sh DONE 5.1.1 "terrain source and config written"`
+
+- [ ] **5.1.2** Fetch the elevation for the pilot box and cut it into clean samples.
+  - Do: create `tools/data/extract_terrain.py`. It downloads the DEM tiles that cover `config/pilot.yaml` (a runner job, `data-pilot.yml`, like the OSM extract), samples heights on the 32 m grid, writes `data/clean/terrain.json`: a list of `[lon, lat, height_m]` with `src: DEM`, plus a header saying which tile and when.
+  - Check: `python3 tools/tests/test_extract_terrain.py` prints `OK` (the test runs on a tiny hand-written height fixture and skips when the fixture is absent; the real fetch runs on the runner).
+  - Done when: the extractor and its fixture test exist.
+  - Log: `tools/log.sh DONE 5.1.2 "terrain extractor written"`
+
+### 5.2 — Water data
+
+- [ ] **5.2.1** Extract the water.
+  - Do: create `tools/data/extract_water.py`. From the same OSM extract it takes `natural=water`, `waterway=riverbank`, `water=*` and `natural=coastline` ways and relations as polygons (outer rings; holes kept when present), same box rule as roads. Writes `data/clean/water.geojson` with `src: OSM`.
+  - Check: `python3 -m unittest tools/tests/test_extract_water.py` prints `OK`.
+  - Done when: the test passes.
+  - Log: `tools/log.sh DONE 5.2.1 "water extractor written"`
+
+### 5.3 — Fuse the new layers
+
+- [ ] **5.3.1** Add terrain and water to the fusion rules.
+  - Do: in `config/fusion.yaml` add `height_terrain` (sources: `DEM`, fallback `PROC` = flat 0 m) and `water_kind` (sources: `OSM`, fallback none). In `tools/fuse/run.py` read `data/clean/terrain.json` and `data/clean/water.geojson` when present and write `data/fused/terrain.json` and `data/fused/water.json`, every record carrying `src`.
+  - Check: `python3 tools/fuse/run.py --pilot --twice` prints `identical`
+  - Done when: it prints `identical` and the two fused files exist.
+  - Log: `tools/log.sh DONE 5.3.1 "terrain and water fused"`
+
+### 5.4 — Packs carry terrain and water
+
+- [ ] **5.4.1** Bump the schema and write the two record types.
+  - Do: add `water` (fields: `osm_id`, `n_points`, `x_mm`, `y_mm`, `kind`, `name`, `src_geom`, `src_name`) and `terrain` (fields: `x_mm`, `y_mm`, `height_dm`, `src_height`) to `FIELDS` and `RECORD_ORDER` in `tools/pack/dcp1.py`, set `SCHEMA = 2`, and mirror the same two lists in `game/world/streaming/dcp1_reader.gd`. Record the bump in `docs/DECISIONS.md` and `docs/tech/DCP1.md`.
+  - Check: `python3 -m unittest tools/tests/test_dcp1_writer.py tools/tests/test_dcp1_roundtrip.py` prints `OK`
+  - Done when: both tests pass with the new schema.
+  - Log: `tools/log.sh DONE 5.4.1 "DCP1 schema 2: water and terrain"`
+
+- [ ] **5.4.2** Compile them.
+  - Do: in `tools/pack/compile.py` include the fused water and terrain records in each pack (same grid rule: a record belongs to the pack its first point falls in), and in `tools/pack/verify.py` check them like roads and buildings.
+  - Check: `python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot` prints `8 packs OK`
+  - Done when: it prints `8 packs OK`.
+  - Log: `tools/log.sh DONE 5.4.2 "packs carry water and terrain"`
+
+### 5.5 — Draw the new layers
+
+- [ ] **5.5.1** Show water and height in the pack picture.
+  - Do: in `tools/pack/preview.py` draw water polygons in blue over the ground and tint each cell by its mean terrain height, `src`-coloured like the rest.
+  - Check: `python3 tools/pack/preview.py out/preview/pilot_packs.png && test -s out/preview/pilot_packs.png`
+  - Done when: the picture exists and shows blue water and a height tint.
+  - Log: `tools/log.sh DONE 5.5.1 "pack picture shows water and height"`
+
+### 5.6 — Terrain and water in the game
+
+- [ ] **5.6.1** Build the terrain mesh.
+  - Do: create `game/world/terrain/terrain_mesh.gd`. From a pack's `terrain` records it builds a grid mesh (vertices at the sampled heights, flat normals), on a `WorkerThreadPool` task like `road_mesh.gd`. Add it to `game/scenes/PilotStreamed.tscn` under the roads.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/terrain.png 60` runs without errors and the run log prints `terrain built` and `PASS`.
+  - Done when: the check passes and the picture shows a raised and lowered ground under the roads.
+  - Log: `tools/log.sh DONE 5.6.1 "terrain mesh built"`
+
+- [ ] **5.6.2** Build the water surface.
+  - Do: create `game/world/terrain/water_mesh.gd`. From a pack's `water` records it triangulates the polygons (fan, outer ring) at a fixed water level and colours them blue, added next to the terrain.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60` prints `PASS` and the log says `water built`.
+  - Done when: the picture shows blue water where the river is.
+  - Log: `tools/log.sh DONE 5.6.2 "water surface built"`
+
+### 5.7 — Gate
+
+- [ ] **5.7** PHASE 5 GATE.
+  - Do: confirm 5.1.1 to 5.6.2 are ticked, render the terrain and water pictures, and update `docs/STATUS.md` to Phase 6 (Roads in detail).
+  - Check: `grep -c "\[ \] \*\*5\." backlog/BACKLOG.md` prints `0`.
+  - Done when: it prints `0`.
+  - Log: `tools/log.sh DONE 5.7 "PHASE 5 GATE passed"`
+
+---
+
+## PHASES 6–17 (not yet broken down)
 
 These are written when the phase before them passes its gate. This avoids plans that go stale. The planned order is:
 
-- 5 Terrain and water
 - 6 Roads in detail
 - 7 Buildings in detail (procedural facades)
 - 8 Vegetation and street furniture

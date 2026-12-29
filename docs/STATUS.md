@@ -1,6 +1,6 @@
-- Phase: 5 — Terrain and water (not yet broken down in backlog). Phase 4 gate (4.6) passed: 4.4.2/4.5.1/4.6.1 ticked from CI/release evidence (arena/9922baed, PRs #27/#56/#60); gate grep prints 0.
+- Phase: 5 — Terrain and water (broken down in `backlog/BACKLOG.md`: 5.1.1 to 5.7 gate). Phase 4 gate (4.6) passed: 4.4.2/4.5.1/4.6.1 ticked from CI/release evidence (arena/9922baed, PRs #27/#56/#60); gate grep prints 0.
 - Last done steps: 4.6 PHASE 4 GATE and 4.6.1 (preview-0004 verified via gh); before that 4.4.2 buildings (CI PASS BUILDINGS run 52604101771@c1bc371) and 4.5.1 frame check (run 52603208882, worst 39.856 ms; later converged-scene run worst 126.865 ms, variance recorded in LOG).
-- Next steps: break down Phase 5 (Terrain and water) in backlog/BACKLOG.md in the standard layout (phase, subphases, steps, Check, Done-when, Log), then claim its first step. Phases 5-17 are written when the phase before them passes its gate.
+- Next steps: Phase 5 (Terrain and water) is now broken down in `backlog/BACKLOG.md` (5.1.1 to 5.7 gate: DEM terrain extract, OSM water extract, fusion, DCP1 schema 2, compile, preview, Godot terrain/water meshes). Start at 5.1.1.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 (streamed city roads/buildings, tag on c02aa47; PNGs CI-built, not viewed in sandbox).
