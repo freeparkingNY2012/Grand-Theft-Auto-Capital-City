@@ -1,6 +1,6 @@
-- Phase: 5 — Terrain and water (breakdown written this session; no 5.x step ticked yet). Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) gates are all ticked on main.
-- Last done steps: 5.1.1 (terrain spike doc ticked on main via PR #74, `docs/tech/TERRAIN_SPIKE.md` present in this tree) and 5.0 (Phase 5 breakdown on main via PR #67, canonical; this branch PR #72 parallel breakdown superseded) and 4.6 (PHASE 4 GATE). Earlier: 4.6.1, 3.5.2, 2.1.1-2.7 (see session notes below).
-- Next step: 5.1.2 (prototype one heightfield chunk in CI) — see backlog Phase 5 on main.
+- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 was broken down in `backlog/BACKLOG.md` this session (5.1 to 5.5); 5.1.1 to 5.1.4 are done: the height tile format, the tile grid, the writer/reader and its test.
+- Last done steps: 5.1.4 (DTM1 round trip: 6 tests OK here). Also this session: 5.1.1-5.1.3 (terrain spec, 512 m grid -> 40 tiles, `tools/terrain/dtm.py`), 4.6.1 and 4.6 (streamed city published, PHASE 4 GATE), 3.5.2 and 3.6 (pack picture, PHASE 3 GATE).
+- Next step: 5.2.1 (add the elevation source to `config/sources.yaml`), then 5.2.2, which needs the runner because `download.geofabrik.de` and the USGS host are unreachable from the sandbox.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
@@ -79,3 +79,9 @@
 - Merged origin/main into this branch (main's versions kept for code; this branch's own Phase 2/3 code that main does not have was removed from the tree; its history is kept). Only 5.2.1 is changed relative to main, plus this log.
 - 5.2.1 (SRTM DEM source entry in config/sources.yaml, row in docs/ASSETS.md): ticked. Check passes. The tile digests are still TBD and are the job of 5.2.2 (runner).
 - Not done on this branch, deliberately: the D-017 change to `.github/workflows/data-pilot.yml` (single curl attempt plus an annotated sha256 check against config/sources.yaml). Main still has `--retry 3` and no sha256-vs-sources check step. Left for the owner to say whether to bring it over.
+## Session note — 2026-12-29, `arena/eb19f094` (Phase 5 breakdown and 5.1.1-5.1.4)
+
+- Wrote the Phase 5 breakdown (terrain and water) in `backlog/BACKLOG.md`: 5.1 the height tile format, 5.2 elevation from real data, 5.3 the ground mesh, 5.4 water, 5.5 the gate. The backlog's own rule is that a phase is written when the phase before it passes its gate, and gate 4.6 passed.
+- 5.1.1 `docs/tech/TERRAIN.md` (DTM1: 512 m tiles, 33 x 33 int16 decimetre samples, zlib body, JSON header). 5.1.2 `tools/terrain/grid.py` -> `config/terrain_grid.csv`, 40 tiles at 467.9 m x 497.6 m. 5.1.3 `tools/terrain/dtm.py` (writer and reader). 5.1.4 `tools/tests/test_dtm.py`: 6 tests OK here.
+- Untouched on purpose: the height source download (5.2.2) needs the network and belongs on the runner; no terrain mesh exists yet, so nothing here is viewable and no preview was published for Phase 5.
+
