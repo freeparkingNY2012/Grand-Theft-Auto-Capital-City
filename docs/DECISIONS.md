@@ -21,3 +21,7 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 **D-009 — Terrain approach: Godot chunked meshes first; Terrain3D only after a spike.** Proposed.
 
 **D-010 — Global illumination: SDFGI first, VoxelGI as the fallback.** Proposed. Decided on the GPU machine.
+
+**D-012 — `tools/ready.sh` branch check accepts pinned `arena/*` sessions.** Accepted (owner decision, issue #1). `ready.sh` [1/5] accepts `main`, `arena/*`, or a detached HEAD (CI checkout). Reason: Arena agent sessions are pinned to `arena/*` branches and must not switch branches, so a main-only check could never print READY in-session. Note for whoever merges: an unmerged parallel branch (`arena/9a10b227-…`, checked this session) also used the number D-012 for a different topic (render text on runners); if both land, renumber one — the decisions themselves do not conflict.
+
+**D-013 — CI workflows are canonical; do not write new ones.** Accepted (owner decision, issue #2). `.github/workflows/ci.yml` and `.github/workflows/preview-release.yml` already exist in the canonical repo history; bring them in with the PR instead of authoring duplicates. On this branch they arrived by merging canonical `origin/main` (`fa5ac21`, merge of PR #8) — no workflow files were created by this session. Real renders come from CI; the sandbox cannot render.
