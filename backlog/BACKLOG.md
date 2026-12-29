@@ -566,7 +566,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: the printed count equals the tiles in `config/terrain_grid.csv` (40 for the pilot).
   - Log: `tools/log.sh DONE 5.3.1 "terrain tiles compiled"`
 
-- [ ] **5.3.2** Build terrain chunk meshes.
+- [x] **5.3.2** Build terrain chunk meshes.
   - Do: create `game/world/terrain/terrain_mesh.gd`: one `ArrayMesh` per `DTM1` tile, built on a `WorkerThreadPool` task and added on the main thread, the pattern of `game/world/roads/road_mesh.gd`. Heights become vertex `y` in metres (`sample / 10.0`).
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tiles.png 5` prints `PASS` (on the runner if needed).
   - Done when: `PASS` appears.
@@ -592,7 +592,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: water is visible at the pack edges in the preview, or the `BLOCKED` line is written.
   - Log: `tools/log.sh DONE 5.4.1 "water plane at sea level in PilotStreamed"`
 
-- [ ] **5.4.2** Extract water polygons.
+- [x] **5.4.2** Extract water polygons.
   - Do: create `tools/data/extract_water.py` for `natural=water` ways and relations inside the pilot box, writing `data/clean/water.geojson`, and add it to the runner's data workflow with the counts in the run report.
   - Check: `python3 -m unittest tools/tests/test_extract_water.py` (write the test with the script).
   - Done when: the test says `OK` and the runner reports a non-zero water polygon count for the pilot box.
