@@ -6,7 +6,7 @@ game/export/
 
 # Outputs and data (never committed)
 out/
-data/
+/data/
 tools/bin/
 
 # Python
