@@ -92,3 +92,8 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | NOTE    | 0.0      | link and path check of docs/*.md and backlog: 0 broken markdown links; 53 backtick paths missing, all planned Phase 2+ files or generated (out/, data/, tools/bin/). No doc fixed for these
 2026-12-29 19:45 UTC | DECISION | 1.2.2    | stay BLOCKED; no alternative source tried (per instruction). Gate 1.5 waits for owner or runner route
 
+2026-12-29 19:49 UTC | NOTE    | 0.3.3    | accepted origin/main fa5ac21 as canonical basis (e87e8be not searched again, per owner); merged current origin/main 3d04757 this session to keep PR #5 current, bringing Phase 0 gate + Phase 1 pipeline
+2026-12-29 19:49 UTC | DONE    | 0.3.3    | GODOT=tools/bin/godot tools/ready.sh READY exit 0 this session on merged tree; render check skipped, not verified (no Godot in sandbox - real renders from CI)
+2026-12-29 19:49 UTC | DECISION | 0.3.3    | D-017: duplicate D-012 renumbered - kept D-012 for ready.sh arena/* rule (fa5ac21 substance), runner-data decision renumbered D-012->D-017 in docs/DECISIONS.md, text otherwise unchanged
+2026-12-29 19:49 UTC | NOTE    | 0.5      | gate 0.5 already ticked on canonical main; grep unticked 0.[1-4] prints 0 this session (run/verifed on merged tree); D-014 pending-merge rule recorded, no fresh tick claimed here
+2026-12-29 19:49 UTC | BLOCKED | 1.2.2    | retry once this session failed exact error: curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.geofabrik.de:443 (exit 35, no file written); issue #4; runner data-pilot has the extract, sandbox download stays blocked; not ticked
