@@ -11,7 +11,13 @@
 - Last done steps on `main`: 5.3.3 (CI run 52617987317, head 0bd9d9a; scene already carried the material; ci.yml capture step added), 5.4.2 (`tools/data/extract_water.py` + 6 tests; runner run 73 / data-report-73: PASS water, 89 features — PR #89), 5.2.3 (`tools/terrain/dem.py`, 12 tests OK), 5.2.2 (DEM digest on the runner: run 52613191976 / data-report-54, 579x195 = 112905 samples at `post_m=9.13`, heights -5.64..31.63 m, D-044) and 5.1.3-5.1.7. Earlier: 5.1.1-5.2.1, the Phase 5 breakdown, 4.6.1 and 4.6, 3.5.2 and 3.6.
 - Next step: 5.2.4 (draw and count the pilot elevation; claimed on PR #79), then 5.3.1 and 5.3.2 (claimed on PR #77), 5.3.3, 5.3.4, 5.4.1, 5.4.3 (draw water from polygons; unblocked by 5.4.2), 5.5.1 and gate 5.5. Godot and DEM-tile Checks come from a runner (D-027/D-039).
 - Blockers (exact): see "Blockers" below. No Godot and no display in the sandbox; CI logs, artifacts and release assets are unreadable from here; `download.geofabrik.de` and the NASA Earthdata host are outside the sandbox allowlist.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0006 (prerelease, not created by this session).
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0007 (prerelease, cut by session `arena/65490f38` with the terrain tile capture attached; 5.5.1 ticked there).
+
+## Session note — 2026-12-29, `arena/65490f38` (5.5.1 and the terrain capture)
+
+- 5.5.1 was this session's step: `tools/preview_scenes.txt` now lists `scenes/tests/TerrainTest.tscn terrain_tiles`, `tools/capture_previews.sh` builds the DTM1 fixture with `tools/make_test_terrain.py` before capturing and gives the terrain scene 10 frames, and `preview-0007` was tagged on `main` `34b9c75` and verified with `gh release view` (prerelease, seven assets including `terrain_tiles.10.png` at 43001 B and the two 118391 B city captures). The terrain scene's own evidence is the ci run on the same commit: `PASS: TERRAIN TILES tile=T_0_0 vertices=1089 triangles=2048 post_m=14.606` and `PASS: TERRAIN CHUNK … height_m=5.6..23.7`.
+- The asset name carries a `.10` because the scene list briefly had a third column and `capture_previews.sh` reads two fields; the column is gone and the release was not deleted (releases are never removed to hide a mistake).
+- Earlier in the same session, before `main` finished Phase 4: the DCP1 reader no longer errors on a pack with an empty body (a zero-length body is a valid empty result, PR #98), and the runner measurements behind 4.1.1/4.2.1/4.3.1/4.4.1/4.4.2 and the two rendering faults they exposed are recorded in `docs/LOG.md`.
 
 ## Blockers (exact, this session)
 

@@ -606,7 +606,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
 
 ### 5.5 — Look, publish, gate
 
-- [ ] **5.5.1** Publish the terrain preview.
+- [x] **5.5.1** Publish the terrain preview.
   - Do: add the terrain capture to `tools/preview_scenes.txt` if it is not already listed, then publish a preview release following `docs/RELEASES.md` (next `preview-NNNN` tag on main, never reused).
   - Check: MANUAL — the release exists on GitHub with the terrain PNG attached, or the log says `preview pending` with the exact blocker.
   - Done when: confirmed.
