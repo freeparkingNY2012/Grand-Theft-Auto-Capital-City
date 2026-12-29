@@ -2,21 +2,29 @@ extends RefCounted
 ## Buildings extruded from DCP1 building records (step 4.4.2, flat colour).
 ##
 ## Each record's `xy` is a footprint ring in UTM 18N millimetres and
-## `height_mm` its height. build() makes a prism per footprint (roof fan +
-## side walls) in local metres relative to origin_mm. Like road_mesh.gd it
-## touches no scene state, so it can run on a WorkerThreadPool task.
+## `height_mm` its height. build_building_arrays() makes a prism per
+## footprint (roof fan + side walls) in local metres relative to origin_mm:
+## east becomes +X, north becomes -Z, matching road_mesh.gd, so buildings
+## sit on the roads when looking down with up=north. The arrays maths
+## touches no scene state, so it can run on a WorkerThreadPool task (see
+## buildings_node.gd); build_buildings() wraps it into an ArrayMesh for
+## synchronous use.
 
 const DEFAULT_COLOR := Color(0.72, 0.62, 0.52)
 
 
 static func _to_local(point: Array, origin_mm: Vector2) -> Vector3:
 	return Vector3((float(point[0]) - origin_mm.x) / 1000.0, 0.0,
-			(float(point[1]) - origin_mm.y) / 1000.0)
+		-(float(point[1]) - origin_mm.y) / 1000.0)
 
 
-static func build_buildings(records: Array, origin_mm: Vector2) -> ArrayMesh:
+## Turn one pack's building records into vertex/normal arrays. Pure maths;
+## safe to run on a worker thread. Returns {"vertices", "normals",
+## "building_count", "vertex_count"}.
+static func build_building_arrays(records: Array, origin_mm: Vector2) -> Dictionary:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
+	var built := 0
 	for record in records:
 		var xy: Array = record.get("xy", [])
 		if xy.size() < 3:
@@ -45,10 +53,28 @@ static func build_buildings(records: Array, origin_mm: Vector2) -> ArrayMesh:
 			for idx in [0, 1, 2, 0, 2, 3]:
 				verts.append(quad[idx])
 				normals.append(n)
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
+		built += 1
+	return {
+		"vertices": verts,
+		"normals": normals,
+		"building_count": built,
+		"vertex_count": verts.size(),
+	}
+
+
+## Make an ArrayMesh from build_building_arrays output. Main thread only.
+static func make_mesh(arrays: Dictionary) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	if int(arrays.get("vertex_count", 0)) == 0:
+		return mesh
+	var surface_arrays: Array = []
+	surface_arrays.resize(Mesh.ARRAY_MAX)
+	surface_arrays[Mesh.ARRAY_VERTEX] = arrays["vertices"]
+	surface_arrays[Mesh.ARRAY_NORMAL] = arrays["normals"]
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_arrays)
 	return mesh
+
+
+## Build one pack's buildings synchronously and return the mesh.
+static func build_buildings(records: Array, origin_mm: Vector2) -> ArrayMesh:
+	return make_mesh(build_building_arrays(records, origin_mm))
