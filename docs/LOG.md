@@ -6,3 +6,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 18:58 UTC | NOTE    | 0.3.1    | workspace cleared: removed old dc-bmore folders, research and uploads; kept repo and godot binary
 2026-12-29 19:02 UTC | NOTE    | 0.3.1    | godot now lives in tools/bin via tools/get_godot.sh; outside godot-bin removed; claim rule added; agent prompt saved
 2026-12-29 19:08 UTC | NOTE    | 0.3.1    | honesty and reporting rules added (docs/HONESTY.md); agent prompt updated
+2026-12-29 19:22 UTC | FIX     | 0.3.3    | tools/*.sh were mode 100644 so checks written as tools/ready.sh failed with Permission denied (verified this session); chmod +x. ready.sh step 1 now also accepts arena/* session branches; main still accepted

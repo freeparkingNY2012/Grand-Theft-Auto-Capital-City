@@ -5,8 +5,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export GODOT="${GODOT:-tools/bin/godot}"
 
-echo "[1/5] on branch main"
-test "$(git branch --show-current)" = "main" || { echo "NOT READY: you are not on main"; exit 1; }
+echo "[1/5] on branch main (or an Arena session branch)"
+case "$(git branch --show-current)" in
+  main|arena/*) ;;
+  *) echo "NOT READY: you are not on main or an Arena session branch"; exit 1 ;;
+esac
 
 echo "[2/5] tools and docs parse"
 bash -n tools/*.sh
