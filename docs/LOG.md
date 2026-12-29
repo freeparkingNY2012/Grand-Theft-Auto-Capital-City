@@ -92,3 +92,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:20 UTC | DONE    | 2.5.1    | gdscript reader written: game/world/streaming/dcp1_reader.gd exists, has static read_pack(path) -> Array; mirrors the Python reader. NOTE: the Godot editor syntax check (no red text) is NOT verified this session - no Godot binary in the sandbox (D-013); verified in CI.
 2026-12-29 20:20 UTC | BLOCKED | 2.5.2    | cannot run the Godot test scene: no Godot binary in the sandbox (tools/get_godot.sh fails, curl (35) SSL_ERROR_SYSCALL to release-assets.githubusercontent.com, D-013). The check needs GODOT=tools/bin/godot tools/shot.sh; renders/runs happen in CI.
 2026-12-29 20:20 UTC | BLOCKED | 2.6.1    | cannot run tools/parity.sh: it needs the Godot reader test scene (2.5.2) which cannot run without Godot (D-013). The Python side is verified; the Godot side runs in CI.
+2026-12-29 20:23 UTC | START   | 3.1.1    | writing config/fusion.yaml: per-field source priority and procedural fallback for height, levels, lanes, name, road class
+2026-12-29 20:23 UTC | DONE    | 3.1.1    | fusion rules written: config/fusion.yaml exists with priority + fallback for height, levels, lanes, name, road_class
+2026-12-29 20:23 UTC | START   | 3.1.2    | writing tools/fuse/check_rules.py: loads config/fusion.yaml and fails if any field has no fallback
+2026-12-29 20:24 UTC | DONE    | 3.1.2    | rules checked: python3 tools/fuse/check_rules.py printed 'rules OK' this session (5 fields, all have sources and a fallback)

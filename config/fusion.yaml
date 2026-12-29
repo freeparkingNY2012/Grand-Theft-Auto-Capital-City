@@ -1,0 +1,62 @@
+# Fusion rules for the offline compiler (step 3.1.1).
+#
+# For each field, list the sources in order of trust (most trusted first).
+# The first source that has a value wins. If none has it, the procedural
+# fallback is used and the field's `src` tag is set to `PROC`. A field with a
+# real source gets `src` = the source name (e.g. `OSM`).
+#
+# Fields covered: height, levels, lanes, name, road_class.
+
+fields:
+
+  height:
+    # Metres. Trusted sources, in order.
+    sources:
+      - { src: OSM, tag: height }                 # explicit OSM height tag
+      - { src: OSM_LEVELS, expr: "levels * 3.2" } # derived from building:levels
+    fallback:
+      # Seeded random so the result is deterministic for a given pack id.
+      type: seeded_random
+      range: [6.0, 40.0]
+      seed_from: pack_id
+
+  levels:
+    # Floor levels. Trusted sources, in order.
+    sources:
+      - { src: OSM, tag: building:levels }
+      - { src: OSM_HEIGHT, expr: "height / 3.2" } # inferred from height
+    fallback:
+      type: constant
+      value: 1.0
+
+  lanes:
+    # Lane count. Trusted sources, in order.
+    sources:
+      - { src: OSM, tag: lanes }
+    fallback:
+      # Default lane count by road class, so the result is plausible.
+      type: by_road_class
+      defaults:
+        motorway: 3
+        trunk: 2
+        primary: 2
+        secondary: 1
+        residential: 1
+        default: 1
+
+  name:
+    # Display name. Trusted sources, in order.
+    sources:
+      - { src: OSM, tag: name }
+    fallback:
+      # Generated from the road class and a short id, so every feature has a name.
+      type: generated
+      pattern: "{road_class} {id}"
+
+  road_class:
+    # The road class / highway type. Trusted sources, in order.
+    sources:
+      - { src: OSM, tag: highway }
+    fallback:
+      type: constant
+      value: residential
