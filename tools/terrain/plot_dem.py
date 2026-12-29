@@ -76,6 +76,31 @@ def stats(rows: list):
     return len(values), min(values), max(values), sum(values) / len(values)
 
 
+def extremes(rows: list, bounds: dict):
+    """(lon, lat) of the lowest and highest pixel, and the count of pixels below 0 m."""
+    width = len(rows[0]) if rows else 0
+    height = len(rows)
+    lo = hi = None
+    below_zero = 0
+    for py, row in enumerate(rows):
+        for px, value in enumerate(row):
+            if value is None:
+                continue
+            if value < 0.0:
+                below_zero += 1
+            if lo is None or value < lo[0]:
+                lo = (value, px, py)
+            if hi is None or value > hi[0]:
+                hi = (value, px, py)
+
+    def at(px, py):
+        lon = bounds["west"] + (bounds["east"] - bounds["west"]) * (px + 0.5) / width
+        lat = bounds["north"] - (bounds["north"] - bounds["south"]) * (py + 0.5) / height
+        return round(lon, 5), round(lat, 5)
+
+    return at(lo[1], lo[2]), at(hi[1], hi[2]), below_zero
+
+
 def grey(value, low: float, high: float):
     if value is None:
         return NODATA_PIXEL
@@ -121,6 +146,11 @@ def main(argv=None) -> int:
         "clip %s (source %s)"
         % (width, height, valid, total, low, high, mean,
            clip["header"].get("source_file", args.dem), clip["header"].get("source", "?"))
+    )
+    low_at, high_at, below_zero = extremes(rows, bounds)
+    print(
+        "plot_dem: lowest at lon %s lat %s, highest at lon %s lat %s, pixels below 0 m: %d"
+        % (low_at[0], low_at[1], high_at[0], high_at[1], below_zero)
     )
     print(f"plot_dem: wrote {args.out}")
     return 0
