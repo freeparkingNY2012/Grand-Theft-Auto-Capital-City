@@ -1,100 +1,97 @@
 #!/usr/bin/env python3
-"""Compile the pilot DEM into DTM1 height tiles (step 5.3.1).
+"""Compile the pilot DEM into DTM1 terrain tiles (5.3.1).
 
-Reads the DEMR1 clip written on the runner by tools/terrain/extract_dem.py,
-cuts it into the tiles of config/terrain_grid.csv, and writes one
-out/terrain/pilot/<tile_id>.dtm per tile through tools/terrain/dem.py (which
-uses tools/terrain/dtm.py). Each tile's EPSG:32618 bounds in millimetres come
-from tools/fuse/utm.py, so a tile can be placed without its neighbours.
+Cuts the DEM read by tools/terrain/dem.py over the tiles of
+config/terrain_grid.csv and writes out/terrain/pilot/<tile_id>.dtm through
+tools/terrain/dtm.py (format: docs/tech/TERRAIN.md). Per-tile post spacing
+comes from the tile's own bounds: a 512 m tile is 16.0 m posts, the pilot's
+468 m cells are 14.625 m — readers must use the header's post_m.
 
-Standard library only.
-
-Usage:
-    python3 tools/terrain/compile.py --pilot
-    python3 tools/terrain/compile.py --dem data/clean/pilot_dem.json \
-        --grid config/terrain_grid.csv --out-dir out/terrain/pilot
-
-Prints how many tiles it wrote and the min/max height over all valid posts
-(metres). Exit 2 if the DEM clip is missing; the clip only exists on the
-data runner (see docs/STATUS.md).
+The input DEM defaults to the DEMR1 clip data/clean/pilot_dem.json
+written by step 5.2.2 on a runner (decision D-044 on main). Prints
+how many tiles it wrote and the height range over all valid posts.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import math
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent / "fuse"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "terrain"))
+sys.path.insert(0, str(ROOT / "tools" / "fuse"))
 
 import dem  # noqa: E402
-import dtm  # noqa: E402
-from utm import to_utm18n_mm  # noqa: E402
+import utm  # noqa: E402
 
-PILOT_DEM = "data/clean/pilot_dem.json"
-PILOT_GRID = "config/terrain_grid.csv"
-PILOT_OUT = "out/terrain/pilot"
-
-
-def read_grid(path: Path):
-    """Yield (tile_id, bounds_wgs84) for every row of the terrain grid CSV."""
-    with path.open(newline="", encoding="utf-8") as handle:
-        for row in csv.DictReader(handle):
-            bounds = {k: float(row[k]) for k in ("west", "south", "east", "north")}
-            yield row["tile_id"], bounds
+GRID_CSV = ROOT / "config" / "terrain_grid.csv"
+DEFAULT_TIF = ROOT / "data" / "clean" / "pilot_dem.json"  # DEMR1 from extract_dem.py (5.2.2)
+EARTH_R = 6371008.8
 
 
-def bounds_mm(bounds: dict) -> dict:
-    """WGS84 box corners -> EPSG:32618 millimetres (west/east/south/north)."""
-    west_e, south_n = to_utm18n_mm(bounds["west"], bounds["south"])
-    east_e, north_n = to_utm18n_mm(bounds["east"], bounds["north"])
-    return {
-        "west": min(west_e, east_e),
-        "east": max(west_e, east_e),
-        "south": min(south_n, north_n),
-        "north": max(south_n, north_n),
-    }
+def read_grid(path):
+    """[(tile_id, west, south, east, north), ...] from terrain_grid.csv."""
+    rows = []
+    with open(path, newline="", encoding="utf-8") as handle:
+        for rec in csv.DictReader(handle):
+            rows.append((rec["tile_id"], float(rec["west"]), float(rec["south"]),
+                         float(rec["east"]), float(rec["north"])))
+    if not rows:
+        raise ValueError(f"{path}: no tiles in grid")
+    return rows
 
 
-def compile_tiles(dem_path: Path, grid_path: Path, out_dir: Path) -> tuple[int, float, float]:
-    loaded = dem.load_dem(dem_path)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    count = 0
-    lo = None
-    hi = None
-    for tile_id, bounds in read_grid(grid_path):
-        out = out_dir / f"{tile_id}.dtm"
-        dem.write_dem_tile(out, loaded, tile_id, bounds, bounds_mm(bounds))
-        tile = dtm.read_tile(out)
-        for row in tile["samples"]:
-            for v in row:
-                if v == dtm.NODATA:
-                    continue
-                lo = v if lo is None else min(lo, v)
-                hi = v if hi is None else max(hi, v)
-        count += 1
-    if lo is None:
-        raise SystemExit("compile: every post in every tile is nodata")
-    return count, lo / 10.0, hi / 10.0
+def tile_post_m(west, south, east, north, columns):
+    """Post spacing in metres for one grid cell (its west-east span/32)."""
+    mid_lat = math.radians((south + north) / 2.0)
+    width_m = math.radians(east - west) * EARTH_R * math.cos(mid_lat)
+    return width_m / (columns - 1)
+
+
+def compile_tiles(grid, tiles, out_dir, columns=33, rows=33, source="usgs_dem"):
+    """Write one .dtm per tile row; returns (count, min_dm, max_dm)."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    lo = hi = None
+    written = 0
+    for tile_id, west, south, east, north in tiles:
+        bounds = {"west": west, "south": south, "east": east, "north": north}
+        post_m = dem.tile_post_m(bounds, columns, rows)
+        corners = [utm.to_utm18n_mm(lon, lat) for lon in (west, east) for lat in (south, north)]
+        bounds_mm = {"west": min(c[0] for c in corners), "east": max(c[0] for c in corners),
+                     "south": min(c[1] for c in corners), "north": max(c[1] for c in corners)}
+        dem.write_dem_tile(out / f"{tile_id}.dtm", grid, tile_id, bounds, bounds_mm,
+                           post_m=post_m, source=source, columns=columns, rows=rows)
+        samples = dem.tile_samples(grid, bounds, columns, rows)
+        valid = [v for row in samples for v in row if v != -32768]
+        if valid:
+            lo = min(valid) if lo is None else min(lo, min(valid))
+            hi = max(valid) if hi is None else max(hi, max(valid))
+        written += 1
+    return written, lo, hi
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--pilot", action="store_true", help="use the pilot DEM, grid and output paths")
-    ap.add_argument("--dem", default=PILOT_DEM)
-    ap.add_argument("--grid", default=PILOT_GRID)
-    ap.add_argument("--out-dir", default=PILOT_OUT)
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--pilot", action="store_true", help="compile the pilot grid (default behaviour)")
+    ap.add_argument("--tif", default=str(DEFAULT_TIF))
+    ap.add_argument("--grid", default=str(GRID_CSV))
+    ap.add_argument("--out-dir", default=str(ROOT / "out" / "terrain" / "pilot"))
     args = ap.parse_args(argv)
 
-    dem_path = Path(args.dem)
-    if not dem_path.is_file():
-        print(f"compile: no clipped DEM at {dem_path} (step 5.2.2 writes it on the runner)", file=sys.stderr)
+    tif = Path(args.tif)
+    if not tif.exists():
+        print(f"compile: DEM not found at {tif} (step 5.2.2 produces it on a runner)")
         return 2
-    count, lo, hi = compile_tiles(dem_path, Path(args.grid), Path(args.out_dir))
-    print(f"compile: wrote {count} DTM1 tiles to {args.out_dir}; height range {lo:.1f} m .. {hi:.1f} m")
+    grid = dem.load_dem(tif)
+    tiles = read_grid(args.grid)
+    count, lo, hi = compile_tiles(grid, tiles, args.out_dir)
+    lo_m = f"{lo / 10.0:.1f}" if lo is not None else "none"
+    hi_m = f"{hi / 10.0:.1f}" if hi is not None else "none"
+    print(f"compile: wrote {count} tiles to {args.out_dir}; height range {lo_m}..{hi_m} m")
     return 0
 
 
