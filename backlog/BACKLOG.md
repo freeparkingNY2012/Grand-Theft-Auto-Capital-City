@@ -704,11 +704,12 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 ### 6.7 — Surface and frame budget
 
-- [ ] **6.7.1** One material per road class.
+- [x] **6.7.1** One material per road class.
   - Do: a `StandardMaterial3D` per `highway` class with procedural asphalt/gravel tints, no textures yet; markings and kerbs keep their own.
   - Check: `PASS: ROAD MATERIAL classes=` printed by the test scene.
   - Done when: it prints the count.
   - Log: `tools/log.sh DONE 6.7.1 "road materials"`
+  - Done: `build_road_arrays` regroups its flat spans into one surface per `highway` class (junction fills filed under their widest arm's class) and `make_mesh` applies one shared cached `StandardMaterial3D` per class — darker asphalt for motorway/trunk/primary, paler rougher gravel tints for service/track/paths, no textures. Kerbs keep their own material when 6.5.1 lands (Kerb); markings already do. The flat vertex arrays remain for existing callers. `RoadsTest` asserts 6 classes on its layout, surface count parity, material caching, and the gravel-vs-asphalt tint split.
 
 - [ ] **6.7.2** Hold the budget while driving.
   - Do: run `FrameProbe` over the pilot with markings and kerbs on, at the `docs/PERFORMANCE.md` resolution, and record the numbers.
