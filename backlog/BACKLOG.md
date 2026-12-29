@@ -477,11 +477,90 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ---
 
-## PHASES 5–17 (not yet broken down)
+## PHASE 5 — Terrain and water
+
+Goal: the streamed city gains ground — sampled elevation under the roads and buildings, and water where the data has it. Terrain approach per D-009 (Godot chunked meshes first; Terrain3D only after a spike); elevation and water enter DCP1 with a schema bump (`docs/tech/DCP1.md` section 6; `docs/ARCHITECTURE.md` already lists water among the pack record types and elevation among the sources).
+
+### 5.1 — Elevation data into the packs
+
+- [ ] **5.1.1** Pick the elevation source.
+  - Do: choose a DEM covering `config/pilot.yaml` (free licence, one downloadable file a runner can fetch; the USGS 3DEP 1/3 arc-second DEM tile `n38w077` is the candidate: ~10 m posting, public domain, GeoTIFF tiles in the USGS S3 staged-products bucket). Record the choice, licence and attribution as a new D-number in `docs/DECISIONS.md`, and add the source to `config/sources.yaml` as `dc_dem` in the `dc_osm` entry format, with `sha256: TBD`.
+  - Check: `grep -c "^  dc_dem:" config/sources.yaml` prints `1`.
+  - Done when: the source is recorded (D-number) and the config entry exists; the digest stays TBD until a runner download measures it (D-032).
+  - Log: `tools/log.sh DONE 5.1.1 "elevation source picked: dc_dem (D-0NN)"`
+
+- [ ] **5.1.2** Runner download and checksum for dc_dem.
+  - Do: extend `.github/workflows/data-pilot.yml` with a step that resolves and downloads the `dc_dem` tile file from `config/sources.yaml` on the runner, computes its sha256, emits it as a `dc_dem_sha256` check annotation, and appends the byte count to `sha256.txt` (the D-017/D-032/D-034 pattern used for dc_osm).
+  - Check: MANUAL — the run's annotation read back through api.github.com shows the digest.
+  - Done when: `config/sources.yaml` holds that exact digest for `dc_dem` (never a digest from anywhere else).
+  - Log: `tools/log.sh DONE 5.1.2 "dc_dem sha256 recorded from runner run <id>: <digest>"`
+
+- [ ] **5.1.3** Sample elevation for the pilot packs.
+  - Do: add `tools/data/elevation.py` (stdlib Python): read a DEM GeoTIFF (small pinned reader; no GDAL assumption) or, with `--synthetic`, the D-016 synthetic elevation grid from `tools/synthetic/`; sample heights onto each pack's 128 m tiles (`docs/ARCHITECTURE.md`) and write per-pack elevation grids under `data/fused/` (git-ignored). Add `tools/tests/test_elevation.py` (synthetic grid in, known heights out).
+  - Check: `python3 tools/tests/test_elevation.py` prints OK; `python3 tools/data/elevation.py --synthetic` prints `elevation: 8 packs, <n> samples`.
+  - Done when: the synthetic path passes here; the real-DEM path stays labelled runner-only until 5.1.2's file exists there (BLOCKED with the exact error otherwise, D-016).
+  - Log: `tools/log.sh DONE 5.1.3 "elevation sampled (synthetic): <n> samples"`
+
+- [ ] **5.1.4** Elevation in DCP1 (schema bump).
+  - Do: add elevation to `docs/tech/DCP1.md` (field table; section 6 loses its elevation exclusion), bump `schema`, and teach the writer and both readers (Python + GDScript); the pack compiler writes each pack's elevation grid; a mismatched schema stays an error and the parity negative control still fails on a corrupted expectation.
+  - Check: `python3 tools/pack/verify.py out/packs/pilot` prints `8 packs OK`; CI parity annotation `PARITY OK` on the exact head.
+  - Done when: spec, writer, readers and tests agree; synthetic packs carry elevation and verify.
+  - Log: `tools/log.sh DONE 5.1.4 "DCP1 elevation in (schema bump); parity OK"`
+
+### 5.2 — Terrain mesh
+
+- [ ] **5.2.1** Terrain spike decision.
+  - Do: spike the D-009 choice on the synthetic elevation grid — Godot chunked heightfield meshes versus the Terrain3D addon — measuring build time and draw behaviour in CI; record the outcome in `docs/DECISIONS.md` (D-009 moves from Proposed to decided, citing the run/commit evidence).
+  - Check: MANUAL — the decision entry exists and cites its CI run.
+  - Done when: D-009 is decided and the chosen approach is named for 5.2.2.
+  - Log: `tools/log.sh DONE 5.2.1 "terrain spike decided: <approach> (D-0NN)"`
+
+- [ ] **5.2.2** Terrain in PilotStreamed.
+  - Do: create `game/world/terrain/terrain_mesh.gd`: per pack, a chunked heightfield ArrayMesh from the elevation grid (128 m tiles), local metres with north = −Z like `road_mesh.gd`, vertex colour by height band; wire it into `PilotStreamed` so terrain replaces the flat ground plane where elevation exists. Build on worker threads like roads/buildings (4.4.1/4.4.2) or synchronously if 5.2.1's spike shows small chunk counts — record which in the LOG line.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/terrain.png 60` runs without errors; CI annotation `PASS: TERRAIN`.
+  - Done when: terrain builds for the loaded packs (>0 vertices) on CI evidence and `terrain.png` is written.
+  - Log: `tools/log.sh DONE 5.2.2 "terrain built (<threaded|sync>)"`
+
+- [ ] **5.2.3** Terrain material.
+  - Do: replace flat height bands with the phase-5 terrain look from `docs/TECHNIQUES.md`: triplanar-blended grass/dirt/rock by height and slope (shader under `game/render/`, that folder's first file) — or refined vertex colours if 5.2.1's evidence says the shader is not worth it yet; record which in the LOG line.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/terrain.png 60` runs without errors (CI).
+  - Done when: the capture shows blended terrain, not one flat colour.
+  - Log: `tools/log.sh DONE 5.2.3 "terrain material done (<triplanar shader|vertex colours>)"`
+
+### 5.3 — Water
+
+- [ ] **5.3.1** Water records in the packs.
+  - Do: add the water record type to `docs/tech/DCP1.md` and the pipeline (`docs/ARCHITECTURE.md` lists water among DCP1 record types): synthetic water polygons in the D-016 set (a Tidal-Basin-like loop), fused and compiled like roads/buildings; both readers return them.
+  - Check: `python3 tools/pack/verify.py out/packs/pilot` prints `8 packs OK` with water counts > 0 in the synthetic packs; CI parity `PARITY OK`.
+  - Done when: water records round-trip writer → Python reader → Godot reader (parity evidence on the exact head).
+  - Log: `tools/log.sh DONE 5.3.1 "water records in packs (synthetic)"`
+
+- [ ] **5.3.2** Water in PilotStreamed.
+  - Do: create `game/world/water/water_mesh.gd`: flat water surfaces at each record's level for the keep-near packs, one translucent material, no reflection pass (that is Phase 9).
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60` runs without errors; CI annotation `PASS: WATER`.
+  - Done when: water builds for loaded packs with water records (CI evidence) and `water.png` is written.
+  - Log: `tools/log.sh DONE 5.3.2 "water built"`
+
+### 5.4 — Preview and gate
+
+- [ ] **5.4.1** Publish terrain and water.
+  - Do: add `scenes/PilotStreamed.tscn terrain` and `scenes/PilotStreamed.tscn water` lines to `tools/preview_scenes.txt`; run the preview workflow (tag `preview-NNNN` on main).
+  - Check: MANUAL — the release exists with `terrain.png` and `water.png` attached.
+  - Done when: confirmed from the release read-back (assets listed, as in 4.6.1).
+  - Log: `tools/log.sh DONE 5.4.1 "terrain+water released: <link>"`
+
+- [ ] **5.4** PHASE 5 GATE.
+  - Do: confirm 5.1.1 to 5.4.1 are ticked. Update `docs/STATUS.md` to Phase 6 (Roads in detail, to be written when we get there).
+  - Check: `grep -c "\[ \] \*\*5\.[1-4]" backlog/BACKLOG.md` prints `0`.
+  - Done when: it prints `0`.
+  - Log: `tools/log.sh DONE 5.4 "PHASE 5 GATE passed"`
+
+---
+
+## PHASES 6–17 (not yet broken down)
 
 These are written when the phase before them passes its gate. This avoids plans that go stale. The planned order is:
 
-- 5 Terrain and water
 - 6 Roads in detail
 - 7 Buildings in detail (procedural facades)
 - 8 Vegetation and street furniture
