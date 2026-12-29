@@ -1,5 +1,5 @@
 # Source list. One entry per downloaded file. sha256 is filled in after the download
-# (step 1.2.3); "sha256: TBD" means not recorded yet. Never commit the file itself:
+# (step 1.2.3); a TBD marker there means not recorded yet. Never commit the file itself:
 # data/ is git-ignored (docs/WORKFLOW.md, .gitignore).
 sources:
   dc_osm:
