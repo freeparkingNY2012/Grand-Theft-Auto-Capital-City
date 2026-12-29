@@ -35,3 +35,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:36 UTC | DONE    | 1.1.3    | python3 tools/check_pilot.py prints pilot box OK (run this session; stdlib fallback numbers used, PyYAML only in /tmp venv cross-check)
 2026-12-29 19:36 UTC | START   | 1.1.4    | write D-011 pilot size decision in DECISIONS.md, replacing the D-005 line
 2026-12-29 19:37 UTC | DECISION | 1.1.4    | D-011 pilot size (4x2 km, 8 packs) written in DECISIONS.md; grep finds D-011 this session
+2026-12-29 19:37 UTC | START   | 1.2.1    | create config/sources.yaml with dc_osm entry (Geofabrik DC extract URL, ODbL 1.0, sha256 TBD until download)
