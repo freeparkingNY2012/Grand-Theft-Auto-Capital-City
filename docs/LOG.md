@@ -25,3 +25,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:32 UTC | START   | 1.1.1    | read config/region.yaml, find the four bounds_wgs84 numbers, say which is north
 2026-12-29 19:33 UTC | NOTE    | 1.1.1    | claimed out of order: 0.4.4 and 0.5 are still unticked on main and come first; 1.1.1 work done, will be finished after 0.4.4 and 0.5
 2026-12-29 19:33 UTC | START   | 0.4.4    | verify preview-0001 exists on the Releases tab as a pre-release with PNGs attached (created by a parallel session); tick and log with the link
+2026-12-29 19:35 UTC | DONE    | 0.4.3    | ci green: run 52595961485 (push to main, headSha fa5ac21) completed success this session via gh run view; check-runs API shows ready success on fa5ac21
