@@ -196,3 +196,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | NOTE    | 1.5      | issue #20 defect 1 (example line counted by gate) already reworded on main to N.N.N by another session; confirmed this session: example line 8 no longer matches the gate pattern
 2026-12-29 19:57 UTC | BLOCKED | 0.3.3    | tools/get_godot.sh: curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443; doctor also reports MISS xvfb-run; issue #11
 2026-12-29 19:57 UTC | NOTE    | 2.1.1    | PR #26 overlaps Phase 2; merge-base with current main exits 1 and GitHub reports CONFLICTING; PR comment records evidence. Gate 1.5 grep prints 0; corrected stale STATUS blockers.
+2026-12-29 20:01 UTC | START   | 2.1.1    | write the DCP1 pack format spec document at docs/tech/DCP1.md (magic, version, JSON header with pack_id/bounds/counts/schema_version/body_sha256, and a columnar delta-coded zlib body)
