@@ -73,7 +73,8 @@ class PngThumbTest(unittest.TestCase):
 
     def test_rejects_a_file_that_is_not_a_png(self):
         p = self.path('nope.png')
-        open(p, 'wb').write(b'not a png at all')
+        with open(p, 'wb') as fh:
+            fh.write(b'not a png at all')
         with self.assertRaises(SystemExit):
             png_thumb._read_png(p)
 
