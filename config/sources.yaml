@@ -11,3 +11,15 @@ sources:
     attribution: "© OpenStreetMap contributors"
     sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29, corroborated by dc_osm_sha256 check annotation on data-pilot run 52600679247 (data-report-13) read back 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
     note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.
+  usgs_srtm:
+    what: SRTMGL1 elevation tiles (.hgt, 1 arc-second ~30 m) covering config/region.yaml: N38W078, N38W077, N39W078, N39W077 (20 MB each uncompressed); read by tools/data/dem.py
+    url: https://s3.amazonaws.com/elevation-tiles-prod/skadi/{N38,N39}/{tile}.hgt.gz
+    file: data/raw/srtm/{tile}.hgt
+    format: hgt (gzipped at source, gunzipped on the runner)
+    licence: public domain (USGS)
+    attribution: "USGS SRTM"
+    sha256_N38W078: TBD
+    sha256_N38W077: TBD
+    sha256_N39W078: TBD
+    sha256_N39W077: TBD
+    note: filled after the runner download (step 5.2.2) from srtm_sha256_<tile> check annotations, the dc_osm pattern (D-032); digests are of the gunzipped .hgt files.

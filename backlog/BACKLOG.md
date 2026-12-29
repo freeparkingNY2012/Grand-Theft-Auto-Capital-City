@@ -510,7 +510,7 @@ Standing constraints for this phase:
 
 ### 5.2 — Elevation data
 
-- [ ] **5.2.1** Add the DEM source to the source list.
+- [x] **5.2.1** Add the DEM source to the source list.
   - Do: add a `usgs_srtm` entry to `config/sources.yaml`: SRTMGL1 `.hgt` tiles (1 arc-second, about 30 m) covering `config/region.yaml` (tiles N38W078, N38W077, N39W078, N39W077; the pilot box sits in N38W078), licence public domain (USGS), `sha256: TBD` per file, following the `dc_osm` entry's shape. Add an `ASSETS.md` row for SRTM data in the same commit.
   - Check: `grep -q "usgs_srtm" config/sources.yaml && grep -q "SRTM" docs/ASSETS.md`
   - Done when: both greps pass.
