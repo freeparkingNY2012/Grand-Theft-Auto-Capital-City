@@ -135,36 +135,60 @@ func _maybe_finish() -> void:
 		return
 	_finishing = true
 	_frame_built_geometry()
-	for i in 3:
+	# Give the driver time to draw a steady picture: under llvmpipe the first
+	# frames after a camera move can still be blank, and tools/shot.sh grabs the
+	# frame at --frames anyway.
+	for i in 30:
 		await get_tree().process_frame
-	var road_pixels := _count_pixels(_road_pixel)
-	var building_pixels := _count_pixels(_building_pixel)
+	var seen := _measure_frame()
 	if _total_buildings == 0:
 		_fail("buildings were requested but none were built")
 		return
-	if building_pixels < 200:
-		_fail("only %d building pixels in the frame" % building_pixels)
+	if int(seen["building"]) < 200:
+		_fail("only %d building pixels in the frame (%d warm, %d road, %d non-background)" % [
+			int(seen["building"]), int(seen["warm"]), int(seen["road"]), int(seen["painted"])])
 		return
-	if road_pixels < 100:
-		_fail("only %d road pixels in the frame" % road_pixels)
+	if int(seen["road"]) < 100:
+		_fail("only %d road pixels in the frame" % int(seen["road"]))
 		return
-	var line := "packs=%d buildings=%d triangles=%d tallest=%.1f m, %d building pixels and %d road pixels on screen, camera at (%.0f, %.0f, %.0f) looking down %.0f m" % [
+	var line := "packs=%d buildings=%d triangles=%d tallest=%.1f m, %d building pixels and %d road pixels on screen, camera %.0f m up looking at (%.0f, 0, %.0f)" % [
 		_buildings_expected, _total_buildings, _total_building_triangles, _tallest_building,
-		building_pixels, road_pixels,
-		$Camera.position.x, $Camera.position.y, $Camera.position.z, $Camera.position.y]
+		int(seen["building"]), int(seen["road"]),
+		$Camera.position.y, $Camera.position.x, $Camera.position.z]
 	print("PASS: BUILDINGS " + line)
 	_label.text = "PASS  ROADS + BUILDINGS\nroads: %d in %d pack(s)\nbuildings: %d in %d pack(s), tallest %.1f m\npixels: %d building, %d road" % [
 		_total_roads, _expected, _total_buildings, _buildings_expected, _tallest_building,
-		building_pixels, road_pixels]
+		int(seen["building"]), int(seen["road"])]
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
 
 
 ## Point the camera at everything that was built: a three-quarter aerial view of
 ## the built box, close enough that a 12 m building is tens of pixels.
 func _frame_built_geometry() -> void:
+	var all := _built_box(_roads_node, _buildings_node)
+	var buildings := _built_box(_buildings_node, null)
+	var box := all
+	if buildings.size != Vector3.ZERO:
+		# Centre on the buildings and keep half a span of surroundings, so the
+		# picture shows the buildings standing on their roads rather than a
+		# three-kilometre map with four specks on it.
+		var span := maxf(maxf(buildings.size.x, buildings.size.z), 400.0)
+		box = buildings.grow(span * 0.5)
+	if box.size == Vector3.ZERO:
+		return
+	var centre := box.get_center()
+	var span_all := maxf(maxf(box.size.x, box.size.z), 200.0)
+	var camera: Camera3D = $Camera
+	camera.position = centre + Vector3(0.0, span_all * 1.25, span_all * 0.85)
+	camera.look_at(centre, Vector3.UP)
+	camera.fov = 60.0
+
+
+## Union of the AABBs of every mesh under the given nodes.
+func _built_box(first_parent: Node3D, second_parent: Node3D) -> AABB:
 	var box := AABB()
 	var first := true
-	for parent in [_roads_node, _buildings_node]:
+	for parent in [first_parent, second_parent]:
 		if parent == null:
 			continue
 		for child in parent.get_children():
@@ -177,44 +201,36 @@ func _frame_built_geometry() -> void:
 				first = false
 			else:
 				box = box.merge(local)
-	if first:
-		return
-	var centre := box.get_center()
-	var span := maxf(maxf(box.size.x, box.size.z), 120.0)
-	var camera: Camera3D = $Camera
-	camera.position = centre + Vector3(0.0, span * 1.15, span * 0.8)
-	camera.look_at(centre, Vector3.UP)
-	camera.fov = 60.0
+	return box
 
 
-## Count pixels matching a test callable over the whole frame.
-func _count_pixels(test: Callable) -> int:
+## Count the frame's pixels once, into the classes the PASS line reports.
+## "painted" counts anything that is not the background, which tells a blank
+## capture apart from a strict colour test.
+func _measure_frame() -> Dictionary:
 	var image := get_viewport().get_texture().get_image()
 	if image == null:
-		return 0
+		return {"building": 0, "road": 0, "warm": 0, "painted": 0}
 	var width := image.get_width()
 	var height := image.get_height()
-	var count := 0
+	var building := 0
+	var road := 0
+	var warm := 0
+	var painted := 0
 	for y in height:
 		for x in width:
-			if test.call(image.get_pixel(x, y)):
-				count += 1
-	return count
-
-
-## A road pixel: near-neutral grey, mid brightness. The ground is olive (green
-## above red), the sky is blue, the label is white, so none of them pass.
-static func _road_pixel(c: Color) -> bool:
-	var high := maxf(c.r, maxf(c.g, c.b))
-	var low := minf(c.r, minf(c.g, c.b))
-	return high - low <= 0.06 and high >= 0.18 and high <= 0.8
-
-
-## A building pixel: warm and clearly brighter in red than in blue. Building
-## colours are around (0.7, 0.6, 0.5); the olive ground is around (0.3, 0.35,
-## 0.28), which fails the red-over-blue test.
-static func _building_pixel(c: Color) -> bool:
-	return c.r >= 0.45 and c.r > c.b + 0.08 and c.g > c.b
+			var c := image.get_pixel(x, y)
+			var high := maxf(c.r, maxf(c.g, c.b))
+			var low := minf(c.r, minf(c.g, c.b))
+			if high > 0.12:
+				painted += 1
+			if c.r > c.g and c.g > c.b and c.r > 0.3:
+				warm += 1
+			if high - low <= 0.06 and high >= 0.18 and high <= 0.8:
+				road += 1
+			if c.r >= 0.45 and c.r > c.b + 0.08 and c.g > c.b:
+				building += 1
+	return {"building": building, "road": road, "warm": warm, "painted": painted}
 
 
 func _setup_camera_and_ground() -> void:
@@ -235,7 +251,7 @@ func _setup_camera_and_ground() -> void:
 
 func _fail(message: String) -> void:
 	_problems.append(message)
-	print("FAIL: ROADS " + message)
-	_label.text = "FAIL  ROADS\n" + message
+	print("FAIL: CITY " + message)
+	_label.text = "FAIL  CITY\n" + message
 	_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
 	get_tree().quit(2)
