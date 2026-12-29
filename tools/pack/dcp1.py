@@ -282,12 +282,15 @@ def _decode_column(kind, buf, pos, count):
 # ---------------------------------------------------------------- writer
 
 
-def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None) -> dict:
+def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None, extra_header: dict = None) -> dict:
     """Write one DCP1 file. Returns the header that was written.
 
     records: {"road": [record, ...], "building": [record, ...]}. A missing or
     empty record type is allowed. Records are written in the order given.
     bounds_wgs84: {"west","east","south","north"} in degrees, or None.
+    extra_header: keys to add to the JSON header, e.g. {"synthetic": True} for
+    a pack built from the labelled synthetic set (D-016). Readers ignore keys
+    they do not know (docs/tech/DCP1.md section 2).
     """
     unknown = set(records) - set(FIELDS)
     if unknown:
@@ -335,6 +338,12 @@ def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None) -> dict:
         "body_plain_length": len(body),
         "body_sha256": hashlib.sha256(compressed).hexdigest(),
     }
+    if extra_header:
+        for key, value in extra_header.items():
+            if key in header:
+                raise ValueError(f"extra_header may not replace the required key {key!r}")
+            header[key] = value
+
     header_bytes = json.dumps(
         header, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     ).encode("utf-8")
