@@ -23,3 +23,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:23 UTC | DONE    | 0.4.3a   | workflows-present check exits 0 this session; both YAML files also parsed with PyYAML in a /tmp venv this session; Actions run itself not yet observed (see 0.4.3)
 2026-12-29 19:23 UTC | START   | 0.4.3    | open PR arena branch -> main so the new ci workflow runs on a pull request; confirm green run for exact head commit before ticking
 2026-12-29 19:25 UTC | DONE    | 0.4.3    | ci green: PR run 52595773930 success on head d871d57 and main push run 52595961485 success on fa5ac21 (both viewed via gh this session); step logs not downloadable in sandbox (EOF), conclusion+headSha verified via api
+2026-12-29 19:35 UTC | START   | 0.4.4    | tag preview-0001 already exists on main tip fa5ac21 (not created by this agent session; found via fetch/ls-remote); verify pre-release and assets via gh, then tick
