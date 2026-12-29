@@ -19,6 +19,8 @@
 3. **The data host is unreachable.** `download.geofabrik.de` returns 000; step 1.2.2 is closed on the runner's measurement (D-021).
 
 ## Pending, needs the platform
+
+- Pending, needs the platform: GitHub Actions billing is failing ('payments have failed or spending limit needs to be increased') - CI jobs do not start (run 52619563650). PR #114 (5.3.4/5.4.1) merged-in-tree is green on its parent head but cannot get a confirming run until billing is fixed. Owner action in GitHub Billing settings; sandbox git/API unaffected. Issue opened this session.
 - Pending, needs the platform (5.3.1): run `python3 tools/terrain/compile.py --pilot` on the data runner after `data/clean/pilot_dem.json` exists; the sandbox cannot fetch the run artifact (blob host not on allowlist).
 
 
