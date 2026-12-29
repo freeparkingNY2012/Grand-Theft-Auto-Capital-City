@@ -1,9 +1,18 @@
-- Phase: 4 complete — PHASE 4 GATE (4.6) passed this session. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are all ticked. Phase 5 (terrain and water) is not broken down in backlog/BACKLOG.md yet; writing that breakdown is the next work, per the backlog's own note that a phase is written when the phase before it passes its gate.
-- Last done steps: 4.6.1 (streamed city published) and 4.6 (PHASE 4 GATE). Earlier this session: 3.5.2 (pack picture), 3.6 (PHASE 3 GATE), 2.1.1-2.7 (adopted onto the main line, then superseded by PR #9's identical copies, D-030/D-031).
-- Next step: write the Phase 5 breakdown in `backlog/BACKLOG.md` (terrain and water, subphases, steps, checks) — the backlog has no Phase 5 step to take yet.
+- Phase: 5 in progress — Phase 5 (terrain and water) is broken down in `backlog/BACKLOG.md` (5.1.1 to 5.5 gate) and its first implemented step, 5.1.2, was ticked this session on CI evidence. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked.
+- Last done steps: 5.1.2 (chunked heightfield prototype, PASS on CI run 52608436455 at head de87dc5). Before that: 4.6.1 (streamed city published) and 4.6 (PHASE 4 GATE).
+- Next step: 5.1.1 (terrain spike notes) — open PR #74 on `arena/cd4a25e8` claims it. Until that merges, the next step that does not depend on the spike is 5.2.1 (add the SRTM DEM source to `config/sources.yaml` and `docs/ASSETS.md`).
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
+
+## Session note — 2026-12-29, `arena/baea7b5e` (5.1.2 terrain chunk prototype)
+
+- 5.1.2 ticked: `game/scripts/tests/terrain_chunk_test.gd` + `game/scenes/tests/TerrainChunkTest.tscn` build one 256 x 256 m heightfield from a fixed ramp-plus-pit grid (17 x 17 corners, 16 m spacing) on a `WorkerThreadPool` task and assemble the `ArrayMesh` on the main thread, the `road_mesh.gd` pattern. `.github/workflows/ci.yml` has a new step "Terrain chunk prototype 5.1.2" that runs the scene through `tools/shot.sh` and republishes its PASS line as a check-run annotation.
+- Evidence (CI run 52608436455, head de87dc5, read back through the annotations API this session): `terrain chunk: PASS: TERRAIN CHUNK chunk 256 x 256 m, 16 m spacing, 17 corners; vertices 289, triangles 512; heights min -5.44 m max 5.12 m mean 2.43 m; thread worker 5 (main 1)` and `terrain chunk: screenshot saved: .../out/preview/terrain_chunk.png`. The worker thread id differs from the main thread id, so the arrays really were built off the main thread.
+- The saved PNG was not opened: no Godot or display in the sandbox and the artifact host is unreachable (`docs/SANDBOX.md`). What the picture shows is unverified here.
+- Deliberately not done in this step: no DEM data (5.2.x), no LOD and no stitching between chunks, no entry in `tools/preview_scenes.txt` (5.5.1's job), and no `game/world/terrain/terrain_mesh.gd` — the prototype stays a test scene so 5.4.1 writes the production builder.
+- 5.1.1 was not taken: open PR #74 (branch `arena/cd4a25e8`, mergeable, updated 20:34Z this session) claims it.
+- Filed issue #73 this session (a bug report, no code change): the packs silently drop every feature whose centroid falls outside the pilot box. On data-pilot run 39 that is 185 roads and 86 buildings between the fuse and compile counts. Reproduced here on a synthetic fixture; the owner has to pick the rule.
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 

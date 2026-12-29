@@ -496,7 +496,7 @@ Standing constraints for this phase:
   - Done when: the file exists and names both options and the recommendation.
   - Log: `tools/log.sh DONE 5.1.1 "terrain spike written"`
 
-- [ ] **5.1.2** Prototype one heightfield chunk in CI.
+- [x] **5.1.2** Prototype one heightfield chunk in CI.
   - Do: add a test scene under `game/scenes/tests/` that builds one chunked heightfield mesh from a fixed synthetic height grid (a ramp and a pit, no DEM yet) on a worker thread, prints `PASS` with its vertex and triangle counts, and saves a picture via `tools/shot.sh`. Wire it into `.github/workflows/ci.yml` the same way the other test scenes are wired (proof lines as check-run annotations).
   - Check: MANUAL — the CI run on the exact commit shows the scene's `PASS` annotation (sandbox has no Godot; D-017).
   - Done when: CI proves the prototype builds and renders without errors.
