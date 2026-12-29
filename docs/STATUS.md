@@ -1,6 +1,6 @@
 - Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 was broken down in `backlog/BACKLOG.md` (5.1 to 5.5); 5.1.1 to 5.1.7, 5.2.1 and 5.2.2 are done (DTM1 height tile spec + grid + writer/reader + round trip, terrain approach notes, heightfield chunk prototype, terrain approach decision D-043, DEM source listed, DEM downloaded on the runner and its digest recorded).
 - Last done steps: 5.2.2 (DEM downloaded + clipped on the data-pilot runner: run 52613191976 / data-report-54, 579x195 = 112905 samples at post_m=9.13, heights -5.64..31.63 m, sha256 8c67738d…f3d18 recorded in `config/sources.yaml`; tools/terrain/extract_dem.py + data-pilot step + D-044 rasterio) and 5.1.3-5.1.7 (terrain decision). Earlier: 5.1.1-5.2.1, the Phase 5 breakdown, 4.6.1 and 4.6, 3.5.2 and 3.6.
-- Next step: 5.3.3 (first terrain material) — files for 5.2.4/5.3.1/5.3.2 are written but BLOCKED and unticked here (no pilot_dem.json, no Godot in sandbox); see `backlog/BACKLOG.md` + LOG
+- Next step: 5.3.4 (ground under streamed city) — 5.2.4/5.3.1/5.3.2/5.3.3 files written, BLOCKED unticked here; see LOG
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 
 # Status
