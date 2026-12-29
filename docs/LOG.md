@@ -72,3 +72,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | NOTE    | 0.0      | link and path check of docs/*.md and backlog: 0 broken markdown links; 53 backtick paths missing, all planned Phase 2+ files or generated (out/, data/, tools/bin/). No doc fixed for these
 2026-12-29 19:45 UTC | DECISION | 1.2.2    | stay BLOCKED; no alternative source tried (per instruction). Gate 1.5 waits for owner or runner route
 
+2026-12-29 19:51 UTC | START   | 2.1.1    | merge arena/65490f38 (PR #21: phase 2 + 3.1-3.3 + 4.1-4.3 work) into this session branch, resolve the doc conflicts, and re-run every Check it claims before anything is ticked on main
