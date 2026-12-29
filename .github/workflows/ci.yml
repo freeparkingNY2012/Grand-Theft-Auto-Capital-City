@@ -120,17 +120,18 @@ jobs:
             grep -E "^PASS" "/tmp/$scene.log" | while IFS= read -r line; do echo "::notice::$scene: $line"; done
           done
 
-      - name: Terrain chunk prototype (5.1.6)
+      - name: Terrain chunk prototype (5.1.6) + DTM1 tile mesh (5.3.2)
         run: |
           set +e
+          python3 tools/make_test_terrain.py
           GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tile.png 5 > /tmp/terrain_tile.log 2>&1
           code=$?
           cat /tmp/terrain_tile.log
-          if [ "$code" -ne 0 ] || ! grep -q "^PASS: TERRAIN CHUNK" /tmp/terrain_tile.log; then
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: TERRAIN CHUNK" /tmp/terrain_tile.log || ! grep -q "^PASS: TERRAIN TILES" /tmp/terrain_tile.log; then
             tail -40 /tmp/terrain_tile.log | while IFS= read -r line; do echo "::error::terrain chunk: $line"; done
             exit 1
           fi
-          grep -E "^PASS: TERRAIN CHUNK|screenshot saved" /tmp/terrain_tile.log | while IFS= read -r line; do echo "::notice::terrain chunk: $line"; done
+          grep -E "^PASS: TERRAIN|screenshot saved" /tmp/terrain_tile.log | while IFS= read -r line; do echo "::notice::terrain chunk: $line"; done
 
       - name: PilotStreamed scene builds roads and buildings (4.4.1/4.4.2)
         run: |
