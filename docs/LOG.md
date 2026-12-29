@@ -48,3 +48,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:44 UTC | START   | 1.1.4    | write D-011 pilot size decision into docs/DECISIONS.md and supersede D-005 size line
 2026-12-29 19:44 UTC | DECISION | 1.1.4    | D-011 pilot size - grep -q D-011 docs/DECISIONS.md exited 0 this session; D-005 size line superseded by D-011
 2026-12-29 19:44 UTC | START   | 1.2.1    | create config/sources.yaml with dc_osm entry, Geofabrik URL, ODbL 1.0, sha256 TBD
+2026-12-29 19:44 UTC | DONE    | 1.2.1    | sources.yaml started - grep -q dc_osm config/sources.yaml exited 0 this session; sha256 TBD pending download (1.2.2/1.2.3)

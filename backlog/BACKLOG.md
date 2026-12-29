@@ -173,7 +173,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.2 — Sources
 
-- [ ] **1.2.1** Write the source list.
+- [x] **1.2.1** Write the source list.
   - Do: create `config/sources.yaml`. Add one entry: `dc_osm`, with URL `https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf`, licence `ODbL 1.0`, and `sha256: TBD`.
   - Check: `grep -q "dc_osm" config/sources.yaml`
   - Done when: the grep finds it.
