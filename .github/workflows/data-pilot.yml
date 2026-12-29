@@ -54,6 +54,7 @@ jobs:
             https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
           ls -l data/raw
           sha256sum data/raw/district-of-columbia-latest.osm.pbf | tee sha256.txt
+          echo "bytes $(stat -c %s data/raw/district-of-columbia-latest.osm.pbf) data/raw/district-of-columbia-latest.osm.pbf" | tee -a sha256.txt
           SHA="$(cut -d' ' -f1 sha256.txt)"
           echo "::notice title=dc_osm_sha256::$SHA"
           echo "dc_osm sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
