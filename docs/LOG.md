@@ -45,3 +45,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:51 UTC | DONE    | 2.4.2    | round trip ok, deterministic: python3 -m unittest tools/tests/test_dcp1_roundtrip.py prints OK (2 tests; roads + buildings round-trip, same pack twice -> identical bytes); fixed by adding record_type to header
 2026-12-29 19:52 UTC | START   | 3.1.1    | create config/fusion.yaml priority rules
 2026-12-29 19:52 UTC | DONE    | 3.1.1    | fusion rules written: test -s config/fusion.yaml passes; height, levels, lanes, name, road_class each with sources in trust order and a procedural fallback
+2026-12-29 19:53 UTC | START   | 3.1.2    | create tools/fuse/check_rules.py and run it
+2026-12-29 19:53 UTC | DONE    | 3.1.2    | rules checked: python3 tools/fuse/check_rules.py prints 'rules OK' exit 0; every field in fusion.yaml has a fallback
