@@ -82,3 +82,9 @@
 - Decision numbers: main's D-012..D-041+ are canonical; this branch's D-012/D-013/D-014/D-017 map onto main D-013/D-014/D-015/D-012 (logged earlier), D-016 synthetic topic already exists on main as D-016. No decision text added by this merge.
 - Phase 5 breakdown deliberately NOT written here: open PRs #67, #68, #69, #70, #72 already carry claimed Phase 5 breakdowns (claim rule — do not duplicate).
 - PR #5: left open unless CI is green on its exact head and it is mergeable (checked this session after push); see LOG NOTE 0.4.3 lines.
+
+## Update — 2026-12-29 late, `arena/0272ff8c` (PR #5 state)
+
+- Merged main twice this session (to `5aaad4f`, then `a148572`); overlapping files resolved to main canonical copies, duplicate test scripts dropped. PR #5 diff vs main was down to LOG + STATUS only and temporarily MERGEABLE.
+- CI on exact head `2468fb7`: run 52608365092 completed success (`ready` green). Before merging, main advanced to `8ab5a4c` (PR #74: Phase 5 already progressing, 5.1.1 ticked) and PR #5 flipped to CONFLICTING. Left OPEN per instruction (merge only on green exact head + mergeable); this note's commit is a new head, so the green run above does not cover it.
+- Next session: merge current `origin/main` (LOG union, main backlog/STATUS win), rerun `tools/ready.sh`, push, wait for CI green on that exact head + MERGEABLE, then `gh pr merge 5 --merge`. Phase 5 breakdown itself is already on main (PR #67) and 5.1.1 ticked (PR #74) — take the next unticked Phase 5 step from merged backlog after checking remote START claims.
