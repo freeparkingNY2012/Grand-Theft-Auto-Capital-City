@@ -1,5 +1,13 @@
-# Map data sources. See docs/ASSETS.md for licence/attribution rules.
-dc_osm:
-  url: https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
-  licence: ODbL 1.0
-  sha256: TBD
+# Source list. One entry per downloaded file. sha256 is filled in after the download
+# (step 1.2.3); "sha256: TBD" means not recorded yet. Never commit the file itself:
+# data/ is git-ignored (docs/WORKFLOW.md, .gitignore).
+sources:
+  dc_osm:
+    what: District of Columbia OpenStreetMap extract (whole DC, clipped to config/pilot.yaml by tools/data/extract_pilot.py)
+    url: https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+    file: data/raw/district-of-columbia-latest.osm.pbf
+    format: osm.pbf
+    licence: ODbL 1.0
+    attribution: "© OpenStreetMap contributors"
+    sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
+    note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.
