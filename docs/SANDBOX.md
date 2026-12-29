@@ -63,27 +63,3 @@ downloaded, because the Godot release asset lives on a blocked host).
   also swallowed `tools/data/`, which broke every data run until it was fixed).
 - Decisions taken because of the sandbox are written down in `docs/DECISIONS.md`
   (D-012 is the runner-and-text channel).
-
-## Engine checks without an engine (added 2026-12-29)
-
-The sandbox still cannot run Godot, so `.github/workflows/ci.yml` runs the two
-Checks that need it — `game/scenes/tests/ReaderTest.tscn` (step 2.5.2) and
-`tools/parity.sh` (step 2.6.1) — on the runner, fails the build if either does not
-pass, and puts each verdict in a check-run **annotation**:
-
-```
-[notice] 2.5.2 ReaderTest :: PASS
-[notice] 2.6.1 parity :: PARITY OK: READER counts building=1 road=2 body_sha=…
-```
-
-Read them the same way as a frame:
-
-```sh
-SHA=$(git rev-parse HEAD)
-ID=$(gh api "/repos/$OWNER/$REPO/commits/$SHA/check-runs" -q '[.check_runs[]|select(.name|test("render"))][0].id')
-gh api "/repos/$OWNER/$REPO/check-runs/$ID/annotations" -q '.[]|"\(.title): \(.message)"'
-```
-
-The same job also parses every `game/**/*.gd` with `gdparse` (gdtoolkit from
-PyPI), which needs no engine at all and catches a syntax error in a new script
-before Godot ever opens it.

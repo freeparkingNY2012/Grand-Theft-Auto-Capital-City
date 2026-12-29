@@ -1,60 +1,41 @@
 #!/usr/bin/env bash
-# Step 2.6.1: do the Python reader and the Godot reader agree about one pack?
-#
-# Writes a test pack with Python, asks both readers for the same two facts — the
-# record counts and the sha256 of the uncompressed body — and compares them.
-# The body hash is the honest comparison: two zlib builds may compress the same
-# body to different bytes, so comparing files would fail for a reason that is not
-# a bug.
-#
-# Needs Godot (tools/get_godot.sh) and xvfb-run. Prints PARITY OK, or says which
-# side disagreed.
+# Checks that the Python and the Godot DCP1 readers agree on one pack (2.6.1).
+# Prints PARITY OK when they do. Needs Godot 4.4 at $GODOT (default tools/bin/godot).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export GODOT="${GODOT:-tools/bin/godot}"
 
-echo "[1/4] write the test pack with Python"
-python3 tools/pack/make_test_pack.py --out out/packs/test
+echo "[1/3] build the fixture pack with the Python writer"
+python3 tools/make_test_pack.py
 
-echo "[2/4] read it with the Python reader"
-PY_LINE="$(python3 - <<'PY'
+echo "[2/3] python reader"
+python3 - <<'PY'
+import json
 import sys
-sys.path.insert(0, 'tools/pack')
-import dcp1
-pack = dcp1.read_pack('out/packs/test/P_0_0.dcp1')
-counts = {kind: len(rows) for kind, rows in pack['records'].items()}
-print("READER counts building=%d road=%d body_sha=%s" % (
-    counts.get('building', 0), counts.get('road', 0),
-    dcp1.body_sha256('out/packs/test/P_0_0.dcp1')))
-PY
-)"
-echo "    python: $PY_LINE"
+from pathlib import Path
 
-echo "[3/4] read it with the Godot reader"
-if [ ! -x "$GODOT" ] && ! command -v "$GODOT" >/dev/null 2>&1; then
-  echo "PARITY BLOCKED: no Godot at $GODOT (run tools/get_godot.sh; in the Arena sandbox that download is blocked)"
-  exit 3
-fi
-if ! command -v xvfb-run >/dev/null 2>&1; then
-  echo "PARITY BLOCKED: no xvfb-run, so the Godot scene cannot open a window"
-  exit 3
-fi
-OUT="$(GODOT="$GODOT" tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 2>&1 || true)"
-echo "$OUT" | sed 's/^/    godot: /'
-GODOT_LINE="$(printf '%s\n' "$OUT" | grep -m1 '^READER counts ' || true)"
-if [ -z "$GODOT_LINE" ]; then
-  echo "PARITY FAILED: the Godot scene printed no READER line"
+sys.path.insert(0, "tools/pack")
+import dcp1
+
+pack = Path("out/packs/test/P_2_1.dcp")
+expected = json.loads(Path("out/packs/test/expected.json").read_text())
+got = dcp1.read_pack(pack)
+assert got["header"]["body_sha256"] == expected["body_sha256"], "python: body sha256 differs"
+for rtype, want in expected["record_counts"].items():
+    have = len(got.get(rtype, []))
+    assert have == want, f"python: {rtype} {have} != {want}"
+print("python reader agrees with expected.json")
+PY
+
+echo "[3/3] godot reader"
+if ! "$GODOT" --version 2>/dev/null | grep -q '^4\.4'; then
+  echo "PARITY FAILED: no Godot 4.4 at $GODOT (set GODOT=/path/to/godot)" >&2
   exit 1
 fi
+"$GODOT" --headless --path game --script res://tests/dcp1_parity.gd -- \
+  --pack="$ROOT/out/packs/test/P_2_1.dcp" \
+  --expected="$ROOT/out/packs/test/expected.json" | tee /tmp/dcp1_parity.log
 
-echo "[4/4] compare"
-normalise() { printf '%s' "$1" | tr -s ' '; }
-if [ "$(normalise "$PY_LINE")" = "$(normalise "$GODOT_LINE")" ]; then
-  echo "PARITY OK: $(normalise "$PY_LINE")"
-  exit 0
-fi
-echo "PARITY FAILED:"
-echo "  python: $PY_LINE"
-echo "  godot : $GODOT_LINE"
-exit 1
+grep -q "PARITY OK" /tmp/dcp1_parity.log || { echo "PARITY FAILED: godot reader disagreed" >&2; exit 1; }
+echo "PARITY OK"

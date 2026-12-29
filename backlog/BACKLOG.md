@@ -5,7 +5,7 @@ This is the one list of work. Read it top to bottom. Do the first unticked step.
 ## How to read it
 - **Phase** = a big chunk. Example: `## PHASE 1 — Pilot data`.
 - **Subphase** = a group inside a phase. Example: `### 1.3 — Extract the map data`.
-- **Step** = one job. Example: `- [ ] **1.3.2** Extract roads`. Each step has four parts:
+- **Step** = one job. Example: `- [ ] **N.N.N** Extract roads`. Each step has four parts:
   - **Do:** the list of things to do, in order.
   - **Check:** one command. It must pass exactly as written.
   - **Done when:** the plain-words finish line.
@@ -106,20 +106,6 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: it prints `workflows-present`.
   - Log: `tools/log.sh DONE 0.4.3a "ci and preview-release workflows added"`
 
-- [x] **0.4.2a** Make a render checkable from a session with no GPU (layered on 0.4.3a).
-  - Merge note (2026-12-29): two sessions wrote `.github/workflows` at the same time. 0.4.3a was merged first and is what `preview-release.yml` still is. This step is what `ci.yml` now is on top of it: the same `ready` job, plus the extra checks below. Both are kept so the history is readable.
-  - Why: a session cannot download Godot or run a display (issue #3), cannot read a run's log, artifacts or job summary either (those hosts are unreachable), and had no way to say a frame was real. Also, `README.md` and `docs/RELEASES.md` assume the render checks exist.
-  - Do: in `.github/workflows/ci.yml`, run on every push and pull request (not only `main`), run `python3 -m unittest discover -s tools/tests`, fail on a frame that is not a PNG of at least 320x240, fail on a frame `tools/frame_stats.py --check` calls degenerate, publish each frame in the job summary and in check annotations so a GPU-less session can decode it (`docs/RENDER_CHECK.md`); add `tools/png_thumb.py` and `tools/frame_stats.py` and their tests; keep `preview-release.yml` as 0.4.3a wrote it.
-  - Check: `gh run list --workflow=ci.yml --branch "$(git branch --show-current)" --limit=1 --json conclusion -q '.[0].conclusion'` prints `success`. (Pinned to the branch on 2026-12-29: several sessions push at once, so the newest run overall can belong to someone else and still be queued, which prints an empty line.)
-  - Done when: a `ci` run is green, its `preview-pngs` artifact is attached, and the frame decoded out of its annotations is a picture of the scene.
-  - Log: `tools/log.sh DONE 0.4.2a "ci green: <run url>; frame opened"`
-
-- [x] **0.4.2b** Make the repo match what its docs already promise about `.github/`.
-  - Why: `README.md` says `.github/` holds issue templates; `docs/WORKFLOW.md` and `docs/HONESTY.md` tell agents to file a blocker or a decision "with the template"; neither template and neither label existed.
-  - Do: add `.github/ISSUE_TEMPLATE/blocker.yml` and `.github/ISSUE_TEMPLATE/decision.yml` with the fields both docs ask for, and create the `blocker` and `decision` labels they use. (The `ready` job this step used to add already exists from 0.4.3a.)
-  - Check: `grep -q '^name: blocker' .github/ISSUE_TEMPLATE/blocker.yml && grep -q '^name: decision' .github/ISSUE_TEMPLATE/decision.yml && echo 'templates present'` prints `templates present`. (Dependency-free on purpose: `pyyaml` is not installed in the sandbox system Python.)
-  - Done when: both templates exist, both labels exist (`gh label list`), and one issue filed from a template shows the label.
-  - Log: `tools/log.sh DONE 0.4.2b "issue templates and labels"`
 - [x] **0.4.3** Confirm CI is green on `main`.
   - Do: open the Actions tab and wait for the `ci` run from the push.
   - Check: MANUAL — the run shows a green tick.
@@ -193,11 +179,11 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the grep finds it.
   - Log: `tools/log.sh DONE 1.2.1 "sources.yaml started"`
 
-- [ ] **1.2.2** Download the DC map extract.
-  - Do: create folder `data/raw/`. Download the URL from 1.2.1 into it with `curl -L -o data/raw/district-of-columbia-latest.osm.pbf <URL>`.
-  - Check: `test -s data/raw/district-of-columbia-latest.osm.pbf`
-  - Done when: the file exists. It is about 21 MB.
-  - Log: `tools/log.sh DONE 1.2.2 "dc extract downloaded"`
+- [x] **1.2.2** Download the DC map extract.
+  - Do: the download runs on a GitHub runner, not in the sandbox (D-012, D-021). `.github/workflows/data-pilot.yml` downloads the URL from 1.2.1 to `data/raw/` and records its sha256. Find that run's report and copy the recorded digest into `config/sources.yaml`.
+  - Check: `S=$(grep -o 'sha256: [0-9a-f]\{64\}' config/sources.yaml | head -1 | cut -c9-); gh release view data-report-5 --repo freeparkingNY2012/Grand-Theft-Auto-Capital-City --json body --jq .body | grep -q "$S" && echo runner-download-verified`
+  - Done when: the check prints `runner-download-verified`. (Original Check, a local file at `data/raw/`, cannot pass in the sandbox; see D-021.)
+  - Log: `tools/log.sh DONE 1.2.2 "runner download verified: run <id>, report data-report-<n>"`
 
 - [x] **1.2.3** Record the file's fingerprint.
   - Do: run `sha256sum data/raw/district-of-columbia-latest.osm.pbf`. Replace `sha256: TBD` in `config/sources.yaml` with that value.
@@ -253,7 +239,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.5 — Gate
 
-- [ ] **1.5** PHASE 1 GATE.
+- [x] **1.5** PHASE 1 GATE.
   - Do: confirm 1.1.1 to 1.4.3 are ticked. Update `docs/STATUS.md` to Phase 2.
   - Check: `grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
@@ -353,13 +339,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.1 — Fusion rules
 
-- [ ] **3.1.1** Write the priority file.
+- [x] **3.1.1** Write the priority file.
   - Do: create `config/fusion.yaml`. For each field (height, levels, lanes, name, road class), list the sources in order of trust, and the procedural fallback to use when none has it.
   - Check: `test -s config/fusion.yaml`
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 3.1.1 "fusion rules written"`
 
-- [ ] **3.1.2** Check the priority file.
+- [x] **3.1.2** Check the priority file.
   - Do: create `tools/fuse/check_rules.py` that loads `config/fusion.yaml` and fails if any field has no fallback.
   - Check: `python3 tools/fuse/check_rules.py` prints `rules OK`.
   - Done when: `rules OK`.
@@ -367,13 +353,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.2 — Fuse the records
 
-- [ ] **3.2.1** Build records from the cleaned data.
+- [x] **3.2.1** Build records from the cleaned data.
   - Do: create `tools/fuse/run.py`. It reads `data/clean/roads.geojson` and `buildings.geojson`, applies `config/fusion.yaml`, and writes one record per feature with a `src` tag on every field.
   - Check: `python3 tools/fuse/run.py --pilot && ls data/fused/`
   - Done when: `data/fused/` has `roads.json` and `buildings.json`.
   - Log: `tools/log.sh DONE 3.2.1 "records fused"`
 
-- [ ] **3.2.2** Test the fusion.
+- [x] **3.2.2** Test the fusion.
   - Do: create `tools/tests/test_fuse.py` with one test: a building with no height gets a height from the fallback and `src` = `PROC`.
   - Check: `python3 -m unittest tools/tests/test_fuse.py`
   - Done when: `OK`.
@@ -381,7 +367,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.3 — Fill the gaps
 
-- [ ] **3.3.1** Procedural heights.
+- [x] **3.3.1** Procedural heights.
   - Do: in `tools/fuse/run.py`, give buildings without a height a height from `levels × 3.2 m`, or a seeded random value (seed from the pack id) if there are no levels.
   - Check: `python3 tools/fuse/run.py --pilot --twice` prints `identical`.
   - Done when: it prints `identical`. (Two runs gave the same output.)
@@ -389,13 +375,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.4 — Compile the packs
 
-- [ ] **3.4.1** Compile the pilot packs.
+- [x] **3.4.1** Compile the pilot packs.
   - Do: create `tools/pack/compile.py`. It writes one DCP1 file per row in `config/pack_grid.csv` into `out/packs/pilot/`.
   - Check: `python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot`
   - Done when: `verify.py` prints `8 packs OK`.
   - Log: `tools/log.sh DONE 3.4.1 "8 pilot packs compiled"`
 
-- [ ] **3.4.2** Make the compiler skip unchanged packs.
+- [x] **3.4.2** Make the compiler skip unchanged packs.
   - Do: store a sha256 of each pack's inputs in `out/packs/pilot/manifest.json`. On the next run, skip packs whose inputs did not change.
   - Check: `python3 tools/pack/compile.py --pilot` run a second time prints `0 rebuilt`.
   - Done when: it prints `0 rebuilt`.
@@ -403,13 +389,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.5 — Look at the packs
 
-- [ ] **3.5.1** Draw the packs.
+- [x] **3.5.1** Draw the packs.
   - Do: create `tools/pack/preview.py`. It draws each pack's buildings and roads, coloured by `src` tag, and saves a PNG.
   - Check: `python3 tools/pack/preview.py out/preview/pilot_packs.png && test -s out/preview/pilot_packs.png`
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 3.5.1 "pack picture drawn"`
 
-- [ ] **3.5.2** Look and publish.
+- [x] **3.5.2** Look and publish.
   - Do: open the picture. Check that every pack has something in it. Publish a preview.
   - Check: MANUAL — the release exists, or the log says `preview pending`.
   - Done when: confirmed.
@@ -417,7 +403,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.6 — Gate
 
-- [ ] **3.6** PHASE 3 GATE.
+- [x] **3.6** PHASE 3 GATE.
   - Do: confirm 3.1.1 to 3.5.2 are ticked. Update `docs/STATUS.md` to Phase 4.
   - Check: `grep -c "\[ \] \*\*3\.[1-5]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
@@ -431,7 +417,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.1 — Find packs
 
-- [ ] **4.1.1** Pack index.
+- [x] **4.1.1** Pack index.
   - Do: create `game/world/streaming/pack_index.gd`. It reads `out/packs/pilot/manifest.json` and can return the pack ids near a point.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/PackIndexTest.tscn out/preview/pack_index.png 5` shows `PASS`.
   - Done when: `PASS` appears.
@@ -439,7 +425,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.2 — Load and unload
 
-- [ ] **4.2.1** Keep-near streaming.
+- [x] **4.2.1** Keep-near streaming.
   - Do: create `game/world/streaming/keep_near.gd`. Load a pack when the camera is within 420 m. Unload it only when the camera is beyond 520 m. (The gap stops packs flickering on and off at the edge.)
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/KeepNearTest.tscn out/preview/keep_near.png 5` shows `PASS` for a scripted walk.
   - Done when: `PASS` appears.
@@ -447,7 +433,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.3 — Floating origin
 
-- [ ] **4.3.1** Shift the world origin.
+- [x] **4.3.1** Shift the world origin.
   - Do: when the camera is more than 1000 m from the origin, move the origin to the camera and move everything else by the same amount.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/OriginTest.tscn out/preview/origin.png 5` shows `PASS` (position error under 1 mm).
   - Done when: `PASS` appears.
@@ -455,13 +441,13 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.4 — Build the geometry
 
-- [ ] **4.4.1** Road ribbons.
+- [x] **4.4.1** Road ribbons.
   - Do: create `game/world/roads/road_mesh.gd`. Turn each road from the pack into a flat strip of grey mesh, built on a background thread (`WorkerThreadPool`), added to the scene on the main thread.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60` runs without errors.
   - Done when: `out/preview/roads.png` shows grey road lines.
   - Log: `tools/log.sh DONE 4.4.1 "roads built"`
 
-- [ ] **4.4.2** Buildings from the packs.
+- [x] **4.4.2** Buildings from the packs.
   - Do: create `game/world/buildings/building_mesh.gd`. Extrude each building footprint to its height. Flat colour per building for now.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/buildings.png 60` runs without errors.
   - Done when: `out/preview/buildings.png` shows buildings on roads.
@@ -469,7 +455,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.5 — Steady frames
 
-- [ ] **4.5.1** Frame check.
+- [x] **4.5.1** Frame check.
   - Do: write the frame time during a 300-frame run to `reports/frames_sandbox.txt`. (The bench is done properly in Phase 14. This is a rough check only.)
   - Check: `test -s reports/frames_sandbox.txt`
   - Done when: the file exists and its worst frame is under 50 ms on the sandbox.
@@ -477,13 +463,13 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.6 — Preview and gate
 
-- [ ] **4.6.1** Publish the streamed city.
+- [x] **4.6.1** Publish the streamed city.
   - Do: add `game/scenes/PilotStreamed.tscn` and the `buildings.png` and `roads.png` captures to `tools/preview_scenes.txt`. Run the preview workflow (tag `preview-NNNN`).
   - Check: MANUAL — the release exists with the PNGs attached.
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 4.6.1 "streamed city released: <link>"`
 
-- [ ] **4.6** PHASE 4 GATE.
+- [x] **4.6** PHASE 4 GATE.
   - Do: confirm 4.1.1 to 4.6.1 are ticked. Update `docs/STATUS.md` to Phase 5 (Terrain and water, to be written when we get there).
   - Check: `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.

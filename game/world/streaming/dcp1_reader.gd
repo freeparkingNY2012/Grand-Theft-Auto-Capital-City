@@ -1,201 +1,233 @@
 extends RefCounted
-## DCP1 pack reader — the Godot side of docs/tech/DCP1.md.
+## DCP1 pack reader. Mirrors tools/pack/dcp1.py and follows docs/tech/DCP1.md.
 ##
-## The same format that tools/pack/dcp1.py writes: magic `DCP1`, a 2-byte version,
-## a 4-byte header length, a JSON header, then a zlib body of little-endian 64-bit
-## columns where the first value is absolute and every later value is the delta
-## from the one before it. Column order is the header's `fields` order, then the
-## geometry block: part prefix, vertex prefix, x, y.
+## One static function, read_pack(path), returns:
+##   { "header": <Dictionary>, "road": [record, ...], "building": [record, ...] }
+## A record is a Dictionary: osm_id, xy (Array of [x_mm, y_mm] int pairs), and
+## the named fields. ints are 64-bit GDScript ints, so UTM northing in
+## millimetres (about 4.3e9) is safe; Vector2i is not, because it is 32-bit.
 ##
-##     var pack := Dcp1Reader.read_pack("res://out/packs/test/P_0_0.dcp1")
-##     if not pack["ok"]:
-##         push_error(pack["error"])
-##     else:
-##         for road in pack["records"]["road"]:
-##             print(road["osm_id"], road["geom"].size())
-##
-## Nothing here guesses: every check the document lists is done, and a pack that
-## fails one comes back with `ok = false` and a sentence saying which.
+## The body is a zlib stream (RFC 1950: 2-byte header, deflate data, 4-byte
+## adler32). Godot 4.4 has no Compression class in GDScript, so this uses
+## PackedByteArray.decompress(), which needs the decompressed size; that is
+## header key body_plain_length. Mode 1 is COMPRESSION_DEFLATE. Both the raw
+## deflate payload (zlib header and trailer stripped) and the whole zlib stream
+## are tried, because engines differ on which one mode 1 expects.
 
 const MAGIC := "DCP1"
 const VERSION := 1
-const RECORD_TYPES := ["building", "road"]
+const SCHEMA := 1
+
+const SRC_ENUM := ["OSM", "TIGER", "COUNTY", "DEM", "AERIAL", "PROC"]
+
+# Fixed field order per record type. Must match FIELDS in tools/pack/dcp1.py.
 const FIELDS := {
-	"building": ["osm_id", "levels", "levels_src", "height_mm", "height_mm_src",
-		"name", "name_src"],
-	"road": ["osm_id", "class", "lanes", "lanes_src", "oneway", "maxspeed_kph",
-		"maxspeed_src", "name", "name_src"],
+	"road": [
+		["osm_id", "i"], ["n_points", "i"], ["x_mm", "id"], ["y_mm", "id"],
+		["highway", "str"], ["name", "str"], ["lanes", "i"], ["oneway", "i"],
+		["maxspeed_kmh", "i"], ["src_highway", "e"], ["src_name", "e"],
+		["src_lanes", "e"], ["src_oneway", "e"], ["src_maxspeed", "e"],
+	],
+	"building": [
+		["osm_id", "i"], ["n_points", "i"], ["x_mm", "id"], ["y_mm", "id"],
+		["height_mm", "i"], ["levels", "i"], ["name", "str"],
+		["src_height", "e"], ["src_levels", "e"], ["src_name", "e"],
+	],
 }
 
-const SRC := {"PROC": 0, "OSM": 1, "TIGER": 2, "COUNTY": 3, "DEM": 4, "AERIAL": 5}
-const ROAD_CLASS := {
-	"unknown": 0, "motorway": 1, "trunk": 2, "primary": 3, "secondary": 4,
-	"tertiary": 5, "residential": 6, "service": 7, "footway": 8, "other": 9,
-}
+const RECORD_ORDER := ["road", "building"]
 
 
-static func _fail(message: String) -> Dictionary:
-	return {"ok": false, "error": message, "header": {}, "records": {}}
-
-
-## Read one pack. Returns {ok, error, header, records}; records maps a record type
-## to an Array of Dictionaries whose `geom` is an Array of [x_mm, y_mm] vertices
-## for a road, and an Array of rings for a building.
+## Read one pack from an absolute or res:// path. Returns {} and pushes an
+## error when the file is missing or does not follow the spec.
 static func read_pack(path: String) -> Dictionary:
-	if not FileAccess.file_exists(path):
-		return _fail("no pack at %s" % path)
-	var bytes := FileAccess.get_file_as_bytes(path)
-	if bytes.size() < 10:
-		return _fail("%s: %d bytes is too short to be a pack" % [path, bytes.size()])
-	if bytes.slice(0, 4).get_string_from_ascii() != MAGIC:
-		return _fail("%s: not a pack (magic is not %s)" % [path, MAGIC])
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("DCP1: cannot open %s (error %d)" % [path, FileAccess.get_open_error()])
+		return {}
+	var raw := file.get_buffer(file.get_length())
+	file.close()
 
-	var version := bytes.decode_u16(4)
+	if raw.size() < 10 or raw.slice(0, 4).get_string_from_ascii() != MAGIC:
+		push_error("DCP1: %s is not a DCP1 file (bad magic)" % path)
+		return {}
+	var version: int = raw.decode_u16(4)
+	var header_length: int = raw.decode_u32(6)
 	if version != VERSION:
-		return _fail("%s: DCP1 version %d is not supported (this reader knows %d)"
-			% [path, version, VERSION])
-
-	var header_len := bytes.decode_u32(6)
-	if bytes.size() < 10 + header_len:
-		return _fail("%s: header says %d bytes, %d present"
-			% [path, header_len, bytes.size() - 10])
-	var header_text := bytes.slice(10, 10 + header_len).get_string_from_utf8()
-	var parsed = JSON.parse_string(header_text)
+		push_error("DCP1: %s has version %d, this reader is %d" % [path, version, VERSION])
+		return {}
+	var header_end := 10 + header_length
+	if header_end > raw.size():
+		push_error("DCP1: %s header runs past the end of the file" % path)
+		return {}
+	var header_text := raw.slice(10, header_end).get_string_from_utf8()
+	var parsed: Variant = JSON.parse_string(header_text)
 	if typeof(parsed) != TYPE_DICTIONARY:
-		return _fail("%s: header is not a JSON object" % path)
+		push_error("DCP1: %s header is not a JSON object" % path)
+		return {}
 	var header: Dictionary = parsed
+	if int(header.get("schema", -1)) != SCHEMA:
+		push_error("DCP1: %s schema %s does not match %d" % [path, str(header.get("schema")), SCHEMA])
+		return {}
 
-	var body_bytes: int = int(header.get("body_bytes", 0))
-	var compressed := bytes.slice(10 + header_len)
-	if body_bytes <= 0:
-		return _fail("%s: header has no body_bytes" % path)
-	var body := compressed.decompress(body_bytes, FileAccess.COMPRESSION_DEFLATE)
-	if body.size() != body_bytes:
-		return _fail("%s: body is %d bytes, header says %d" % [path, body.size(), body_bytes])
+	var body := raw.slice(header_end, raw.size())
+	if int(header.get("body_length", -1)) != body.size():
+		push_error("DCP1: %s body_length does not match the file" % path)
+		return {}
+	var computed := _sha256(body)
+	if String(header.get("body_sha256", "")) != computed:
+		push_error("DCP1: %s body sha256 %s does not match the header" % [path, computed])
+		return {}
+	if body.size() < 6:
+		push_error("DCP1: %s body is too short to be a zlib stream" % path)
+		return {}
 
-	var sha := _sha256_hex(body)
-	if sha != String(header.get("body_sha256", "")):
-		return _fail("%s: body does not match its hash" % path)
+	var plain_length := int(header.get("body_plain_length", -1))
+	if plain_length < 0:
+		push_error("DCP1: %s header has no body_plain_length" % path)
+		return {}
+	# An empty body is legal (spec section 1): decompress(size=0) errors
+	# in the engine, so skip inflation when body_plain_length is 0.
+	var plain := PackedByteArray()
+	if plain_length > 0:
+		var payload := body.slice(2, body.size() - 4)
+		plain = _inflate(payload, plain_length)
+		if plain.size() != plain_length:
+			plain = _inflate(body, plain_length)
+	if plain.size() != plain_length:
+		push_error("DCP1: %s body did not inflate to %d bytes" % [path, plain_length])
+		return {}
 
-	var strings: Array = header.get("strings", [""])
-	var counts: Dictionary = header.get("counts", {})
-	var fields_by_type: Dictionary = header.get("fields", {})
-	var geometry: Dictionary = header.get("geometry", {})
-	var order: Array = header.get("record_types", RECORD_TYPES)
-
-	var records := {}
-	var offset := 0
-	for kind in order:
-		var n: int = int(counts.get(kind, 0))
-		var fields: Array = fields_by_type.get(kind, FIELDS.get(kind, []))
+	var cursor := [plain, 0]
+	var out := {"header": header}
+	var order: Array = header.get("record_order", [])
+	var counts: Dictionary = header.get("record_counts", {})
+	for rtype in order:
+		if not FIELDS.has(rtype):
+			push_error("DCP1: %s has unknown record type %s" % [path, str(rtype)])
+			return {}
+		var count := int(counts.get(rtype, 0))
 		var columns := {}
-		for field in fields:
-			var column := _decode_column(body, offset, n)
-			if not column["ok"]:
-				return _fail("%s: %s.%s: %s" % [path, kind, field, column["error"]])
-			columns[field] = column["values"]
-			offset = column["offset"]
+		for field in FIELDS[rtype]:
+			var field_name: String = field[0]
+			var kind: String = field[1]
+			var total := count
+			if field_name in ["x_mm", "y_mm"]:
+				if not columns.has("n_points"):
+					push_error("DCP1: %s decodes points before n_points" % path)
+					return {}
+				var sum_points := 0
+				for n in columns["n_points"]:
+					sum_points += int(n)
+				total = sum_points
+			columns[field_name] = _decode_column(kind, cursor, total)
+		out[rtype] = _assemble(FIELDS[rtype], columns, count)
 
-		var geom_info: Dictionary = geometry.get(kind, {})
-		var part_count := int(geom_info.get("parts", 0))
-		var vertex_count := int(geom_info.get("vertices", 0))
-		var part_prefix := _decode_column(body, offset, n + 1)
-		if not part_prefix["ok"]:
-			return _fail("%s: %s part prefix: %s" % [path, kind, part_prefix["error"]])
-		offset = part_prefix["offset"]
-		var vertex_prefix := _decode_column(body, offset, part_count + 1)
-		if not vertex_prefix["ok"]:
-			return _fail("%s: %s vertex prefix: %s" % [path, kind, vertex_prefix["error"]])
-		offset = vertex_prefix["offset"]
-		var xs := _decode_column(body, offset, vertex_count)
-		if not xs["ok"]:
-			return _fail("%s: %s x: %s" % [path, kind, xs["error"]])
-		offset = xs["offset"]
-		var ys := _decode_column(body, offset, vertex_count)
-		if not ys["ok"]:
-			return _fail("%s: %s y: %s" % [path, kind, ys["error"]])
-		offset = ys["offset"]
-
-		var list := []
-		for i in n:
-			var record := {}
-			for field in fields:
-				var value: int = columns[field][i]
-				if String(field) == "name":
-					record[field] = strings[value] if value >= 0 and value < strings.size() else ""
-				else:
-					record[field] = value
-			var parts := _parts_of_record(i, part_prefix["values"],
-				vertex_prefix["values"], xs["values"], ys["values"])
-			record["geom"] = parts[0] if String(kind) == "road" and parts.size() == 1 else parts
-			list.append(record)
-		records[kind] = list
-
-	if offset != body.size():
-		return _fail("%s: %d bytes left over at the end of the body; header and body disagree"
-			% [path, body.size() - offset])
-
-	return {"ok": true, "error": "", "header": header, "records": records}
+	if int(cursor[1]) != plain.size():
+		push_error("DCP1: %s has %d unread body bytes" % [path, plain.size() - int(cursor[1])])
+		return {}
+	return out
 
 
-## One column: `count` little-endian 64-bit values, the first absolute and the rest
-## deltas from the value before. Returns {ok, error, values, offset}.
-static func _decode_column(body: PackedByteArray, offset: int, count: int) -> Dictionary:
-	var needed := 8 * count
-	if offset + needed > body.size():
-		var left := body.size() - offset
-		return {"ok": false, "error": "body is short: wants %d bytes, %d left" % [needed, left],
-			"values": [], "offset": offset}
-	var values := []
-	values.resize(count)
-	var previous := 0
+## Turn decoded columns into one Dictionary per record.
+static func _assemble(fields: Array, columns: Dictionary, count: int) -> Array:
+	var rows: Array = []
+	var point_cursor := 0
 	for i in count:
-		var stored := body.decode_s64(offset + 8 * i)
-		previous = stored if i == 0 else previous + stored
-		values[i] = previous
-	return {"ok": true, "error": "", "values": values, "offset": offset + needed}
+		var n := int(columns["n_points"][i])
+		var row := {}
+		for field in fields:
+			var field_name: String = field[0]
+			if field_name == "n_points":
+				continue
+			if field_name == "x_mm":
+				var xy: Array = []
+				for j in n:
+					xy.append([int(columns["x_mm"][point_cursor + j]), int(columns["y_mm"][point_cursor + j])])
+				row["xy"] = xy
+			elif field_name == "y_mm":
+				continue
+			else:
+				row[field_name] = columns[field_name][i]
+		point_cursor += n
+		rows.append(row)
+	return rows
 
 
-## Rebuild one record's geometry from the prefixes and the vertex columns.
-static func _parts_of_record(index: int, part_prefix: Array, vertex_prefix: Array,
-		xs: Array, ys: Array) -> Array:
-	var first_part: int = part_prefix[index]
-	var last_part: int = part_prefix[index + 1]
-	var parts := []
-	for part in range(first_part, last_part):
-		var first_vertex: int = vertex_prefix[part]
-		var last_vertex: int = vertex_prefix[part + 1]
-		var ring := []
-		for v in range(first_vertex, last_vertex):
-			ring.append([xs[v], ys[v]])
-		parts.append(ring)
-	return parts
+static func _decode_column(kind: String, cursor: Array, count: int) -> Array:
+	var values: Array = []
+	match kind:
+		"i":
+			for i in count:
+				values.append(_unzigzag(_uvarint(cursor)))
+		"id":
+			var prev := 0
+			for i in count:
+				prev += _unzigzag(_uvarint(cursor))
+				values.append(prev)
+		"e":
+			for i in count:
+				var index := _uvarint(cursor)
+				values.append(SRC_ENUM[index] if index < SRC_ENUM.size() else "PROC")
+		"str":
+			var unique := _uvarint(cursor)
+			var dictionary: Array = []
+			for i in unique:
+				dictionary.append(_string(cursor))
+			for i in count:
+				var index := _uvarint(cursor)
+				values.append(dictionary[index] if index < dictionary.size() else "")
+		_:
+			push_error("DCP1: unknown column kind %s" % kind)
+	return values
 
 
-## SHA-256 of the uncompressed body, without decoding the records. The parity
-## script compares this with the same function on the Python side, because two
-## zlib builds may compress the same body to different bytes.
-static func body_sha256(path: String) -> String:
-	if not FileAccess.file_exists(path):
+static func _uvarint(cursor: Array) -> int:
+	var buf: PackedByteArray = cursor[0]
+	var pos: int = cursor[1]
+	var value := 0
+	var shift := 0
+	while true:
+		if pos >= buf.size():
+			push_error("DCP1: truncated varint")
+			cursor[1] = pos
+			return value
+		var byte: int = buf[pos]
+		pos += 1
+		value |= (byte & 0x7F) << shift
+		if (byte & 0x80) == 0:
+			break
+		shift += 7
+		if shift > 70:
+			push_error("DCP1: varint too long")
+			cursor[1] = pos
+			return value
+	cursor[1] = pos
+	return value
+
+
+static func _unzigzag(value: int) -> int:
+	return (value >> 1) ^ -(value & 1)
+
+
+static func _string(cursor: Array) -> String:
+	var length := _uvarint(cursor)
+	var buf: PackedByteArray = cursor[0]
+	var pos: int = cursor[1]
+	if pos + length > buf.size():
+		push_error("DCP1: truncated string")
+		cursor[1] = buf.size()
 		return ""
-	var bytes := FileAccess.get_file_as_bytes(path)
-	if bytes.size() < 10 or bytes.slice(0, 4).get_string_from_ascii() != MAGIC:
-		return ""
-	var header_len := bytes.decode_u32(6)
-	var header_text := bytes.slice(10, 10 + header_len).get_string_from_utf8()
-	var parsed = JSON.parse_string(header_text)
-	if typeof(parsed) != TYPE_DICTIONARY:
-		return ""
-	var body_bytes: int = int(parsed.get("body_bytes", 0))
-	if body_bytes <= 0:
-		return ""
-	var body := bytes.slice(10 + header_len).decompress(body_bytes, FileAccess.COMPRESSION_DEFLATE)
-	if body.size() != body_bytes:
-		return ""
-	return _sha256_hex(body)
+	cursor[1] = pos + length
+	return buf.slice(pos, pos + length).get_string_from_utf8()
 
 
-static func _sha256_hex(data: PackedByteArray) -> String:
+## Inflate raw deflate (mode 1 = COMPRESSION_DEFLATE) to exactly `size` bytes.
+static func _inflate(data: PackedByteArray, size: int) -> PackedByteArray:
+	return data.decompress(size, 1)
+
+
+static func _sha256(data: PackedByteArray) -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	context.update(data)
