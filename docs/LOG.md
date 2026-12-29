@@ -139,3 +139,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | DONE    | 2.4.2    | round trip ok, deterministic (4 tests OK here)
 2026-12-29 19:52 UTC | START   | 2.5.1    | adopted dcp1_reader.gd; try gdtoolkit parse (no Godot editor in sandbox)
 2026-12-29 19:52 UTC | BLOCKED | 2.5.1    | MANUAL editor check cannot run in sandbox: no Godot binary (tools/bin/godot absent, download host unreachable). gdparse (gdtoolkit) exit 0 here and static read_pack present at line 43; editor 'no red text' NOT verified. File adopted from arena/65490f38
+2026-12-29 19:52 UTC | START   | 2.5.2    | adopted ReaderTest scene; run exact Check (expect sandbox BLOCKED)
