@@ -22,13 +22,17 @@ on:
     branches: [main]
     paths:
       - "tools/data/**"
+      - "tools/terrain/**"
       - "config/pilot.yaml"
+      - "config/sources.yaml"
       - ".github/workflows/data-pilot.yml"
   pull_request:
     branches: [main]
     paths:
       - "tools/data/**"
+      - "tools/terrain/**"
       - "config/pilot.yaml"
+      - "config/sources.yaml"
       - ".github/workflows/data-pilot.yml"
 
 permissions:
@@ -49,6 +53,9 @@ jobs:
       - name: Install the map reader
         run: python3 -m pip install --disable-pip-version-check osmium
 
+      - name: Install the DEM decoder (rasterio, decision D-044)
+        run: python3 -m pip install --disable-pip-version-check rasterio numpy
+
       - name: Download the DC extract
         run: |
           mkdir -p data/raw
@@ -60,6 +67,18 @@ jobs:
           SHA="$(cut -d' ' -f1 sha256.txt)"
           echo "::notice title=dc_osm_sha256::$SHA"
           echo "dc_osm sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Download the USGS DEM tile (step 5.2.2)
+        run: |
+          mkdir -p data/raw
+          curl -fsSL --retry 3 -o data/raw/USGS_13_n39w078.tif \
+            https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n39w078/USGS_13_n39w078.tif
+          ls -l data/raw/USGS_13_n39w078.tif
+          DEM_SHA="$(sha256sum data/raw/USGS_13_n39w078.tif | cut -d' ' -f1)"
+          printf '%s  %s\n' "$DEM_SHA" data/raw/USGS_13_n39w078.tif | tee sha256_dem.txt
+          echo "bytes $(stat -c %s data/raw/USGS_13_n39w078.tif) data/raw/USGS_13_n39w078.tif" | tee -a sha256_dem.txt
+          echo "::notice title=usgs_dem_sha256::$DEM_SHA"
+          echo "usgs_dem sha256: $DEM_SHA" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run the pilot pipeline, capturing every step's output
         run: |
@@ -74,6 +93,7 @@ jobs:
             fi
           }
           run_one check_pilot python3 tools/check_pilot.py
+          run_one dem python3 tools/terrain/extract_dem.py
           run_one roads python3 tools/data/extract_pilot.py roads
           run_one buildings python3 tools/data/extract_pilot.py buildings
           run_one water python3 tools/data/extract_water.py
@@ -98,7 +118,7 @@ jobs:
         run: |
           TAG="data-report-${GITHUB_RUN_NUMBER}"
           ASSETS=""
-          for f in out/preview/pilot_map.png out/preview/pilot_packs.png out/packs/pilot/manifest.json reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt; do
+          for f in out/preview/pilot_map.png out/preview/pilot_packs.png out/packs/pilot/manifest.json reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt sha256_dem.txt data/clean/pilot_dem.json; do
             [ -f "$f" ] && ASSETS="$ASSETS $f"
           done
           if [ -f body.md ]; then NOTES="--notes-file body.md"; else NOTES="--notes no body was composed for this run"; fi
@@ -122,6 +142,8 @@ jobs:
             out/packs/pilot/manifest.json
             reports/coverage_pilot.md
             sha256.txt
+            sha256_dem.txt
+            data/clean/pilot_dem.json
             logs/
 
       - name: Report to the pull request in plain text
