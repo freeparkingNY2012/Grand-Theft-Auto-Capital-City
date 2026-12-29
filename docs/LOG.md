@@ -712,3 +712,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:31 UTC | START   | 5.0      | Write Phase 5 (Terrain and water) breakdown in backlog/BACKLOG.md
 2026-12-29 20:32 UTC | DONE    | 5.0      | Phase 5 breakdown written (5.1.1-5.5); tools/ready.sh printed READY this session
 2026-12-29 20:32 UTC | START   | 5.1.1    | Create tools/terrain/gen_heightmap.py for deterministic per-pack heightmaps
+2026-12-29 20:32 UTC | DONE    | 5.1.1    | synthetic heightmap generated; python3 tools/terrain/gen_heightmap.py --synthetic && test -s out/terrain/pilot/P_0_0.json passed this session
