@@ -73,6 +73,19 @@ jobs:
             ls -l data/raw/srtm/$tile.hgt
           done
 
+      - name: Pilot DEM stats (5.2.4)
+        run: |
+          set +e
+          OUT=$(python3 tools/data/dem_plot.py out/preview/dem_pilot.png --tiles data/raw/srtm 2>&1)
+          code=$?
+          echo "$OUT"
+          if [ "$code" -ne 0 ]; then
+            echo "::error title=dem_stats::dem_plot failed exit $code: $OUT"
+          else
+            STATS=$(echo "$OUT" | grep "pilot DEM:")
+            echo "::notice title=dem_stats::$STATS"
+          fi
+
       - name: Run the pilot pipeline, capturing every step's output
         run: |
           mkdir -p logs reports out/preview
