@@ -7,15 +7,17 @@ Modes:
   (default)     heights from the dc_dem GeoTIFF (config/sources.yaml,
                 data/raw/USGS_13_n38w077.tif; override with --dem).
                 The TIFF reader below is a minimal pinned reader
-                (single-band float, strips, compression none/deflate/
-                zlib, predictor 1/3). It is fixture-tested in
-                tools/tests/test_elevation.py but NOT yet verified
-                against the real 343 MB tile: that happens when a
-                runner first reads the downloaded file (the download's
-                sha256, recorded in config/sources.yaml per D-032, is
-                the integrity gate). Until then, treat real-mode
-                output as unverified; a wild height range fails loudly
-                instead of writing garbage.
+                (single-band float, strips, compression none/LZW/
+                deflate, predictor 1/2/3). LZW and predictor 3 are
+                verified against libtiff-compatible fixtures
+                (tifffile/imagecodecs-produced files pinned in
+                tools/tests/test_elevation.py). The real tile uses
+                LZW (compression 5) — found by data-pilot run
+                52609544613 (data-report-48) — but the first successful
+                read of the real 343 MB tile is still pending on a
+                runner; until then treat real-mode output as
+                unverified (a wild height range fails loudly instead
+                of writing garbage).
 
 Grid: one sample every 128 m (the tile size in docs/ARCHITECTURE.md)
 over each pack's bounds, edge samples included at east/north. Pack
@@ -164,21 +166,90 @@ class DemGrid:
 
 
 def _undo_predictor3(row: bytes, bps_bytes: int, width: int) -> bytes:
-    """Undo TIFF predictor 3 for one row: the row is stored as one
-    byte-plane per sample byte, each plane delta-coded along the row."""
-    planes = []
-    for b in range(bps_bytes):
-        plane = bytearray(row[b * width : (b + 1) * width])
-        acc = 0
-        for i in range(width):
-            acc = (acc + plane[i]) & 0xFF
-            plane[i] = acc
-        planes.append(plane)
+    """Undo TIFF predictor 3 (TN3) for one row.
+
+    The row is stored as byte planes (most-significant byte of every
+    sample first), the planes concatenated, and the whole concatenated
+    stream delta-coded with stride 1. Returns big-endian sample bytes.
+    Verified against libtiff-compatible fixtures (tifffile/imagecodecs).
+    """
+    acc = 0
+    dec = bytearray(len(row))
+    for i, b in enumerate(row):
+        acc = (acc + b) & 0xFF
+        dec[i] = acc
     out = bytearray(len(row))
     for c in range(width):
         base = c * bps_bytes
         for b in range(bps_bytes):
-            out[base + b] = planes[b][c]
+            out[base + b] = dec[b * width + c]
+    return bytes(out)
+
+
+def _undo_predictor2(row: bytes, en: str, typecode: str) -> bytes:
+    """Undo TIFF predictor 2: cumulative sum on the sample bit patterns
+    (uint32/uint64 view of the floats), in file byte order."""
+    fmt = "I" if typecode == "f" else "Q"
+    mask = (1 << (32 if fmt == "I" else 64)) - 1
+    vals = list(struct.unpack(en + fmt * (len(row) // struct.calcsize(fmt)), row))
+    for i in range(1, len(vals)):
+        vals[i] = (vals[i] + vals[i - 1]) & mask
+    return struct.pack(en + fmt * len(vals), *vals)
+
+
+def _lzw_decode(data: bytes) -> bytes:
+    """Decode one TIFF LZW (compression 5) strip.
+
+    MSB-first codes; ClearCode 256, EOI 257; the code length grows
+    early (when the next free entry reaches (1 << bits) - 1, the TIFF
+    convention); the table holds at most 4096 entries until the next
+    clear code. Verified against libtiff-compatible fixtures.
+    """
+    out = bytearray()
+    table = [bytes((i,)) for i in range(256)] + [b"", b""]
+    nbits = 9
+    next_code = 258
+    prev = None
+    acc = 0
+    acc_bits = 0
+    pos = 0
+    end = len(data)
+    while True:
+        while acc_bits < nbits:
+            if pos >= end:
+                return bytes(out)
+            acc = (acc << 8) | data[pos]
+            pos += 1
+            acc_bits += 8
+        acc_bits -= nbits
+        code = (acc >> acc_bits) & ((1 << nbits) - 1)
+        acc &= (1 << acc_bits) - 1
+        if code == 257:  # EOI
+            break
+        if code == 256:  # ClearCode
+            table = [bytes((i,)) for i in range(256)] + [b"", b""]
+            nbits = 9
+            next_code = 258
+            prev = None
+            continue
+        if prev is None:
+            entry = table[code]
+            out += entry
+            prev = entry
+            continue
+        elif code < next_code:
+            entry = table[code]
+        elif code == next_code:
+            entry = prev + prev[:1]
+        else:
+            raise ValueError(f"LZW: bad code {code} (table has {next_code} entries)")
+        out += entry
+        if next_code < 4096:
+            table.append(prev + entry[:1])
+            next_code += 1
+            if nbits < 12 and next_code == (1 << nbits) - 1:
+                nbits += 1
+        prev = entry
     return bytes(out)
 
 
@@ -225,16 +296,16 @@ def read_tiff_float(path) -> DemGrid:
     if fmt != 3:
         raise ValueError(f"{path}: unsupported SampleFormat {fmt} (want 3 = IEEE float)")
     compression = int(need(259)[0])
-    if compression not in (1, 8, 32946):
-        raise ValueError(f"{path}: unsupported Compression {compression} (want 1, 8 or 32946)")
+    if compression not in (1, 5, 8, 32946):
+        raise ValueError(f"{path}: unsupported Compression {compression} (want 1, 5, 8 or 32946)")
     spp = int(need(277)[0])
     if spp != 1:
         raise ValueError(f"{path}: unsupported SamplesPerPixel {spp} (want 1)")
     if int(tags.get(284, (1,))[0]) != 1:
         raise ValueError(f"{path}: unsupported PlanarConfiguration (want 1 = chunky)")
     predictor = int(tags.get(317, (1,))[0])
-    if predictor not in (1, 3):
-        raise ValueError(f"{path}: unsupported Predictor {predictor} (want 1 or 3)")
+    if predictor not in (1, 2, 3):
+        raise ValueError(f"{path}: unsupported Predictor {predictor} (want 1, 2 or 3)")
     if 34264 in tags:
         raise ValueError(f"{path}: ModelTransformationTag present (rotated DEM not supported)")
     scale = need(33550)
@@ -259,7 +330,9 @@ def read_tiff_float(path) -> DemGrid:
     rows: list = []
     for s, (off, cnt) in enumerate(zip(offsets, counts)):
         raw = data[off : off + cnt]
-        if compression == 8:
+        if compression == 5:
+            raw = _lzw_decode(raw)
+        elif compression == 8:
             raw = zlib.decompress(raw)
         elif compression == 32946:
             raw = zlib.decompress(raw, -15)
@@ -273,14 +346,33 @@ def read_tiff_float(path) -> DemGrid:
             chunk = raw[r * row_bytes : (r + 1) * row_bytes]
             if predictor == 3:
                 chunk = _undo_predictor3(chunk, bps_bytes, width)
-            vals = array(typecode)
-            vals.frombytes(chunk)
-            if struct.pack("=f", 1.0) != struct.pack(en + "f", 1.0):
-                vals.byteswap()
+                vals = array(typecode)
+                vals.frombytes(chunk)
+                if struct.pack("=f", 1.0) != struct.pack(">f", 1.0):
+                    vals.byteswap()
+            elif predictor == 2:
+                chunk = _undo_predictor2(chunk, en, typecode)
+                vals = array(typecode)
+                vals.frombytes(chunk)
+                if struct.pack("=f", 1.0) != struct.pack(en + "f", 1.0):
+                    vals.byteswap()
+            else:
+                vals = array(typecode)
+                vals.frombytes(chunk)
+                if struct.pack("=f", 1.0) != struct.pack(en + "f", 1.0):
+                    vals.byteswap()
             rows.append(vals)
     if len(rows) != height:
         raise ValueError(f"{path}: decoded {len(rows)} rows, TIFF says {height}")
-    return DemGrid(width, height, rows, tie_x, tie_y, scale_x, scale_y, nodata)
+    grid = DemGrid(width, height, rows, tie_x, tie_y, scale_x, scale_y, nodata)
+    grid.tiff_info = {
+        "compression": compression,
+        "predictor": predictor,
+        "bits": bits[0],
+        "rows_per_strip": rows_per_strip,
+        "strips": len(offsets),
+    }
+    return grid
 
 
 # --- Pack grids ---
@@ -394,6 +486,12 @@ def main() -> int:
                 "use --synthetic for the offline D-016 path"
             )
         dem = read_tiff_float(dem_path)
+        info = getattr(dem, "tiff_info", {})
+        if info:
+            print(
+                f"elevation: TIFF compression={info['compression']} predictor={info['predictor']} "
+                f"bits={info['bits']} strips={info['strips']} rows_per_strip={info['rows_per_strip']}"
+            )
 
         def height_at(x_mm, y_mm):
             lon, lat = mm_to_lonlat(x_mm, y_mm)
@@ -401,6 +499,10 @@ def main() -> int:
 
         source = f"real DEM {dem_path.name}"
 
+    stat_min = None
+    stat_max = None
+    stat_sum = 0
+    stat_count = 0
     for pack_id, bounds in packs:
         grid = build_pack_grid(bounds, height_at)
         grid["source"] = "synthetic" if args.synthetic else "dem"
@@ -411,11 +513,21 @@ def main() -> int:
                     f"{pack_id}: heights {min(flat)}..{max(flat)} mm outside plausible "
                     "range; refusing to write (reader mismatch against the real tile?)"
                 )
+        flat_all = [h for row in grid["heights_mm"] for h in row]
+        stat_sum += sum(flat_all)
+        stat_count += len(flat_all)
+        stat_min = min(flat_all) if stat_min is None else min(stat_min, min(flat_all))
+        stat_max = max(flat_all) if stat_max is None else max(stat_max, max(flat_all))
         grid["pack_id"] = pack_id
         text = json.dumps(grid, sort_keys=True, indent=2) + "\n"
         (outdir / f"{pack_id}.json").write_text(text)
         total += grid["nx"] * grid["ny"]
     print(f"elevation: {len(packs)} packs, {total} samples ({source})")
+    if stat_count:
+        print(
+            f"elevation: sample range min {stat_min / 1000:.2f} m max {stat_max / 1000:.2f} m "
+            f"mean {stat_sum / stat_count / 1000:.2f} m"
+        )
     return 0
 
 
