@@ -120,7 +120,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
 
 ### 0.5 — Gate
 
-- [ ] **0.5** PHASE 0 GATE.
+- [x] **0.5** PHASE 0 GATE.
   - Do: check that 0.1.1 to 0.4.4 are all ticked.
   - Check: `grep -c "\[ \] \*\*0\.[1-4]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`. Then update `docs/STATUS.md` to Phase 1.

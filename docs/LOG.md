@@ -42,3 +42,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:42 UTC | START   | 0.4.4    | verify preview-0001 pre-release and assets via gh
 2026-12-29 19:42 UTC | DONE    | 0.4.4    | preview 0001: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (pre-release, assets main.png+preview-bundle.zip verified via gh this session; PNG download blocked in sandbox, image not viewed this session)
 2026-12-29 19:42 UTC | START   | 0.5      | Phase 0 gate: count unticked 0.1-0.4 steps
+2026-12-29 19:42 UTC | DONE    | 0.5      | PHASE 0 GATE passed (grep -c unticked 0.[1-4] prints 0 this session)
