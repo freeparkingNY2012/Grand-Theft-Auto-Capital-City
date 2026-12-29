@@ -36,7 +36,7 @@ The agent sandbox cannot download workflow artifacts or release assets. The `pre
 
     gh api repos/<owner>/<repo>/commits/<sha>/comments --jq '.[].body'
 
-Read that when you must describe a render you cannot see, and say in your report that the PNG itself was not opened.
+Read that when you must describe a render you cannot see. Call the result **decoded render statistics (not visually inspected)** in every report and log line: statistics are not a picture, and a description built from them must never be written as if the PNG had been opened.
 
 ## Rules
 - Previews are always marked **pre-release**. Nothing is marked as a stable release until a milestone gate says so.
