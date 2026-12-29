@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "tools" / "terrain"))
 import elevation  # noqa: E402
 import grid as terrain_grid  # noqa: E402
 
-DEFAULT_DEM = ROOT / "data" / "raw" / "USGS_13_n38w077.tif"
+DEFAULT_DEM = ROOT / "data" / "raw" / "USGS_13_n39w078.tif"
 DEFAULT_OUT = ROOT / "data" / "raw" / "usgs_dem_pilot.tif"
 EPS = 1e-9
 

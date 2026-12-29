@@ -5,7 +5,7 @@ Modes:
   --synthetic   heights from tools/synthetic/elevation_grid.py (D-016).
                 Runs offline, stdlib only; this is the checked path.
   (default)     heights from the usgs_dem GeoTIFF (config/sources.yaml,
-                data/raw/USGS_13_n38w077.tif; override with --dem).
+                data/raw/USGS_13_n39w078.tif; override with --dem).
                 The TIFF reader below is a minimal pinned reader
                 (single-band float, strips or tiles, compression none/LZW/
                 deflate, predictor 1/2/3). LZW and predictor 3 are
@@ -507,7 +507,7 @@ def elevation_records(doc):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--synthetic", action="store_true", help="D-016 synthetic relief (offline)")
-    ap.add_argument("--dem", default="data/raw/USGS_13_n38w077.tif", help="DEM GeoTIFF path (real mode)")
+    ap.add_argument("--dem", default="data/raw/USGS_13_n39w078.tif", help="DEM GeoTIFF path (real mode)")
     ap.add_argument("--grid", default="config/pack_grid.csv")
     ap.add_argument("--out", default="data/fused/elevation")
     args = ap.parse_args()

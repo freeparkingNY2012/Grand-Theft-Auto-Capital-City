@@ -13,12 +13,12 @@ sources:
     note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.
   usgs_dem:
     what: USGS 3DEP 1/3 arc-second (about 10 m) elevation, the 1 x 1 degree GeoTIFF tiles covering the pilot box; a county or city 1 m lidar product replaces it where one is published (recorded here when it is used)
-    url: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/n38w077/  # dated files USGS_13_n38w077_<yyyymmdd>.tif under the current/ and historical/ prefixes here; the tile that holds the pilot box (west -77.0530, east -76.9990, south 38.8830, north 38.9010); neighbouring tiles n38w078 and n39w077 if the box grows (tile corrected from n39w078 on the sync to main 36875ec)
-    file: data/raw/USGS_13_n38w077.tif
+    url: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/n39w078/  # dated files USGS_13_n39w078_<yyyymmdd>.tif under the current/ and historical/ prefixes here; the tile that holds the pilot box (west -77.0530, east -76.9990, south 38.8830, north 38.9010); neighbouring tiles n39w077 and n38w078 if the box grows. USGS tiles are named by NW corner: n39w078 spans lat 38-39, lon -78..-77 (verified from the n38w077 tile's tiepoint, data-report-101)
+    file: data/raw/USGS_13_n39w078.tif
     format: geotiff
     crs: EPSG:4269  # NAD83 geographic, the source's own CRS; reprojected to EPSG:32618 when it becomes DTM1 tiles (docs/tech/TERRAIN.md)
     vertical_datum: NAVD88, metres
     licence: public domain (US Government work, USGS 3DEP)
     attribution: "USGS 3D Elevation Program (3DEP)"
-    sha256: 3b1eca5a7a331bbf709e7ca7f93a7054859290822976a7e93c09fa439cd63b24  # measured by .github/workflows/data-pilot.yml run 52607833330 (data-report-45), 343319944 bytes, upstream USGS_13_n38w077_20260324.tif, read back via check-run annotation (D-032); the tile is republished by USGS, so a new download gets a new digest
-    note: resolved from the S3 prefix listing and downloaded on the runner by .github/workflows/data-pilot.yml (backlog 5.2.2), saved to `file:`; digest recorded only from that run's read-back annotation (D-032/D-034). Choice recorded as D-046. (Folded from arena/d84f2f50's `dc_dem` entry on the sync to main 36875ec; not downloaded from the Arena sandbox, docs/SANDBOX.md.)
+    sha256: TBD  # filled in by step 5.2.2 when the runner downloads THIS tile; the tile is republished by USGS, so a new download gets a new digest. (The digest recorded 2026-12-29 from run 52607833330, 3b1eca5a...63b24, was for the neighbouring n38w077 tile - wrong tile for the pilot box, see note)
+    note: resolved from the S3 prefix listing and downloaded on the runner by .github/workflows/data-pilot.yml (backlog 5.2.2), saved to `file:`; digest recorded only from that run's read-back annotation (D-032/D-034). Choice recorded as D-046. Caution from data-report-101: the n38w077 tile downloaded earlier (run 52607833330, digest in git history) covers lat 37-38/lon -77..-76 - USGS names tiles by NW corner, so the pilot box needs n39w078, which main's entry originally had. Not downloaded from the Arena sandbox (docs/SANDBOX.md).
