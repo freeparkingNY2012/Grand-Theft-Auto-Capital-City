@@ -65,7 +65,6 @@ func _process(_delta: float) -> void:
 		var mesh_instance := MeshInstance3D.new()
 		mesh_instance.name = "Buildings_" + pack_id
 		mesh_instance.mesh = make_mesh(arrays)
-		mesh_instance.material_override = material()
 		add_child(mesh_instance)
 		build_finished.emit(pack_id, mesh_instance, arrays)
 
@@ -83,22 +82,24 @@ static func height_m(record: Dictionary) -> float:
 	return FLOOR_M
 
 
-static func flat_colour(record: Dictionary) -> Color:
+## Which flat colour a building gets: picked by osm_id, so a re-run of the same
+## pack paints the same building the same colour.
+static func colour_index(record: Dictionary) -> int:
 	var osm_id := int(record.get("osm_id", 0))
-	return COLOURS[absi(osm_id) % COLOURS.size()]
+	return absi(osm_id) % COLOURS.size()
 
 
-## Turn one pack's building records into vertex/index/colour arrays. Pure maths,
-## safe on a worker thread. Returns {"vertices", "normals", "colors", "indices",
-## "building_count", "triangles", "vertex_count", "max_height_m"}.
+## Turn one pack's building records into geometry: one array set per flat
+## colour, so the mesh gets one surface per colour and needs no vertex colours.
+## Pure maths, safe on a worker thread. Returns {"groups": {colour index: 
+## {"vertices", "normals", "indices"}}, "building_count", "triangles",
+## "vertex_count", "max_height_m"}.
 static func build_building_arrays(records: Array, origin_mm: Array) -> Dictionary:
-	var vertices := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
+	var groups: Dictionary = {}
 	var origin_x := int(origin_mm[0])
 	var origin_y := int(origin_mm[1])
 	var built := 0
+	var triangles := 0
 	var tallest := 0.0
 
 	for record in records:
@@ -106,7 +107,13 @@ static func build_building_arrays(records: Array, origin_mm: Array) -> Dictionar
 		if xy.size() < 3:
 			continue
 		var height := height_m(record)
-		var colour := flat_colour(record)
+		var slot := colour_index(record)
+		if not groups.has(slot):
+			groups[slot] = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "indices": PackedInt32Array()}
+		var group: Dictionary = groups[slot]
+		var vertices: PackedVector3Array = group["vertices"]
+		var normals: PackedVector3Array = group["normals"]
+		var indices: PackedInt32Array = group["indices"]
 		var ring: Array = []
 		for pair in xy:
 			ring.append(Vector2(float(int(pair[0]) - origin_x) / 1000.0, float(int(pair[1]) - origin_y) / 1000.0))
@@ -126,66 +133,42 @@ static func build_building_arrays(records: Array, origin_mm: Array) -> Dictionar
 			vertices.append(Vector3(a.x, height, -a.y))
 			for n in 4:
 				normals.append(normal)
-				colors.append(colour)
 			for index in [0, 1, 2, 0, 2, 3]:
 				indices.append(base + index)
-		# Roof: a fan over the ring, so the building reads as a flat block from
-		# above. Winding is irrelevant for seeing it: the material does not cull.
+			triangles += 2
+		# Roof: a fan over the ring, so the building reads as a solid block from
+		# above. Winding does not matter for seeing it: the material does not cull.
 		for i in range(1, ring.size() - 1):
-			var base_roof := vertices.size()
+			var roof_base := vertices.size()
 			for corner in [ring[0], ring[i], ring[i + 1]]:
 				vertices.append(Vector3(corner.x, height, -corner.y))
 				normals.append(Vector3.UP)
-				colors.append(colour.lightened(0.08))
-			indices.append_array(PackedInt32Array([base_roof, base_roof + 1, base_roof + 2]))
+			indices.append_array(PackedInt32Array([roof_base, roof_base + 1, roof_base + 2]))
+			triangles += 1
 		if vertices.size() == first:
 			continue
+		group["vertices"] = vertices
+		group["normals"] = normals
+		group["indices"] = indices
 		built += 1
 		tallest = maxf(tallest, height)
 
+	var vertex_count := 0
+	for slot in groups.keys():
+		vertex_count += (groups[slot]["vertices"] as PackedVector3Array).size()
+
 	return {
-		"vertices": vertices,
-		"normals": normals,
-		"colors": colors,
-		"indices": indices,
+		"groups": groups,
 		"building_count": built,
-		"triangles": indices.size() / 3,
-		"vertex_count": vertices.size(),
+		"triangles": triangles,
+		"vertex_count": vertex_count,
 		"max_height_m": tallest,
 	}
-
-
-## One material for every building: flat vertex colour, lit by the sun, and no
-## culling so a footprint wound either way still shows its walls.
-static func material() -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color.WHITE
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.9
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return mat
-
-
-## Make an ArrayMesh from build_building_arrays output. Main thread only.
-static func make_mesh(arrays: Dictionary) -> ArrayMesh:
-	var mesh := ArrayMesh.new()
-	if int(arrays.get("vertex_count", 0)) == 0:
-		return mesh
-	var surface_arrays: Array = []
-	surface_arrays.resize(Mesh.ARRAY_MAX)
-	surface_arrays[Mesh.ARRAY_VERTEX] = arrays["vertices"]
-	surface_arrays[Mesh.ARRAY_NORMAL] = arrays["normals"]
-	surface_arrays[Mesh.ARRAY_COLOR] = arrays["colors"]
-	surface_arrays[Mesh.ARRAY_INDEX] = arrays["indices"]
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_arrays)
-	return mesh
 
 
 ## Build one pack's buildings synchronously and return a node. For tests and for
 ## small packs; the streaming path uses request_buildings().
 static func build_mesh_sync(records: Array, origin_mm: Array) -> MeshInstance3D:
-	var arrays := build_building_arrays(records, origin_mm)
 	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.mesh = make_mesh(arrays)
-	mesh_instance.material_override = material()
+	mesh_instance.mesh = make_mesh(build_building_arrays(records, origin_mm))
 	return mesh_instance

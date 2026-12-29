@@ -162,8 +162,10 @@ func _maybe_finish() -> void:
 		_fail("buildings were requested but none were built")
 		return
 	if building_delta < 200:
-		_fail("hiding the buildings changes %d warm pixels (frame has %d, hidden %d)" % [
-			building_delta, int(seen["warm"]), int(no_buildings["warm"])])
+		_fail("hiding the buildings changes %d warm pixels; painted %d -> %d, dark %d -> %d, strongly warm %d -> %d" % [
+			building_delta, int(seen["painted"]), int(no_buildings["painted"]),
+			int(seen["dark"]), int(no_buildings["dark"]),
+			int(seen["strict"]), int(no_buildings["strict"])])
 		return
 	if road_delta < 100:
 		_fail("hiding the roads changes %d grey pixels (frame has %d, hidden %d)" % [
@@ -243,6 +245,7 @@ func _measure_frame() -> Dictionary:
 	var road := 0
 	var warm := 0
 	var painted := 0
+	var dark := 0
 	for y in height:
 		for x in width:
 			var c := image.get_pixel(x, y)
@@ -250,13 +253,15 @@ func _measure_frame() -> Dictionary:
 			var low := minf(c.r, minf(c.g, c.b))
 			if high > 0.12:
 				painted += 1
+			else:
+				dark += 1
 			if c.r > c.g and c.g > c.b and c.r > 0.3:
 				warm += 1
 			if high - low <= 0.06 and high >= 0.18 and high <= 0.8:
 				road += 1
 			if c.r >= 0.45 and c.r > c.b + 0.08 and c.g > c.b:
 				building += 1
-	return {"building": warm, "strict": building, "road": road, "warm": warm, "painted": painted}
+	return {"building": warm, "strict": building, "road": road, "warm": warm, "painted": painted, "dark": dark}
 
 
 func _setup_camera_and_ground() -> void:
