@@ -345,3 +345,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:01 UTC | NOTE    | 4.4.1    | PR9 merged to main d49e594 bringing same PR21 content + same 3.4/4.1-4.3 ticks (CI 52601531892); this branch merges main in: origin_test taken from main, DECISIONS extras renumbered D-030/D-031, LOG union. PR27 continues as 4.4.1 PR
 2026-12-29 20:01 UTC | START   | 4.4.1    | road ribbons: game/world/roads/road_mesh.gd + game/scenes/PilotStreamed.tscn (WorkerThreadPool build, main-thread add); exact Check via CI (no Godot here, curl 35)
 2026-12-29 20:01 UTC | START   | 4.4.2    | buildings extruded flat colour in same PilotStreamed scene; tick only from CI PASS line
+2026-12-29 20:03 UTC | FIX     | 4.4.1    | CI run 52602609444 parse error: WorkerThreadPool.get_task_result not in Godot 4.4; switch to holder-dictionary captured by task callable (standard 4.4 pattern)

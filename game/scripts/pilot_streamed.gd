@@ -92,19 +92,25 @@ func _ready() -> void:
 
 func _queue_pack(pack_id: String) -> void:
 	var path := _root.path_join(PACK_RELATIVE_DIR).path_join(pack_id + ".dcp").simplify_path()
-	var task := WorkerThreadPool.add_task(_build_pack.bind(pack_id, path))
-	_pending[task] = pack_id
+	# Godot 4.4 WorkerThreadPool has no get_task_result(): the callable writes
+	# its result into this holder dictionary (shared by reference) and the
+	# main thread reads it once is_task_completed() is true.
+	var holder := {"result": {}}
+	var task := WorkerThreadPool.add_task(_build_pack.bind(pack_id, path, holder))
+	_pending[task] = holder
 	_queued += 1
 
 
-## Runs on a WorkerThreadPool thread: read the pack, build pure arrays.
-func _build_pack(pack_id: String, path: String) -> Dictionary:
+## Runs on a WorkerThreadPool thread: read the pack, build pure arrays, and
+## store the outcome in the holder dictionary passed by _queue_pack.
+func _build_pack(pack_id: String, path: String, holder: Dictionary) -> void:
 	var result := Reader.read_pack(path)
 	if result.is_empty():
-		return {"pack_id": pack_id, "roads": 0, "buildings": 0, "error": "read failed: " + path}
+		holder["result"] = {"pack_id": pack_id, "roads": 0, "buildings": 0, "error": "read failed: " + path}
+		return
 	var road_arrays := RoadMesh.build_arrays(result.get("road", []), _origin_mm)
 	var building_arrays := BuildingMesh.build_arrays(result.get("building", []), _origin_mm)
-	return {
+	holder["result"] = {
 		"pack_id": pack_id,
 		"road_arrays": road_arrays,
 		"building_arrays": building_arrays,
@@ -123,8 +129,12 @@ func _process(delta: float) -> void:
 		if WorkerThreadPool.is_task_completed(int(task)):
 			done_tasks.append(task)
 	for task in done_tasks:
-		var built: Dictionary = WorkerThreadPool.get_task_result(int(task))
+		var holder: Dictionary = _pending[task]
+		var built: Dictionary = holder.get("result", {})
 		_pending.erase(task)
+		if built.is_empty():
+			push_error("PilotStreamed: worker finished with no result")
+			continue
 		_add_built(built)
 	if _pending.is_empty() and _queued > 0:
 		_report(_label, [], ["packs built: %d of %d" % [_packs_built, _queued]])
