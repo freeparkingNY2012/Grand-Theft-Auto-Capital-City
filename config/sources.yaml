@@ -1,0 +1,5 @@
+# Data sources. Add one entry per source. sha256 filled in after download (step 1.2.3).
+dc_osm:
+  url: https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+  licence: ODbL 1.0
+  sha256: TBD

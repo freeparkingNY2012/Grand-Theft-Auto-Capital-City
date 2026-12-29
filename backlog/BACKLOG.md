@@ -171,17 +171,18 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.2 — Sources
 
-- [ ] **1.2.1** Write the source list.
+- [x] **1.2.1** Write the source list.
   - Do: create `config/sources.yaml`. Add one entry: `dc_osm`, with URL `https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf`, licence `ODbL 1.0`, and `sha256: TBD`.
   - Check: `grep -q "dc_osm" config/sources.yaml`
   - Done when: the grep finds it.
   - Log: `tools/log.sh DONE 1.2.1 "sources.yaml started"`
 
-- [ ] **1.2.2** Download the DC map extract.
+- [ ] **1.2.2** Download the DC map extract.  **BLOCKED**
   - Do: create folder `data/raw/`. Download the URL from 1.2.1 into it with `curl -L -o data/raw/district-of-columbia-latest.osm.pbf <URL>`.
   - Check: `test -s data/raw/district-of-columbia-latest.osm.pbf`
   - Done when: the file exists. It is about 21 MB.
   - Log: `tools/log.sh DONE 1.2.2 "dc extract downloaded"`
+  - BLOCKED (this session): `download.geofabrik.de` is not in the sandbox egress allowlist — `curl` returns SSL_ERROR_SYSCALL (HTTP 000). Cannot fetch the PBF. 1.2.3, 1.3.2, 1.3.3 depend on this file.
 
 - [ ] **1.2.3** Record the file's fingerprint.
   - Do: run `sha256sum data/raw/district-of-columbia-latest.osm.pbf`. Replace `sha256: TBD` in `config/sources.yaml` with that value.
