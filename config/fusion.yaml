@@ -1,0 +1,51 @@
+# Fusion priority rules (step 3.1.1). For each field, sources are listed in
+# order of trust: the first source that has a value wins, and the winning
+# source is recorded as <field>_src on the fused record. `fallback: PROC`
+# means: when no source has the field, generate a value procedurally
+# (seeded, deterministic — see tools/fuse/run.py) and tag it PROC.
+# Known src tags: OSM, TIGER, COUNTY, DEM, AERIAL, PROC (docs/tech/DCP1.md).
+fields:
+  height:
+    # Building height in metres. OSM height tag first; aerial/sampled or
+    # county values next; procedural fallback is levels x 3.2 m, or a seeded
+    # random height when there are no levels (step 3.3.1).
+    sources:
+      - OSM
+      - COUNTY
+      - AERIAL
+      - TIGER
+    fallback: PROC
+  levels:
+    # Building floor count. No procedural fallback value is invented for
+    # levels itself (height uses levels when it has them); the PROC entry
+    # records that absence is procedural-data, src tag is only written when
+    # a source supplies the field.
+    sources:
+      - OSM
+      - COUNTY
+      - TIGER
+    fallback: PROC
+  lanes:
+    # Road lane count. Procedural width derivation (Phase 6) may fill the
+    # rendered width later; lanes itself stays absent without a source.
+    sources:
+      - OSM
+      - COUNTY
+      - TIGER
+    fallback: PROC
+  name:
+    # Road/building name. Long-lived local names (COUNTY) can beat a bare
+    # OSM import, hence COUNTY second only to OSM here.
+    sources:
+      - OSM
+      - COUNTY
+      - TIGER
+    fallback: PROC
+  road_class:
+    # Road class from the highway tag. TIGER road class is a sane second
+    # source for geometry-matched county roads.
+    sources:
+      - OSM
+      - TIGER
+      - COUNTY
+    fallback: PROC
