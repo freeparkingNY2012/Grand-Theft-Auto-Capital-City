@@ -211,9 +211,9 @@ jobs:
             echo "no open pull request for $GITHUB_REF_NAME, nothing to post"
             exit 0
           fi
-          for shot in roads buildings roads_on_ground; do
+          for shot in roads buildings roads_on_ground terrain_tile; do
             if [ -f "out/preview/$shot.png" ]; then
-              python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$pr" --label "$shot.png (streamed city, phase 4.4)" || true
+              python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$pr" --label "$shot.png (ci run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT)"
             fi
           done
 
