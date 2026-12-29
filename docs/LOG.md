@@ -146,3 +146,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:50 UTC | START   | 4.5.1    | frame check script (reports/frames_sandbox.txt writer) - needs running PilotStreamed scene; expect BLOCKED here
 2026-12-29 19:50 UTC | START   | 4.6.1    | publish streamed city preview - needs real PilotStreamed captures; expect BLOCKED/preview pending here
 2026-12-29 19:50 UTC | START   | 4.6      | PHASE 4 GATE grep (expect 0 FAIL: prints count)
+2026-12-29 19:50 UTC | BLOCKED | 4.5.1    | no reports/frames_sandbox.txt can be produced here: frame times need a running PilotStreamed scene (300 frames) but Godot/xvfb-run absent in sandbox; check test -s exits 1 correctly. Step left unticked
+2026-12-29 19:50 UTC | BLOCKED | 4.6.1    | preview pending: no real PilotStreamed captures (roads.png/buildings.png) exist here because the scene cannot run without Godot/packs; publishing would be false. Wavelength of work left for a machine with Godot + compiled packs; step left unticked
+2026-12-29 19:50 UTC | BLOCKED | 4.6      | PHASE 4 GATE cannot pass: grep -c '[ ] **4.[1-6]' backlog/BACKLOG.md printed 8 this session (all Phase 4 steps unticked, BLOCKED on Godot/packs). Gate left unticked
