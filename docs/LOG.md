@@ -194,3 +194,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:59 UTC | BLOCKED | 2.6.1    | local run: PARITY BLOCKED: no Godot at tools/bin/godot (python side roads=2 buildings=1 sha256=b737418a... exit 2); tick only from CI PARITY OK annotation on exact head
 2026-12-29 19:59 UTC | START   | 3.1.1    | write config/fusion.yaml priority+f fallback per field (height, levels, lanes, name, road class, oneway, maxspeed)
 2026-12-29 19:59 UTC | DONE    | 3.1.1    | test -s config/fusion.yaml passes this session; priority+fallback for height/levels/lanes/name/road_class/oneway/maxspeed
+2026-12-29 19:59 UTC | START   | 3.1.2    | create tools/fuse/check_rules.py failing if any field lacks a fallback
