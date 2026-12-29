@@ -32,3 +32,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:40 UTC | BLOCKED | 1.3.3    | needs data/raw/district-of-columbia-latest.osm.pbf from 1.2.2 which is blocked (geofabrik host unreachable)
 2026-12-29 19:42 UTC | START   | 2.1.1    | write DCP1 format document
 2026-12-29 19:42 UTC | DONE    | 2.1.1    | DCP1 spec written: test -s docs/tech/DCP1.md passes; file names magic DCP1, JSON header, zlib-compressed column-major body
+2026-12-29 19:43 UTC | DONE    | 2.1.2    | field table written: grep -c '| ' docs/tech/DCP1.md prints 26 (above 10); road and building record types with name/type/unit/src

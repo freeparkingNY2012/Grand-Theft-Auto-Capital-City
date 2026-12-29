@@ -79,6 +79,40 @@ After all columns are written, the **entire body is compressed with zlib**
 (`zlib.compress`) and that byte sequence is what is appended to the header. The
 header's `sha256` refers to the body *before* compression.
 
+## Record fields
+
+The body stores two record types: `road` and `building`. Each record type has a
+fixed set of fields; the order of the fields is the order of the columns in the
+body. `src` is the OSM tag the value comes from.
+
+### road
+
+| field | type | unit | src | meaning |
+|---|---|---|---|---|
+| `way_id` | integer | OSM way id | `id` | source OSM way identifier |
+| `highway` | string | — | `highway` | road class (motorway, primary, …) |
+| `name` | string | — | `name` | road name |
+| `lanes` | integer | lanes | `lanes` | number of lanes (0 if absent) |
+| `oneway` | boolean | — | `oneway` | `1` if one-way, `0` otherwise |
+| `maxspeed` | integer | km/h | `maxspeed` | speed limit (0 if absent) |
+| `node_east` | integer | metres (scaled) | geometry (nodes) | delta-coded node easting in the pack |
+| `node_north` | integer | metres (scaled) | geometry (nodes) | delta-coded node northing in the pack |
+
+### building
+
+| field | type | unit | src | meaning |
+|---|---|---|---|---|
+| `way_id` | integer | OSM way id | `id` | source OSM way identifier |
+| `building` | string | — | `building` | building class (yes, residential, …) |
+| `height` | integer | metres (scaled) | `height` | building height (0 if absent) |
+| `building_levels` | integer | levels | `building:levels` | number of storeys (0 if absent) |
+| `name` | string | — | `name` | building name |
+| `ring_east` | integer | metres (scaled) | geometry (ring) | delta-coded ring easting in the pack |
+| `ring_north` | integer | metres (scaled) | geometry (ring) | delta-coded ring northing in the pack |
+
+`src` values that are geometry (`geometry (nodes)`, `geometry (ring)`) mean the
+value is taken from the record's coordinate list, not from a named OSM tag.
+
 ## Reading order
 
 1. Read 4 bytes; they must equal `DCP1`.
