@@ -22,3 +22,7 @@ scenes/PilotStreamed.tscn water
 # 6.2.1: five ribbons whose widths come from width_mm, lanes and the class, with
 # the rule printed in the picture. Needs no data: the cases are assertions.
 scenes/tests/RoadsTest.tscn roads_width
+# 6.5.1/6.6.1: kerbs and footways beside roads, a bridge deck with railings,
+# and a sunk tunnel with portal walls (Kerb's scene; RoadsTest is Lane-owned).
+# Needs no data: the cases are assertions.
+scenes/tests/SidewalkBridgeTest.tscn roads_sidewalks
