@@ -201,6 +201,27 @@ func _place_walk_camera() -> void:
 	_camera.rotation_degrees = Vector3(-40.0, 0.0, 0.0)
 
 
+## Grey ribbon pixels in the rendered frame below the label band.
+## The unshaded albedo can come back from the driver as sRGB or linear, so the
+## test is "grey-ish and mid-bright" rather than an exact colour.
+func _count_road_pixels(from_fraction: float) -> int:
+	var image := get_viewport().get_texture().get_image()
+	if image == null:
+		return 0
+	var width := image.get_width()
+	var height := image.get_height()
+	var first_row := int(float(height) * from_fraction)
+	var count := 0
+	for y in range(first_row, height):
+		for x in width:
+			var c := image.get_pixel(x, y)
+			var high := maxf(c.r, maxf(c.g, c.b))
+			var low := minf(c.r, minf(c.g, c.b))
+			if high - low <= 0.05 and high >= 0.4 and high <= 0.95:
+				count += 1
+	return count
+
+
 ## Top-down orthographic frame around the packs that are loaded right now.
 func _frame_loaded_packs() -> void:
 	if _nodes.is_empty():
@@ -334,9 +355,17 @@ func _report() -> void:
 	if metres <= 1000.0:
 		_problems.append("only %.0f m of road was built" % metres)
 
-	var line := "streamed %d packs in %d frames, built %d ribbons (%d road records) on %d worker tasks: %d triangles, %.0f m of road at y=%.2f m, grey %.2f unshaded; %d packs loaded at capture; %d origin shifts; camera %s" % [
+	# Count the grey ribbon pixels in the frame that tools/shot.sh is about to
+	# save. The camera does not move after the final frame is set up, so this
+	# measures the picture itself, not just the data behind it. The label sits
+	# in the top third, so only the lower part of the frame is counted.
+	var road_pixels := _count_road_pixels(0.3)
+	if road_pixels < 300:
+		_problems.append("only %d grey road pixels in the lower part of the frame" % road_pixels)
+
+	var line := "streamed %d packs in %d frames, built %d ribbons (%d road records) on %d worker tasks: %d triangles, %.0f m of road at y=%.2f m, grey %.2f unshaded; %d packs loaded at capture; %d grey road pixels measured on screen; %d origin shifts; camera %s" % [
 		built_packs, _frames, ribbons, expected, _tasks_run, triangles, metres,
-		RoadMesh.Y_M, RoadMesh.COLOUR.r, _nodes.size(), _origin_shifts,
+		RoadMesh.Y_M, RoadMesh.COLOUR.r, _nodes.size(), road_pixels, _origin_shifts,
 		"orthographic size %.0f m" % _camera.size if _camera.projection == Camera3D.PROJECTION_ORTHOGONAL else "perspective",
 	]
 	_label.text = "PilotStreamed 4.4.1 (synthetic D-016)\n" + line
