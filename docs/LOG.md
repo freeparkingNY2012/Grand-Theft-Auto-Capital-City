@@ -8,3 +8,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:08 UTC | NOTE    | 0.3.1    | honesty and reporting rules added (docs/HONESTY.md); agent prompt updated
 2026-12-29 19:21 UTC | START   | 0.3.1    | read START_HERE, WORKFLOW, COMMUNICATION, RELEASES in order this session; verifying the three rules and writing the NOTE; also found tools/*.sh were 100644 not executable, restored exec bits
 2026-12-29 19:21 UTC | NOTE    | 0.3.1    | rules read this session: (1) read/document/check more than seems needed; (2) log every step start and finish in docs/LOG.md and keep STATUS current; (3) never push over a failing check - tools/ready.sh must print READY; plus HONESTY: report only what was run/seen, split Verified/Unverified
+2026-12-29 19:21 UTC | START   | 0.3.2    | open LOG and STATUS, run the Check command exactly as written
