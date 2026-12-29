@@ -99,3 +99,9 @@ Nothing that the owner must do on GitHub: sessions own merges. Two platform asks
 ## Session note — 2026-12-29, `arena/0272ff8c` (merge main 74df4cb; PilotStreamed terrain/water not on main)
 
 - PR #5 left OPEN at the 73da9a0 check (CI run 52616830503 green, CONFLICTING vs `74df4cb`); merging main again rather than chasing windows. PR #79's PilotStreamed terrain/water commits (old numbering 5.4.3/5.4.4) were superseded/dropped in its own merges (90a74fb): `pilot_streamed.gd` on main has no terrain or water code, and 5.3.4/5.4.1/5.4.3 are all unticked. Next work step: claim 5.3.4 (ground under the streamed city) on this merged tree, after one PR #5 merge attempt on the new head.
+
+## Session note — 2026-12-29, `arena/0272ff8c` (5.4.1 water plane ticked; PR #5 still open)
+
+- 5.4.1 ticked: `game/world/water/water_plane.gd` (sea-level plane sized to pack bounds, alpha material, y=+0.05 over the placeholder ground) wired in `pilot_streamed.gd`. CI run 52617957824 success on exact head `76b4556`; roads.png from that run decoded from PR #5 comment parts and viewed: uniform blue-grey translucent sheet with dark roads and one salmon building, no distinguishable south/west shoreline band (no terrain yet).
+- PR #5 remains OPEN and CONFLICTING vs moving main (last check vs 8a493fa; CI green on every head tried: 174611c, 70c29a0, 6877005, 73da9a0, 6eed31e). Recipe stands in the NOTE 0.5 LOG lines: merge main, LOG union append, keep 5.3.3/5.4.1 ticks, CI green exact head, merge while MERGEABLE.
+- Claims canvas: 5.3.1 ticked on main (PR #105); 5.2.4 claimed PR #107/PR #102; 5.3.3 also PR #91 (duplicate of this branch's ticked work); 5.3.4 claimed PR #108; 5.5.1 territory PR #109. Next free step: 5.4.3 (draw water from polygons) — needs a polygon data path into PilotStreamed (fixture GeoJSON on CI, labelled), then PASS: WATER.
