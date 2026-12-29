@@ -1,0 +1,26 @@
+# Fusion rules (step 3.1.1). For each field, the sources are listed in order
+# of trust: the first source that has a value wins. If no source has a value,
+# the procedural fallback fills it (src = PROC). The fallback is deterministic
+# (seeded from the record id / pack id) so re-runs give identical output.
+
+fields:
+  height:
+    # metres
+    sources: [OSM, AERIAL, DEM]
+    fallback: levels_times_3_2   # levels * 3.2 m; if no levels, seeded random
+  levels:
+    # count
+    sources: [OSM, COUNTY]
+    fallback: height_div_3_2      # round(height / 3.2); if no height, seeded random
+  lanes:
+    # count
+    sources: [OSM, TIGER, COUNTY]
+    fallback: two                 # default two lanes
+  name:
+    # string
+    sources: [OSM, TIGER, COUNTY]
+    fallback: empty               # empty string when no source names it
+  road_class:
+    # string: motorway, trunk, primary, secondary, residential, etc.
+    sources: [OSM, TIGER]
+    fallback: residential         # default road class
