@@ -77,11 +77,20 @@ def fuse_road(props):
     rule = load_rules()
     seed_text = f"road:{props.get('id')}"
     rec = {}
-    for field in ("name", "lanes", "road_class", "width", "maxspeed", "oneway"):
+    for field in ("name", "lanes", "road_class"):
         if field in rule:
             val, src = fuse_field(rule[field], props, field, seed_text)
             rec[field] = val
             rec[field + "_src"] = src
+    # width, maxspeed, oneway are not in the fusion rules; carry them from
+    # the source with a fallback so every DCP1 field is present.
+    for field, default in (("width", 6.0), ("maxspeed", 13.0), ("oneway", False)):
+        if field in props and props[field] is not None:
+            rec[field] = props[field]
+            rec[field + "_src"] = props.get("src", "OSM")
+        else:
+            rec[field] = default
+            rec[field + "_src"] = "PROC"
     # Coordinates come straight from the geometry (already EPSG:32618).
     rec["id"] = props.get("id")
     rec["x1"], rec["y1"], rec["x2"], rec["y2"] = props["coords"]
