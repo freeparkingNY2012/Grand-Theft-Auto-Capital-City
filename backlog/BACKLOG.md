@@ -395,7 +395,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 3.5.1 "pack picture drawn"`
 
-- [ ] **3.5.2** Look and publish.
+- [x] **3.5.2** Look and publish.
   - Do: open the picture. Check that every pack has something in it. Publish a preview.
   - Check: MANUAL — the release exists, or the log says `preview pending`.
   - Done when: confirmed.
