@@ -210,3 +210,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:01 UTC | DONE    | 3.5.1    | pack picture drawn on SYNTHETIC packs (D-016): preview.py exits 0, pilot_packs.png 19K; viewed PNG this session: grey EW/NS roads + diagonal, blue/orange buildings in all 8 cells
 2026-12-29 20:01 UTC | START   | 3.5.2    | looked at pilot_packs.png (buildings/roads in every pack cell); publishing a preview needs a tag on main (RELEASES.md), not from this branch
 2026-12-29 20:01 UTC | BLOCKED | 3.5.2    | preview pending: picture viewed this session (all 8 cells have content) but publication needs preview-NNNN tag on main by the merging PR; synthetic picture not tagged from arena branch
+2026-12-29 20:01 UTC | START   | 4.1.1    | create game/world/streaming/pack_index.gd reading out/packs/pilot/manifest.json returning pack ids near a point; test scene PackIndexTest; verify in CI (no Godot locally)
