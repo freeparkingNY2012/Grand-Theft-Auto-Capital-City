@@ -389,7 +389,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.5 — Look at the packs
 
-- [ ] **3.5.1** Draw the packs.
+- [x] **3.5.1** Draw the packs.
   - Do: create `tools/pack/preview.py`. It draws each pack's buildings and roads, coloured by `src` tag, and saves a PNG.
   - Check: `python3 tools/pack/preview.py out/preview/pilot_packs.png && test -s out/preview/pilot_packs.png`
   - Done when: the file exists.

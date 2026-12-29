@@ -207,3 +207,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:00 UTC | START   | 3.4.2    | verify incremental compile: second --pilot run (synthetic) prints 0 rebuilt via manifest input hashes from 3.4.1
 2026-12-29 20:01 UTC | DONE    | 3.4.2    | incremental compile on SYNTHETIC data (D-016): second compile prints 0 rebuilt this session (manifest input_sha256 in out/packs/pilot/manifest.json)
 2026-12-29 20:01 UTC | START   | 3.5.1    | create tools/pack/preview.py drawing packs coloured by src to PNG (stdlib); run on synthetic packs
+2026-12-29 20:01 UTC | DONE    | 3.5.1    | pack picture drawn on SYNTHETIC packs (D-016): preview.py exits 0, pilot_packs.png 19K; viewed PNG this session: grey EW/NS roads + diagonal, blue/orange buildings in all 8 cells
+2026-12-29 20:01 UTC | START   | 3.5.2    | looked at pilot_packs.png (buildings/roads in every pack cell); publishing a preview needs a tag on main (RELEASES.md), not from this branch
+2026-12-29 20:01 UTC | BLOCKED | 3.5.2    | preview pending: picture viewed this session (all 8 cells have content) but publication needs preview-NNNN tag on main by the merging PR; synthetic picture not tagged from arena branch
