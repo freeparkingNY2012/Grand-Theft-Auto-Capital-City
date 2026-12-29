@@ -210,3 +210,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:00 UTC | DONE    | 2.4.1    | read_pack at dcp1.py:365; backlog Check OK; direct probe returned the written road (defaults PROC/0) this session
 2026-12-29 20:00 UTC | START   | 2.4.2    | transplant tools/tests/test_dcp1_roundtrip.py (value equality + identical bytes twice); run backlog Check
 2026-12-29 20:00 UTC | DONE    | 2.4.2    | python3 -m unittest tools/tests/test_dcp1_roundtrip.py -> Ran 4 tests OK this session
+2026-12-29 20:00 UTC | START   | 2.5.1    | transplant game/world/streaming/dcp1_reader.gd; local Godot check attempted once, tick only from CI run on exact files per D-017
