@@ -41,3 +41,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:26 UTC | START   | 0.5      | PHASE 0 GATE: run grep check exactly as written to confirm 0.1.1-0.4.4 all ticked
 2026-12-29 19:26 UTC | DONE    | 0.5      | PHASE 0 GATE passed: ran grep -c '[ ] **0.[1-4]' backlog/BACKLOG.md this session, printed 0; STATUS updated to Phase 1
 2026-12-29 19:26 UTC | START   | 1.1.1    | read config/region.yaml, find bounds_wgs84 numbers this session
+2026-12-29 19:26 UTC | DONE    | 1.1.1    | region read: ran grep -c bounds_wgs84 config/region.yaml this session, printed 1; north is 39.4210052 (Towson, MD), south 38.7851837, west -77.3932590, east -76.5296757
