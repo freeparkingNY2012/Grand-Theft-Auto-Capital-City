@@ -109,6 +109,7 @@ func _add_buildings(pack_id: String, records: Array, origin_mm: Array) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = BuildingMesh.DEFAULT_COLOR
 	mat.roughness = 0.8
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	node.material_override = mat
 	$Buildings.add_child(node)
 	_total_buildings += records.size()
@@ -153,7 +154,9 @@ func _setup_camera_and_ground() -> void:
 	plane.size = Vector2(2400, 2000)
 	ground.mesh = plane
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.3, 0.35, 0.28)
+	# Dark, so grey ribbons and pale buildings stand out against it: the first
+	# cut used 0.3/0.35/0.28, which is the same brightness as a 0.32 road.
+	mat.albedo_color = Color(0.16, 0.20, 0.16)
 	mat.roughness = 0.95
 	ground.material_override = mat
 	# 1.5 m below the ribbons: a road drawn at y = 0 on a plane at y = 0 loses
