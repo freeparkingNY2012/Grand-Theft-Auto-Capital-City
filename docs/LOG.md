@@ -187,3 +187,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | DONE    | 1.2.2    | runner download verified: run 52598055001 (https://github.com/freeparkingNY2012/Grand-Troubled-Capital-City/actions/runs/52598055001), digest in data-report-5 body = config/sources.yaml sha256. Check run this session: amended check prints runner-download-verified. D-021
 2026-12-29 19:52 UTC | NOTE    | 1.2.2    | correction to the DONE line above: the run link is https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52598055001 (the line printed a wrong repo name)
 2026-12-29 19:52 UTC | DONE    | 1.5      | PHASE 1 GATE passed: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session
+2026-12-29 19:54 UTC | START   | 1.2.3    | issue #20 defect 2: reword the sources.yaml header comment so it no longer contains the literal sha256 TBD text; then re-run the unchanged 1.2.3 Check and log its output
