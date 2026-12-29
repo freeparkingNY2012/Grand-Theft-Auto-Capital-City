@@ -495,7 +495,7 @@ Goal: the streamed city gains ground — sampled elevation under the roads and b
   - Done when: `config/sources.yaml` holds that exact digest for `dc_dem` (never a digest from anywhere else).
   - Log: `tools/log.sh DONE 5.1.2 "dc_dem sha256 recorded from runner run <id>: <digest>"`
 
-- [ ] **5.1.3** Sample elevation for the pilot packs.
+- [x] **5.1.3** Sample elevation for the pilot packs. _(DONE: synthetic path verified here — 880 samples, byte-identical reruns; TM pins to the CI centre vector; GeoTIFF reader fixture-tested (plain/BE/deflate+predictor-3) but real-tile verification pending a runner run, labelled in elevation.py.)_
   - Do: add `tools/data/elevation.py` (stdlib Python): read a DEM GeoTIFF (small pinned reader; no GDAL assumption) or, with `--synthetic`, the D-016 synthetic elevation grid from `tools/synthetic/`; sample heights onto each pack's 128 m tiles (`docs/ARCHITECTURE.md`) and write per-pack elevation grids under `data/fused/` (git-ignored). Add `tools/tests/test_elevation.py` (synthetic grid in, known heights out).
   - Check: `python3 tools/tests/test_elevation.py` prints OK; `python3 tools/data/elevation.py --synthetic` prints `elevation: 8 packs, <n> samples`.
   - Done when: the synthetic path passes here; the real-DEM path stays labelled runner-only until 5.1.2's file exists there (BLOCKED with the exact error otherwise, D-016).
