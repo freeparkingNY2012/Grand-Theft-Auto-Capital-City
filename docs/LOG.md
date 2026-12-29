@@ -316,6 +316,22 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | DONE    | 1.2.3    | sha256 recorded: grep -q sha256 TBD config/sources.yaml || echo recorded prints recorded this session (after header reword, D-023)
 2026-12-29 19:55 UTC | DONE    | 1.5      | PHASE 1 GATE: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session; 1.2.2 ticked on evidence (D-024)
 2026-12-29 19:55 UTC | NOTE    | 1.5      | issue #20 defect 1 (example line counted by gate) already reworded on main to N.N.N by another session; confirmed this session: example line 8 no longer matches the gate pattern
+2026-12-29 19:59 UTC | START   | 2.1.1    | Write the DCP1 format document docs/tech/DCP1.md
+2026-12-29 19:59 UTC | DONE    | 2.1.1    | DCP1 spec written; test -s docs/tech/DCP1.md passed this session
+2026-12-29 19:59 UTC | START   | 2.1.2    | Add road and building field table to docs/tech/DCP1.md
+2026-12-29 19:59 UTC | DONE    | 2.1.2    | field table written; grep -c '| ' docs/tech/DCP1.md printed 23 this session
+2026-12-29 19:59 UTC | START   | 2.2.1    | Create tools/pack/grid.py to generate config/pack_grid.csv with 8 cells (4x2)
+2026-12-29 20:00 UTC | DONE    | 2.2.1    | pack grid: 8 packs; python3 tools/pack/grid.py && wc -l < config/pack_grid.csv printed 9 this session
+2026-12-29 20:00 UTC | START   | 2.3.1    | Create tools/pack/dcp1.py with write_pack(path, pack_id, records)
+2026-12-29 20:00 UTC | DONE    | 2.3.1    | writer imports; dcp1.py import check printed dcp1 imports this session
+2026-12-29 20:00 UTC | START   | 2.3.2    | Create tools/tests/test_dcp1_writer.py to test DCP1 magic header
+2026-12-29 20:00 UTC | DONE    | 2.3.2    | writer test ok; python3 -m unittest tools/tests/test_dcp1_writer.py ran 1 test, OK this session
+2026-12-29 20:01 UTC | START   | 2.4.1    | Add read_pack(path) to tools/pack/dcp1.py
+2026-12-29 20:01 UTC | DONE    | 2.4.1    | reader added; python3 -m unittest tools/tests/test_dcp1_writer.py ran 1 test, OK this session
+2026-12-29 20:01 UTC | START   | 2.4.2    | Create tools/tests/test_dcp1_roundtrip.py for round-trip and determinism checks
+2026-12-29 20:01 UTC | DONE    | 2.4.2    | round trip ok, deterministic; python3 -m unittest tools/tests/test_dcp1_roundtrip.py ran 1 test, OK this session
+2026-12-29 20:01 UTC | START   | 2.5.1    | Write game/world/streaming/dcp1_reader.gd with static read_pack(path: String) -> Dictionary
+2026-12-29 20:02 UTC | DONE    | 2.5.1    | gdscript reader written; Godot editor syntax check not run in sandbox (no tools/bin/godot)
 2026-12-29 19:56 UTC | START   | 2.1.1    | adopt PR #21 (arena/65490f38) Phase2-4 work onto this branch, resolve conflicts vs main 837e78e, re-run every Check locally (Python) and on CI (Godot), tick only what passes this session
 2026-12-29 19:57 UTC | START   | 2.1.1    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
 2026-12-29 19:57 UTC | START   | 2.1.2    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
@@ -736,6 +752,17 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:40 UTC | NOTE    | 4.4.2    | merge origin/main 497e9e3 (PR #48/#50, 3.5.2 ticked on runner evidence run 52603741209, 3.6 gate passed, 4.5.1 ticked on CI frame check, D-037) into this branch: main's 4.4.x implementation is canonical per D-022 — this branch's building_mesh.gd/pilot_streamed.gd/ci.yml PILOT step are dropped (main's unified '4.4.1/4.4.2' CI step does the same shot); only LOG union kept; my 20:16 START / 20:18 DONE lines describe this branch's own parallel work, verified on ci run 52605211467 (a41d2f7), kept as history; main's ticks stand
 2026-12-29 20:16 UTC | START   | 4.4.2    | wire building_mesh.gd (extend to node pattern like road_mesh.gd, fix z sign on north, drop closed ring dup) into PilotStreamed + ci.yml step; godot evidence must come from CI (D-017); suite run locally stays Python-only
 2026-12-29 20:18 UTC | DONE    | 4.4.2    | buildings built; CI run 52605211467 on head a41d2f7 success; annotations: 'PASS: BUILDINGS packs=2 buildings=2 vertices=51' (P_1_0 buildings=1 vertices=30; P_2_1 buildings=1 vertices=21); shot.sh PilotStreamed.tscn out/preview/buildings.png 60 exited 0; picture not viewable in sandbox (asset host blocked)
+2026-12-29 20:31 UTC | START   | 5.0      | Write Phase 5 (Terrain and water) breakdown in backlog/BACKLOG.md
+2026-12-29 20:32 UTC | DONE    | 5.0      | Phase 5 breakdown written (5.1.1-5.5); tools/ready.sh printed READY this session
+2026-12-29 20:32 UTC | START   | 5.1.1    | Create tools/terrain/gen_heightmap.py for deterministic per-pack heightmaps
+2026-12-29 20:32 UTC | DONE    | 5.1.1    | synthetic heightmap generated; python3 tools/terrain/gen_heightmap.py --synthetic && test -s out/terrain/pilot/P_0_0.json passed this session
+2026-12-29 20:32 UTC | START   | 5.1.2    | Create tools/tests/test_terrain_heightmap.py to test heightmap determinism and river level
+2026-12-29 20:32 UTC | DONE    | 5.1.2    | heightmap test ok; python3 -m unittest tools/tests/test_terrain_heightmap.py ran 1 test, OK this session
+2026-12-29 20:31 UTC | NOTE    | 5.0      | merged origin/main 865f055 (PR55); LOG union; competing Phase 5 breakdowns PR68/PR69 also open (PR69 adds DTM1 impl) - first merge wins per repo pattern, others close superseded with evidence
+2026-12-29 20:35 UTC | START   | 5.1.1    | Write docs/tech/TERRAIN_SPIKE.md comparing chunked ArrayMesh vs Terrain3D
+2026-12-29 20:35 UTC | DONE    | 5.1.1    | terrain spike written; test -s docs/tech/TERRAIN_SPIKE.md passed this session
+2026-12-29 20:35 UTC | START   | 5.2.3    | Create tools/data/dem.py and tools/tests/test_dem.py for SRTM .hgt reading and bilinear interpolation
+2026-12-29 20:36 UTC | DONE    | 5.2.3    | DEM reader ok; python3 -m unittest tools/tests/test_dem.py ran 1 test, OK this session
 2026-12-29 20:32 UTC | START   | 5.1.1    | write Phase 5 (terrain and water) breakdown into backlog/BACKLOG.md per main STATUS next step
 2026-12-29 20:32 UTC | NOTE    | 5.1.1    | Phase 5 breakdown written into backlog/BACKLOG.md (5.1 sources/data, 5.2 spike+terrain mesh, 5.3 water incl DCP1 schema bump, 5.4 pack integration+preview, 5.5 gate); ready.sh READY with no duplicate step ids this session; step 5.1.1 itself not ticked
 2026-12-29 20:31 UTC | NOTE    | 5.0      | merged origin/main 865f055 (PR55); LOG union; competing Phase 5 breakdowns PR68/PR69 also open (PR69 adds DTM1 impl) - first merge wins per repo pattern, others close superseded with evidence
@@ -822,3 +849,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 21:05 UTC | DONE    | 5.2.2    | DEM downloaded on the runner: data-pilot run 52613191976 on head 2dc9ffc (PR #86), check 'pilot' success, annotation usgs_dem_sha256=8c67738d7c829e9f408958b61fb2526df94a645d89805389c248dac84a9f3d18; data-report-54 body: 'dem: clipped 579x195 = 112905 samples (112905 valid) at post_m=9.13', heights min -5.64 max 31.63 mean 10.12 m, source_bytes=500034664. Digest written into config/sources.yaml (no TBD left); reports/source_downloads.md row added; extract_dem.py (rasterio, D-044) + data-pilot step + make_report DEM section
 2026-12-29 21:08 UTC | NOTE    | 5.2.3    | merged origin/main 6dba5cd (PR86: 5.2.2 DEM clip + digest ticked): LOG union, STATUS main version kept with 5.2.3 lines reapplied (next 5.2.4); dem.py reads PR86 DEMR1 format as designed
 2026-12-29 21:14 UTC | NOTE    | 5.2.4    | merge origin/main: main Phase 5 (DTM1 sidecar design, D-042/D-043/D-044) canonical — this branch's DCP1 terrain-column design (schema 2, tools/data/dem.py SRTM reader, PilotStreamed pack-terrain wiring, session D-042/D-043) superseded and dropped; both-sides LOG kept; SRTM tile digests from run 52610034579 + dem stats from run 52614893532 remain in this log as evidence
+2026-12-29 21:10 UTC | DONE    | 5.2.3    | reconciled PR #90 head b2a4d2d into this session branch; reran python3 -m unittest tools/tests/test_dem.py: 12 tests OK on the synthetic DEMR1 fixture (D-016), full discover suite 77 tests OK with 3 skipped, tools/ready.sh READY with local render skipped; source-head CI runs 52614162845, 52614171455 and 52614171616 succeeded. Real runner DEMR1 was not available locally for an end-to-end read
