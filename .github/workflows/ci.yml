@@ -120,6 +120,28 @@ jobs:
           test -s out/preview/buildings.png
           grep -E "PASS: BUILDINGS|screenshot saved" /tmp/buildings.log | while IFS= read -r line; do echo "::notice::buildings: $line"; done
 
+      - name: Frame check 4.5.1 (300 frames, synthetic packs)
+        run: |
+          set +e
+          xvfb-run -a -s "-screen 0 1280x720x24" tools/bin/godot --path game --rendering-method gl_compatibility --scene res://scenes/PilotStreamed.tscn -- --measure-frames="$PWD/reports/frames_sandbox.txt" > /tmp/frames.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/frames.log
+          grep -E "FRAME CHECK|PASS:|FAIL|SCRIPT ERROR" /tmp/frames.log | while IFS= read -r line; do echo "::notice::frames diag: $line"; done || true
+          if [ "$code" -ne 0 ] || [ ! -s reports/frames_sandbox.txt ] || ! grep -q "FRAME CHECK" /tmp/frames.log || grep -qE "SCRIPT ERROR|FAIL:" /tmp/frames.log; then
+            tail -80 /tmp/frames.log | while IFS= read -r line; do echo "::error::frames: $line"; done
+            exit 1
+          fi
+          python3 - <<'FRAMESPY'
+          import pathlib, re
+          text = pathlib.Path("reports/frames_sandbox.txt").read_text()
+          m = re.search(r"worst_ms=([0-9.]+)", text)
+          assert m, "worst_ms missing from reports/frames_sandbox.txt"
+          worst = float(m.group(1))
+          print(f"::notice::frames: worst_ms={worst}")
+          assert worst < 50.0, f"worst frame {worst} ms is not under 50 ms"
+          FRAMESPY
+
       - name: Streaming checks 4.1-4.3 (pack index, keep-near, floating origin)
         run: |
           set +e

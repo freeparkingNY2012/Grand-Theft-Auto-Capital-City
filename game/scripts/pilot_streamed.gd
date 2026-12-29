@@ -28,9 +28,13 @@ var _total_vertices := 0
 var _total_buildings := 0
 var _building_vertices := 0
 var _problems: Array = []
+var _measure_path := ""  # --measure-frames=<file> (step 4.5.1)
 
 
 func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--measure-frames="):
+			_measure_path = arg.substr(17)
 	_label = $UI/Label
 	_setup_camera_and_ground()
 
@@ -99,6 +103,8 @@ func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: 
 		return
 	print("PASS: ROADS packs=%d roads=%d vertices=%d" % [_expected, _total_roads, _total_vertices])
 	print("PASS: BUILDINGS packs=%d buildings=%d vertices=%d" % [_expected, _total_buildings, _building_vertices])
+	if not _measure_path.is_empty():
+		_measure_frames()
 	_label.text = "PASS  ROADS+BUILDINGS\npacks built: %d\nroads: %d\nvertices: %d\nbuildings: %d\nbuilding vertices: %d" % [_expected, _total_roads, _total_vertices, _total_buildings, _building_vertices]
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
 
@@ -127,6 +133,36 @@ func _build_buildings(pack_id: String, records: Array, origin_mm: Array) -> void
 	instance.material_override = mat
 	$Roads.add_child(instance)
 	print("buildings built: %s buildings=%d vertices=%d" % [pack_id, records.size(), verts.size()])
+
+
+## Frame check (step 4.5.1): after the PASS lines, time 300 process frames
+## and write every frame time plus worst/average to _measure_path. The run
+## ends with quit(0); without --measure-frames this never runs and the
+## shot.sh capture path is unchanged. Rough sandbox check only; the bench
+## phase 14 (docs/PERFORMANCE.md).
+func _measure_frames() -> void:
+	var worst := 0.0
+	var total := 0.0
+	var lines: Array = []
+	var prev := Time.get_ticks_usec()
+	for i in 300:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		var ms := float(now - prev) / 1000.0
+		prev = now
+		worst = maxf(worst, ms)
+		total += ms
+		lines.append("frame %d %.3f ms" % [i, ms])
+	var avg := total / 300.0
+	lines.append("frames=300 worst_ms=%.3f avg_ms=%.3f" % [worst, avg])
+	var file := FileAccess.open(_measure_path, FileAccess.WRITE)
+	if file == null:
+		_fail("cannot write frame file " + _measure_path)
+		return
+	file.store_string("\n".join(PackedStringArray(lines)) + "\n")
+	file.close()
+	print("FRAME CHECK frames=300 worst_ms=%.3f avg_ms=%.3f file=%s" % [worst, avg, _measure_path])
+	get_tree().quit(0)
 
 
 func _setup_camera_and_ground() -> void:
