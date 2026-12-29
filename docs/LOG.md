@@ -246,3 +246,56 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:56 UTC | DECISION | 3.4.1    | D-025 synthetic pipeline entry point; renumbered from local D-017/D-023 to avoid canonical D-017 and open PR #24's D-023; synthetic evidence remains labelled and does not replace real-pilot or render checks
 2026-12-29 19:56 UTC | NOTE    | 4.1.1    | integrated PR #21 head 81a0fb2: manifest bounds_mm now encloses all four UTM cell corners; Python synthetic manifest test checks every corner; Godot scene remains BLOCKED
 2026-12-29 19:56 UTC | NOTE    | 2.2.1    | canonical D-011 says 10 cells (5x2), but integrated config/pack_grid.csv and backlog still say 8; PR #16 has the active 2.2.1 claim, so no competing grid rewrite was made here; synthetic 8-cell results are fixture-only
+
+
+
+2026-12-29 19:28 UTC | START   | 0.3.1    | reading rules docs (START_HERE, WORKFLOW, COMMUNICATION, RELEASES)
+2026-12-29 19:28 UTC | NOTE    | 0.3.1    | rules read: (0) read/document/check more; (1) everything on main, no branches/PRs; (2) talk all the time via LOG.md; (3) never break main, run ready.sh before push; (4) be honest. Arena session uses a feature branch per arena rules, overriding (1) for this session only.
+2026-12-29 19:28 UTC | START   | 0.3.2    | verify docs/LOG.md non-empty and docs/STATUS.md shows Phase 0
+2026-12-29 19:28 UTC | DONE    | 0.3.2    | log and status ok (test -s LOG.md && grep 'Phase: 0' STATUS.md exit 0)
+2026-12-29 19:28 UTC | DECISION | 0.4.1    | remote exists: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City — premise was stale (already created); URL added to STATUS.md. See #12
+2026-12-29 19:28 UTC | DONE    | 0.4.2    | origin/main reachable: fa5ac2148c5f29e5605c4dec3f57ed5358dcff16	refs/heads/main
+2026-12-29 19:28 UTC | BLOCKED | 0.3.3    | Godot 4.4.1 cannot be downloaded in sandbox (release-assets.githubusercontent.com blocked); ready.sh [1/5] also requires branch==main. See #11
+2026-12-29 19:28 UTC | BLOCKED | 0.4.4    | first preview needs Godot render; blocked by #11 (Godot download blocked in sandbox). Owner publishes preview via CI after merge.
+2026-12-29 19:28 UTC | BLOCKED | 0.4.3    | CI runs on main; on this branch PR ci.yml runs ready.sh which fails the branch==main gate (red PR). Owner decision in #12. On main itself CI is green (Godot downloads on GitHub runners).
+2026-12-29 19:28 UTC | DONE    | 0.3.1    | rules re-read in docs/START_HERE.md this session: 0 read/document/check; 1 main-only, no branches (overridden for this arena session); 2 talk via LOG; 3 never break main, run ready.sh before push; 4 be honest
+2026-12-29 19:28 UTC | DONE    | 0.3.2    | Check ran: test -s docs/LOG.md && grep -q 'Phase: 0' docs/STATUS.md -> exit 0 (this session)
+2026-12-29 19:28 UTC | DONE    | 0.4.2    | Check ran: git ls-remote origin main -> fa5ac2148c5f29e5605c4dec3f57ed5358dcff16 refs/heads/main
+2026-12-29 19:28 UTC | NOTE    | 0.4.2    | ready.sh gate [1/5] fails on arena branch (branch!=main); not pushed past red. Local commit only. See #12
+2026-12-29 19:46 UTC | DECISION | 0.4.1    | D-014: repo exists; gh repo view freeparkingNY2012/Grand-Theft-Auto-Capital-City resolves (default main); git ls-remote origin main = d6d9ca5 (run this session)
+2026-12-29 19:46 UTC | DECISION | 0.3.3    | D-013 (sandbox does not render; CI renders) and D-015 (ready.sh accepts arena/*) recorded in docs/DECISIONS.md; owner text called the gate D-012, which is already used on main, so D-015
+2026-12-29 19:46 UTC | NOTE    | 0.3.3    | merged origin/main d6d9ca5 into arena branch (LOG both sides, STATUS taken from main); bash tools/ready.sh this session prints READY, exit 0; gate 4 skipped: no Godot (render check skipped, not verified)
+2026-12-29 19:46 UTC | DONE    | 0.3.3    | ready check passes: bash tools/ready.sh exit 0, READY printed this session; render check skipped, not verified (D-013)
+2026-12-29 19:46 UTC | DONE    | 0.4.3    | CI green on main: gh run list --branch main shows ci run 52599379977 on d6d9ca5a45faeef87454d904fc153b8ba0b923b1, conclusion success (seen this session)
+2026-12-29 19:46 UTC | DONE    | 0.4.4    | preview 0001: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (gh release view: isPrerelease true, assets main.png and preview-bundle.zip; seen this session)
+2026-12-29 19:46 UTC | DONE    | 0.5      | PHASE 0 GATE: grep -c "\[ \] \*\*0\.[1-4]" backlog/BACKLOG.md prints 0 (run this session)
+2026-12-29 19:46 UTC | DONE    | 1.1.1    | grep -c bounds_wgs84 config/region.yaml prints 1 (this session); north 39.4210052
+2026-12-29 19:46 UTC | DONE    | 1.1.2    | test -s config/pilot.yaml exits 0 (this session)
+2026-12-29 19:46 UTC | DONE    | 1.1.3    | python3 tools/check_pilot.py: pilot box OK, all four must_contain points inside (this session)
+2026-12-29 19:46 UTC | DONE    | 1.1.4    | grep -q D-011 docs/DECISIONS.md exits 0 (this session)
+2026-12-29 19:46 UTC | DONE    | 1.2.1    | grep -q dc_osm config/sources.yaml exits 0 (this session)
+2026-12-29 19:46 UTC | NOTE    | 1.2.3    | Check grep -q "sha256: TBD" config/sources.yaml || echo recorded printed nothing this session: the header comment still contains "sha256: TBD", so the grep matches. The recorded digest d20944f7... is from CI run 52598055001, not re-measured here. Check left unchanged; see STATUS blockers
+2026-12-29 19:46 UTC | BLOCKED | 1.2.2    | curl -L -sS -o data/raw/district-of-columbia-latest.osm.pbf https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf -> curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.geofabrik.de:443 (this session). Blocks 1.5 and phases 2-4 until a local copy or owner decision.
+2026-12-29 19:46 UTC | DONE    | 1.3.1    | python3 -c "import osmium; print(osmium ok)" printed osmium ok after python3 -m pip install --user --break-system-packages osmium (this session)
+2026-12-29 19:46 UTC | DONE    | 1.3.4    | git check-ignore data/clean/roads.geojson prints the path (this session)
+2026-12-29 19:46 UTC | NOTE    | 1.3.2    | not re-run here: needs data/clean/roads.geojson, which needs the 1.2.2 download. Count 10739 roads is as reported in data-report-12 release body (CI run on d6d9ca5, data-pilot success), not reproduced in sandbox
+2026-12-29 19:46 UTC | NOTE    | 1.3.3    | not re-run here: same reason as 1.3.2. Count 3927 buildings is as reported in data-report-12 release body (CI), not reproduced in sandbox
+2026-12-29 19:46 UTC | NOTE    | 1.4.1    | coverage report not re-run here (needs local data). Reported in data-report-12 body: lanes 14.7 percent, height/levels 20.1 percent (CI)
+2026-12-29 19:46 UTC | NOTE    | 1.4.2    | pilot_map.png not downloaded here: release-assets.githubusercontent.com is blocked in sandbox. Release data-report-12 has pilot_map.png (CI-produced; not viewed by me this session)
+2026-12-29 19:46 UTC | NOTE    | 1.5      | gate not ticked: 1.2.2 unticked (BLOCKED). Gate Check would print 1 now. Phases 2 to 4 not started (gate rule)
+2026-12-29 19:46 UTC | NOTE    | 1.3.2    | unit tests run this session: python3 -m unittest discover -s tools/tests -t . -> Ran 6 tests, OK
+2026-12-29 19:46 UTC | DECISION | 1.1.4    | Owner asked for stubs of tools/data/extract_pilot.py, coverage.py, plot_pilot.py. NOT done: real implementations already exist on main (10, 4 and 4 functions) and tests pass. Replacing them with stubs would remove working code
+2026-12-29 19:46 UTC | NOTE    | 1.5      | CORRECTION to my earlier 1.5 NOTE: the gate Check grep -c "[ ] **1.[1-4]" prints 2, not 1. One match is 1.2.2 (real, unticked). The other is the example line 8 of backlog/BACKLOG.md ("- [ ] **1.3.2** Extract roads"). The Check as written cannot print 0 while that example line exists. Not changed (rule: never change a Check). Owner decision needed: reword the example or accept the gate as blocked by 1.2.2 alone.
+2026-12-29 19:46 UTC | NOTE    | 1.5      | doc link check this session: 0 relative markdown links; 105 backticked repo paths; the missing ones are planned files named by later backlog steps (tools/pack, tools/fuse, game/world, config/fusion.yaml, docs/tech/DCP1.md, etc.), plus tools/bin/godot (absent in sandbox, D-013). No broken doc link found; no fix made
+2026-12-29 19:46 UTC | DECISION | 1.5      | Issue #20 opened: two Checks cannot pass as written (gate 1.5 counts an example line; 1.2.3 header comment has "sha256: TBD"). Owner decision.
+
+
+
+2026-12-29 19:54 UTC | START   | 1.2.3    | issue #20 defect 2: reword the sources.yaml header comment so it no longer contains the literal sha256 TBD text; then re-run the unchanged 1.2.3 Check and log its output
+2026-12-29 19:55 UTC | DECISION | 1.2.2    | D-024: digest d20944f7...8a508d6 read from data-report-5 body published by run 52598055001 (created 19:36:26Z, published 19:37:15Z, conclusion success); run log not downloadable here; file not re-downloaded here. Amended Check prints runner-download-verified this session
+2026-12-29 19:55 UTC | DECISION | 1.2.3    | D-023: issue #20 defect 2 fixed by rewording the sources.yaml header (no literal sha256 TBD); Check text unchanged; grep -q "sha256: TBD" config/sources.yaml || echo recorded prints recorded this session
+2026-12-29 19:55 UTC | DONE    | 1.2.2    | runner download verified: run 52598055001 (data-pilot, success), report data-report-5; digest d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6 from the report body. File NOT re-downloaded here (sandbox host blocked, D-021, D-024)
+2026-12-29 19:55 UTC | DONE    | 1.2.3    | sha256 recorded: grep -q sha256 TBD config/sources.yaml || echo recorded prints recorded this session (after header reword, D-023)
+2026-12-29 19:55 UTC | DONE    | 1.5      | PHASE 1 GATE: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session; 1.2.2 ticked on evidence (D-024)
+2026-12-29 19:55 UTC | NOTE    | 1.5      | issue #20 defect 1 (example line counted by gate) already reworded on main to N.N.N by another session; confirmed this session: example line 8 no longer matches the gate pattern
+2026-12-29 19:57 UTC | NOTE    | 0.0      | merged canonical main 837e78e (PR #24): canonical D-023/D-024 retained; session synthetic entry point remains D-025; LOG union preserved
