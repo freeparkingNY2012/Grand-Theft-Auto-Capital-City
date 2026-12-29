@@ -61,6 +61,38 @@ jobs:
           echo "::notice title=dc_osm_sha256::$SHA"
           echo "dc_osm sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Download the dc_dem elevation tile (5.1.2)
+        run: |
+          mkdir -p data/raw
+          KEY=$(python3 - <<'PY' 2>/tmp/dem_resolve.err
+          import re, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+          best = None
+          for prefix in ("StagedProducts/Elevation/13/TIFF/n38w077/", "StagedProducts/Elevation/13/TIFF/historical/n38w077/"):
+              url = "https://prd-tnm.s3.amazonaws.com/?list-type=2&prefix=" + urllib.parse.quote(prefix)
+              with urllib.request.urlopen(url, timeout=60) as r:
+                  root = ET.fromstring(r.read())
+              ns = {"s": "http://s3.amazonaws.com/doc/2006-03-01/"}
+              for el in root.findall("s:Contents/s:Key", ns):
+                  key = el.text or ""
+                  m = re.search(r"USGS_13_n38w077_(\d{8})\.tif$", key)
+                  if m and (best is None or m.group(1) > best[0]):
+                      best = (m.group(1), key)
+          assert best, "no USGS_13_n38w077_<yyyymmdd>.tif under either n38w077 prefix"
+          print(best[1])
+          PY
+          ) || { echo "::error::dc_dem resolve failed: $(tail -n 1 /tmp/dem_resolve.err)"; exit 1; }
+          echo "resolved dc_dem file: $KEY"
+          DEM_URL="https://prd-tnm.s3.amazonaws.com/$KEY"
+          curl -fsSL --retry 3 -o data/raw/USGS_13_n38w077.tif "$DEM_URL" || { echo "::error::dc_dem download failed: $DEM_URL"; exit 1; }
+          ls -l data/raw/USGS_13_n38w077.tif
+          sha256sum data/raw/USGS_13_n38w077.tif | tee -a sha256.txt
+          echo "bytes $(stat -c %s data/raw/USGS_13_n38w077.tif) data/raw/USGS_13_n38w077.tif" | tee -a sha256.txt
+          SHA_DEM="$(grep -m 1 USGS_13_n38w077.tif sha256.txt | cut -d' ' -f1)"
+          echo "::notice title=dc_dem_file::$(basename "$KEY")"
+          echo "::notice title=dc_dem_sha256::$SHA_DEM"
+          echo "dc_dem file: $(basename "$KEY")" >> "$GITHUB_STEP_SUMMARY"
+          echo "dc_dem sha256: $SHA_DEM" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Run the pilot pipeline, capturing every step's output
         run: |
           mkdir -p logs reports out/preview
