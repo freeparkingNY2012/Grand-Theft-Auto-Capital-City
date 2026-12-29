@@ -15,11 +15,12 @@ Modes:
                 LZW (compression 5) — found by data-pilot run
                 52609544613 (data-report-48) — but the first successful
                 read of the real tile is TILED (no strip offsets; found by data-pilot
-                run for 5.2.2, data-report-99), and the first successful
-                read of the real 343 MB tile is still pending; until
-                then treat real-mode output as
-                unverified (a wild height range fails loudly instead
-                of writing garbage).
+                run for 5.2.2, data-report-99). The first successful
+                read of a real tile happened on data-pilot run#122
+                (data-report-122, tile n39w078: extract_dem PASS,
+                112710 samples clipped) — the reader is verified
+                against the real tile. A wild height range still
+                fails loudly instead of writing garbage.
 
 Grid: one sample every 128 m (the tile size in docs/ARCHITECTURE.md)
 over each pack's bounds, edge samples included at east/north. Pack

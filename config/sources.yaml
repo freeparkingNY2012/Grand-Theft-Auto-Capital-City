@@ -20,5 +20,5 @@ sources:
     vertical_datum: NAVD88, metres
     licence: public domain (US Government work, USGS 3DEP)
     attribution: "USGS 3D Elevation Program (3DEP)"
-    sha256: TBD  # filled in by step 5.2.2 when the runner downloads THIS tile; the tile is republished by USGS, so a new download gets a new digest. (The digest recorded 2026-12-29 from run 52607833330, 3b1eca5a...63b24, was for the neighbouring n38w077 tile - wrong tile for the pilot box, see note)
+    sha256: 8c67738d7c829e9f408958b61fb2526df94a645d89805389c248dac84a9f3d18  # measured by .github/workflows/data-pilot.yml run#122 (data-report-122, head ebd697b), 500034664 bytes, read back from the report fingerprint block 2026-12-29 (D-032); the tile is republished by USGS, so a new download gets a new digest
     note: resolved from the S3 prefix listing and downloaded on the runner by .github/workflows/data-pilot.yml (backlog 5.2.2), saved to `file:`; digest recorded only from that run's read-back annotation (D-032/D-034). Choice recorded as D-046. Caution from data-report-101: the n38w077 tile downloaded earlier (run 52607833330, digest in git history) covers lat 37-38/lon -77..-76 - USGS names tiles by NW corner, so the pilot box needs n39w078, which main's entry originally had. Not downloaded from the Arena sandbox (docs/SANDBOX.md).
