@@ -129,7 +129,10 @@ func _setup_camera_and_ground() -> void:
 	plane.size = Vector2(2400, 2000)
 	ground.mesh = plane
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.3, 0.35, 0.28)
+	# Dark, so grey ribbons and pale buildings stand out: 0.3/0.35/0.28 is the
+	# same brightness as a 0.32 road, and the first looked-at render was an
+	# empty plane because of it.
+	mat.albedo_color = Color(0.16, 0.20, 0.16)
 	mat.roughness = 0.95
 	ground.material_override = mat
 	add_child(ground)
