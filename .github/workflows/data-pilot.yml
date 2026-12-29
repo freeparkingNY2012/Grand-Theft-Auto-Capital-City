@@ -76,6 +76,7 @@ jobs:
           run_one check_pilot python3 tools/check_pilot.py
           run_one roads python3 tools/data/extract_pilot.py roads
           run_one buildings python3 tools/data/extract_pilot.py buildings
+          run_one water python3 tools/data/extract_water.py
           run_one coverage python3 tools/data/coverage.py
           run_one plot python3 tools/data/plot_pilot.py out/preview/pilot_map.png
           run_one largest python3 tools/data/largest.py --json reports/largest_features.json
