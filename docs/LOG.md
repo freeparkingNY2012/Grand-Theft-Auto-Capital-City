@@ -1090,3 +1090,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 02:02 UTC | FIX     | check    | ci: the gdcheck PR comment is now updated in place instead of re-posted on every push (review note on PR #156)
 2026-12-30 02:07 UTC | FIX     | check    | ci: the parse-check comment PATCH sends its body as --input JSON; the -f form was dropped on run 52659526176 and the engine log never reached the PR
 2026-12-30 02:08 UTC | NOTE    | check    | 4.5.1 report posted on #154 (ticked on a committed-file existence test; committed claim 26.26 ms vs 135.127 ms measured on main run 52656369596); correction posted on #156 after mis-reading the dedupe result
+2026-12-29 23:31 UTC | NOTE    | 7.0      | Planner-A: draft docs/plans/phase-7.md (7.1.1-7.6, 11 gated steps) for Ledger to adopt after 6.8
+2026-12-29 23:31 UTC | NOTE    | 8.0      | Planner-A: draft docs/plans/phase-8.md (8.1.1-8.6, 11 gated steps) for Ledger to adopt after 7.6
