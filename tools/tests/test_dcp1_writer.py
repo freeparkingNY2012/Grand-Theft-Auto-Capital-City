@@ -1,31 +1,68 @@
-"""Step 2.3.2: write a pack with two fake roads; first 4 bytes are DCP1."""
+#!/usr/bin/env python3
+"""Writer test: two fake roads in, DCP1 magic out (step 2.3.2).
+
+Run: python3 -m unittest tools/tests/test_dcp1_writer.py
+"""
 
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pack"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "pack"))
+
 import dcp1  # noqa: E402
 
-FAKE_ROADS = [
-    {"type": "road", "id": 1, "name": "Alpha St", "highway": "residential",
-     "lanes": 2, "oneway": 0, "maxspeed_kmh": 48.0, "length_m": 120.5,
-     "nodes": [[-77.010, 38.890], [-77.011, 38.891]], "src": "OSM"},
-    {"type": "road", "id": 2, "name": "Beta Ave", "highway": "primary",
-     "lanes": 4, "oneway": 1, "maxspeed_kmh": 72.0, "length_m": 240.25,
-     "nodes": [[-77.020, 38.880], [-77.021, 38.881], [-77.022, 38.882]],
-     "src": "TIGER"},
-]
+
+def two_roads():
+    return {
+        "road": [
+            {
+                "osm_id": 101,
+                "xy": [(320000000, 4300000000), (320050000, 4300050000)],
+                "highway": "residential",
+                "name": "Fake Street NW",
+                "lanes": 2,
+                "oneway": 2,
+                "maxspeed_kmh": 40,
+                "src_highway": "OSM",
+                "src_name": "OSM",
+                "src_lanes": "OSM",
+                "src_oneway": "PROC",
+                "src_maxspeed": "PROC",
+            },
+            {
+                "osm_id": 102,
+                "xy": [
+                    (320010000, 4300010000),
+                    (320020000, 4300020000),
+                    (320030000, 4300030000),
+                ],
+                "highway": "primary",
+                "name": "Fake Avenue NW",
+                "lanes": 4,
+                "oneway": 1,
+                "maxspeed_kmh": 48,
+                "src_highway": "OSM",
+                "src_name": "OSM",
+                "src_lanes": "OSM",
+                "src_oneway": "OSM",
+                "src_maxspeed": "OSM",
+            },
+        ]
+    }
 
 
-class TestDcp1Writer(unittest.TestCase):
-    def test_magic_bytes(self):
+class WriterTest(unittest.TestCase):
+    def test_magic_is_dcp1(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = str(Path(tmp) / "two_roads.dcp1")
-            dcp1.write_pack(path, "P_0_0", FAKE_ROADS)
-            with open(path, "rb") as f:
-                self.assertEqual(f.read(4), b"DCP1")
+            path = Path(tmp) / "P_0_0.dcp"
+            header = dcp1.write_pack(path, "P_0_0", two_roads())
+            first_four = path.read_bytes()[:4]
+            self.assertEqual(first_four, b"DCP1")
+            self.assertEqual(header["pack_id"], "P_0_0")
+            self.assertEqual(header["record_counts"], {"road": 2})
 
 
 if __name__ == "__main__":

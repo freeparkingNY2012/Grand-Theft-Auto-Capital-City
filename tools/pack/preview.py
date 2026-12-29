@@ -1,130 +1,143 @@
 #!/usr/bin/env python3
-"""Step 3.5.1: draw every pack's buildings and roads, coloured by src.
+"""Draw the compiled packs, coloured by the src tag of each field (step 3.5.1).
 
-Usage: python3 tools/pack/preview.py out/preview/pilot_packs.png
-Reads out/packs/pilot/*.dcp1 with the Python reader. Standard library
-only, including a minimal PNG writer. Buildings are filled by src
-(OSM blue, PROC orange, anything else grey); roads are grey lines.
-Pack grid lines are drawn in light grey.
+Reads every pack in a directory through the DCP1 reader and draws, on one
+picture: the pack grid, the roads as lines and the buildings as filled shapes.
+Colour says where a value came from, which is the point of the format:
+
+    roads      grey  = src OSM        blue  = src PROC (filled in)
+    buildings  beige = src_height OSM red   = src_height PROC (filled in)
+
+A pack with no records keeps its cell outline and nothing else, so an empty cell
+is visible rather than mistakable for a missing one.
+
+Usage: python3 tools/pack/preview.py out/preview/pilot_packs.png [--packs out/packs/pilot]
 """
 
-import struct
+from __future__ import annotations
+
+import argparse
 import sys
-import zlib
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "pack"))
+sys.path.insert(0, str(ROOT / "tools" / "data"))
+sys.path.insert(0, str(ROOT / "tools" / "fuse"))
+
 import dcp1  # noqa: E402
+import raster  # noqa: E402
 
-W, H = 1200, 640
-BG = (245, 245, 240)
-GRID = (200, 200, 200)
-ROAD = (110, 110, 110)
-SRC_COLORS = {"OSM": (70, 110, 200), "PROC": (230, 130, 40)}
+BACKGROUND = (26, 28, 32)
+PACK_FILL = (38, 41, 47)
+PACK_EDGE = (78, 84, 96)
+ROAD_OSM = (168, 170, 178)
+ROAD_PROC = (86, 138, 200)
+BUILDING_OSM = (214, 198, 160)
+BUILDING_PROC = (198, 108, 108)
 
-
-def _chunk(tag, data):
-    return (struct.pack(">I", len(data)) + tag + data
-            + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
-
-
-def write_png(path, pixels):
-    raw = b"".join(b"\x00" + b"".join(bytes(px) for px in row) for row in pixels)
-    png = (b"\x89PNG\r\n\x1a\n"
-           + _chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0))
-           + _chunk(b"IDAT", zlib.compress(raw, 6))
-           + _chunk(b"IEND", b""))
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_bytes(png)
+DEFAULT_PACKS = ROOT / "out" / "packs" / "pilot"
 
 
-def main():
-    if len(sys.argv) != 2:
-        print("usage: python3 tools/pack/preview.py <out.png>")
-        return 2
-    pack_dir = Path(__file__).resolve().parent.parent.parent / "out" / "packs" / "pilot"
-    packs = sorted(pack_dir.glob("*.dcp1"))
+def load_packs(pack_dir: Path):
+    packs = []
+    for path in sorted(pack_dir.glob("*.dcp")):
+        data = dcp1.read_pack(path)
+        packs.append(data)
+    return packs
+
+
+def pack_bounds_mm(header):
+    from utm import to_utm18n_mm  # tools/fuse
+
+    bounds = header.get("bounds_wgs84") or {}
+    west, south = to_utm18n_mm(float(bounds["west"]), float(bounds["south"]))
+    east, north = to_utm18n_mm(float(bounds["east"]), float(bounds["north"]))
+    return west, south, east, north
+
+
+def draw(packs, width: int = 900):
     if not packs:
-        print("preview FAIL: no packs in out/packs/pilot (run compile first)")
-        return 1
-    records, bounds_list = [], []
-    west = min(float("inf"), *(b["west"] for b in
-                 [dcp1.read_pack_with_header(str(p))[0]["bounds"] for p in packs]))
-    east = max(b["east"] for b in
-               [dcp1.read_pack_with_header(str(p))[0]["bounds"] for p in packs])
-    south = min(b["south"] for b in
-                [dcp1.read_pack_with_header(str(p))[0]["bounds"] for p in packs])
-    north = max(b["north"] for b in
-                [dcp1.read_pack_with_header(str(p))[0]["bounds"] for p in packs])
-    for p in packs:
-        header, recs = dcp1.read_pack_with_header(str(p))
-        bounds_list.append(header["bounds"])
-        records.extend(recs)
+        raise SystemExit("preview: no packs to draw")
+    boxes = [pack_bounds_mm(p["header"]) for p in packs]
+    min_x = min(b[0] for b in boxes)
+    max_x = max(b[2] for b in boxes)
+    min_y = min(b[1] for b in boxes)
+    max_y = max(b[3] for b in boxes)
 
-    def xy(lon, lat):
-        x = int((lon - west) / (east - west) * (W - 1))
-        y = H - 1 - int((lat - south) / (north - south) * (H - 1))
-        return x, y
+    # keep the picture in proportion; UTM northing grows up, pixels grow down
+    span_x = max(1, max_x - min_x)
+    span_y = max(1, max_y - min_y)
+    scale = 2
+    height = max(120, int(round(width * span_y / span_x)))
+    canvas = raster.Canvas(width, height, BACKGROUND, scale=scale)
 
-    pixels = [[BG] * W for _ in range(H)]
+    pad = 12
+    inner_w = (width - 2 * pad) * scale
+    inner_h = (height - 2 * pad) * scale
 
-    def plot(x, y, color):
-        if 0 <= x < W and 0 <= y < H:
-            pixels[y][x] = color
+    def to_px(x_mm, y_mm):
+        fx = (x_mm - min_x) / span_x
+        fy = (y_mm - min_y) / span_y
+        return pad * scale + fx * inner_w, pad * scale + (1.0 - fy) * inner_h
 
-    def line(p0, p1, color, thick=1):
-        dx, dy = abs(p1[0] - p0[0]), -abs(p1[1] - p0[1])
-        sx = 1 if p0[0] < p1[0] else -1
-        sy = 1 if p0[1] < p1[1] else -1
-        err, x, y = dx + dy, p0[0], p0[1]
-        while True:
-            for ox in range(thick):
-                for oy in range(thick):
-                    plot(x + ox, y + oy, color)
-            if x == p1[0] and y == p1[1]:
-                break
-            e2 = 2 * err
-            if e2 >= dy:
-                err += dy
-                x += sx
-            if e2 <= dx:
-                err += dx
-                y += sy
+    # pack cells first, so geometry draws on top of its cell
+    cells = []
+    for pack in packs:
+        box = pack_bounds_mm(pack["header"])
+        x0, y0 = to_px(box[0], box[3])
+        x1, y1 = to_px(box[2], box[1])
+        cells.append((pack, x0, y0, x1, y1))
+        canvas.fill_rect(int(x0) + 1, int(y0) + 1, int(x1) - 1, int(y1) - 1, PACK_FILL)
 
-    for b in bounds_list:
-        x0, y1 = xy(b["west"], b["north"])
-        x1, y0 = xy(b["east"], b["south"])
-        for x in range(x0, x1 + 1):
-            plot(x, y0, GRID)
-            plot(x, y1, GRID)
-        for y in range(y0, y1 + 1):
-            plot(x0, y, GRID)
-            plot(x1, y, GRID)
+    drawn = {"road": 0, "building": 0}
+    for pack, x0, y0, x1, y1 in cells:
+        for road in pack.get("road") or []:
+            colour = ROAD_PROC if str(road.get("src_highway")) == "PROC" else ROAD_OSM
+            width_px = scale if road.get("highway") in ("primary", "secondary", "trunk", "motorway") else max(1, scale // 2)
+            points = [to_px(x, y) for x, y in road.get("xy") or []]
+            for (ax, ay), (bx, by) in zip(points, points[1:]):
+                canvas.line(ax, ay, bx, by, colour, width=width_px)
+            drawn["road"] += 1
+        for building in pack.get("building") or []:
+            colour = BUILDING_PROC if str(building.get("src_height")) == "PROC" else BUILDING_OSM
+            points = [to_px(x, y) for x, y in building.get("xy") or []]
+            if len(points) >= 3:
+                canvas.polygon(points, colour)
+                drawn["building"] += 1
+        # pack edge last, so it stays visible over the geometry
+        canvas.fill_rect(int(x0), int(y0), int(x0) + scale, int(y1), PACK_EDGE)
+        canvas.fill_rect(int(x0), int(y1) - scale, int(x1), int(y1), PACK_EDGE)
+        canvas.fill_rect(int(x1) - scale, int(y0), int(x1), int(y1), PACK_EDGE)
+        canvas.fill_rect(int(x0), int(y0), int(x1), int(y0) + scale, PACK_EDGE)
+    return canvas, drawn, cells
 
-    for rec in records:
-        if rec["type"] == "building":
-            ring = [xy(lon, lat) for lon, lat in rec["ring"]]
-            color = SRC_COLORS.get(rec["src"], (150, 150, 150))
-            ys = [p[1] for p in ring]
-            for y in range(min(ys), max(ys) + 1):
-                xs = []
-                for (x0, y0), (x1, y1) in zip(ring, ring[1:]):
-                    if y0 == y1:
-                        continue
-                    if min(y0, y1) <= y < max(y0, y1) or (y == max(y0, y1) and y == ys[-1]):
-                        xs.append(x0 + (y - y0) * (x1 - x0) / (y1 - y0))
-                xs.sort()
-                for xa, xb in zip(xs[::2], xs[1::2]):
-                    for x in range(int(xa), int(xb) + 1):
-                        plot(x, y, color)
-    for rec in records:
-        if rec["type"] == "road":
-            pts = [xy(lon, lat) for lon, lat in rec["nodes"]]
-            for a, b in zip(pts, pts[1:]):
-                line(a, b, ROAD, thick=2)
 
-    write_png(sys.argv[1], pixels)
-    print(f"preview: {len(records)} records from {len(packs)} packs -> {sys.argv[1]}")
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("out", nargs="?", default=str(ROOT / "out" / "preview" / "pilot_packs.png"))
+    ap.add_argument("--packs", default=str(DEFAULT_PACKS))
+    args = ap.parse_args(argv)
+
+    pack_dir = Path(args.packs)
+    if not pack_dir.is_dir():
+        print(f"preview: no pack directory at {pack_dir} (run tools/pack/compile.py --pilot)",
+              file=sys.stderr)
+        return 2
+    packs = load_packs(pack_dir)
+    canvas, drawn, cells = draw(packs)
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    raster.write_png(out, canvas)
+
+    empty = [p["header"].get("pack_id") for p, *_ in cells
+             if not (p.get("road") or p.get("building"))]
+    synthetic = sum(1 for p in packs if p["header"].get("synthetic"))
+    print(f"preview: {len(packs)} packs ({synthetic} labelled synthetic), "
+          f"{drawn['road']} roads, {drawn['building']} buildings")
+    print(f"preview: empty cells: {', '.join(empty) if empty else 'none'}")
+    print(f"preview: wrote {out}")
     return 0
 
 
