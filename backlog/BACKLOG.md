@@ -586,7 +586,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
 
 ### 5.4 — Water
 
-- [ ] **5.4.1** Add the sea-level water plane.
+- [x] **5.4.1** Add the sea-level water plane.
   - Do: add a flat, semi-transparent water surface to `PilotStreamed` at 0 m, sized to the loaded packs, so the Potomac, Tidal Basin and harbour show where the ground falls below it. OSM water polygons are deliberately deferred to 5.4.2; note that in the log.
   - Check: MANUAL — the preview picture shows a water band on the south/west edges of the pilot packs; if the picture cannot be looked at, log `BLOCKED` with the CI evidence standing in.
   - Done when: water is visible at the pack edges in the preview, or the `BLOCKED` line is written.
