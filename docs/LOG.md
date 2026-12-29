@@ -115,3 +115,9 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:35 UTC | START   | 3.1.1    | writing config/fusion.yaml priority rules
 2026-12-29 19:35 UTC | DONE    | 3.1.1    | ran: test -s config/fusion.yaml -> exit 0; five fields (height, levels, lanes, name, road_class) each with an ordered source list and a PROC fallback
 2026-12-29 19:35 UTC | DONE    | 3.1.2    | ran: python3 tools/fuse/check_rules.py -> 'rules OK' exit 0; also ran it with PyYAML blocked (stdlib parser, same output) and against a broken copy (no fallback, PROC in an order, empty order) which lists all three problems
+2026-12-29 19:49 UTC | START   | 3.2.1    | fusing clean features into pack records on synthetic data (D-016)
+2026-12-29 19:49 UTC | DONE    | 3.2.1    | ran: python3 tools/fuse/run.py --pilot && ls data/fused/ -> buildings.json roads.json; ON SYNTHETIC DATA (D-016, 3 roads + 3 buildings written by tools/synthetic/clean_geojson.py), not the pilot extract
+2026-12-29 19:49 UTC | START   | 3.2.2    | writing tools/tests/test_fuse.py for the PROC fallback
+2026-12-29 19:49 UTC | DONE    | 3.2.2    | ran: python3 -m unittest tools/tests/test_fuse.py -> 8 tests OK, including a building with no height getting a fallback height with src_height=PROC; synthetic fixtures
+2026-12-29 19:49 UTC | START   | 3.3.1    | procedural heights with a seed from the pack id
+2026-12-29 19:49 UTC | DONE    | 3.3.1    | ran: python3 tools/fuse/run.py --pilot --twice -> 'identical'; levels*3.2 m then seeded 6-40 m from sha256(pack_id:osm_id); synthetic data
