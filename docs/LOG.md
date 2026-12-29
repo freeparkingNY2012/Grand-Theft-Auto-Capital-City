@@ -155,3 +155,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:53 UTC | START   | 3.2.2    | run adopted test_fuse.py
 2026-12-29 19:53 UTC | DONE    | 3.2.2    | fusion test ok (8 tests OK here; synthetic fixtures)
 2026-12-29 19:53 UTC | START   | 3.3.1    | run fuse --twice on synthetic data; expect identical
+2026-12-29 19:53 UTC | DONE    | 3.3.1    | procedural heights, deterministic on SYNTHETIC data, not the pilot extract (fuse --twice prints identical here)
