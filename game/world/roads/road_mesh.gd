@@ -74,10 +74,7 @@ func _process(_delta: float) -> void:
 		var mesh_instance := MeshInstance3D.new()
 		mesh_instance.name = "Roads_" + pack_id
 		mesh_instance.mesh = make_mesh(arrays)
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.32, 0.32, 0.33)
-		material.roughness = 0.95
-		mesh_instance.material_override = material
+		mesh_instance.material_override = make_material()
 		add_child(mesh_instance)
 		build_finished.emit(pack_id, mesh_instance, arrays)
 
@@ -88,10 +85,7 @@ static func build_mesh_sync(records: Array, origin_mm: Array) -> MeshInstance3D:
 	var arrays := build_road_arrays(records, origin_mm)
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.mesh = make_mesh(arrays)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.32, 0.32, 0.33)
-	material.roughness = 0.95
-	mesh_instance.material_override = material
+	mesh_instance.material_override = make_material()
 	return mesh_instance
 
 
@@ -161,6 +155,19 @@ static func build_road_arrays(records: Array, origin_mm: Array) -> Dictionary:
 		"skipped": skipped,
 		"vertex_count": vertices.size(),
 	}
+
+
+## The road material: flat grey, unshaded, and not back-face culled.
+## Unshaded because the runner's compatibility renderer drew the lit materials
+## far darker than their albedo; not culled because the ribbon triangles are
+## wound for a view from one side and a camera above the city looked straight
+## through them (step 4.4.2 found the roads missing from the capture).
+static func make_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.32, 0.32, 0.33)
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
 
 
 ## Make an ArrayMesh from build_road_arrays output. Main thread only.
