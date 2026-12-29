@@ -253,7 +253,8 @@ def main() -> int:
     sys.path.insert(0, str(ROOT / "tools"))
     try:
         from check_pilot import load_pilot  # type: ignore
-        box = load_pilot(Path(args.box))["bounds_wgs84"]
+        pilot, _parser = load_pilot(str(args.box))  # returns (data, parser name)
+        box = pilot["bounds_wgs84"]
         box = {k: float(box[k]) for k in ("west", "east", "south", "north")}
     except Exception as exc:  # the box is a convenience, not the point
         print(f"dem: could not read the pilot box ({exc}); no window computed")
