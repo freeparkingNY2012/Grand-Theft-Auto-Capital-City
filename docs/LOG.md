@@ -123,3 +123,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:04 UTC | DONE    | 1.5      | PHASE 1 GATE passed: grep -c '\[ \] \*\*1\.[1-4]' backlog/BACKLOG.md printed 0 this session; 1.2.2 ticked via the D-017 runner route (run 52602332023); STATUS set to Phase 2
 2026-12-29 20:05 UTC | START   | 2.1.1    | create docs/tech/DCP1.md: magic DCP1, version, JSON header, columnar delta-coded zlib body
 2026-12-29 20:07 UTC | DONE    | 2.1.1    | DCP1 spec written: test -s docs/tech/DCP1.md exits 0 this session; file names the magic DCP1, the version field, the JSON header (pack_id, bounds, records, schema, body_sha256, body_len), and the columnar delta-coded zlib body
+2026-12-29 20:07 UTC | START   | 2.1.2    | add the road/building field table to docs/tech/DCP1.md; check grep -c '| ' > 10
