@@ -106,7 +106,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: it prints `workflows-present`.
   - Log: `tools/log.sh DONE 0.4.3a "ci and preview-release workflows added"`
 
-- [ ] **0.4.3** Confirm CI is green on `main`.
+- [x] **0.4.3** Confirm CI is green on `main`.
   - Do: open the Actions tab and wait for the `ci` run from the push.
   - Check: MANUAL — the run shows a green tick.
   - Done when: green. If red, log `BLOCKED 0.4.3` with the error and fix it as the next step (`FIX`).
