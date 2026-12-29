@@ -138,6 +138,13 @@ def main() -> int:
         lines += ["", "DEM clip (tools/terrain/extract_dem.py, step 5.2.2):", "", "```",
                   tail(dem_log, 12), "```"]
 
+    # A successful elevation plot also carries evidence back as text. The
+    # sandbox cannot read the runner's log or PNG directly.
+    dem_plot_log = logs / "dem_plot.log"
+    if dem_plot_log.is_file():
+        lines += ["", "Pilot elevation (tools/terrain/plot_dem.py, step 5.2.4):", "", "```",
+                  tail(dem_plot_log, 12), "```"]
+
     # The extent table is the answer to NOTE 1.4.3 (dark wedges on the map); it is
     # printed on every run, not only when the step fails.
     cells_log = logs / "cells.log"
