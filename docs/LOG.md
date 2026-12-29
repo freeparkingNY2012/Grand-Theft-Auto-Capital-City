@@ -34,3 +34,10 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:43 UTC | DONE    | 1.1.2    | config/pilot.yaml written with the backlog content; test -s passes. PyYAML not installed, so not parsed (run this session)
 2026-12-29 19:43 UTC | DONE    | 1.1.3    | tools/check_pilot.py prints 'pilot box OK', exit 0 (run this session). PyYAML absent: four numbers copied into the script, per the step's fallback
 2026-12-29 19:43 UTC | DECISION | 1.1.4    | D-011 pilot size: about 4 km x 2 km. Measured 4.67 x 2.0 km; Lincoln-Capitol 3.56 km; pack count left to phase 2
+2026-12-29 19:43 UTC | DONE    | 1.2.1    | config/sources.yaml written with dc_osm, url, ODbL 1.0, sha256: TBD; grep -q dc_osm passes (run this session)
+2026-12-29 19:43 UTC | BLOCKED | 1.2.2    | curl -L -o data/raw/district-of-columbia-latest.osm.pbf https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf -> 'curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.geofabrik.de:443', exit 35, one attempt this session. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
+2026-12-29 19:43 UTC | NOTE    | 1.3.2    | tools/data/extract_pilot.py written as a stub: exits 2 with 'NEEDS DATA' and writes nothing (the PBF is missing, 1.2.2 BLOCKED). The real 1.3.2 is NOT done. Not ticked.
+2026-12-29 19:43 UTC | NOTE    | 1.4.1    | tools/data/coverage.py written as a stub: exits 2, NEEDS DATA, writes no report. Real 1.4.1 NOT done. Not ticked.
+2026-12-29 19:43 UTC | NOTE    | 1.4.2    | tools/data/plot_pilot.py written as a stub: exits 2, NEEDS DATA, writes no PNG. Real 1.4.2 NOT done. Not ticked.
+2026-12-29 19:43 UTC | NOTE    | 1.3.2    | tests: python3 -m unittest tools/data/test_stubs.py -> 3 tests OK (run this session); covers all three stubs
+2026-12-29 19:43 UTC | BLOCKED | 1.2.3    | depends on 1.2.2 (no PBF downloaded; download blocked, issue #4). Not run

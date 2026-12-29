@@ -1,0 +1,7 @@
+# Data sources. See docs/ARCHITECTURE.md and docs/ASSETS.md.
+# sha256 is filled in by step 1.2.3, after the file is downloaded.
+sources:
+  dc_osm:
+    url: https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+    licence: ODbL 1.0
+    sha256: TBD
