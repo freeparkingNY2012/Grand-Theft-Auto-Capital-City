@@ -273,7 +273,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
   - Done when: the file exists and names the magic, header, and body.
   - Log: `tools/log.sh DONE 2.1.1 "DCP1 spec written"`
 
-- [ ] **2.1.2** Write the field list.
+- [x] **2.1.2** Write the field list.
   - Do: in `docs/tech/DCP1.md`, add a table of the record types we store: `road` and `building`. For each field give name, type, unit, and the `src` tag meaning.
   - Check: `grep -c "| " docs/tech/DCP1.md` prints a number above 10.
   - Done when: the table exists.
