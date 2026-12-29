@@ -79,6 +79,30 @@ func _build() -> void:
 		lowest = minf(lowest, float(h))
 		highest = maxf(highest, float(h))
 
+	# Step 5.3.2: the same synthetic heights as a DTM1 tile (dm samples)
+	# must build through terrain_mesh.gd into one mesh with the full grid.
+	var TerrainMesh := preload("res://world/terrain/terrain_mesh.gd")
+	var tile_samples: Array = []
+	for j in GRID:
+		var dm_row: Array = []
+		for i in GRID:
+			dm_row.append(int(round(float(heights[j * GRID + i]) * 10.0)))
+		tile_samples.append(dm_row)
+	var half_mm := int(TILE_M * 1000.0 * 0.5)
+	var tile_instance := TerrainMesh.build_mesh_sync(
+		tile_samples, [-half_mm, -half_mm, half_mm, half_mm], [0, 0])
+	var tile_mesh := tile_instance.mesh as ArrayMesh
+	if tile_mesh == null or tile_mesh.get_surface_count() != 1:
+		problems.append("terrain_mesh tile mesh missing or has != 1 surfaces")
+	else:
+		var tile_arrays := TerrainMesh.build_tile_arrays(
+			tile_samples, [-half_mm, -half_mm, half_mm, half_mm], [0, 0])
+		if int(tile_arrays["vertex_count"]) != EXPECTED_VERTICES \
+				or int(tile_arrays["triangle_count"]) != EXPECTED_TRIANGLES:
+			problems.append("terrain_mesh counts %d/%d, expected %d/%d" % [
+				int(tile_arrays["vertex_count"]), int(tile_arrays["triangle_count"]),
+				EXPECTED_VERTICES, EXPECTED_TRIANGLES])
+
 	var counts := "vertices=%d triangles=%d draw_calls=1" % [vertex_count, triangle_count]
 	if problems.is_empty():
 		print("PASS: TERRAIN CHUNK %s grid=%d spacing_m=%.0f tile_m=%.0f worker_thread=%d main_thread=%d height_m=%.1f..%.1f" % [
