@@ -203,3 +203,17 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:57 UTC | START   | 2.4.1    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
 2026-12-29 19:57 UTC | START   | 2.4.2    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
 2026-12-29 19:57 UTC | START   | 2.5.1    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
+2026-12-29 20:00 UTC | DONE    | 2.1.1    | docs/tech/DCP1.md written; test -s passes (run this session)
+2026-12-29 20:00 UTC | DONE    | 2.1.2    | field table: grep -c '| ' docs/tech/DCP1.md = 36 (>10), run this session
+2026-12-29 20:00 UTC | DONE    | 2.2.1    | pack grid: python3 tools/pack/grid.py && wc -l < config/pack_grid.csv = 9 (8 packs + header), run this session; D-025 explains 4x2 placement
+2026-12-29 20:00 UTC | DONE    | 2.3.1    | dcp1 imports: python3 -c 'import dcp1' prints 'dcp1 imports' (this session); stdlib only
+2026-12-29 20:00 UTC | DONE    | 2.3.2    | python3 -m unittest tools/tests/test_dcp1_writer.py → OK (2 tests, this session)
+2026-12-29 20:00 UTC | DONE    | 2.4.1    | reader in tools/pack/dcp1.py; python3 -m unittest tools/tests/test_dcp1_writer.py → OK (includes read-back test, this session)
+2026-12-29 20:00 UTC | DONE    | 2.4.2    | python3 -m unittest tools/tests/test_dcp1_roundtrip.py → OK (3 tests: values equal, identical bytes, bad checksum refused; this session)
+2026-12-29 20:00 UTC | BLOCKED | 2.5.1    | Godot file written (game/world/streaming/dcp1_reader.gd) but not opened in an editor: no Godot here. get_godot.sh error: curl (35) SSL_connect to release-assets.githubusercontent.com:443. MANUAL check not done; step not ticked
+2026-12-29 20:00 UTC | BLOCKED | 2.5.2    | ReaderTest.tscn and reader_test.gd written; the render check needs Godot (tools/shot.sh): same curl (35) error; PASS not seen; not ticked
+2026-12-29 20:00 UTC | BLOCKED | 2.6.1    | tools/parity.sh written; run here: 'PARITY FAIL: python count=3; godot count= sha=' (no Godot binary), exit 1; not ticked
+2026-12-29 20:00 UTC | NOTE    | 2.7      | gate not passed: 2.5.2 and 2.6.1 unticked (blocked, D-029)
+2026-12-29 20:00 UTC | NOTE    | 1.2.2    | evidence this session: data-pilot run 52601416915 on commit 3364bc5 → data-report-20; body: sha256 d20944f7…b8a508d6, bytes 21155355 (D-026). Earlier run 52598055001 gave the same digest
+2026-12-29 20:00 UTC | NOTE    | 1.5      | gate grep on main = 0 (run this session); 1.2.2 ticked on main; this session's run 52601416915 is additional evidence
+2026-12-29 20:00 UTC | NOTE    | 6        | unit tests for coverage.py and plot_pilot.py already exist on main (tools/tests/test_data_scripts.py: test_coverage_synthetic, test_plot_synthetic_png); ran this session: 6 tests OK. Not duplicated
