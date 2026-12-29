@@ -1,9 +1,9 @@
-- Phase: 4 — Streaming and the first real city, in progress. Phase 1 gate (1.5), Phase 2 gate (2.7) and Phase 3 gate (3.6) passed (3.6 ticked right after 3.5.2 in the same PR #43). Phase 4 steps 4.1.1–4.4.1 are ticked on synthetic packs via CI evidence (D-016, D-027).
-- Last done steps: 3.5.2 (real pilot packs compiled on the data-pilot runner, run 52603741209 on `0907a97`; picture opened, every pack non-empty; data-report-39) and 4.4.1 (PR #42, CI run 52603433858 on `00c360c`, `PASS: ROADS packs=2 roads=2 vertices=12`).
-- Next steps: 4.4.2 (buildings from the packs), then 4.5.1 (frame check), 4.6.1 (publish the streamed city), 4.6 gate.
+- Phase: 5 — Terrain and water (not yet broken down in backlog). Phase 4 gate (4.6) passed this session: grep prints 0 after ticking 4.6.1 from preview-0004 release evidence (verified via gh release view + run 52605677627 success).
+- Last done steps: 4.6.1 (streamed city preview published as preview-0004, assets verified) and 4.6 (PHASE 4 GATE).
+- Next steps: break down Phase 5 (terrain and water) in backlog/BACKLOG.md following the house layout, checking open PRs first for a competing breakdown.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0002 (pre-existing game-render pre-release; not created by this session). Latest data report: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-39 (carries the real `pilot_packs.png` and pack manifest).
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 (streamed city: roads.png + buildings.png attached; verified this session, tagged by racing session arena/9922baed via PR #56 merge c02aa47).
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 
