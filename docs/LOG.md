@@ -1161,3 +1161,4 @@
 2026-12-29 22:56 UTC | DONE    | 6.1.2    | road fields round-trip in schema 2 — Python writes 2 and reads 1 or 2; Godot reader likewise (ci 52631599845: parity PARITY OK, reader test PASS on a schema 2 pack); 14.4 bytes per road record measured, not guessed
 2026-12-29 22:56 UTC | NOTE    | 6.1.2    | the schema 1 path is not just theoretical: write_pack(schema=1) still produces the old bytes (test_schema1_pack_from_disk_shape checks the magic, version and header schema), so every pack already in out/packs stays readable and nothing is rewritten
 Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
+2026-12-29 23:01 UTC | START   | 6.1.3    | widen ROAD_KEYS in tools/data/extract_pilot.py (bridge, tunnel, layer, surface, width, sidewalk per docs/tech/DCP2.md), derive PROC defaults (width/surface by class, sidewalk in pilot box), compile prints 'road width from class:'; tick from test_extract_pilot + compile output checks
