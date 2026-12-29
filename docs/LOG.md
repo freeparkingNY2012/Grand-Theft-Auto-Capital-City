@@ -39,3 +39,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:47 UTC | DONE    | 2.3.1    | writer imports: python3 -c 'import dcp1; print(dcp1 imports)' prints dcp1 imports exit 0; write_pack follows DCP1.md (magic, version, JSON header, zlib column-major delta-coded body)
 2026-12-29 19:47 UTC | START   | 2.3.2    | create tools/tests/test_dcp1_writer.py and run it
 2026-12-29 19:47 UTC | DONE    | 2.3.2    | writer test ok: python3 -m unittest tools/tests/test_dcp1_writer.py prints OK (1 test; two fake roads, first 4 bytes == DCP1)
+2026-12-29 19:48 UTC | START   | 2.4.1    | add read_pack to dcp1.py and verify
+2026-12-29 19:49 UTC | DONE    | 2.4.1    | reader added: read_pack in tools/pack/dcp1.py; Check python3 -m unittest tools/tests/test_dcp1_writer.py prints OK; manual round-trip reads back the written record

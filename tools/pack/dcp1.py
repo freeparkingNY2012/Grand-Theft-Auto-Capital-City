@@ -84,29 +84,34 @@ def _encode_column(kind, values):
     return bytes(out)
 
 
-def _decode_column(kind, data, offset):
-    """Decode one column from data starting at offset; return (values, new_offset)."""
+def _decode_column(kind, data, offset, count):
+    """Decode `count` values of one column from data starting at offset.
+
+    Returns (values, new_offset). The column length is implied by `count` and
+    the fixed size per value (int/float = 8 bytes, bool = 1 byte) or by the
+    per-value length prefix for strings.
+    """
     values = []
     if kind == "int":
         prev = 0
-        while offset < len(data):
+        for _ in range(count):
             (delta,) = struct.unpack_from("<q", data, offset)
             offset += 8
             prev = prev + delta
             values.append(prev)
     elif kind == "float":
-        while offset + 8 <= len(data):
+        for _ in range(count):
             (v,) = struct.unpack_from("<d", data, offset)
             offset += 8
             values.append(v)
     elif kind == "str":
-        while offset + 4 <= len(data):
+        for _ in range(count):
             (n,) = struct.unpack_from("<I", data, offset)
             offset += 4
             values.append(data[offset:offset + n].decode("utf-8"))
             offset += n
     elif kind == "bool":
-        while offset < len(data):
+        for _ in range(count):
             values.append(bool(data[offset]))
             offset += 1
     else:
@@ -169,26 +174,53 @@ def read_pack(path):
     (version,) = struct.unpack_from("<I", data, 4)
     if version != VERSION:
         raise ValueError(f"unsupported version: {version}")
-    # Header JSON starts at byte 8; find the closing brace.
+    # Header JSON starts at byte 8; find the matching closing brace for the
+    # top-level object (the header contains a nested `bounds` object, so a
+    # naive first-`}` search would cut the header short).
     header_start = 8
-    brace = data.index(b"}", header_start)
+    depth = 0
+    brace = None
+    in_str = False
+    esc = False
+    for i in range(header_start, len(data)):
+        c = data[i:i + 1]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == b"\\":
+                esc = True
+            elif c == b'"':
+                in_str = False
+            continue
+        if c == b'"':
+            in_str = True
+        elif c == b"{":
+            depth += 1
+        elif c == b"}":
+            depth -= 1
+            if depth == 0:
+                brace = i
+                break
     header = json.loads(data[header_start:brace + 1].decode("utf-8"))
     body = zlib.decompress(data[brace + 1:])
     if hashlib.sha256(body).hexdigest() != header["sha256"]:
         raise ValueError("sha256 mismatch: body is corrupt")
 
-    # Detect type from schema_version + first record keys is not possible yet;
-    # use the record_count and try both schemas. Pick the one whose decoded
-    # record count matches.
+    # Detect type: try each schema, decoding exactly record_count values per
+    # column; pick the one that consumes the whole body cleanly.
+    count = header["record_count"]
     for rtype, fields in SCHEMA.items():
         columns = []
         offset = 0
-        for _name, kind in fields:
-            values, offset = _decode_column(kind, body, offset)
-            columns.append(values)
-        if len(columns[0]) == header["record_count"]:
+        try:
+            for _name, kind in fields:
+                values, offset = _decode_column(kind, body, offset, count)
+                columns.append(values)
+        except struct.error:
+            continue  # this schema does not match the body
+        if offset == len(body):
             records = []
-            for i in range(header["record_count"]):
+            for i in range(count):
                 records.append({name: columns[j][i] for j, (name, _k) in enumerate(fields)})
             return records
     raise ValueError("could not decode pack with any known schema")
