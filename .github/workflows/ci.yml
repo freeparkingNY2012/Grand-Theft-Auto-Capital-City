@@ -192,6 +192,18 @@ jobs:
           fi
           grep -E "^PASS: JUNCTIONS|screenshot saved" /tmp/roads_junctions.log | while IFS= read -r line; do echo "::notice::roads junctions: $line"; done
 
+      - name: Road markings (6.4.1)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_markings.png 10 > /tmp/roads_markings.log 2>&1
+          code=$?
+          cat /tmp/roads_markings.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: MARKINGS dashes=" /tmp/roads_markings.log; then
+            head -40 /tmp/roads_markings.log | while IFS= read -r line; do echo "::error::roads markings: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: MARKINGS|screenshot saved" /tmp/roads_markings.log | while IFS= read -r line; do echo "::notice::roads markings: $line"; done
+
       - name: PilotStreamed water polygons (5.4.3)
         run: |
           # The water polygons are runner-produced in real life (5.4.2); this step

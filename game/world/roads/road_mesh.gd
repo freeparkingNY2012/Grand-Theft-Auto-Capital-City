@@ -39,6 +39,7 @@ signal build_finished(pack_id: String, mesh_instance: MeshInstance3D, stats: Dic
 
 const Heightfield := preload("res://world/terrain/heightfield.gd")
 const RoadJunctions := preload("res://world/roads/road_junctions.gd")
+const RoadMarkings := preload("res://world/roads/road_markings.gd")
 
 const LANE_WIDTH_M := 3.5
 const LANE_MIN_WIDTH_M := 3.0   # the lanes rule's floor, kept from 4.4.1
@@ -120,6 +121,15 @@ func _process(_delta: float) -> void:
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mesh_instance.material_override = material
 		add_child(mesh_instance)
+		# Lane markings (6.4.1) share this pass but wear their own paint
+		# material, so they arrive as a sibling mesh, not a surface.
+		var markings_arrays: Dictionary = arrays.get("markings", {})
+		if int(markings_arrays.get("vertex_count", 0)) > 0:
+			var markings_instance := MeshInstance3D.new()
+			markings_instance.name = "Markings_" + pack_id
+			markings_instance.mesh = make_mesh(markings_arrays)
+			markings_instance.material_override = markings_material()
+			add_child(markings_instance)
 		build_finished.emit(pack_id, mesh_instance, arrays)
 
 
@@ -136,7 +146,26 @@ static func build_mesh_sync(records: Array, origin_mm: Array, terrain: Dictionar
 	# from that side, so the default culling hides it in a top-down shot.
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mesh_instance.material_override = material
+	# Markings (6.4.1) as a child so the synchronous path shows the same
+	# city as the streamed one; tests find it by the name "Markings".
+	var markings_arrays2: Dictionary = arrays.get("markings", {})
+	if int(markings_arrays2.get("vertex_count", 0)) > 0:
+		var markings_instance2 := MeshInstance3D.new()
+		markings_instance2.name = "Markings"
+		markings_instance2.mesh = make_mesh(markings_arrays2)
+		markings_instance2.material_override = markings_material()
+		mesh_instance.add_child(markings_instance2)
 	return mesh_instance
+
+
+## White paint for lane markings. Main thread only (creates a resource);
+## the worker builds arrays, never materials.
+static func markings_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.92, 0.91, 0.86)
+	material.roughness = 0.55
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
 
 
 ## Turn one pack's road records into vertex/index arrays. Pure maths; safe to
@@ -145,8 +174,11 @@ static func build_mesh_sync(records: Array, origin_mm: Array, terrain: Dictionar
 ## "terrain_misses", "junction_count", "junction_fill_count",
 ## "junction_overlaps", "junction_gaps", "junction_overlap_m2",
 ## "junction_gap_m2", "junctions", "points_by_road",
-## "trimmed_points_by_road", "fully_trimmed_skipped", "half_widths"}.
-## Ribbons are built from the trimmed centrelines (6.3.2).
+## "trimmed_points_by_road", "fully_trimmed_skipped", "half_widths",
+## "widths_m", "markings", "marking_dashes", "marking_centre_roads",
+## "marking_centre_segments", "marked_roads"}.
+## Ribbons are built from the trimmed centrelines (6.3.2) and markings
+## from the same trimmed points (6.4.1, road_markings.gd).
 ## With no terrain dictionary the original flat LIFT_M
 ## behaviour is retained; PilotStreamed supplies loaded DTM tiles to sample
 ## both edges of every ribbon vertex.
@@ -166,6 +198,7 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 	# junction pass needs every endpoint before any ribbon is built.
 	var points_by_road: Array = []
 	var half_widths: Array = []
+	var widths_m: Array = []
 	for pre_record in records:
 		var pre_points: Array = []
 		var pre_xy: Array = pre_record.get("xy", [])
@@ -175,7 +208,9 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 				var pre_north_m := float(int(pre_pair[1]) - origin_y) / 1000.0
 				pre_points.append(Vector2(pre_east_m, pre_north_m))
 		points_by_road.append(pre_points)
-		half_widths.append(width_m_for(pre_record) * 0.5)
+		var full_width_m := width_m_for(pre_record)
+		half_widths.append(full_width_m * 0.5)
+		widths_m.append(full_width_m)
 	var junctions: Array = RoadJunctions.find_junctions(points_by_road, half_widths)
 
 	# 6.3.2: cut each centreline back to its junction polygons. A road in
@@ -280,6 +315,11 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 	terrain_misses += int(fill["terrain_misses"])
 	var measures := RoadJunctions.count_overlaps_gaps(junctions, points_by_road, trimmed_points_by_road, half_widths)
 
+	# Lane markings (6.4.1) ride on the same trimmed centrelines, in the
+	# same worker pass; road_markings.gd owns the paint rules and this
+	# builder hands its arrays back in the stats under "markings".
+	var markings := RoadMarkings.build_markings_arrays(records, trimmed_points_by_road, widths_m, terrain, LIFT_M)
+
 	return {
 		"vertices": vertices,
 		"normals": normals,
@@ -300,6 +340,12 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		"trimmed_points_by_road": trimmed_points_by_road,
 		"fully_trimmed_skipped": fully_trimmed,
 		"half_widths": half_widths,
+		"widths_m": widths_m,
+		"markings": markings,
+		"marking_dashes": int(markings["dash_count"]),
+		"marking_centre_roads": int(markings["centre_road_count"]),
+		"marking_centre_segments": int(markings["centre_segment_count"]),
+		"marked_roads": int(markings["marked_road_count"]),
 	}
 
 
