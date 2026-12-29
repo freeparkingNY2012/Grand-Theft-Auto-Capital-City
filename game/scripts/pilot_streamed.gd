@@ -44,17 +44,21 @@ func _ready() -> void:
 		total_buildings += buildings.size()
 		if roads.is_empty() and buildings.is_empty():
 			continue
-		var holder: Array = [null]
-		var build := func() -> void:
-			holder[0] = Roads.build_roads(roads, origin)
-		var road_task := WorkerThreadPool.add_task(build)
-		WorkerThreadPool.wait_for_task_completion(road_task)
-		var road_mesh: ArrayMesh = holder[0]
-		if road_mesh != null and road_mesh.get_surface_count() > 0:
-			_add_mesh(road_mesh, road_mat, origin)
-		var building_mesh: ArrayMesh = Buildings.build_buildings(buildings, origin)
-		if building_mesh.get_surface_count() > 0:
-			_add_mesh(building_mesh, building_mat, origin)
+		# A surface with empty arrays is an error in Godot (CI run 52605282437), so a
+		# record type with no records is not built at all.
+		if not roads.is_empty():
+			var holder: Array = [null]
+			var build := func() -> void:
+				holder[0] = Roads.build_roads(roads, origin)
+			var road_task := WorkerThreadPool.add_task(build)
+			WorkerThreadPool.wait_for_task_completion(road_task)
+			var road_mesh: ArrayMesh = holder[0]
+			if road_mesh != null and road_mesh.get_surface_count() > 0:
+				_add_mesh(road_mesh, road_mat, origin)
+		if not buildings.is_empty():
+			var building_mesh: ArrayMesh = Buildings.build_buildings(buildings, origin)
+			if building_mesh.get_surface_count() > 0:
+				_add_mesh(building_mesh, building_mat, origin)
 	print("PILOT STREAMED: roads=%d buildings=%d" % [total_roads, total_buildings])
 
 
