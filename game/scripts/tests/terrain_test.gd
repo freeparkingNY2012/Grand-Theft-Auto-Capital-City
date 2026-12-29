@@ -67,10 +67,7 @@ func _build() -> void:
 	var instance := MeshInstance3D.new()
 	instance.name = "TerrainChunk"
 	instance.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.42, 0.5, 0.34)
-	material.roughness = 0.95
-	instance.material_override = material
+	instance.material_override = Heightfield.make_material()
 	add_child(instance)
 
 	var heights := Heightfield.synthetic_heights(GRID, POST_M)
@@ -133,10 +130,7 @@ func _build_tile(label: Label) -> void:
 	var instance := MeshInstance3D.new()
 	instance.name = "TerrainTile"
 	instance.mesh = mesh
-	var tile_material := StandardMaterial3D.new()
-	tile_material.albedo_color = Color(0.42, 0.5, 0.34)
-	tile_material.roughness = 0.95
-	instance.material_override = tile_material
+	instance.material_override = Heightfield.make_material()
 	instance.position = Vector3(-320.0, 0.0, 0.0)
 	add_child(instance)
 	print("PASS: TERRAIN TILES tile=%s vertices=%d triangles=%d post_m=%.3f" % [str(header.get("tile_id", "?")), vertex_count, triangle_count, float(header.get("post_m", 0.0))])

@@ -60,6 +60,7 @@ func _ready() -> void:
 			west = mini(west, int(b[0])); south = mini(south, int(b[1]))
 			east = maxi(east, int(b[2])); north = maxi(north, int(b[3]))
 	var centre_mm := [(west + east) / 2, (south + north) / 2]
+	_add_water_plane((east - west) / 1000.0, (north - south) / 1000.0)
 
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
@@ -236,3 +237,26 @@ func _fail_terrain(message: String) -> void:
 	_label.text = "FAIL  TERRAIN\n" + message
 	_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
 	get_tree().quit(2)
+
+
+## Step 5.4.1: flat semi-transparent water at sea level (y=0, drawn 0.05 m
+## above the flat ground plane to avoid z-fighting it), sized to the whole
+## manifest extent and centred on the floating origin. Where terrain tiles
+## rise above it the ground wins; where a tile dips below (or no tile
+## covers), water shows. OSM water polygons are drawn in step 5.4.3
+## (extraction landed in 5.4.2); this plane is the placeholder that marks
+## sea level until then.
+func _add_water_plane(width_m: float, height_m: float) -> void:
+	var water := MeshInstance3D.new()
+	water.name = "WaterPlane"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(width_m, height_m)
+	water.mesh = plane
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.10, 0.30, 0.60, 0.75)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.4
+	water.material_override = mat
+	water.position = Vector3(0.0, 0.05, 0.0)
+	add_child(water)
+	print("water: sea-level plane %.0fx%.0f m at y=0.05 (step 5.4.1; polygons in 5.4.3)" % [width_m, height_m])
