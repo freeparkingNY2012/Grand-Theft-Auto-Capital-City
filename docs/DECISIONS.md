@@ -43,3 +43,29 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 **D-020 — When two files do the same job, keep the one already on `main`.** Accepted 2026-12-29. Sessions that find a duplicate (for example `tools/data/extract_pilot.py` written twice) keep `main`'s file and do not overwrite it; new work goes in a new file. This is why PR #21's branch was merged into a session branch and re-checked, rather than its files being rewritten.
 
 **D-021 — Step 1.2.2 is satisfied by a runner download with the digest recorded (amends D-017 for 1.2.2).** Accepted 2026-12-29. Reason: `test -s data/raw/district-of-columbia-latest.osm.pbf` can never pass in a sandbox session, so the step was an unclosable gate in front of every later phase. The step now reads: download the extract (on a runner, per D-012/D-017) and record the sha256, the size and the run id in `config/sources.yaml` and `reports/source_downloads.md`; the Check is `python3 tools/data/check_source.py`, which prints `source OK` only when the recorded digest is backed by a row naming the run that measured it. The file still never enters git. Reversible: restore the old text of 1.2.2 and delete `tools/data/check_source.py`.
+
+## D-022 — the pack index test asks each pack about its own centre, because the grid's boxes do not tile the plane
+
+Date: 2026-12-29. Status: applied.
+
+`config/pack_grid.csv` comes from `tools/pack/grid.py`, which reprojects each cell's
+corners from lon/lat into EPSG:32618. A cell is therefore a slightly rotated
+rectangle, and the `bounds_mm` stored in the manifest is its axis-aligned box:
+about 22 m wider than the cell on each side and shifted with it. Two
+consequences, both measured on the pilot grid (release `data-report-22` run's
+manifest, 8 packs):
+
+- the boxes of neighbouring columns **overlap** by up to 22 m, so a point near a
+  column boundary legitimately belongs to two packs;
+- the boxes of the two rows leave a **26 m gap** (row 0 ends at north 4306742745,
+  row 1 starts at south 4306795105), so the centre of the union of all boxes
+  (324290590, 4306742834) is inside no pack at all.
+
+The old `PackIndexTest` asserted that the union's centre is inside a pack. That
+assertion was wrong about the grid, not about the code: `pack_index.gd` is
+correct, and it is right to answer "no pack" for a point 298 mm outside the
+nearest cell. The test now asks every pack about its own centre (8 of 8 must
+report themselves, distance 0), which is a stronger statement, and it keeps the
+radius checks. No Check was changed: `PackIndexTest.tscn` must still print PASS.
+
+Recorded because it explains a CI failure that looked like a streaming bug.

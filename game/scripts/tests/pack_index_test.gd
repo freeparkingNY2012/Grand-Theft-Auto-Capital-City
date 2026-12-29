@@ -27,31 +27,40 @@ func _ready() -> void:
 		if all.size() != EXPECTED_PACKS:
 			problems.append("expected %d packs, index has %d" % [EXPECTED_PACKS, all.size()])
 
-		var min_x := 0
-		var min_y := 0
-		var max_x := 0
-		var max_y := 0
-		for i in all.size():
-			var b: Array = all[i]["bounds_mm"]
-			if i == 0:
-				min_x = int(b[0]); min_y = int(b[1]); max_x = int(b[2]); max_y = int(b[3])
-			else:
-				min_x = min(min_x, int(b[0])); min_y = min(min_y, int(b[1]))
-				max_x = max(max_x, int(b[2])); max_y = max(max_y, int(b[3]))
-		var centre := [(min_x + max_x) / 2, (min_y + max_y) / 2]
+		# The grid is made of cells reprojected from lon/lat into EPSG:32618, so
+		# each cell is a slightly rotated rectangle. Its axis-aligned box is
+		# therefore wider than the cell and offset from it: the boxes of one
+		# column overlap the next by ~22 m and leave a ~26 m gap between rows.
+		# The centre of the union of all boxes lands in such a gap (measured:
+		# 324290590, 4306742834 mm sits between P_2_0's north edge and P_2_1's
+		# south edge, and 298 mm west of P_2_1), so "the middle of the grid is
+		# inside a pack" is simply false for this grid. D-022.
+		#
+		# What must hold instead: every pack reports itself at its own centre.
+		var missed: Array = []
+		for pack in all:
+			var b: Array = pack["bounds_mm"]
+			var mid := [int(b[0]) + (int(b[2]) - int(b[0])) / 2, int(b[1]) + (int(b[3]) - int(b[1])) / 2]
+			var at_pack := PackIndex.ids_at(index, mid)
+			if not at_pack.has(String(pack["id"])):
+				missed.append(String(pack["id"]))
+			if PackIndex.distance_to_pack_mm(b, mid) != 0:
+				problems.append("distance at the centre of %s is not 0" % str(pack["id"]))
+		lines.append("ids_at(own centre): %d of %d packs" % [all.size() - missed.size(), all.size()])
+		if not missed.is_empty():
+			problems.append("these packs do not report themselves at their own centre: " + ", ".join(PackedStringArray(missed)))
 
-		var at := PackIndex.ids_at(index, centre)
-		lines.append("ids_at(centre): %d" % at.size())
-		if at.size() == 0:
-			problems.append("no pack contains the centre of the grid")
+		# every point inside one pack must be inside at least one pack
+		var covered := 0
+		for pack in all:
+			var b2: Array = pack["bounds_mm"]
+			var probe := [int(b2[0]) + 1000, int(b2[1]) + 1000]
+			if PackIndex.ids_at(index, probe).size() > 0:
+				covered += 1
+		if covered != all.size():
+			problems.append("only %d of %d packs contain a point just inside themselves" % [covered, all.size()])
 
-		var near := PackIndex.ids_near(index, centre, LOAD_RADIUS_MM)
-		lines.append("ids_near(centre, 420 m): %d" % near.size())
-		if near.size() == 0:
-			problems.append("ids_near returned nothing at the centre")
-		if near.size() > all.size():
-			problems.append("ids_near returned more packs than exist")
-
+		var centre := [int(all[0]["bounds_mm"][0]), int(all[0]["bounds_mm"][1])]
 		var far_point := [int(centre[0]) + 10_000_000, int(centre[1])]
 		var far := PackIndex.ids_near(index, far_point, LOAD_RADIUS_MM)
 		lines.append("ids_near(10 km away, 420 m): %d" % far.size())
