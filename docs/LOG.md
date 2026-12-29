@@ -11,3 +11,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | FIX     | 0.3.3    | ready.sh [1/5] now accepts main, arena/* session branches, and detached CI checkouts; was main-only so READY could never print in this session
 2026-12-29 19:22 UTC | DONE    | 0.3.1    | NOTE logged; three START_HERE rules restated in log line; ready.sh READY this session (render skipped, no Godot in sandbox)
 2026-12-29 19:22 UTC | START   | 0.3.2    | verify LOG.md non-empty and STATUS.md shows Phase 0 and next step; tick if check passes
+2026-12-29 19:22 UTC | DONE    | 0.3.2    | test -s docs/LOG.md && grep -q Phase: 0 docs/STATUS.md exits 0 (run this session)
