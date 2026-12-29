@@ -23,6 +23,8 @@
 
 
 - Sandbox host access to `release-assets.githubusercontent.com` (Godot download) and `xvfb-run`: both unreachable/missing here (issues #3, #11; `tools/get_godot.sh` this session: `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL`), so Godot renders run only on CI and come back as text/PASS lines. No owner action on GitHub can change this; recorded here so it is not lost.
+- Session `arena/149e29a8` (2026-12-29): `tools/get_godot.sh` exited 35 with `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`; `tools/doctor.sh` exited 2 with `MISS Godot 4.4.x` and `MISS xvfb-run`. Request: allow the Godot asset host and provide `xvfb-run` for local renders; CI remains the render evidence route.
+
 ## Session f69bd247 (2026-12-29) — what changed, what is blocked
 
 - Merged to main: PR #35 (merge commit c8536b6). CI green on its exact head 54c443e (`ci` and `data-pilot` success; `ready` job annotations read via api.github.com: OriginTest, KeepNearTest, PackIndexTest PASS; reader test PASS; parity OK). A later head 5057e11 and 27b8be1 also had `ci` and `data-pilot` success.
