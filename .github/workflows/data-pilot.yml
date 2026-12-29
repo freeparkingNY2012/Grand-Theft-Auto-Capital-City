@@ -21,12 +21,20 @@ on:
     paths:
       - "tools/data/**"
       - "config/pilot.yaml"
+      - "tools/fuse/**"
+      - "tools/pack/**"
+      - "config/pack_grid.csv"
+      - "config/fusion.yaml"
       - ".github/workflows/data-pilot.yml"
   pull_request:
     branches: [main]
     paths:
       - "tools/data/**"
       - "config/pilot.yaml"
+      - "tools/fuse/**"
+      - "tools/pack/**"
+      - "config/pack_grid.csv"
+      - "config/fusion.yaml"
       - ".github/workflows/data-pilot.yml"
 
 permissions:
@@ -54,14 +62,10 @@ jobs:
             https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
           ls -l data/raw
           sha256sum data/raw/district-of-columbia-latest.osm.pbf | tee sha256.txt
-          echo "bytes $(stat -c %s data/raw/district-of-columbia-latest.osm.pbf) data/raw/district-of-columbia-latest.osm.pbf" | tee -a sha256.txt
-          SHA="$(cut -d' ' -f1 sha256.txt)"
-          echo "::notice title=dc_osm_sha256::$SHA"
-          echo "dc_osm sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run the pilot pipeline, capturing every step's output
         run: |
-          mkdir -p logs reports out/preview
+          mkdir -p logs reports out/preview out/packs/pilot
           : > logs/summary.txt
           run_one() {
             label="$1"; shift
@@ -76,8 +80,10 @@ jobs:
           run_one buildings python3 tools/data/extract_pilot.py buildings
           run_one coverage python3 tools/data/coverage.py
           run_one plot python3 tools/data/plot_pilot.py out/preview/pilot_map.png
-          run_one largest python3 tools/data/largest.py --json reports/largest_features.json
-          run_one cells python3 tools/data/cell_counts.py --md reports/cell_counts.md
+          run_one fuse python3 tools/fuse/run.py --pilot
+          run_one compile python3 tools/pack/compile.py --pilot
+          run_one verify python3 tools/pack/verify.py out/packs/pilot
+          run_one packs_preview python3 tools/pack/preview.py out/preview/pilot_packs.png
           cat logs/summary.txt
 
       - name: Compose the release body
@@ -91,7 +97,7 @@ jobs:
         run: |
           TAG="data-report-${GITHUB_RUN_NUMBER}"
           ASSETS=""
-          for f in out/preview/pilot_map.png reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt; do
+          for f in out/preview/pilot_map.png out/preview/pilot_packs.png reports/coverage_pilot.md sha256.txt; do
             [ -f "$f" ] && ASSETS="$ASSETS $f"
           done
           if [ -f body.md ]; then NOTES="--notes-file body.md"; else NOTES="--notes no body was composed for this run"; fi
@@ -111,6 +117,7 @@ jobs:
           if-no-files-found: warn
           path: |
             out/preview/pilot_map.png
+            out/preview/pilot_packs.png
             reports/coverage_pilot.md
             sha256.txt
             logs/
@@ -151,12 +158,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          if [ ! -f out/preview/pilot_map.png ]; then
-            echo "no map this run, nothing to post"
+          if [ ! -f out/preview/pilot_packs.png ]; then
+            echo "no pilot pack picture this run, nothing to post"
             exit 0
           fi
-          python3 tools/data/plot_pilot.py out/preview/pilot_map_900.png --width 900
-          base64 -w0 out/preview/pilot_map_900.png > map.b64
+          python3 tools/pack/preview.py out/preview/pilot_packs_900.png
+          base64 -w0 out/preview/pilot_packs_900.png > map.b64
           wc -c map.b64
           python3 - <<'PY'
           import pathlib
@@ -165,10 +172,11 @@ jobs:
           parts = [data[i:i + chunk] for i in range(0, len(data), chunk)]
           for i, part in enumerate(parts, 1):
               body = "\n".join([
-                  f"## pilot_map.png at 900 px, part {i} of {len(parts)}",
+                  f"## pilot_packs.png at 900 px, part {i} of {len(parts)}",
                   "",
                   "The sandbox cannot download release assets or artifacts, so the map comes back as text.",
                   "Join the parts in order, base64-decode to a .png. Full size is on the data-report release.",
+                  "Grey roads and beige buildings retain OSM provenance; blue roads and red buildings use PROC height.",
                   "",
                   "```base64",
                   part,
