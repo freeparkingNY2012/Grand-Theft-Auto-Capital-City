@@ -1,8 +1,8 @@
 # Status
 
 - Phase: 0 — Foundation
-- Last done step: 0.4.2 (main pushed to GitHub; verified this session)
-- Next step: 0.4.3 (CI green) — BLOCKED, no CI workflow exists — see `backlog/BACKLOG.md`
+- Last done step: 1.1.4 (D-011 pilot size decision; verified this session)
+- Next step: 1.2.1 (write source list) — see `backlog/BACKLOG.md`
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch `main`)
 - Blockers:
   - 0.4.3 — no `.github/workflows/` directory; no CI run exists to be green.
