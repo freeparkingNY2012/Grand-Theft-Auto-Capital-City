@@ -1,38 +1,22 @@
-- Phase: 4 complete — PHASE 4 GATE (4.6) passed this session. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are all ticked. Phase 5 (terrain and water) is not broken down in backlog/BACKLOG.md yet; writing that breakdown is the next work, per the backlog's own note that a phase is written when the phase before it passes its gate.
-- Last done steps: 4.6.1 (streamed city published) and 4.6 (PHASE 4 GATE). Earlier this session: 3.5.2 (pack picture), 3.6 (PHASE 3 GATE), 2.1.1-2.7 (adopted onto the main line, then superseded by PR #9's identical copies, D-030/D-031).
-- Next step: write the Phase 5 breakdown in `backlog/BACKLOG.md` (terrain and water, subphases, steps, checks) — the backlog has no Phase 5 step to take yet.
+- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 was broken down in `backlog/BACKLOG.md` (5.1 to 5.5); 5.1.1 to 5.1.7, 5.2.1 and 5.2.2 are done (DTM1 height tile spec + grid + writer/reader + round trip, terrain approach notes, heightfield chunk prototype, terrain approach decision D-043, DEM source listed, DEM downloaded on the runner and its digest recorded).
+- Last done steps: 5.2.2 (DEM downloaded + clipped on the data-pilot runner: run 52613191976 / data-report-54, 579x195 = 112905 samples at post_m=9.13, heights -5.64..31.63 m, sha256 8c67738d…f3d18 recorded in `config/sources.yaml`; tools/terrain/extract_dem.py + data-pilot step + D-044 rasterio) and 5.1.3-5.1.7 (terrain decision). Earlier: 5.1.1-5.2.1, the Phase 5 breakdown, 4.6.1 and 4.6, 3.5.2 and 3.6.
+- Next step: 5.2.3 (`tools/terrain/dem.py` stdlib reader for `data/clean/pilot_dem.json` → DTM1 tile + `tools/tests/test_dem.py`), then 5.2.4 (draw and count the pilot elevation), then 5.3.1 (compile DTM1 tiles) and 5.3.2-5.4.3.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
+
+# Status
+
+- Phase: 4 — Streaming and the first real city. Phase 0, 1, 2 and 3 gates are ticked (0.5, 1.5, 2.7, 3.6).
+- Last done step: 4.3.1 (runner PASS after the fix below), 4.2.1 and 4.1.1 (runner PASS), 4.4.1 (runner PASS on `main`'s `ci` step), 3.6 (phase 3 gate), 1.5 (phase 1 gate), 1.2.2 (D-021).
+- In progress: 4.4.2 — the geometry is on `main`; this branch adds the `buildings.png` capture and a way to look at it (`tools/data/post_png.py`).
+- Next step: 4.5.1 (frame time), then 4.6.1 and the phase 4 gate.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
 
-## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
+## Blockers (exact, this session)
 
-- This session worked the Phase 2 steps (2.1.1 to 2.7) on its own branch, adopting the DCP1 files PR #21/#26 held. Their Checks were run here (Python) or on `ci` run 52601836202 at head `41052f2` (`PARITY OK`, `GODOT READER: PARITY OK`, `reader test: PASS`, negative control rejected a corrupted expectation).
-- While that branch was open, PR #9 merged the same files to `main` (`d49e594`). A `git diff` of the twelve Phase 2 paths showed identical content and only file-mode differences, so `main`'s copies are kept and this branch adds only what `main` does not have: the reader scene in `tools/preview_scenes.txt` and the DCP1 fixture build in `tools/capture_previews.sh` (D-030, D-031).
-- Effect: a pack preview built from a `preview-NNNN` tag now carries `reader_test.png` next to `main.png`. The picture itself has not been opened in the sandbox (workflow artifacts and release assets are unreachable, `docs/SANDBOX.md`).
-- Decision numbering: this branch's D-025/D-026 collided with main's after the PR #9 merge and are renumbered D-030/D-031, with the renumbering logged (`tools/log.sh DECISION`).
-
-## Session note — 2026-12-29, `arena/1d331cf8` (PR #31 reconciliation, D-033)
-
-- This session adopted PR #25 through its own branch, re-ran the Phase 2/3 Python checks here (writer/round-trip/fusion/compile/preview OK; pack picture looked at — 4 of 8 synthetic cells empty, so 3.5.2 stays unticked), and fixed the PackIndexTest centre gap and OriginTest placement on its branch (CI run 52602214550 at `1df6bb0`: all three streaming tests PASS).
-- While PR #31 was open, main merged PR #9 and PR #32 with the same work (including equivalent bounds and OriginTest fixes). PR #31 is therefore reconciled onto the new main: main's copies stay canonical (D-030 precedent, D-033); this branch keeps only `tools/data/largest.py` + `cell_counts.py` diagnostics and their `data-pilot.yml` steps, the synthetic pack plot in `preview-release.yml`, the extra `source_downloads.md` row, the `0.4.3a` backlog placement in the Phase 0 section, and `BOUNDS_VERSION` + `test_pack_bounds.py` in the pack compiler.
-- Blockers carried from above still apply: no local Godot/render in the sandbox (CI evidence only), and real pilot packs are not compiled anywhere yet (3.5.2, gate 3.6 open). Next step remains 4.4.1 after 3.5.2, in backlog order.
-
-## Session note — 2026-12-29, `arena/91231518` (Phase 2 spec, superseded by main)
-
-- This session wrote 2.1.1 and 2.1.2 (`docs/tech/DCP1.md`) on its own branch. Before the PR (#37) could merge, main merged PR #9/#23/#30/#31/#40 which carry the canonical `docs/tech/DCP1.md` (section 4 road/building field tables; `grep -c "| " docs/tech/DCP1.md` prints 50) plus `tools/pack/*`, `game/world/streaming/*` and ticks for all of 2.1.1–2.7.
-- Resolution: main's copies are kept canonical (same precedent as D-030/D-033); both sides' LOG lines are kept. This branch's DCP1.md text is not carried over.
-
-## Session cd4a25e8 note (4.4.1, PR #42)
-
-- Main (`c8536b6`, PR #35/#37) landed its own PilotStreamed/road_mesh copies, but its `pilot_streamed.gd` calls `PackIndex.pack_ids()` and `PackIndex.pack_path()`, which do not exist in main's `pack_index.gd` (only `packs`, `ids_at`, `ids_near`, `distance_to_pack_mm`, `load_manifest`), and its scene was not exercised by CI. PR #42 therefore keeps this session's CI-proven versions of `road_mesh.gd`, `pilot_streamed.gd`, `PilotStreamed.tscn` (CI run 52603433858 on `00c360c`: `PASS: ROADS packs=2 roads=2 vertices=12`), plus main's new `building_mesh.gd` for step 4.4.2. The roads.png picture itself was not viewed by this session (release-asset host unreachable here); PASS/screenshot-saved lines are the CI evidence.
-
-## Session note — 2026-12-29, `arena/b5a81c9e` (3.5.2 real packs, D-036)
-
-- `data-pilot.yml` now also fuses, compiles, verifies and draws the real pilot packs on the runner. Run 39 (run id 52603741209, head `0907a97`, PR #43): all steps PASS; fuse 10739 roads / 3927 buildings; compile 8 packs, 10554 roads, 3841 buildings, synthetic false; verify "8 packs OK"; preview "empty cells: none". Release body (data-report-39) carries per-pack counts: every pack has roads and buildings (fewest: P_0_0 543 roads, P_1_0 84 buildings).
-- The pack picture came back as base64 PR-comment chunks, was decoded (78875 bytes, matching the release asset size) and opened this session: a dense grey road network across all 8 cells, beige (OSM-height) and red (PROC-height) building footprints, the south-west parkland cell mostly open with road/path outlines and few buildings. That is a description of the Python-drawn `preview.py` picture, not a Godot render.
-- Counts note: compile counts are 185 roads / 86 buildings below the fuse counts. In the code read this session, `pack_for()` returns `UNASSIGNED` for a centroid outside the grid and the compiler only writes grid packs, so edge features can be dropped from packs; not investigated further in this step.
-- While this PR was open, main merged PR #42 (4.4.1 ticked from its CI PASS lines) and PR #41; this branch merged main `f2f17fd` in and kept both sides' LOG lines. D-034 is main's 1.2.2 byte-count entry (PR #35); this session's decision is D-035.
+1. **Local render impossible.** `tools/get_godot.sh` fails on the asset host, so there is no `tools/bin/godot`, no display and no GPU here; `tools/ready.sh` skips its render sub-check. Every Godot check runs on a runner and is read through check-run annotations (D-012, D-017).
+2. **CI logs, artifacts and release assets are unreadable from here.** Results come back through `api.github.com`: check-run annotations, release bodies, PR comments. `tools/data/post_png.py` uses that last channel to bring a rendered PNG back as base64 text, which is how renders are now judged from a session.
+3. **The data host is unreachable.** `download.geofabrik.de` returns 000; step 1.2.2 is closed on the runner's measurement (D-021).
 
 ## Pending, needs the platform
 
@@ -54,6 +38,7 @@
 ## Pending, needs the platform
 
 - Godot 4.4.1 binary in this sandbox: `release-assets.githubusercontent.com:443` fails SSL (curl 35). Needed for local renders. Issues #3, #11. Recorded in `docs/SANDBOX.md` (main).
+- Pending, needs the platform: the GitHub Actions API returned HTTP 403 (rate limit, user 275679738) from about 20:45 UTC on 2026-12-29. PR #16 (`arena/f0ca2010`, LOG-only diff vs main) cannot be merged until its CI run for head `31327a1` can be read. Request: lift the rate limit for the Actions runs endpoint, or re-run `gh run list --branch arena/f0ca2010-grand-theft-auto-capital-city`.
 
 ## Session note — 2026-12-29, `arena/ac761902` (log and blocker record)
 
@@ -74,3 +59,10 @@
 - 4.6: gate grep `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` printed 1 before the gate box was ticked and 0 after; both runs are in this session.
 - Not verified: the release PNGs were never downloaded in the sandbox (release-assets host EOF, docs/SANDBOX.md). The picture contents are unchecked here; `ci` on this branch does report `PASS: ROADS` and `PASS: BUILDINGS` for the same scene on the runner.
 
+## Session note — 2026-12-29, `arena/eb19f094` (Phase 5 breakdown and 5.1.1-5.1.4)
+
+- Wrote the Phase 5 breakdown (terrain and water) in `backlog/BACKLOG.md`: 5.1 the height tile format, 5.2 elevation from real data, 5.3 the ground mesh, 5.4 water, 5.5 the gate. The backlog's own rule is that a phase is written when the phase before it passes its gate, and gate 4.6 passed.
+- 5.1.1 `docs/tech/TERRAIN.md` (DTM1: 512 m tiles, 33 x 33 int16 decimetre samples, zlib body, JSON header). 5.1.2 `tools/terrain/grid.py` -> `config/terrain_grid.csv`, 40 tiles at 467.9 m x 497.6 m. 5.1.3 `tools/terrain/dtm.py` (writer and reader). 5.1.4 `tools/tests/test_dtm.py`: 6 tests OK here.
+- Untouched on purpose: the height source download (5.2.2) needs the network and belongs on the runner; no terrain mesh exists yet, so nothing here is viewable and no preview was published for Phase 5.
+
+Nothing that the owner must do on GitHub: sessions own merges. Two platform asks are recorded so they are not lost: allow-list `download.geofabrik.de`, `release-assets.githubusercontent.com` and the Actions artifact host; and a GPU or a display on the machine that runs `tools/ready.sh` so Forward+ look decisions (D-010) can be judged rather than smoke-tested.

@@ -30,7 +30,13 @@ var shifts: int = 0
 func update(camera_mm: Array) -> Array:
 	var dx: int = int(camera_mm[0]) - int(origin_mm[0])
 	var dy: int = int(camera_mm[1]) - int(origin_mm[1])
-	if dx * dx + dy * dy <= THRESHOLD_MM * THRESHOLD_MM:
+	# Do not square an absolute coordinate: a DC northing is about 4.3e9 mm and
+	# dx * dx overflows int64 past ~3.04e9, which silently wrapped the comparison
+	# into nonsense (D-023). Test the axes against the threshold first, then
+	# square only the remainders, which are under 1e6 and cannot overflow.
+	if abs(dx) > THRESHOLD_MM or abs(dy) > THRESHOLD_MM:
+		pass
+	elif dx * dx + dy * dy <= THRESHOLD_MM * THRESHOLD_MM:
 		return [0, 0]
 	origin_mm = [int(camera_mm[0]), int(camera_mm[1])]
 	shifts += 1

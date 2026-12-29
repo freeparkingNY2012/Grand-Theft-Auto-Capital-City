@@ -1,53 +1,132 @@
-# Terrain spike (step 5.1.1)
+# Terrain spike (step 5.1.5)
 
-Question: how is the ground under the streamed city built: (a) Godot's own chunked `ArrayMesh` heightfields, or (b) the Terrain3D addon?
+Question: how does the game build terrain meshes from DTM1 height tiles — our own
+chunked heightfields, or the Terrain3D addon? This note compares the options
+and ends with a recommendation. The binding decision is step 5.1.7 (a
+D-number entry superseding D-009); this spike is its evidence, not the
+decision itself. Revised 2026-12-29 for the merged Phase 5 (D-042) and the
+DTM1 height tile format (`docs/tech/TERRAIN.md`, steps 5.1.1-5.1.4, all
+ticked).
 
-Written by the agent (session 08053fc1) from the project's own rules and from Terrain3D's public project page and release notes read this session. Nothing here has been run in the sandbox: there is no Godot binary (`tools/bin/godot` is absent, D-017), so the numbers in 5.1.2 come from CI only.
+## What we know about our own constraints
 
-## Fixed constraints (from the repo, not from this spike)
+- Packs are 1 km cells of 8×8 tiles of 128 m (`config/region.yaml` grid,
+  `config/pack_grid.csv`). Streaming loads and unloads whole packs
+  (keep-near, 4.2.1), so terrain data must arrive per pack, or the streamer
+  stops being the single source of truth for what is near the camera.
+- Geometry building already runs on worker threads producing plain arrays,
+  with mesh creation and scene insertion on the main thread
+  (`game/world/roads/road_mesh.gd`, proven on CI in 4.4.1). A chunked
+  heightfield builder is the same shape of code.
+- The height format is text-spec'd, deterministic, and test-covered
+  (`docs/tech/TERRAIN.md`, DTM1: 512 m tiles, 33×33 int16 samples at 16 m
+  posts, row-major south-to-north zlib body, byte-identical writes,
+  corruption refused; `tools/tests/test_dtm.py`, 6 tests OK on main). D-042
+  settled the storage question: heights live in DTM1 sidecar tiles, not a
+  DCP1 column, because DCP1 is a vector schema, terrain streams at 512 m
+  while packs stream at ~1 km, and a tile is one zlib grid with one hash.
+- CI runs headless Godot downloaded per run (`tools/get_godot.sh`). Every
+  extra binary download or editor import step lands in that path.
+- Frame budgets are written in `docs/PERFORMANCE.md` (high tier 16.7 ms,
+  6,000 draw calls, 8 M triangles; sandbox numbers are a regression signal
+  only). Phase 4's sandbox frame numbers varied a lot between CI runs
+  (worst frame 39.856 ms on the ticked run, 144.304 ms on a later merged-tree
+  run — see `docs/LOG.md` 4.5.1 notes), so terrain cost must be measured by
+  counts (vertices, triangles, draw calls) in the 5.1.6 prototype, not by
+  vibes.
 
-- The project pins **Godot 4.4.1** (`tools/get_godot.sh`, CI "Download Godot 4.4.1").
-- Pack data is streamed: 1 km packs of 8×8 tiles of 128 m (`docs/TECHNIQUES.md`, DCP1 in `docs/tech/DCP1.md`). Keep-near loads and drops packs by distance (4.2.1), and the floating origin moves the world (4.3.1). Terrain has to follow that model.
-- Heights come from a DEM compiled into the packs (5.3.x), so terrain is data built from the pack, not hand-sculpted in an editor.
-- Python tools are standard library only; no new CI workflow without a decision (D-014).
-- The DEM is SRTM 1-arc-second (`config/sources.yaml` after 5.2.1), 9×9 corner heights per 128 m tile.
+## Option A — our own chunked heightfields from pack data
 
-## Option A: Godot chunked `ArrayMesh` heightfields (one per pack or per tile)
+One `ArrayMesh` per DTM1 tile (512 m), vertices at the tile's sample
+grid, normals from the height gradient, built by a `terrain_mesh.gd` sibling
+of `road_mesh.gd`. Heights arrive in the DTM1 tiles (D-042); the tiles stream
+beside the packs (40 tiles for the pilot), so terrain can load, unload and
+build independently of pack load/unload.
 
-- **What it is:** each pack's terrain heights become one heightfield `ArrayMesh`, built on a worker thread from the pack's arrays and added as a `MeshInstance3D` on the main thread. This is the `road_mesh.gd` pattern already in `game/world/roads/`.
-- **Fit with streaming:** strong. A pack loads, its terrain mesh is built, and it is freed with the pack. Keep-near and floating origin already work for meshes built this way.
-- **Licence:** Godot's own code (MIT). Nothing to add to `docs/ASSETS.md` beyond the DEM.
-- **Godot 4.4.1 compatibility:** built in. No addon version to match.
-- **Cost:** we write the LOD, the seams between packs and the collision ourselves. For the pilot (a few packs, no LOD) this is small.
-- **Risk:** the Godot engine's `ArrayMesh` rejects empty surfaces (CI run 52605282437 on this branch). The builder must skip empty height sets. That is already the rule for roads and buildings.
+Strengths:
+- Streaming model unchanged in shape: per-tile terrain arrives and unloads
+  on the keep-near cadence like packs; the DTM1 grid is fixed and small
+  (40 tiles), so residency is simple.
+- No new dependency, no binary addon in CI, no import step. Deterministic
+  from the same inputs as every other pack field; `src` tags survive.
+- The worker-thread pattern is already proven on CI (4.4.1, 4.4.2).
 
-## Option B: Terrain3D addon (GDExtension)
+Costs and risks:
+- Seams between chunks: neighbouring packs sample the same DEM, so corner
+  heights agree, but crack lines can still show at grazing angles. Mitigations
+  are known (shared edge samples, skirt vertices) and are our work to write.
+- No built-in LOD/clipmap: at 128 m tiles with, say, 16 m posts a pack is
+  65×65 samples ≈ 8k triangles per pack — cheap against the budget, but far
+  terrain will be full-resolution until a later phase adds LOD (phase 14
+  territory in TECHNIQUES.md).
+- Triplanar material blending (TECHNIQUES.md, phase 5 proof) is our own
+  shader either way; 5.4.2 deliberately scopes v1 to height/slope colour.
 
-Facts from Terrain3D's project page and release notes (read this session):
+## Option B — the Terrain3D addon
 
-- **Licence:** MIT. The notice must be kept with the build.
-- **Godot versions:** version 1.0.x supports Godot 4.4 to 4.7 (1.0.2 notes: "works on Godot 4.4-4.6+"). Version 1.1.0 supports Godot 4.5 to 4.8. For this project (pinned 4.4.1) the only usable line is **1.0.x**. Moving to 1.1 would need a Godot upgrade first, which is its own decision.
-- **Data model:** regions of 64 m to 65.5 km with separate storage files per region, and a data conversion on upgrade. This is an editor-first model: the terrain is authored in the editor and saved as region files.
-- **Fit with DCP1 streaming:** weak. Terrain3D keeps its own region files and its own loading. Driving it from DCP1 packs means writing a converter from packs to its region format and keeping the two in sync. Its clipmap renders the whole loaded area through its own LOD, which we would not control per pack.
-- **API churn:** 1.1 changes the API (e.g. `get_height()` no longer interpolates; `uv_projection` renamed). Pinning 1.0.x avoids that for now but ties us to an older line.
-- **Extras we do not need yet:** foliage instancer, painting, ocean mesh (1.1). Water is a flat plane in step 5.4.4, so the ocean mesh is not needed.
-- **Mobile and web:** marked experimental by the project. Not a target here (`docs/PERFORMANCE.md` tiers come later, phase 14).
+Checked this session by cloning `github.com/TokisanGames/Terrain3D`
+(shallow, HEAD `2d1bf62`):
+
+- Licence: MIT (`LICENSE.txt` in the clone). Usable under our ASSETS.md rule
+  with a row added before first use.
+- Form: C++ GDExtension addon for Godot 4, works with official builds,
+  accessible from GDScript (README features list).
+- Scale: regions from 64×64 m up to 65.5×65.5 km, non-contiguous allowed;
+  up to 10 mesh LOD levels; heightmap import from many external tools.
+- Releases exist as tags (v1.0.2-stable, v1.1.0-stable seen via
+  `git ls-remote --tags` this session).
+
+Strengths:
+- Mature terrain: LOD, foliage instancing, texture painting, editor
+  sculpting. Far more than phase 5 needs.
+
+Costs and risks:
+- Its data lives in addon resources, not in our packs. Feeding it per-pack
+  streamed heights at runtime (instead of editor-baked resources committed
+  to git, which our rules exclude for generated data) is **unverified**:
+  the clone was inspected for licence/README/tags only, not run. Runtime
+  height-setting APIs exist in Terrain3D's GDScript surface in recent
+  versions (unverified here), but fitting them to pack-by-pack load/unload
+  is the spike's open risk, not a solved path.
+- A GDExtension binary per platform enters CI: download, pinning to a
+  release compatible with our pinned Godot 4.4.1 (which release targets
+  4.4.x is **unverified** here), and headless editor/import behaviour in
+  the sandbox runner are all new failure modes.
+- Editor-centric workflow (sculpting, painting) does not match our
+  data-pipeline-first model, where the DEM — not a hand-edited resource —
+  is the source of truth.
+
+## Option C — sidecar height tiles feeding Option A builders
+
+Landed as the decided storage anyway: D-042 (2026-12-29) put heights in
+DTM1 sidecar tiles (512 m, 16 m posts; `tools/terrain/dtm.py`,
+`config/terrain_grid.csv`, 6 round-trip tests on main) rather than a DCP1
+column. That is a *storage* variant of Option A, not a third builder: the
+mesh code is the same, only the file the heights arrive in differs. Step
+5.3.1 compiles the DEM into these tiles; it does not re-litigate storage.
 
 ## Recommendation
 
-**Option A: Godot chunked `ArrayMesh` heightfields, built per pack from DCP1 terrain heights, following `road_mesh.gd`.**
+**Option A first** (own chunked heightfields from DTM1 tiles, storage
+decided by D-042), which is also the lean already recorded in D-009.
+Reasons: it fits the proven streaming and worker-thread patterns,
+keeps terrain deterministic from the same DTM1 bytes the round-trip test
+covers, and adds no binary dependency to CI. The 5.1.6 prototype must
+publish vertex/triangle/draw-call counts so the choice is re-openable
+with numbers.
 
-Why:
-1. It is the only option that matches the pack streaming model without a converter.
-2. It runs on the pinned Godot 4.4.1 without an addon version choice.
-3. The pilot needs flat-shaded height bands (5.4.2) and a sea-level plane (5.4.4), both simple on our own mesh.
-4. The cost (LOD, seams, collision) is deferred until the gate needs it. Terrain3D stays a later option, to be reconsidered in phase 14 (performance tiers) or when Godot 4.5+ is adopted, and would then need its own decision.
+**Revisit Terrain3D if** the prototype or 5.4.x shows seam artefacts we
+cannot close cheaply, triangle/draw-call counts threaten the
+`docs/PERFORMANCE.md` budgets, or a later phase needs editor sculpting.
+Before any adoption: verify a pinned release runs on Godot 4.4.1 in CI and
+that runtime height loading from pack data works without committed binary
+resources; add the `docs/ASSETS.md` row first.
 
-What would change this: if the pilot shows the mesh builder cannot keep up with keep-near loads (measured in 4.5.1 style frame checks), or if Godot 4.5+ is adopted and a per-pack converter to Terrain3D's region format becomes simple.
+## Not verified
 
-## What 5.1.2 must prove (for the decision in 5.1.3)
-
-- One heightfield chunk from a synthetic ramp and pit builds on a worker thread without error on CI (the CI run is the proof, D-017).
-- Its vertex and triangle counts are printed. These feed the decision: 9×9 corners per 128 m tile gives 81 vertices and 128 triangles per tile before any LOD.
-
-Decision: record it in `docs/DECISIONS.md` in 5.1.3 (the next free number, superseding D-009).
+- Terrain3D runtime APIs, release-to-Godot-version compatibility, and
+  headless import behaviour (clone inspected only; nothing was run).
+- Seam visibility and frame cost of Option A (that is 5.1.6's job).
+- Which DEM resolution the heights should carry (5.2's source decision
+  interacts: SRTM 30 m posts vs 16 m DTM1 posts — 5.2/5.3 may need to
+  resample).
