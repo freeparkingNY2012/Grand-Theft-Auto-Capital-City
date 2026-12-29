@@ -5,11 +5,13 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export GODOT="${GODOT:-tools/bin/godot}"
 
-echo "[1/5] on branch main (or an Arena session branch)"
-case "$(git branch --show-current)" in
-  main|arena/*) ;;
-  *) echo "NOT READY: you are not on main or an Arena session branch"; exit 1 ;;
+echo "[1/5] on branch main (or the session branch that will merge to main)"
+BRANCH="$(git branch --show-current)"
+case "$BRANCH" in
+  main|arena/*|"") ;;  # "" = detached HEAD, e.g. a CI checkout
+  *) echo "NOT READY: you are not on main (branch: $BRANCH)"; exit 1 ;;
 esac
+echo "    branch: ${BRANCH:-detached (CI)}"
 
 echo "[2/5] tools and docs parse"
 bash -n tools/*.sh
