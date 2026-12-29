@@ -181,3 +181,11 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 
 2026-12-29 19:50 UTC | NOTE    | 2.1.1    | merged origin/main 3d04757 (PR #17) into session branch pre-PR7-merge; LOG union both sides; STATUS/DECISIONS/sources/check_pilot took main; tools/data/* auto-took main real implementations (my earlier versions remain in pre-merge commits 78f2c48)
 2026-12-29 19:50 UTC | DECISION | 2.1.1    | D-012 collision resolved: main D-012 (runner data) kept; session entries renumbered to D-013/D-014/D-015 (next free numbers)
+
+
+2026-12-29 19:49 UTC | START   | 3.2.1    | fusing clean features into pack records on synthetic data (D-016)
+2026-12-29 19:49 UTC | DONE    | 3.2.1    | ran: python3 tools/fuse/run.py --pilot && ls data/fused/ -> buildings.json roads.json; ON SYNTHETIC DATA (D-016, 3 roads + 3 buildings written by tools/synthetic/clean_geojson.py), not the pilot extract
+2026-12-29 19:49 UTC | START   | 3.2.2    | writing tools/tests/test_fuse.py for the PROC fallback
+2026-12-29 19:49 UTC | DONE    | 3.2.2    | ran: python3 -m unittest tools/tests/test_fuse.py -> 8 tests OK, including a building with no height getting a fallback height with src_height=PROC; synthetic fixtures
+2026-12-29 19:49 UTC | START   | 3.3.1    | procedural heights with a seed from the pack id
+2026-12-29 19:49 UTC | DONE    | 3.3.1    | ran: python3 tools/fuse/run.py --pilot --twice -> 'identical'; levels*3.2 m then seeded 6-40 m from sha256(pack_id:osm_id); synthetic data

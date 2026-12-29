@@ -353,13 +353,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.2 — Fuse the records
 
-- [ ] **3.2.1** Build records from the cleaned data.
+- [x] **3.2.1** Build records from the cleaned data.
   - Do: create `tools/fuse/run.py`. It reads `data/clean/roads.geojson` and `buildings.geojson`, applies `config/fusion.yaml`, and writes one record per feature with a `src` tag on every field.
   - Check: `python3 tools/fuse/run.py --pilot && ls data/fused/`
   - Done when: `data/fused/` has `roads.json` and `buildings.json`.
   - Log: `tools/log.sh DONE 3.2.1 "records fused"`
 
-- [ ] **3.2.2** Test the fusion.
+- [x] **3.2.2** Test the fusion.
   - Do: create `tools/tests/test_fuse.py` with one test: a building with no height gets a height from the fallback and `src` = `PROC`.
   - Check: `python3 -m unittest tools/tests/test_fuse.py`
   - Done when: `OK`.
@@ -367,7 +367,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.3 — Fill the gaps
 
-- [ ] **3.3.1** Procedural heights.
+- [x] **3.3.1** Procedural heights.
   - Do: in `tools/fuse/run.py`, give buildings without a height a height from `levels × 3.2 m`, or a seeded random value (seed from the pack id) if there are no levels.
   - Check: `python3 tools/fuse/run.py --pilot --twice` prints `identical`.
   - Done when: it prints `identical`. (Two runs gave the same output.)

@@ -35,6 +35,16 @@ fields:
     fallback: PROC
     fallback_rule: "empty string; an unnamed road stays unnamed rather than getting an invented name"
 
+  oneway:
+    order: [OSM]
+    fallback: PROC
+    fallback_rule: "road class default: motorway and trunk are one-way, everything else is two-way"
+
+  maxspeed:
+    order: [OSM]
+    fallback: PROC
+    fallback_rule: "road class default in km/h: motorway 105, trunk 100, primary 65, secondary 55, tertiary 48, residential 40, service 30, footway 8"
+
   road_class:
     order: [OSM, TIGER]
     fallback: PROC

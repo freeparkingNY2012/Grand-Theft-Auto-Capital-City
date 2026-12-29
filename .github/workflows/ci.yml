@@ -86,6 +86,39 @@ jobs:
           fi
           grep -E "PASS:|screenshot saved" /tmp/reader_test.log | while IFS= read -r line; do echo "::notice::reader test: $line"; done
 
+      - name: Synthetic pipeline (D-016) - fuse, compile, verify, draw
+        run: |
+          set +e
+          {
+            python3 tools/synthetic/clean_geojson.py
+            python3 tools/fuse/run.py --pilot --twice
+            python3 tools/pack/compile.py --pilot
+            python3 tools/pack/verify.py out/packs/pilot
+            python3 tools/pack/preview.py out/preview/pilot_packs.png
+          } > /tmp/pipeline.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/pipeline.log
+          if [ "$code" -ne 0 ]; then
+            tail -40 /tmp/pipeline.log | while IFS= read -r line; do echo "::error::pipeline: $line"; done
+            exit 1
+          fi
+          grep -E "identical|packs OK|preview:|compile:" /tmp/pipeline.log | while IFS= read -r line; do echo "::notice::pipeline: $line"; done
+
+      - name: Streaming checks 4.1-4.3 (pack index, keep-near, floating origin)
+        run: |
+          set +e
+          for scene in PackIndexTest KeepNearTest OriginTest; do
+            GODOT=tools/bin/godot tools/shot.sh "game/scenes/tests/$scene.tscn" "out/preview/$scene.png" 5 > "/tmp/$scene.log" 2>&1
+            echo "--- $scene ---"
+            cat "/tmp/$scene.log"
+            if ! grep -q "^PASS" "/tmp/$scene.log"; then
+              tail -30 "/tmp/$scene.log" | while IFS= read -r line; do echo "::error::$scene: $line"; done
+              exit 1
+            fi
+            grep -E "^PASS" "/tmp/$scene.log" | while IFS= read -r line; do echo "::notice::$scene: $line"; done
+          done
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
