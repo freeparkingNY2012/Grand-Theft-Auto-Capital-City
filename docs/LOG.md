@@ -27,3 +27,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:33 UTC | START   | 0.4.4    | verify preview-0001 exists on the Releases tab as a pre-release with PNGs attached (created by a parallel session); tick and log with the link
 2026-12-29 19:35 UTC | DONE    | 0.4.3    | ci green: run 52595961485 (push to main, headSha fa5ac21) completed success this session via gh run view; check-runs API shows ready success on fa5ac21
 2026-12-29 19:35 UTC | DONE    | 0.4.4    | preview 0001: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 — gh release view this session: prerelease true, assets main.png 96981 B + preview-bundle.zip 38470 B, both uploaded; tag/release created by a parallel session, this session verified rather than recreated
+2026-12-29 19:36 UTC | START   | 0.5      | run the phase 0 gate check; if it prints 0, tick 0.5 and set STATUS.md to Phase 1
