@@ -74,3 +74,11 @@
 - 4.6: gate grep `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` printed 1 before the gate box was ticked and 0 after; both runs are in this session.
 - Not verified: the release PNGs were never downloaded in the sandbox (release-assets host EOF, docs/SANDBOX.md). The picture contents are unchecked here; `ci` on this branch does report `PASS: ROADS` and `PASS: BUILDINGS` for the same scene on the runner.
 
+
+## Session note — 2026-12-29, `arena/0272ff8c` (merge-main reconciliation)
+
+- Sandbox HEAD had been reset to base `83b7f59` with this branch's files uncommitted; tree matched pushed branch tip `0b3269e` exactly, so HEAD was restored to that pushed commit (no history change vs remote).
+- Merged `origin/main` (tip `5aaad4f` at merge time) into this branch: main's canonical copies kept for every overlapping file (add/add conflicts resolved --theirs, D-030 precedent), LOG unioned, STATUS taken from main. This branch's duplicate `test_pack_manifest.py` was dropped (main's `test_pack_bounds.py` covers manifest bounds; main manifest format differs). Canonical synthetic route re-ran OK here: `tools/synthetic/clean_geojson.py` -> fuse -> compile -> verify "8 packs OK".
+- Decision numbers: main's D-012..D-041+ are canonical; this branch's D-012/D-013/D-014/D-017 map onto main D-013/D-014/D-015/D-012 (logged earlier), D-016 synthetic topic already exists on main as D-016. No decision text added by this merge.
+- Phase 5 breakdown deliberately NOT written here: open PRs #67, #68, #69, #70, #72 already carry claimed Phase 5 breakdowns (claim rule — do not duplicate).
+- PR #5: left open unless CI is green on its exact head and it is mergeable (checked this session after push); see LOG NOTE 0.4.3 lines.
