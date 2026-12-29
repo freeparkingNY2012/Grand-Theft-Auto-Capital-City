@@ -24,3 +24,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:23 UTC | START   | 0.4.3    | open PR arena branch -> main so the new ci workflow runs on a pull request; confirm green run for exact head commit before ticking
 2026-12-29 19:43 UTC | DONE    | 0.3.3    | ready check passes; render check skipped, not verified this run
 2026-12-29 19:43 UTC | BLOCKED | 0.3.3    | render check skipped because Godot is unavailable; sandbox release-host download is blocked; no render claimed
+2026-12-29 19:43 UTC | NOTE    | 1.5      | not taken here: remote PRs already claim or complete Phase 0 and Phase 1 steps; 1.2.2 extract is blocked and no unclaimed independent step was found
