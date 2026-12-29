@@ -43,40 +43,49 @@ static func synthetic_heights(grid: int, spacing_m: float) -> PackedFloat32Array
 	return heights
 
 
-## Turn a height grid into vertex/normal/index arrays. Pure maths; safe to
-## run on a worker thread. Returns {"vertices", "normals", "indices",
+## Turn a square height grid into vertex/normal/index arrays. Pure maths; safe
+## to run on a worker thread. Returns {"vertices", "normals", "indices",
 ## "vertex_count", "triangle_count"}. Normals come from the height gradient
 ## (one-sided at the grid edges).
 static func build_arrays(heights: PackedFloat32Array, grid: int, spacing_m: float) -> Dictionary:
+	return build_arrays_rectangular(heights, grid, grid, spacing_m, spacing_m)
+
+
+## Rectangular counterpart used by DTM1 tiles. The pilot cells are not square
+## in EPSG:32618, so using one post spacing for both axes would move the north
+## and east edges away from bounds_mm. Coordinates remain tile-centred; the
+## caller places the resulting mesh from the tile bounds.
+static func build_arrays_rectangular(heights: PackedFloat32Array, columns: int, rows: int, post_x_m: float, post_n_m: float) -> Dictionary:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
-	if grid < 2 or heights.size() != grid * grid:
+	if columns < 2 or rows < 2 or heights.size() != columns * rows or post_x_m <= 0.0 or post_n_m <= 0.0:
 		return {"vertices": vertices, "normals": normals, "indices": indices,
 			"vertex_count": 0, "triangle_count": 0}
-	var half := float(grid - 1) * spacing_m * 0.5
-	vertices.resize(grid * grid)
-	normals.resize(grid * grid)
-	for j in grid:
-		for i in grid:
-			var x := float(i) * spacing_m - half
-			var north := float(j) * spacing_m - half
-			var h := float(heights[j * grid + i])
-			vertices[j * grid + i] = Vector3(x, h, -north)
+	var half_x := float(columns - 1) * post_x_m * 0.5
+	var half_n := float(rows - 1) * post_n_m * 0.5
+	vertices.resize(columns * rows)
+	normals.resize(columns * rows)
+	for j in rows:
+		for i in columns:
+			var x := float(i) * post_x_m - half_x
+			var north := float(j) * post_n_m - half_n
+			var h := float(heights[j * columns + i])
+			vertices[j * columns + i] = Vector3(x, h, -north)
 			var i_west := maxi(i - 1, 0)
-			var i_east := mini(i + 1, grid - 1)
+			var i_east := mini(i + 1, columns - 1)
 			var j_south := maxi(j - 1, 0)
-			var j_north := mini(j + 1, grid - 1)
-			var dh_dx := (float(heights[j * grid + i_east]) - float(heights[j * grid + i_west])) / (float(i_east - i_west) * spacing_m)
-			var dh_dn := (float(heights[j_north * grid + i]) - float(heights[j_south * grid + i])) / (float(j_north - j_south) * spacing_m)
+			var j_north := mini(j + 1, rows - 1)
+			var dh_dx := (float(heights[j * columns + i_east]) - float(heights[j * columns + i_west])) / (float(i_east - i_west) * post_x_m)
+			var dh_dn := (float(heights[j_north * columns + i]) - float(heights[j_south * columns + i])) / (float(j_north - j_south) * post_n_m)
 			# north is -Z, so d/dz is -d/dnorth; the normal of y = h(x, north) is
 			# (-dh/dx, 1, +dh/dnorth)
-			normals[j * grid + i] = Vector3(-dh_dx, 1.0, dh_dn).normalized()
-	for j in grid - 1:
-		for i in grid - 1:
-			var a := j * grid + i
+			normals[j * columns + i] = Vector3(-dh_dx, 1.0, dh_dn).normalized()
+	for j in rows - 1:
+		for i in columns - 1:
+			var a := j * columns + i
 			var b := a + 1
-			var c := a + grid
+			var c := a + columns
 			var d := c + 1
 			# (b - a) x (c - a) is east x north = up, the road_mesh.gd winding
 			indices.append_array(PackedInt32Array([a, b, c, b, d, c]))
@@ -179,17 +188,71 @@ static func _inflate(data: PackedByteArray, size: int) -> PackedByteArray:
 	return data.decompress(size, 1)
 
 
-## Build arrays from a read_dtm() result. Tiles are square (33x33), so the
-## flat grid builder applies directly; a non-square tile returns the empty
-## result instead of guessing. Chunk-local coordinates centred on the tile
-## (the build_arrays convention); placement from bounds_mm/post_m is the
-## caller's job (step 5.3.4).
+## Build arrays from a read_dtm() result. Chunk-local coordinates are centred
+## on the tile (the build_arrays convention); the caller places the mesh from
+## bounds_mm. When bounds are present, their east/north spans determine the
+## two post spacings rather than assuming a square tile.
 static func build_arrays_from_dtm(tile: Dictionary) -> Dictionary:
 	var header: Dictionary = tile.get("header", {})
 	var heights: PackedFloat32Array = tile.get("heights", PackedFloat32Array())
 	var columns := int(header.get("columns", 0))
 	var rows := int(header.get("rows", 0))
-	if columns != rows or columns < 2 or heights.size() != columns * rows:
+	if columns < 2 or rows < 2 or heights.size() != columns * rows:
 		return {"vertices": PackedVector3Array(), "normals": PackedVector3Array(),
 				"indices": PackedInt32Array(), "vertex_count": 0, "triangle_count": 0}
-	return build_arrays(heights, columns, float(header.get("post_m", 0.0)))
+	var bounds: Dictionary = header.get("bounds_mm", {})
+	if bounds.has("west") and bounds.has("south") and bounds.has("east") and bounds.has("north"):
+		var width_m := float(int(bounds["east"]) - int(bounds["west"])) / 1000.0
+		var depth_m := float(int(bounds["north"]) - int(bounds["south"])) / 1000.0
+		if width_m <= 0.0 or depth_m <= 0.0:
+			return {"vertices": PackedVector3Array(), "normals": PackedVector3Array(),
+					"indices": PackedInt32Array(), "vertex_count": 0, "triangle_count": 0}
+		return build_arrays_rectangular(heights, columns, rows, width_m / float(columns - 1), depth_m / float(rows - 1))
+	# Older synthetic tiles did not carry bounds; retain their square convention.
+	if columns == rows:
+		return build_arrays(heights, columns, float(header.get("post_m", 0.0)))
+	return {"vertices": PackedVector3Array(), "normals": PackedVector3Array(),
+			"indices": PackedInt32Array(), "vertex_count": 0, "triangle_count": 0}
+
+
+## Sample the loaded terrain at a point in metres relative to the floating
+## origin. Tiles use [west, south, east, north] in those same local metres and
+## heights in south-to-north row order. Bilinear interpolation makes both road
+## ribbon edges follow the ground, including across a tile edge. The returned
+## dictionary distinguishes a real 0 m height from a point outside all tiles:
+## {"found": bool, "height": float}. This is pure data/maths for workers.
+static func sample_height(terrain: Dictionary, east_m: float, north_m: float) -> Dictionary:
+	var tiles: Array = terrain.get("tiles", [])
+	for tile in tiles:
+		var bounds: Array = tile.get("bounds", [])
+		if bounds.size() != 4:
+			continue
+		var west := float(bounds[0])
+		var south := float(bounds[1])
+		var east := float(bounds[2])
+		var north := float(bounds[3])
+		if east <= west or north <= south:
+			continue
+		if east_m < west or east_m > east or north_m < south or north_m > north:
+			continue
+		var columns := int(tile.get("columns", 0))
+		var rows := int(tile.get("rows", 0))
+		var heights: PackedFloat32Array = tile.get("heights", PackedFloat32Array())
+		if columns < 2 or rows < 2 or heights.size() != columns * rows:
+			continue
+		var gx := clampf((east_m - west) / (east - west), 0.0, 1.0) * float(columns - 1)
+		var gy := clampf((north_m - south) / (north - south), 0.0, 1.0) * float(rows - 1)
+		var x0 := int(floor(gx))
+		var y0 := int(floor(gy))
+		var x1 := mini(x0 + 1, columns - 1)
+		var y1 := mini(y0 + 1, rows - 1)
+		var fx := gx - float(x0)
+		var fy := gy - float(y0)
+		var h00 := float(heights[y0 * columns + x0])
+		var h10 := float(heights[y0 * columns + x1])
+		var h01 := float(heights[y1 * columns + x0])
+		var h11 := float(heights[y1 * columns + x1])
+		var south_height := lerpf(h00, h10, fx)
+		var north_height := lerpf(h01, h11, fx)
+		return {"found": true, "height": lerpf(south_height, north_height, fy)}
+	return {"found": false, "height": 0.0}
