@@ -490,7 +490,7 @@ Standing constraints for this phase:
 
 ### 5.1 — Spike: how terrain is built
 
-- [ ] **5.1.1** Write the terrain spike notes.
+- [x] **5.1.1** Write the terrain spike notes.
   - Do: create `docs/tech/TERRAIN_SPIKE.md` comparing (a) Godot chunked `ArrayMesh` heightfields aligned to the 128 m pack tiles, built from pack data on worker threads like `road_mesh.gd`, against (b) the Terrain3D addon (licence, Godot 4.4.x compatibility, whether its data fits the DCP1 pack streaming model, edit-time vs runtime data). End with a recommendation.
   - Check: `test -s docs/tech/TERRAIN_SPIKE.md`
   - Done when: the file exists and names both options and the recommendation.
