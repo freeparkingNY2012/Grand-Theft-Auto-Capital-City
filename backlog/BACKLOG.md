@@ -501,7 +501,7 @@ Goal: the streamed city gains ground — sampled elevation under the roads and b
   - Done when: the synthetic path passes here; the real-DEM path stays labelled runner-only until 5.1.2's file exists there (BLOCKED with the exact error otherwise, D-016).
   - Log: `tools/log.sh DONE 5.1.3 "elevation sampled (synthetic): <n> samples"`
 
-- [ ] **5.1.4** Elevation in DCP1 (schema bump).
+- [x] **5.1.4** Elevation in DCP1 (schema bump).
   - Do: add elevation to `docs/tech/DCP1.md` (field table; section 6 loses its elevation exclusion), bump `schema`, and teach the writer and both readers (Python + GDScript); the pack compiler writes each pack's elevation grid; a mismatched schema stays an error and the parity negative control still fails on a corrupted expectation.
   - Check: `python3 tools/pack/verify.py out/packs/pilot` prints `8 packs OK`; CI parity annotation `PARITY OK` on the exact head.
   - Done when: spec, writer, readers and tests agree; synthetic packs carry elevation and verify.
