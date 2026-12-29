@@ -32,3 +32,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:27 UTC | START   | 1.1.2    | write config/pilot.yaml exactly as the step specifies
 2026-12-29 19:27 UTC | DONE    | 1.1.2    | test -s config/pilot.yaml exits 0; file matches the step's text (west -77.0530 east -76.9990 south 38.8830 north 38.9010)
 2026-12-29 19:27 UTC | DONE    | 1.1.3    | python3 tools/check_pilot.py printed 'pilot box OK' exit 0 this session (parser=built-in fallback, pyyaml absent; also ran under .venv python3 = parser=pyyaml); negative test with union_station lat 38.7000 reported OUTSIDE
+2026-12-29 19:27 UTC | START   | 1.1.4    | record D-011: pilot is 4 km x 2 km, 8 packs, not one pack
