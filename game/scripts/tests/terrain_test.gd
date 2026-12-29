@@ -103,6 +103,15 @@ func _build() -> void:
 				int(tile_arrays["vertex_count"]), int(tile_arrays["triangle_count"]),
 				EXPECTED_VERTICES, EXPECTED_TRIANGLES])
 
+	# Step 5.3.3: the tile mesh takes the first terrain material (flat colour,
+	# shaded by its vertex normals). PASS requires the material to be on the
+	# instance with the expected albedo.
+	var TerrainMaterial := preload("res://world/terrain/terrain_material.gd")
+	var tile_material := TerrainMaterial.apply(tile_instance)
+	if tile_instance.material_override != tile_material \
+			or tile_material.albedo_color != TerrainMaterial.ALBEDO:
+		problems.append("terrain material not applied with expected albedo")
+
 	var counts := "vertices=%d triangles=%d draw_calls=1" % [vertex_count, triangle_count]
 	if problems.is_empty():
 		print("PASS: TERRAIN CHUNK %s grid=%d spacing_m=%.0f tile_m=%.0f worker_thread=%d main_thread=%d height_m=%.1f..%.1f" % [
