@@ -43,8 +43,14 @@ static func vertex_count(cols: int, rows: int) -> int:
 
 ## Pack terrain (step 5.4.1): heights_mm row-major south->north, west->east,
 ## cols x rows grid, cell_m spacing, offset_m = pack south-west corner in
-## metres relative to the floating origin. Returns {"vertices", "normals"}
-## PackedArrays, or {} when heights are missing/short (builds nothing).
+## metres relative to the floating origin. World convention matches
+## road_mesh/building_mesh: x east, z = -(northing rel. origin), so row gy
+## (northward) lands at offset_m.z - gy * cell_m. Returns {"vertices",
+## "normals", "colors"} PackedArrays, or {} when heights are missing/short
+## (builds nothing).
+##
+## Worker entry point for the road_mesh box pattern (5.4.3): writes
+## build_terrain_arrays() into box["result"] on a worker thread.
 static func build_terrain_arrays(heights_mm: PackedInt32Array, cols: int, rows: int, cell_m: float, offset_m: Vector3) -> Dictionary:
 	if heights_mm.size() < cols * rows or cols < 2 or rows < 2:
 		return {}
@@ -67,7 +73,7 @@ static func build_terrain_arrays(heights_mm: PackedInt32Array, cols: int, rows: 
 				verts.append(Vector3(
 					offset_m.x + gx * cell_m,
 					offset_m.y + h[gy * cols + gx],
-					offset_m.z + gy * cell_m))
+					offset_m.z - gy * cell_m))
 				var n := _gradient_normal(h, cols, rows, gx, gy, cell_m)
 				normals.append(n)
 				colors.append(band_color(h[gy * cols + gx], n))
@@ -90,6 +96,13 @@ static func band_color(height_m: float, normal: Vector3) -> Color:
 	return Color(0.68, 0.60, 0.48)  # high pale brown
 
 
+## Worker-thread entry (5.4.3): pure build plus one box write; nothing here
+## touches the scene tree. (get_task_result does not parse in Godot 4.4.1 —
+## see road_mesh.gd.)
+static func _build_entry(heights_mm: PackedInt32Array, cols: int, rows: int, cell_m: float, offset_m: Vector3, box: Dictionary) -> void:
+	box["result"] = build_terrain_arrays(heights_mm, cols, rows, cell_m, offset_m)
+
+
 static func make_terrain_material() -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
@@ -110,14 +123,14 @@ static func _gradient_normal(h: PackedFloat32Array, cols: int, rows: int, gx: in
 	return n.normalized()
 
 
-## Bilinear height (mm) at local grid position (x_m, z_m) measured from the
-## pack's south-west corner, in metres. Outside the grid clamps to the edge.
-## Returns 0 when heights are missing/short.
-static func sample_height_mm(heights_mm: PackedInt32Array, cols: int, rows: int, cell_m: float, x_m: float, z_m: float) -> float:
+## Bilinear height (mm) at local grid position (x_m east, n_m north) measured
+## from the pack's south-west corner, in metres. Outside the grid clamps to
+## the edge. Returns 0 when heights are missing/short.
+static func sample_height_mm(heights_mm: PackedInt32Array, cols: int, rows: int, cell_m: float, x_m: float, n_m: float) -> float:
 	if heights_mm.size() < cols * rows or cols < 2 or rows < 2 or cell_m <= 0.0:
 		return 0.0
 	var fx := clampf(x_m / cell_m, 0.0, float(cols - 1))
-	var fz := clampf(z_m / cell_m, 0.0, float(rows - 1))
+	var fz := clampf(n_m / cell_m, 0.0, float(rows - 1))
 	var c0 := int(fx)
 	var r0 := int(fz)
 	var c1 := mini(c0 + 1, cols - 1)
