@@ -201,8 +201,10 @@ func _setup_camera_and_ground() -> void:
 	add_child(ground)
 
 
-## Step 4.5.1: record every frame delta so the CI frame check can read the
-## worst frame out of reports/frames_sandbox.txt.
+## Step 5.4.1: a flat, semi-transparent sea-level (0 m) water plane over the
+## loaded pilot packs, so the low ground (Potomac, Tidal Basin, harbour) reads
+## as water. The bounds are the union of the pack bounds in EPSG:32618 mm;
+## x = east, z = -north, as in road_mesh.gd. The plane sits 2 cm above 0 m so
 func _process(delta: float) -> void:
 	_frame_times_ms.append(delta * 1000.0)
 	var path := ProjectSettings.globalize_path("res://").path_join(FRAMES_RELATIVE).simplify_path()
