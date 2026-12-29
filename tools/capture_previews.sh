@@ -21,6 +21,11 @@ if [ -f tools/pack/compile.py ] && [ -f tools/synthetic/clean_geojson.py ]; then
     echo "warning: could not build synthetic pilot packs; PilotStreamed will report what it sees"
   fi
 fi
+# PilotStreamed also reads DTM1 terrain. Keep this fixture separate from the
+# real out/terrain/pilot directory; a missing fixture must produce a FAIL line.
+if [ -f tools/make_test_terrain.py ]; then
+  python3 tools/make_test_terrain.py || echo "warning: could not build synthetic terrain; PilotStreamed will report what it sees"
+fi
 
 while read -r scene name; do
   [[ -z "${scene:-}" || "$scene" == \#* ]] && continue
