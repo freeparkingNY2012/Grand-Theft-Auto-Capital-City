@@ -187,7 +187,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.3 — Extract the map data
 
-- [ ] **1.3.1** Install the map reader.
+- [x] **1.3.1** Install the map reader.
   - Do: `python3 -m pip install --user osmium` (if pip refuses, use `python3 -m venv .venv && .venv/bin/pip install osmium` and log which one you used).
   - Check: `python3 -c "import osmium; print('osmium ok')"`
   - Done when: it prints `osmium ok`.
