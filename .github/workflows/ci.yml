@@ -137,11 +137,22 @@ jobs:
           done
 
       - name: Post the streamed pictures as text, in chunks
-        if: always() && github.event_name == 'pull_request'
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
         run: |
+          # A push to an arena/* branch has no pull_request payload, so the pull
+          # request is looked up from the branch name. No open request: nothing
+          # to post to, and that is not a failure.
+          pr="$EVENT_PR"
+          if [ -z "$pr" ]; then
+            pr=$(gh pr list --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty' || true)
+          fi
+          if [ -z "$pr" ]; then
+            echo "no open pull request for $GITHUB_REF_NAME, nothing to post"
+            exit 0
+          fi
           for shot in roads buildings; do
             if [ -f "out/preview/$shot.png" ]; then
               python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$PR" --label "$shot.png (streamed city, phase 4.4)" || true

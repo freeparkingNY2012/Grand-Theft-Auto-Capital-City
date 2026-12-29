@@ -128,14 +128,14 @@ func _ready() -> void:
 		_report(mode)
 		return
 
-	_frame(bounds, centre)
+	var camera_height: float = _frame(bounds, centre)
 	_lines.append("framed %d x %d m from %d m up" % [
-		int(bounds.size.x), int(bounds.size.z), int(bounds.get_center().y + 1) ])
+		int(bounds.size.x), int(bounds.size.z), int(camera_height)])
 	_report(mode)
 
 
 ## Point a camera straight down at the middle of what was built.
-func _frame(bounds: AABB, centre_mm: Array) -> void:
+func _frame(bounds: AABB, centre_mm: Array) -> float:
 	var middle := bounds.get_center()
 	var reach: float = max(bounds.size.x, bounds.size.z)
 	var height: float = max(reach * 1.15, 500.0)
@@ -155,6 +155,7 @@ func _frame(bounds: AABB, centre_mm: Array) -> void:
 	sun.light_energy = 0.6
 	add_child(sun)
 	_lines.append("origin %d, %d mm" % [int(centre_mm[0]), int(centre_mm[1])])
+	return height
 
 
 func _shot_path() -> String:
