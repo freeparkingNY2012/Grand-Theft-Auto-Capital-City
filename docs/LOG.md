@@ -143,3 +143,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:50 UTC | START   | 4.5.1    | write CONTINUES.md (owner-run next-steps: first run, known limits BLOCKED list, how to unblock) since the PilotStreamed scene cannot be shown here; check test -s
 2026-12-29 19:50 UTC | BLOCKED | 4.4.2    | building_mesh.gd written (extruded prisms, deterministic colour per building, roofs fan-triangulated - exact for convex footprints) and wired into PilotStreamed, but Check cannot run in sandbox: no Godot/xvfb-run, no pilot packs. Colours/shapes not seen rendered; step left unticked
 2026-12-29 19:50 UTC | DONE    | 4.5.1-annotation | CONTINUES.md written (test -s exit 0; no backlog step claimed by it - 4.5.1 remains the frame check, blocked below)
+2026-12-29 19:50 UTC | START   | 4.5.1    | frame check script (reports/frames_sandbox.txt writer) - needs running PilotStreamed scene; expect BLOCKED here
