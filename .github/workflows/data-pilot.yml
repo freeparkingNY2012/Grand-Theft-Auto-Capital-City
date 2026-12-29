@@ -61,6 +61,18 @@ jobs:
           echo "::notice title=dc_osm_sha256::$SHA"
           echo "dc_osm sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Download SRTM elevation tiles (5.2.2)
+        run: |
+          mkdir -p data/raw/srtm
+          for tile in N38W078 N38W077 N39W078 N39W077; do
+            lat4=${tile:0:3}
+            curl -fsSL --retry 3 -o data/raw/srtm/$tile.hgt.gz https://s3.amazonaws.com/elevation-tiles-prod/skadi/$lat4/$tile.hgt.gz || { echo "::error::srtm_sha256_$tile: download failed"; exit 1; }
+            gunzip -f data/raw/srtm/$tile.hgt.gz
+            SHA=$(sha256sum data/raw/srtm/$tile.hgt | cut -d' ' -f1)
+            echo "::notice title=srtm_sha256_$tile::$SHA"
+            ls -l data/raw/srtm/$tile.hgt
+          done
+
       - name: Run the pilot pipeline, capturing every step's output
         run: |
           mkdir -p logs reports out/preview
