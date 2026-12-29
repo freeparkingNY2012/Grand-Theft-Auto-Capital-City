@@ -1,106 +1,117 @@
 #!/usr/bin/env python3
-"""Draw the pilot elevation as a grey PNG and print its height stats (step 5.2.4).
+"""Draw the pilot elevation as a grey PNG and print min/max/mean (5.2.4).
 
-Reads the DEMR1 file from tools/terrain/extract_dem.py (default
-data/clean/pilot_dem.json) with tools/terrain/dem.py, maps valid heights to
-grey (lowest = black, highest = white; no-data = mid-dark grey 40), and writes
-an 8-bit grayscale PNG with the Python standard library only.
-
-Usage:
-    python3 tools/terrain/plot_dem.py out/preview/pilot_elevation.png
-    python3 tools/terrain/plot_dem.py --input data/clean/pilot_dem.json out/preview/pilot_elevation.png
-
-Prints min, max and mean height in metres over valid samples, so the DONE line
-can quote them.
+Input is either the DEMR1 clip data/clean/pilot_dem.json written by step
+5.2.2 on a runner, read through tools/terrain/dem.py, or a directory of
+compiled DTM1 tiles (--tiles) placed by their T_<col>_<row> ids. Heights
+are stretched linearly to grey between the data min and max; nodata posts
+draw magenta so holes are obvious at a glance. Standard library only; the
+PNG writer is tools/data/raster.py.
 """
 
 from __future__ import annotations
 
 import argparse
-import math
-import struct
 import sys
-import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT / "tools" / "terrain"))
+sys.path.insert(0, str(ROOT / "tools" / "data"))
 
 import dem  # noqa: E402
+import dtm  # noqa: E402
+import raster  # noqa: E402
 
-DEFAULT_INPUT = ROOT / "data/clean/pilot_dem.json"
-NODATA_GREY = 40
-
-
-def _chunk(kind: bytes, data: bytes) -> bytes:
-    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+DEFAULT_TIF = "data/clean/pilot_dem.json"  # DEMR1 from extract_dem.py (5.2.2)
+NODATA_COLOUR = (255, 0, 255)
 
 
-def write_grey_png(path, width: int, height: int, pixels) -> None:
-    """Write an 8-bit grayscale PNG. `pixels[y][x]` is 0..255, y = 0 at the top."""
-    raw = bytearray()
-    for row in pixels:
-        raw.append(0)  # filter type None
-        raw.extend(row)
-    png = b"\x89PNG\r\n\x1a\n"
-    png += _chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0))
-    png += _chunk(b"IDAT", zlib.compress(bytes(raw), 9))
-    png += _chunk(b"IEND", b"")
-    out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(png)
+def grid_stats(values):
+    """(min, max, mean, count) over the non-nodata cells, or None if empty."""
+    flat = [float(v) for row in values for v in row if v is not None]
+    if not flat:
+        return None
+    return min(flat), max(flat), sum(flat) / len(flat), len(flat)
 
 
-def masked(d: dict) -> list[list]:
-    """Samples as metres with None where the source had no data (nodata or non-finite)."""
-    nodata = float(d["header"]["nodata"])
-    return [[None if (v == nodata or not math.isfinite(v)) else v for v in row] for row in d["samples"]]
-
-
-def stats(grid) -> tuple[float, float, float, int]:
-    """(min, max, mean, valid count) over the valid heights in metres."""
-    valid = [v for row in grid for v in row if v is not None]
-    if not valid:
-        raise ValueError("no valid heights in the DEM")
-    return min(valid), max(valid), sum(valid) / len(valid), len(valid)
-
-
-def render(grid) -> list[list[int]]:
-    """Grey levels, north at the top of the image (grid row 0 is the south edge)."""
-    low, high, _mean, _n = stats(grid)
-    span = (high - low) or 1.0
-    image = []
-    for row in reversed(grid):
-        line = []
-        for v in row:
-            if v is None:
-                line.append(NODATA_GREY)
+def draw_elevation(values, nodata_values, out_path):
+    """Write values (rows north->south) as a greyscale PNG. Returns stats."""
+    stats = grid_stats(
+        [[None if v in nodata_values else v for v in row] for row in values]
+    )
+    if stats is None:
+        raise ValueError("no valid elevation samples to draw")
+    lo, hi, mean, _count = stats
+    height = len(values)
+    width = len(values[0]) if height else 0
+    canvas = raster.Canvas(width, height)
+    span = (hi - lo) or 1.0
+    for y, row in enumerate(values):
+        for x, value in enumerate(row):
+            if value in nodata_values:
+                canvas.set(x, y, NODATA_COLOUR)
             else:
-                line.append(int(round((v - low) / span * 255)))
-        image.append(line)
-    return image
+                grey = int(round((float(value) - lo) * 255.0 / span))
+                canvas.set(x, y, (grey, grey, grey))
+    raster.write_png(out_path, canvas)
+    return stats
+
+
+def tif_values(grid):
+    """load_dem result -> (values north->south for drawing, nodata set)."""
+    return list(reversed(grid["samples"])), {float(grid["header"].get("nodata", -9999.0))}
+
+
+def tile_values(tiles_dir):
+    """Assemble DTM1 tiles in a directory into one north->south dm grid."""
+    by_id = {}
+    for path in sorted(Path(tiles_dir).glob("*.dtm")):
+        tile = dtm.read_tile(path)
+        header = tile["header"]
+        col_s, row_s = header["tile_id"].split("_")[1:3]
+        by_id[(int(col_s), int(row_s))] = tile["samples"]
+    if not by_id:
+        raise ValueError(f"no .dtm tiles in {tiles_dir}")
+    cols = max(c for c, _ in by_id) + 1
+    rows = max(r for _, r in by_id) + 1
+    tile_cols = len(by_id[(0, 0)][0])
+    tile_rows = len(by_id[(0, 0)])
+    nodata = dtm.NODATA
+    values = []
+    for tile_row in range(rows - 1, -1, -1):  # PNG top row = north
+        samples = by_id.get((0, tile_row))
+        for r in range(tile_rows - 1, -1, -1):  # DTM1 row 0 is south
+            line = []
+            for tile_col in range(cols):
+                tile_samples = by_id.get((tile_col, tile_row))
+                if tile_samples is None:
+                    line.extend([nodata] * tile_cols)
+                else:
+                    line.extend(tile_samples[r])
+            values.append(line)
+    return values, {nodata}
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("out", help="PNG path to write, e.g. out/preview/pilot_elevation.png")
-    ap.add_argument("--input", default=str(DEFAULT_INPUT))
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("out", help="PNG to write, e.g. out/preview/pilot_elevation.png")
+    ap.add_argument("--tif", default=None, help=f"DEM GeoTIFF (default {DEFAULT_TIF})")
+    ap.add_argument("--tiles", default=None, help="directory of compiled .dtm tiles instead")
     args = ap.parse_args(argv)
 
-    source = Path(args.input)
-    if not source.exists():
-        print(f"plot_dem: {source} is missing; run tools/terrain/extract_dem.py first", file=sys.stderr)
-        return 1
-    grid = masked(dem.load_dem(source))
-    low, high, mean, valid = stats(grid)
-    image = render(grid)
-    write_grey_png(args.out, len(grid[0]), len(grid), image)
-    print(
-        "plot_dem: %dx%d px, %d valid samples, min_m=%.2f max_m=%.2f mean_m=%.2f -> %s"
-        % (len(grid[0]), len(grid), valid, low, high, mean, args.out)
-    )
+    if args.tiles:
+        values, nodata = tile_values(args.tiles)
+        unit = "dm"
+    else:
+        grid = dem.load_dem(args.tif or DEFAULT_TIF)
+        values, nodata = tif_values(grid)
+        unit = "m"
+    lo, hi, mean, count = draw_elevation(values, nodata, args.out)
+    print(f"elevation: min={lo:.2f} max={hi:.2f} mean={mean:.2f} {unit} "
+          f"samples={count} picture={args.out}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
