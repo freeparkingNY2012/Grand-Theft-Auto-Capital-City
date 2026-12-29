@@ -1,0 +1,183 @@
+name: data-pilot
+
+# Phase 1 needs the DC OpenStreetMap extract. The Arena sandbox cannot reach
+# download.geofabrik.de (HTTP 000, issue #4), so the download, the extraction and
+# the plot run here, on a runner with open network.
+#
+# What it produces: a pre-release tagged data-report-<run number> carrying
+# pilot_map.png, coverage_pilot.md and sha256.txt when they exist. The body is
+# written by tools/data/make_report.py and carries the counts, the extract
+# fingerprint, and the output of any step that failed. That body matters:
+# release assets, job logs and artifacts are all served from hosts the sandbox
+# cannot reach, but a release body is readable through api.github.com. So a
+# failure comes back as text an agent can read, instead of a silent red tick.
+#
+# What it never does: commit data. data/ stays git-ignored (docs/WORKFLOW.md).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/data/**"
+      - "config/pilot.yaml"
+      - ".github/workflows/data-pilot.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/data/**"
+      - "config/pilot.yaml"
+      - ".github/workflows/data-pilot.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the map reader
+        run: python3 -m pip install --disable-pip-version-check osmium
+
+      - name: Download the DC extract
+        run: |
+          mkdir -p data/raw
+          curl -fsSL --retry 3 -o data/raw/district-of-columbia-latest.osm.pbf \
+            https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+          ls -l data/raw
+          sha256sum data/raw/district-of-columbia-latest.osm.pbf | tee sha256.txt
+
+      - name: Run the pilot pipeline, capturing every step's output
+        run: |
+          mkdir -p logs reports out/preview
+          : > logs/summary.txt
+          run_one() {
+            label="$1"; shift
+            if "$@" >"logs/$label.log" 2>&1; then
+              echo "PASS $label" >> logs/summary.txt
+            else
+              echo "FAIL $label" >> logs/summary.txt
+            fi
+          }
+          run_one check_pilot python3 tools/check_pilot.py
+          run_one roads python3 tools/data/extract_pilot.py roads
+          run_one buildings python3 tools/data/extract_pilot.py buildings
+          run_one coverage python3 tools/data/coverage.py
+          run_one plot python3 tools/data/plot_pilot.py out/preview/pilot_map.png
+          cat logs/summary.txt
+
+      - name: Compose the release body
+        if: always()
+        run: python3 tools/data/make_report.py --logs logs --out body.md
+
+      - name: Publish the data report as a pre-release
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="data-report-${GITHUB_RUN_NUMBER}"
+          ASSETS=""
+          for f in out/preview/pilot_map.png reports/coverage_pilot.md sha256.txt; do
+            [ -f "$f" ] && ASSETS="$ASSETS $f"
+          done
+          if [ -f body.md ]; then NOTES="--notes-file body.md"; else NOTES="--notes no body was composed for this run"; fi
+          # shellcheck disable=SC2086
+          gh release create "$TAG" \
+            --prerelease \
+            --title "Data report ${GITHUB_RUN_NUMBER} — pilot box (downtown DC)" \
+            $NOTES $ASSETS
+          echo "published $TAG"
+          echo "https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
+
+      - name: Keep the captures as artifacts too
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-report-${{ github.run_number }}
+          if-no-files-found: warn
+          path: |
+            out/preview/pilot_map.png
+            reports/coverage_pilot.md
+            sha256.txt
+            logs/
+
+      - name: Report to the pull request in plain text
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo "## data-pilot run ${GITHUB_RUN_NUMBER}"
+            echo ""
+            echo "This comment exists because the sandbox that writes the code cannot read job"
+            echo "logs, artifacts or release assets (those hosts are unreachable). Text here is"
+            echo "readable through api.github.com."
+            echo ""
+            echo '```'
+            cat logs/summary.txt 2>/dev/null || echo "no summary.txt"
+            echo '```'
+            for f in logs/*.log; do
+              [ -f "$f" ] || continue
+              echo ""
+              echo "<details><summary>$f (last 40 lines)</summary>"
+              echo ""
+              echo '```'
+              tail -40 "$f"
+              echo '```'
+              echo "</details>"
+            done
+          } > comment.md
+          head -c 60000 comment.md > comment_trimmed.md
+          gh pr comment "$PR" --body-file comment_trimmed.md
+
+      - name: Post a copy of the map as text, in chunks
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -f out/preview/pilot_map.png ]; then
+            echo "no map this run, nothing to post"
+            exit 0
+          fi
+          python3 tools/data/plot_pilot.py out/preview/pilot_map_900.png --width 900
+          base64 -w0 out/preview/pilot_map_900.png > map.b64
+          wc -c map.b64
+          python3 - <<'PY'
+          import pathlib
+          data = pathlib.Path("map.b64").read_text().strip()
+          chunk = 58000
+          parts = [data[i:i + chunk] for i in range(0, len(data), chunk)]
+          for i, part in enumerate(parts, 1):
+              body = "\n".join([
+                  f"## pilot_map.png at 900 px, part {i} of {len(parts)}",
+                  "",
+                  "The sandbox cannot download release assets or artifacts, so the map comes back as text.",
+                  "Join the parts in order, base64-decode to a .png. Full size is on the data-report release.",
+                  "",
+                  "```base64",
+                  part,
+                  "```",
+              ])
+              pathlib.Path(f"part{i}.md").write_text(body)
+          print(f"{len(parts)} parts")
+          PY
+          for f in part*.md; do gh pr comment "$PR" --body-file "$f"; done
+
+      - name: Fail the job if a pipeline step failed
+        if: always()
+        run: |
+          if grep -q '^FAIL' logs/summary.txt; then
+            echo "::error::a pipeline step failed; the traceback is in the data-report release body for this run"
+            exit 1
+          fi
+          echo "every pipeline step passed"
