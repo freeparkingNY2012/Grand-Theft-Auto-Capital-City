@@ -131,3 +131,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:13 UTC | DONE    | 2.3.1    | writer imports: python3 -c 'import sys; sys.path.insert(0,"tools/pack"); import dcp1; print("dcp1 imports")' printed 'dcp1 imports' exit 0 this session; write_pack(path, pack_id, records) follows docs/tech/DCP1.md, stdlib only (struct, json, zlib, hashlib)
 2026-12-29 20:13 UTC | START   | 2.3.2    | create tools/tests/test_dcp1_writer.py: write a pack with two fake roads, read first 4 bytes, check they are DCP1
 2026-12-29 20:13 UTC | DONE    | 2.3.2    | writer test ok: python3 -m unittest tools/tests/test_dcp1_writer.py printed OK exit 0 this session; test writes a pack with two fake roads and checks the first 4 bytes are DCP1
+2026-12-29 20:14 UTC | START   | 2.4.1    | add read_pack(path) to tools/pack/dcp1.py (already present with write_pack); verify it returns the same records; run the Check
