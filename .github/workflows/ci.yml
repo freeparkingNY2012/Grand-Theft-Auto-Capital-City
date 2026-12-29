@@ -275,6 +275,20 @@ jobs:
           head -c 60000 pilot_comment.md > pilot_comment_trimmed.md
           gh pr comment "$PR" --body-file pilot_comment_trimmed.md
 
+      - name: GDScript compile check, roads scripts (diagnostic)
+        if: always()
+        run: |
+          # godot --check-only compiles a script without running it and
+          # prints file:line for parse errors; shot.sh strips the "at:"
+          # location lines, so this step is how a parse error gets named
+          # through annotations (the sandbox cannot read job logs).
+          for f in res://world/roads/road_mesh.gd res://world/roads/road_junctions.gd res://world/roads/road_markings.gd res://scripts/pilot_streamed.gd; do
+            tools/bin/godot --headless --check-only --path game --script "$f" > /tmp/gdcheck.log 2>&1
+            echo "gdcheck $f exit=$?"
+            grep -E "SCRIPT ERROR|Parse Error|ERROR|at:" /tmp/gdcheck.log | head -12 | while IFS= read -r line; do echo "::error::gdcheck $f: $line"; done
+            grep -E "^Godot Engine" /tmp/gdcheck.log | head -1
+          done
+
       - name: PilotStreamed roads, buildings, and terrain (4.4.1/4.4.2/5.3.4)
         run: |
           set +e
