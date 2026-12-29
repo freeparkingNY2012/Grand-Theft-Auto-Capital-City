@@ -489,7 +489,7 @@ Goal: the pilot packs carry elevation, the game builds terrain under the roads a
   - Done when: the file exists, names both options and ends with a recommendation.
   - Log: `tools/log.sh DONE 5.1.1 "terrain spike written"`
 
-- [ ] **5.1.2** Record the terrain decision.
+- [x] **5.1.2** Record the terrain decision.
   - Do: append the next free D-number to `docs/DECISIONS.md` recording the choice from 5.1.1 and why (superseding or accepting D-009).
   - Check: `grep -q Terrain3D docs/DECISIONS.md`
   - Done when: the decision is recorded with its reason.
