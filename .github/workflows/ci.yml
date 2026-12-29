@@ -204,6 +204,18 @@ jobs:
           fi
           grep -E "^PASS: MARKINGS|screenshot saved" /tmp/roads_markings.log | while IFS= read -r line; do echo "::notice::roads markings: $line"; done
 
+      - name: Road materials (6.7.1)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_material.png 10 > /tmp/roads_material.log 2>&1
+          code=$?
+          cat /tmp/roads_material.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: ROAD MATERIAL classes=" /tmp/roads_material.log; then
+            head -40 /tmp/roads_material.log | while IFS= read -r line; do echo "::error::roads material: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: ROAD MATERIAL|screenshot saved" /tmp/roads_material.log | while IFS= read -r line; do echo "::notice::roads material: $line"; done
+
       - name: PilotStreamed water polygons (5.4.3)
         run: |
           # The water polygons are runner-produced in real life (5.4.2); this step

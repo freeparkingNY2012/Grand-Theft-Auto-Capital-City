@@ -1083,3 +1083,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 23:28 UTC | START   | 6.3.1    | junctions: road_junctions.gd clusters endpoints within 1 m, one convex fill per junction (claim: issue #139, Lane roads core)
 2026-12-29 23:29 UTC | START   | 6.3.2    | trim ribbons at junction polygons, overlaps=0 gaps=0 (claim: issue #139)
 2026-12-29 23:30 UTC | START   | 6.4.1    | lane markings: centre line two-way, dashes per divider, +2 cm (claim: issue #139)
+2026-12-29 23:31 UTC | START   | 6.7.1    | one material per road class, procedural tints (claim: issue #139)

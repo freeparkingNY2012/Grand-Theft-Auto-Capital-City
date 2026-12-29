@@ -21,6 +21,10 @@ extends Node3D
 ## divider, 2 cm above the ribbon. Counts are asserted exactly (see the
 ## 6.4.1 verdict below for the hand derivation).
 ##
+## 6.7.1: one surface and one shared StandardMaterial3D per highway
+## class (procedural tints, gravel paler/rougher than asphalt), with
+## markings keeping their own paint material.
+##
 ## Rendered by tools/shot.sh, so the PASS lines and the picture
 ## (roads_width.png / roads_junctions.png / roads_markings.png) are the
 ## same run.
@@ -221,6 +225,28 @@ func _build() -> void:
 	if markings_problems.is_empty():
 		pass_lines.append("PASS: MARKINGS dashes=%d centre_roads=%d centre_segments=%d" % [dashes, centre_roads, centre_segments])
 	problems.append_array(markings_problems)
+
+	# 6.7.1 verdict: one surface (and one shared material) per highway
+	# class on this layout — primary, secondary, footway, residential,
+	# service, tertiary — with gravel classes tinted apart from asphalt.
+	var material_problems: Array = []
+	var surface_classes: Array = arrays.get("surface_classes", [])
+	if surface_classes.size() != 6:
+		material_problems.append("expected 6 surface classes, got %d (%s)" % [surface_classes.size(), ", ".join(surface_classes)])
+	var primary_mat := RoadMesh.material_for_class("primary")
+	if primary_mat != RoadMesh.material_for_class("primary"):
+		material_problems.append("primary material is not cached/shared")
+	if primary_mat == RoadMesh.material_for_class("track"):
+		material_problems.append("track shares the primary material")
+	if RoadMesh.asphalt_colour_for("track").r <= RoadMesh.asphalt_colour_for("primary").r:
+		material_problems.append("track (gravel) should be paler than primary asphalt")
+	if RoadMesh.roughness_for("track") <= RoadMesh.roughness_for("primary"):
+		material_problems.append("track (gravel) should be rougher than primary asphalt")
+	if instance != null and instance.mesh != null and instance.mesh.get_surface_count() != surface_classes.size():
+		material_problems.append("mesh surfaces %d != surface classes %d" % [instance.mesh.get_surface_count(), surface_classes.size()])
+	if material_problems.is_empty():
+		pass_lines.append("PASS: ROAD MATERIAL classes=%d" % surface_classes.size())
+	problems.append_array(material_problems)
 
 	# The class table must agree with tools/fuse/run.py and config/fusion.yaml.
 	for highway in ["motorway", "primary", "footway"]:
