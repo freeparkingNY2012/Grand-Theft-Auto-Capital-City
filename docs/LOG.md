@@ -38,3 +38,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:25 UTC | START   | 2.1.1    | writing docs/tech/DCP1.md (magic, header, body)
 2026-12-29 19:25 UTC | DONE    | 2.1.1    | ran: test -s docs/tech/DCP1.md -> exit 0; doc names magic DCP1, the JSON header keys and the columnar body
 2026-12-29 19:25 UTC | DONE    | 2.1.2    | ran: grep -c '| ' docs/tech/DCP1.md -> 49 (>10); road and building field tables with name, kind, unit, src meaning
+2026-12-29 19:25 UTC | START   | 2.2.1    | writing tools/pack/grid.py to cut the pilot box into 8 cells
+2026-12-29 19:25 UTC | DONE    | 2.2.1    | ran: python3 tools/pack/grid.py && wc -l < config/pack_grid.csv -> 9; 4x2 cells, cell 1170 m x 995 m; stdlib fallback parser gives the same CSV
+2026-12-29 19:25 UTC | DONE    | 2.3.1    | ran: python3 -c 'import dcp1' -> 'dcp1 imports'; writer follows docs/tech/DCP1.md, stdlib only
+2026-12-29 19:25 UTC | DONE    | 2.3.2    | ran: python3 -m unittest tools/tests/test_dcp1_writer.py -> Ran 1 test, OK

@@ -128,3 +128,7 @@ Same inputs and same pack id must give byte-identical files. This requires:
 - No elevation, water or trees yet; those record types arrive with their phases and bump `schema`.
 - No spatial index inside a pack; a pack is small enough to read whole.
 - No version negotiation beyond `schema`; a mismatched `schema` is an error, not a best effort.
+
+## 7. In-memory shape (Python and GDScript)
+
+A record is a dict with `osm_id`, `xy` (a list of `(x_mm, y_mm)` integer points) and the named fields of section 4. `n_points` is never set by hand: it is `len(xy)` on write and rebuilt on read. Missing numbers default to `0`, missing strings to `""`, and a missing `src` tag to `PROC`.
