@@ -303,7 +303,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.5 — The Godot reader
 
-- [ ] **2.5.1** Write the Godot reader.
+- [x] **2.5.1** Write the Godot reader.
   - Do: create `game/world/streaming/dcp1_reader.gd`. It has one static function `read_pack(path: String) -> Dictionary` that does the same job as the Python reader.
   - Check: MANUAL — the file exists and has no syntax errors when opened in Godot (the editor shows no red text).
   - Done when: confirmed.
