@@ -150,3 +150,23 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | DONE    | 1.5      | PHASE 1 GATE passed: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session
 2026-12-29 19:55 UTC | NOTE    | 2.1.1    | session cd4a25e8: main de322f3 is an orphan root (1 commit, no parents) so PR21/PR23 share no ancestor with main and are CONFLICTING; transplanting their new files onto this branch instead of merging them, keeping main files (tests, DECISIONS D-013..D-022, sources sha) - deletions in tree diff are pre-root gaps, not wanted
 2026-12-29 19:55 UTC | START   | 2.1.1    | transplant Phase 2 DCP1 code adopted from PR21 (arena/65490f38) onto main line; re-run every Python Check this session before ticking
+2026-12-29 19:56 UTC | DECISION | 2.1.1    | D-023 transplant PR21/PR23 files onto main line (unrelated histories, both CONFLICTING); main files kept
+2026-12-29 19:56 UTC | FIX     | 4.3.1    | origin_test.gd asserted the fixed start point stays within threshold+step; over the 10 km walk it reaches 9750000 mm (CI run 52601176319 on 81a0fb2). Bounded assertion now uses a camera-near point; fixed point still checks exact round-trip (error 0 mm in local simulation of the test arithmetic). Production floating_origin.gd unchanged. Godot PASS not yet verified in sandbox - CI on this branch must prove it
+2026-12-29 19:56 UTC | DONE    | 2.1.1    | spec present (test -s OK); grep -c '| ' docs/tech/DCP1.md = 50 this session
+2026-12-29 19:56 UTC | DONE    | 2.1.2    | field table present, grep count 50 > 10 this session
+2026-12-29 19:56 UTC | DONE    | 2.2.1    | python3 tools/pack/grid.py -> 8 packs; wc -l config/pack_grid.csv = 9 this session
+2026-12-29 19:56 UTC | DONE    | 2.3.1    | python3 -c import dcp1 prints 'dcp1 imports' this session
+2026-12-29 19:56 UTC | DONE    | 2.3.2    | python3 -m unittest tools/tests/test_dcp1_writer.py OK this session
+2026-12-29 19:56 UTC | DONE    | 2.4.1    | same writer test OK; read_pack in transplanted dcp1.py (suite 30 tests OK this session)
+2026-12-29 19:56 UTC | DONE    | 2.4.2    | python3 -m unittest tools/tests/test_dcp1_roundtrip.py OK (4 tests) this session; deterministic bytes asserted there
+2026-12-29 19:56 UTC | DONE    | 3.1.1    | test -s config/fusion.yaml OK this session
+2026-12-29 19:56 UTC | DONE    | 3.1.2    | python3 tools/fuse/check_rules.py prints rules OK this session
+2026-12-29 19:56 UTC | DONE    | 3.2.1    | synthetic (D-016): fuse --pilot wrote data/fused/roads.json+buildings.json (3+3) this session; NOT pilot extract
+2026-12-29 19:56 UTC | DONE    | 3.2.2    | synthetic: test_fuse.py OK within 30-test suite this session
+2026-12-29 19:56 UTC | DONE    | 3.3.1    | synthetic: fuse --twice prints identical this session
+2026-12-29 19:56 UTC | DONE    | 3.4.1    | synthetic: compile --pilot + verify prints '8 packs OK' this session; NOT pilot extract
+2026-12-29 19:56 UTC | DONE    | 3.4.2    | synthetic: second compile run prints '0 rebuilt' this session
+2026-12-29 19:56 UTC | DONE    | 3.5.1    | synthetic: preview.py wrote out/preview/pilot_packs.png (4542 B); PNG viewed this session: 8 dark pack cells, thin blue road lines, 3 pink building shapes, 4 cells empty
+2026-12-29 19:56 UTC | BLOCKED | 3.5.2    | MANUAL look+publish: viewed pilot_packs.png - 4 of 8 cells empty on synthetic data (3 roads/3 buildings total), so 'every pack has something' is false until real pilot packs compile; preview pending real packs
+2026-12-29 19:56 UTC | BLOCKED | 2.5.1    | MANUAL editor check cannot run in sandbox (no tools/bin/godot, no xvfb-run - doctor this session). File transplanted from PR21; tick only from CI on this branch exact head (D-017). PR21 CI run 52597286174 proved it on their head, not this one
+2026-12-29 19:56 UTC | BLOCKED | 2.6.1    | tools/parity.sh run this session: stages 1-2 pass (body sha256 4962645a...), stage 3 'PARITY FAILED: no Godot 4.4 at tools/bin/godot' exit 1. Tick only from CI on this branch
