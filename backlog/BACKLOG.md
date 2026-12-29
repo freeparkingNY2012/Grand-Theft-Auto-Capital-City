@@ -477,11 +477,60 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ---
 
-## PHASES 5–17 (not yet broken down)
+## PHASE 5 — Terrain and water
+
+Goal: the pilot city sits on a chunked terrain mesh with the Potomac and Anacostia water plane, and roads/buildings sit cleanly on the ground.
+
+### 5.1 — Elevation grid
+
+- [ ] **5.1.1** Write the terrain grid spec and synthetic heightmap generator.
+  - Do: create `tools/terrain/gen_heightmap.py` that produces a deterministic per-pack height grid (e.g. 33×33 samples per 1 km pack, 0 m at river level, gentle rise north of the Mall) and writes `out/terrain/pilot/<pack_id>.json` (or `.bin`).
+  - Check: `python3 tools/terrain/gen_heightmap.py --synthetic && test -s out/terrain/pilot/P_0_0.json`
+  - Done when: the heightmap file exists and is non-empty.
+  - Log: `tools/log.sh DONE 5.1.1 "synthetic heightmap generated"`
+
+- [ ] **5.1.2** Test heightmap determinism.
+  - Do: create `tools/tests/test_terrain_heightmap.py` checking that two runs produce identical height values and that river cells are at `0.0`.
+  - Check: `python3 -m unittest tools/tests/test_terrain_heightmap.py`
+  - Done when: it prints `OK`.
+  - Log: `tools/log.sh DONE 5.1.2 "heightmap test ok"`
+
+### 5.2 — Chunked terrain mesh (D-009)
+
+- [ ] **5.2.1** Build chunked terrain mesh in Godot.
+  - Do: create `game/world/terrain/terrain_mesh.gd` that builds a flat/height-sampled `ArrayMesh` chunk per pack on a background thread and adds it to `PilotStreamed.tscn`.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/terrain.png 60` runs without errors (verified on CI).
+  - Done when: `TERRAIN PASS` appears in CI output.
+  - Log: `tools/log.sh DONE 5.2.1 "chunked terrain mesh built"`
+
+### 5.3 — Water plane
+
+- [ ] **5.3.1** Add the river water plane.
+  - Do: create `game/world/terrain/water_plane.gd` and add a flat water mesh at `y = 0.0` covering the south edge of the pilot box in `PilotStreamed.tscn`.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60` runs without errors (verified on CI).
+  - Done when: `WATER PASS` appears in CI output.
+  - Log: `tools/log.sh DONE 5.3.1 "water plane added"`
+
+### 5.4 — Preview and gate
+
+- [ ] **5.4.1** Publish the terrain and water preview.
+  - Do: add `terrain.png` and `water.png` to `tools/preview_scenes.txt` / `tools/capture_previews.sh` and publish a `preview-NNNN` pre-release.
+  - Check: MANUAL — the release exists with `terrain.png` and `water.png` attached.
+  - Done when: confirmed.
+  - Log: `tools/log.sh DONE 5.4.1 "terrain preview released: <link>"`
+
+- [ ] **5.5** PHASE 5 GATE.
+  - Do: confirm 5.1.1 to 5.4.1 are ticked. Update `docs/STATUS.md` to Phase 6 (Roads in detail, to be written when we get there).
+  - Check: `grep -c "\[ \] \*\*5\.[1-4]" backlog/BACKLOG.md` prints `0`.
+  - Done when: it prints `0`.
+  - Log: `tools/log.sh DONE 5.5 "PHASE 5 GATE passed"`
+
+---
+
+## PHASES 6–17 (not yet broken down)
 
 These are written when the phase before them passes its gate. This avoids plans that go stale. The planned order is:
 
-- 5 Terrain and water
 - 6 Roads in detail
 - 7 Buildings in detail (procedural facades)
 - 8 Vegetation and street furniture
