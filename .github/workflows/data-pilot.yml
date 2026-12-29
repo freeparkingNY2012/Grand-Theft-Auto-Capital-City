@@ -94,6 +94,7 @@ jobs:
           }
           run_one check_pilot python3 tools/check_pilot.py
           run_one dem python3 tools/terrain/extract_dem.py
+          run_one dem_plot python3 tools/terrain/plot_dem.py out/preview/pilot_elevation.png
           run_one roads python3 tools/data/extract_pilot.py roads
           run_one buildings python3 tools/data/extract_pilot.py buildings
           run_one coverage python3 tools/data/coverage.py
@@ -117,7 +118,7 @@ jobs:
         run: |
           TAG="data-report-${GITHUB_RUN_NUMBER}"
           ASSETS=""
-          for f in out/preview/pilot_map.png out/preview/pilot_packs.png out/packs/pilot/manifest.json reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt sha256_dem.txt data/clean/pilot_dem.json; do
+          for f in out/preview/pilot_map.png out/preview/pilot_packs.png out/preview/pilot_elevation.png out/packs/pilot/manifest.json reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt sha256_dem.txt data/clean/pilot_dem.json; do
             [ -f "$f" ] && ASSETS="$ASSETS $f"
           done
           if [ -f body.md ]; then NOTES="--notes-file body.md"; else NOTES="--notes no body was composed for this run"; fi
@@ -208,6 +209,38 @@ jobs:
           print(f"{len(parts)} parts")
           PY
           for f in part*.md; do gh pr comment "$PR" --body-file "$f"; done
+
+      - name: Post the elevation picture as text, in chunks (step 5.2.4)
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -f out/preview/pilot_elevation.png ]; then
+            echo "no elevation picture this run, nothing to post"
+            exit 0
+          fi
+          base64 -w0 out/preview/pilot_elevation.png > elev.b64
+          python3 - <<'PY'
+          import pathlib
+          data = pathlib.Path("elev.b64").read_text().strip()
+          chunk = 58000
+          parts = [data[i:i + chunk] for i in range(0, len(data), chunk)]
+          for i, part in enumerate(parts, 1):
+              body = "\n".join([
+                  f"## pilot_elevation.png, part {i} of {len(parts)}",
+                  "",
+                  "The sandbox cannot download release assets or artifacts, so the elevation picture comes back as text.",
+                  "Join the parts in order, base64-decode to a .png. Full size is on the data-report release.",
+                  "",
+                  "```base64",
+                  part,
+                  "```",
+              ])
+              pathlib.Path(f"elev_part{i}.md").write_text(body)
+          print(f"{len(parts)} parts")
+          PY
+          for f in elev_part*.md; do gh pr comment "$PR" --body-file "$f"; done
 
       - name: Post a copy of the pack picture as text, in chunks
         if: always() && github.event_name == 'pull_request'
