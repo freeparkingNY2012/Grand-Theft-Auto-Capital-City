@@ -58,3 +58,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:44 UTC | DECISION | 1.3.4    | D-015 gitignore /data/ anchored to root - unanchored data/ also ignored tools/data/*.py (git check-ignore verified this session); root data/ still ignored
 2026-12-29 19:44 UTC | START   | 1.3.4    | confirm data/ ignored by git via Check exactly as written (unblocked: needs no download)
 2026-12-29 19:44 UTC | DONE    | 1.3.4    | data ignored by git - git check-ignore data/clean/roads.geojson printed the path this session (pattern /data/ per D-015); tools/data/*.py verified NOT ignored
+2026-12-29 19:45 UTC | START   | 1.3.1    | probe/install map reader: python3 -m pip install --user osmium if import missing; run Check exactly (needs PyPI only, not the 1.2.2 extract)
