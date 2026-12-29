@@ -309,7 +309,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
   - Done when: `OK`.
   - Log: `tools/log.sh DONE 2.4.1 "reader added"`
 
-- [ ] **2.4.2** Round-trip test.
+- [x] **2.4.2** Round-trip test.
   - Do: create `tools/tests/test_dcp1_roundtrip.py`. Write a pack, read it back, and check every value is equal. Also check that writing the same pack twice gives identical bytes.
   - Check: `python3 -m unittest tools/tests/test_dcp1_roundtrip.py`
   - Done when: `OK`.
