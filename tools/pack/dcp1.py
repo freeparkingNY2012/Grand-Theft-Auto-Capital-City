@@ -146,6 +146,7 @@ def write_pack(path, pack_id, records, bounds=None, schema_version=1):
         "bounds": bounds,
         "record_counts": counts,
         "body_sha256": hashlib.sha256(body).hexdigest(),
+        "body_plain_length": len(body_plain),
     }
     header_raw = json.dumps(header, sort_keys=True, separators=(",", ":")).encode("utf-8")
     Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -207,6 +208,8 @@ def read_pack(path):
     if hashlib.sha256(body).hexdigest() != header.get("body_sha256"):
         raise ValueError("DCP1 body_sha256 mismatch (pack corrupt)")
     plain = zlib.decompress(body)
+    if "body_plain_length" in header and len(plain) != header["body_plain_length"]:
+        raise ValueError("DCP1 body_plain_length mismatch")
     records = {}
     pos = 0
     while pos < len(plain):

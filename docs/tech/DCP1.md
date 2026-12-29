@@ -26,6 +26,7 @@ The header is one JSON object with exactly these keys:
 | `bounds` | object or null | `{west, south, east, north}` in WGS84 degrees, or `null` when unknown. |
 | `record_counts` | object | Map of record type name to count, e.g. `{"building": 2, "road": 3}`. |
 | `body_sha256` | string | Lowercase hex SHA-256 of the **compressed** body bytes (everything after the JSON header). |
+| `body_plain_length` | int | Length in bytes of the body **before** zlib compression. Godot readers need this because `PackedByteArray.decompress(size, mode)` requires the output size up front. |
 
 ## Body (before compression)
 
