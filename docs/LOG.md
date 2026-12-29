@@ -158,3 +158,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:53 UTC | DONE    | 3.3.1    | procedural heights, deterministic on SYNTHETIC data, not the pilot extract (fuse --twice prints identical here)
 2026-12-29 19:53 UTC | START   | 3.4.1    | write tools/pack/compile.py + verify.py; compile pilot packs from SYNTHETIC fused records (D-016)
 2026-12-29 19:53 UTC | DONE    | 3.4.1    | 8 pilot packs compiled on SYNTHETIC data, not the pilot extract (compile.py --pilot + verify.py prints '8 packs OK' here)
+2026-12-29 19:53 UTC | START   | 3.4.2    | manifest incremental skip already in compile.py; second run prints 0 rebuilt
