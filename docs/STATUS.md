@@ -11,7 +11,7 @@
 
 1. **3.5.2 real pilot pack preview pending.** The synthetic pack picture (`out/preview/pilot_packs.png`, opened this session) has 4 empty packs (P_0_1, P_2_0, P_3_0, P_3_1), so "every pack has something in it" cannot be confirmed for the real pilot. Real pilot packs must come from the runner data pipeline (D-012, D-016); the sandbox cannot fetch the extract (`download.geofabrik.de`, issue #4). Step 3.5.2 is not ticked and gate 3.6 (`grep -c "\[ \] \*\*3\.[1-5]"` prints 1) is not passed.
 2. **Local Godot render blocked.** No `tools/bin/godot` in this sandbox (checked this session), so `tools/ready.sh` prints the render sub-check as skipped (D-025); renders and Godot scene checks come from CI (`ci.yml` shot.sh steps). Issues #3, #11.
-3. **Branch decision numbering.** PR #9's canonical entries are ready-wording D-025, gitignore anchor D-026, ticking-by-runner D-027, detailed synthetic entry D-028 and merge note D-029. PR #28's distinct synthetic entry-point/overwrite-protection decision is renumbered to D-030; main's D-001–D-024 stand as written.
+3. **Branch decision numbering.** PR #9's canonical entries are ready-wording D-025, gitignore anchor D-026, ticking-by-runner D-027, detailed synthetic entry D-028 and merge note D-029. PR #28's distinct synthetic entry-point/overwrite-protection decision is renumbered to D-033; main's D-001–D-024 stand as written.
 
 ## Not done, and why
 
@@ -34,3 +34,5 @@
 
 - This branch retains PR #28's per-pack input hashing, skipped-pack record-count retention, synthetic overwrite guards and four-corner manifest bounds tests in addition to PR #9's merged implementation.
 - PR #28 run `52602345605` passed on pre-merge head `06de8f4`; merged-tree validation is tracked by PR #28's exact-head checks. The 8-cell grid remains unchanged and is not evidence for D-011's 10-cell correction.
+
+- Canonical main PRs #23/#32 added D-030 (duplicate Phase 2 adoption), D-031 (CI ownership) and D-032 (runner sha256 annotation); PR #28's synthetic entry-point decision is therefore D-033. The runner annotation and reader-preview fixture updates are integrated without publishing a new release.
