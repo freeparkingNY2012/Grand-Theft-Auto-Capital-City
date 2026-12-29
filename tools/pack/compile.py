@@ -112,7 +112,11 @@ def main():
         dcp1.write_pack(path, pid, records, bounds=g)
         with open(path, "rb") as fh:
             body_sha = hashlib.sha256(fh.read()).hexdigest()
-        new_manifest[pid] = {"input_sha256": in_hash, "pack_sha256": body_sha}
+        new_manifest[pid] = {
+            "input_sha256": in_hash,
+            "pack_sha256": body_sha,
+            "bounds": g,
+        }
         rebuilt += 1
 
     with open(MANIFEST, "w") as fh:
