@@ -129,3 +129,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:11 UTC | DONE    | 2.2.1    | pack grid: 10 packs: python3 tools/pack/grid.py && wc -l < config/pack_grid.csv printed 11 this session (10 packs + header); 5 wide x 2 tall in EPSG:32618; extent measured along the box edges (4.68 km EW x 1.99 km NS) per D-019
 2026-12-29 20:11 UTC | START   | 2.3.1    | create tools/pack/dcp1.py with write_pack(path, pack_id, records) following docs/tech/DCP1.md; stdlib only
 2026-12-29 20:13 UTC | DONE    | 2.3.1    | writer imports: python3 -c 'import sys; sys.path.insert(0,"tools/pack"); import dcp1; print("dcp1 imports")' printed 'dcp1 imports' exit 0 this session; write_pack(path, pack_id, records) follows docs/tech/DCP1.md, stdlib only (struct, json, zlib, hashlib)
+2026-12-29 20:13 UTC | START   | 2.3.2    | create tools/tests/test_dcp1_writer.py: write a pack with two fake roads, read first 4 bytes, check they are DCP1
