@@ -19,7 +19,7 @@
 3. **The data host is unreachable.** `download.geofabrik.de` returns 000; step 1.2.2 is closed on the runner's measurement (D-021).
 
 ## Pending, needs the platform
-- Pending, needs the platform (arena/08053fc1, PR #71, log-only): the GitHub Actions API returns HTTP 403 (rate limit, user 275679738) from 21:41 UTC on 2026-12-29, so CI on head 0d68f7e cannot be read and `gh pr merge 71` is refused until CI is readable. Request: lift the Actions runs rate limit, or re-run `gh run list --branch arena/08053fc1-grand-theft-auto-capital-city`. The merge is not forced; no `--auto`.
+- Pending, needs the platform (arena/08053fc1, PR #71, log-only): the GitHub Actions API returns HTTP 403 (rate limit, user 275679738) from 21:41 UTC on 2026-12-29, so CI on head 0d68f7e cannot be read and `gh pr merge 71` is refused until CI is readable. Request: lift the Actions runs rate limit, or re-run `gh run list --branch arena/08053fc1-grand-theft-auto-capital-city`. The merge is not forced; no `--auto`. Also open: PR #71 check `ready` failed in 7 s on run 52619966080 (cause unread; likely a setup step). When the API reads: rerun the failed job (`gh run rerun 52619966080 --failed`), then merge only on green.
 - Pending, needs the platform (5.3.1): run `python3 tools/terrain/compile.py --pilot` on the data runner after `data/clean/pilot_dem.json` exists; the sandbox cannot fetch the run artifact (blob host not on allowlist).
 
 
