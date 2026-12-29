@@ -1,5 +1,5 @@
 # Source list. One entry per downloaded file. sha256 is filled in after the download
-# (step 1.2.3); "sha256: TBD" means not recorded yet. Never commit the file itself:
+# (step 1.2.3). A digest that is not recorded yet is written as the word TBD. Never commit the file itself:
 # data/ is git-ignored (docs/WORKFLOW.md, .gitignore).
 sources:
   dc_osm:
@@ -9,5 +9,18 @@ sources:
     format: osm.pbf
     licence: ODbL 1.0
     attribution: "© OpenStreetMap contributors"
-    sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
+    sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29, corroborated by dc_osm_sha256 check annotation on data-pilot run 52600679247 (data-report-13) read back 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
     note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.
+  usgs_srtm:
+    what: SRTM 1 arc-second (SRTMGL1) elevation tiles covering config/region.yaml, tiles N38W078, N38W077, N39W078, N39W077. The pilot box (config/pilot.yaml, longitude -77.053 to -76.999) spans N38W078 and N38W077.
+    url: TBD (exact tile URLs are recorded in step 5.2.2, when the tiles are downloaded on a runner)
+    file: data/raw/srtm/<tile>.hgt
+    format: hgt (1201 x 1201 big-endian int16, metres, nodata -32768)
+    licence: public domain (USGS)
+    attribution: "USGS, SRTM"
+    tiles:
+      N38W078: { sha256: TBD }
+      N38W077: { sha256: TBD }
+      N39W078: { sha256: TBD }
+      N39W077: { sha256: TBD }
+    note: Not downloaded yet. Recorded here by step 5.2.1 only; the digests are filled in by step 5.2.2 from runner annotations. Pilot-box tile check was made against config/pilot.yaml on main, not measured from the tiles.

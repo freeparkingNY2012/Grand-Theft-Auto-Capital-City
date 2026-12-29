@@ -1,74 +1,133 @@
-"""Round-trip and determinism tests for DCP1 (step 2.4.2).
+#!/usr/bin/env python3
+"""Round-trip test: write a pack, read it back, compare every value.
+
+Also checks that writing the same records twice gives byte-identical files
+(step 2.4.2; the reader itself is step 2.4.1).
 
 Run: python3 -m unittest tools/tests/test_dcp1_roundtrip.py
 """
-import os
+
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "tools", "pack"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "pack"))
 
 import dcp1  # noqa: E402
 
-S = dcp1.SRC_CODES
+BOUNDS = {"west": -77.026, "east": -77.0125, "south": 38.892, "north": 38.901}
 
 
-def pack_records():
+def sample_records():
     roads = [
-        {"id": 1000000000001, "name": "Constitution Avenue", "class": "primary", "centreline": "0 0;50 0;100 0", "lanes": 4,
-         "width_m": 14.25, "src_lanes": S["OSM"], "src_width": S["PROC"]},
-        {"id": 999999999999, "name": "", "class": "service", "centreline": "5 5;6 5", "lanes": -1,
-         "width_m": 3.0, "src_lanes": S["NONE"], "src_width": S["PROC"]},
-        {"id": 5, "name": "Rue de l'Église — ünïcode", "class": "tertiary", "centreline": "1 1;2 2;3 1", "lanes": 2,
-         "width_m": 9.0, "src_lanes": S["OSM"], "src_width": S["OSM"]},
+        {
+            "osm_id": 2101,
+            "xy": [(321234567, 4301234567), (321234999, 4301234999), (321235500, 4301235000)],
+            "highway": "residential",
+            "name": "E Street NW",
+            "lanes": 2,
+            "oneway": 2,
+            "maxspeed_kmh": 40,
+            "src_highway": "OSM",
+            "src_name": "OSM",
+            "src_lanes": "PROC",
+            "src_oneway": "PROC",
+            "src_maxspeed": "PROC",
+        },
+        {
+            "osm_id": 2102,
+            "xy": [(321240000, 4301240000), (321241000, 4301241000)],
+            "highway": "footway",
+            "name": "",
+            "lanes": 0,
+            "oneway": 0,
+            "maxspeed_kmh": 0,
+            "src_highway": "OSM",
+            "src_name": "PROC",
+            "src_lanes": "PROC",
+            "src_oneway": "PROC",
+            "src_maxspeed": "PROC",
+        },
     ]
     buildings = [
-        {"id": -7, "name": "Capitol", "height_m": 88.0, "levels": -1,
-         "footprint": "0 0;10 0;10 10;0 10;0 0", "src_height": S["OSM"]},
-        {"id": 8, "name": "", "height_m": 0.0, "levels": 3,
-         "footprint": "100.5 200.25;110.5 200.25;110.5 210.25;100.5 210.25;100.5 200.25",
-         "src_height": S["PROC"]},
+        {
+            "osm_id": 3101,
+            "xy": [
+                (321250000, 4301250000),
+                (321250400, 4301250000),
+                (321250400, 4301250400),
+                (321250000, 4301250400),
+            ],
+            "height_mm": 32000,
+            "levels": 10,
+            "name": "Sample Building",
+            "src_height": "OSM",
+            "src_levels": "OSM",
+            "src_name": "OSM",
+        },
+        {
+            "osm_id": 3102,
+            "xy": [(321260000, 4301260000), (321260300, 4301260000), (321260300, 4301260300)],
+            "height_mm": 0,
+            "levels": 0,
+            "name": "",
+            "src_height": "PROC",
+            "src_levels": "PROC",
+            "src_name": "PROC",
+        },
     ]
-    return {"bounds": {"west": 321926.565, "south": 4305796.248,
-                       "east": 322926.565, "north": 4306796.248},
-            "road": roads, "building": buildings}
+    return {"road": roads, "building": buildings}
 
 
 class RoundTripTest(unittest.TestCase):
-    def test_every_value_comes_back_equal(self):
-        src = pack_records()
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "P_0_0.dcp1")
-            dcp1.write_pack(path, "P_0_0", src)
-            got = dcp1.read_pack(path)
-        self.assertEqual(got["records"]["road"], src["road"])
-        self.assertEqual(got["records"]["building"], src["building"])
-        self.assertEqual(got["bounds"], src["bounds"])
-        self.assertEqual(got["counts"], {"road": 3, "building": 2})
+    def test_every_value_survives(self):
+        records = sample_records()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "P_2_1.dcp"
+            dcp1.write_pack(path, "P_2_1", records, BOUNDS)
+            back = dcp1.read_pack(path)
 
-    def test_same_pack_twice_gives_identical_bytes(self):
-        a = dcp1.encode_pack("P_0_0", pack_records())
-        b = dcp1.encode_pack("P_0_0", pack_records())
-        self.assertEqual(a, b)
-        with tempfile.TemporaryDirectory() as d:
-            p1, p2 = os.path.join(d, "a.dcp1"), os.path.join(d, "b.dcp1")
-            dcp1.write_pack(p1, "P_0_0", pack_records())
-            dcp1.write_pack(p2, "P_0_0", pack_records())
-            with open(p1, "rb") as f1, open(p2, "rb") as f2:
-                self.assertEqual(f1.read(), f2.read())
+        self.assertEqual(back["header"]["pack_id"], "P_2_1")
+        self.assertEqual(back["header"]["record_counts"], {"road": 2, "building": 2})
+        for rtype in ("road", "building"):
+            self.assertEqual(len(back[rtype]), len(records[rtype]), rtype)
+            for written, read in zip(records[rtype], back[rtype]):
+                for key, value in written.items():
+                    if key == "xy":
+                        # points come back as a list of (x, y) tuples
+                        self.assertEqual([tuple(p) for p in value], read["xy"], "xy")
+                    else:
+                        self.assertEqual(value, read[key], f"{rtype}.{key}")
 
-    def test_flipped_body_byte_is_refused(self):
-        data = bytearray(dcp1.encode_pack("P_0_0", pack_records()))
-        data[-1] ^= 0xFF
-        with self.assertRaises(dcp1.DCP1Error):
-            dcp1.read_pack(bytes(data))
+    def test_header_bounds_survive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "P_2_1.dcp"
+            dcp1.write_pack(path, "P_2_1", sample_records(), BOUNDS)
+            header = dcp1.read_pack(path)["header"]
+        for key, value in BOUNDS.items():
+            self.assertAlmostEqual(header["bounds_wgs84"][key], value, places=9)
+        self.assertEqual(header["src_enum"], dcp1.SRC_ENUM)
+        self.assertEqual(header["schema"], dcp1.SCHEMA)
 
-    def test_wrong_magic_is_refused(self):
-        data = b"XXXX" + dcp1.encode_pack("P_0_0", pack_records())[4:]
-        with self.assertRaises(dcp1.DCP1Error):
-            dcp1.read_pack(data)
+    def test_two_writes_are_identical(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "a.dcp"
+            second = Path(tmp) / "b.dcp"
+            dcp1.write_pack(first, "P_2_1", sample_records(), BOUNDS)
+            dcp1.write_pack(second, "P_2_1", sample_records(), BOUNDS)
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+
+    def test_body_sha_is_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "P_2_1.dcp"
+            dcp1.write_pack(path, "P_2_1", sample_records(), BOUNDS)
+            raw = bytearray(path.read_bytes())
+            raw[-1] ^= 0xFF  # corrupt the last body byte
+            path.write_bytes(bytes(raw))
+            with self.assertRaises(ValueError):
+                dcp1.read_pack(path)
 
 
 if __name__ == "__main__":

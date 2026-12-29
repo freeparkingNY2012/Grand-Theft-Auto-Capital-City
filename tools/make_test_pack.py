@@ -1,117 +1,151 @@
 #!/usr/bin/env python3
-"""SYNTHETIC test data (D-016). Never pilot data, never real map data.
+"""Write the deterministic DCP1 fixture pack used by the Godot reader test and
+by tools/parity.sh.
 
-Two modes:
-  --geojson DIR   write roads.geojson and buildings.geojson shaped like the
-                  cleaned pilot data (WGS84 lon/lat, OSM tag names), inside the
-                  pilot box. Every feature has "synthetic": true.
-                  Used by the phase 3 pipeline checks (tools/fuse, tools/pack).
-  --dcp1 FILE     write one DCP1 pack with synthetic records (parity test, 2.6.1).
+This pack is synthetic on purpose: it lets the Python and the Godot readers be
+compared before the map extract is available (steps 2.5.2 and 2.6.1). It is
+written to out/packs/test/, which is git-ignored, so it is rebuilt on demand.
 
-Deterministic: the same --seed gives the same bytes.
-Usage:
-  python3 tools/make_test_pack.py --geojson out/synthetic/clean
-  python3 tools/make_test_pack.py --dcp1 out/synthetic/parity.dcp1
+Outputs:
+  out/packs/test/P_2_1.dcp      the pack
+  out/packs/test/expected.json  what both readers must report
+
+Usage: python3 tools/make_test_pack.py
 """
-import argparse
+
 import json
-import random
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "pack"))
 
-from check_pilot import load_pilot  # noqa: E402
 import dcp1  # noqa: E402
 
-HIGHWAYS = ["primary", "secondary", "tertiary", "residential", "service"]
+PACK_ID = "P_2_1"
+BOUNDS = {"west": -77.026, "east": -77.0125, "south": 38.892, "north": 38.901}
+OUT_DIR = ROOT / "out" / "packs" / "test"
 
-
-def pilot_box():
-    pilot, _ = load_pilot(str(ROOT / "config" / "pilot.yaml"))
-    b = pilot["bounds_wgs84"]
-    return float(b["west"]), float(b["south"]), float(b["east"]), float(b["north"])
-
-
-def make_geojson(out_dir: Path, seed: int, n_roads: int, n_buildings: int) -> None:
-    rng = random.Random("%d:geojson" % seed)
-    w, s, e, n = pilot_box()
-    roads, buildings = [], []
-    for i in range(n_roads):
-        x, y = rng.uniform(w, e), rng.uniform(s, n)
-        pts = [[x, y]]
-        for _ in range(rng.randint(2, 5)):
-            x = min(max(x + rng.uniform(-0.002, 0.002), w), e)
-            y = min(max(y + rng.uniform(-0.0015, 0.0015), s), n)
-            pts.append([x, y])
-        props = {"highway": rng.choice(HIGHWAYS), "name": "SYN Road %d" % i, "synthetic": True}
-        if rng.random() < 0.6:
-            props["lanes"] = str(rng.choice([1, 2, 3, 4]))
-        if rng.random() < 0.2:
-            props["oneway"] = "yes"
-        roads.append({"type": "Feature", "properties": props,
-                      "geometry": {"type": "LineString", "coordinates": pts}})
-    for i in range(n_buildings):
-        cx, cy = rng.uniform(w, e), rng.uniform(s, n)
-        hw, hh = rng.uniform(0.00005, 0.00015), rng.uniform(0.00004, 0.0001)
-        ring = [[cx - hw, cy - hh], [cx + hw, cy - hh], [cx + hw, cy + hh],
-                [cx - hw, cy + hh], [cx - hw, cy - hh]]
-        props = {"building": "yes", "name": "SYN Building %d" % i, "synthetic": True}
-        r = rng.random()
-        if r < 0.4:
-            props["height"] = str(round(rng.uniform(5, 60), 1))
-        elif r < 0.7:
-            props["building:levels"] = str(rng.randint(1, 12))
-        # else: neither tag, so phase 3 must fill the height (src PROC)
-        buildings.append({"type": "Feature", "properties": props,
-                          "geometry": {"type": "Polygon", "coordinates": [ring]}})
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for name, feats in (("roads.geojson", roads), ("buildings.geojson", buildings)):
-        doc = {"type": "FeatureCollection", "synthetic": True,
-               "note": "SYNTHETIC test data (D-016). Not map data.", "features": feats}
-        (out_dir / name).write_text(json.dumps(doc, sort_keys=True, indent=1) + "\n", encoding="utf-8")
-    print("synthetic geojson: %d roads, %d buildings in %s" % (n_roads, n_buildings, out_dir))
-
-
-def make_dcp1(path: Path, seed: int) -> None:
-    rng = random.Random("%d:dcp1" % seed)
-    x0, y0 = 321926.565, 4305796.248
-    roads, buildings = [], []
-    for i in range(6):
-        pts = ["%.3f %.3f" % (x0 + rng.uniform(0, 1000), y0 + rng.uniform(0, 1000)) for _ in range(3)]
-        roads.append({"id": 9000 + i, "name": "SYN Road %d" % i, "class": rng.choice(HIGHWAYS),
-                      "centreline": ";".join(pts), "lanes": rng.choice([-1, 2, 4]),
-                      "width_m": round(rng.uniform(3, 14), 2),
-                      "src_lanes": dcp1.SRC_CODES["OSM"] if i % 2 else dcp1.SRC_CODES["NONE"],
-                      "src_width": dcp1.SRC_CODES["PROC"]})
-    for i in range(10):
-        cx, cy = x0 + rng.uniform(50, 950), y0 + rng.uniform(50, 950)
-        ring = [(cx - 8, cy - 8), (cx + 8, cy - 8), (cx + 8, cy + 8), (cx - 8, cy + 8), (cx - 8, cy - 8)]
-        buildings.append({"id": 7000 + i, "name": "", "height_m": round(rng.uniform(5, 40), 2),
-                          "levels": -1, "footprint": ";".join("%.3f %.3f" % p for p in ring),
-                          "src_height": dcp1.SRC_CODES["PROC"]})
-    records = {"bounds": {"west": x0, "south": y0, "east": x0 + 1000, "north": y0 + 1000},
-               "road": roads, "building": buildings}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    size = dcp1.write_pack(str(path), "SYN_PARITY", records)
-    print("synthetic dcp1: %s (%d bytes, 6 roads, 10 buildings)" % (path, size))
+RECORDS = {
+    "road": [
+        {
+            "osm_id": 2101,
+            "xy": [(321234567, 4301234567), (321234999, 4301234999), (321235500, 4301235000)],
+            "highway": "residential",
+            "name": "E Street NW",
+            "lanes": 2,
+            "oneway": 2,
+            "maxspeed_kmh": 40,
+            "src_highway": "OSM",
+            "src_name": "OSM",
+            "src_lanes": "PROC",
+            "src_oneway": "PROC",
+            "src_maxspeed": "PROC",
+        },
+        {
+            "osm_id": 2102,
+            "xy": [(321240000, 4301240000), (321241000, 4301241000)],
+            "highway": "footway",
+            "name": "",
+            "lanes": 0,
+            "oneway": 0,
+            "maxspeed_kmh": 0,
+            "src_highway": "OSM",
+            "src_name": "PROC",
+            "src_lanes": "PROC",
+            "src_oneway": "PROC",
+            "src_maxspeed": "PROC",
+        },
+        {
+            "osm_id": 2103,
+            "xy": [
+                (321250000, 4301250000),
+                (321250500, 4301250000),
+                (321250500, 4301250500),
+                (321250000, 4301250500),
+            ],
+            "highway": "primary",
+            "name": "Sample Avenue NW",
+            "lanes": 4,
+            "oneway": 1,
+            "maxspeed_kmh": 48,
+            "src_highway": "OSM",
+            "src_name": "OSM",
+            "src_lanes": "OSM",
+            "src_oneway": "OSM",
+            "src_maxspeed": "OSM",
+        },
+    ],
+    "building": [
+        {
+            "osm_id": 3101,
+            "xy": [
+                (321260000, 4301260000),
+                (321260400, 4301260000),
+                (321260400, 4301260400),
+                (321260000, 4301260400),
+            ],
+            "height_mm": 32000,
+            "levels": 10,
+            "name": "Sample Building",
+            "src_height": "OSM",
+            "src_levels": "OSM",
+            "src_name": "OSM",
+        },
+        {
+            "osm_id": 3102,
+            "xy": [(321270000, 4301270000), (321270300, 4301270000), (321270300, 4301270300)],
+            "height_mm": 0,
+            "levels": 0,
+            "name": "",
+            "src_height": "PROC",
+            "src_levels": "PROC",
+            "src_name": "PROC",
+        },
+    ],
+}
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="SYNTHETIC test data only (D-016).")
-    g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--geojson", type=Path, help="directory for synthetic roads/buildings GeoJSON")
-    g.add_argument("--dcp1", type=Path, help="file for one synthetic DCP1 pack")
-    ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--roads", type=int, default=60)
-    ap.add_argument("--buildings", type=int, default=120)
-    a = ap.parse_args()
-    if a.geojson:
-        make_geojson(a.geojson, a.seed, a.roads, a.buildings)
-    else:
-        make_dcp1(a.dcp1, a.seed)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    pack_path = OUT_DIR / f"{PACK_ID}.dcp"
+    header = dcp1.write_pack(pack_path, PACK_ID, RECORDS, BOUNDS)
+
+    samples = []
+    for rtype in ("road", "building"):
+        for index, record in enumerate(RECORDS[rtype]):
+            fields = {}
+            for key, value in record.items():
+                fields[key] = [list(point) for point in value] if key == "xy" else value
+            samples.append({"type": rtype, "index": index, "fields": fields})
+
+    expected = {
+        "pack_id": PACK_ID,
+        "body_sha256": header["body_sha256"],
+        "body_length": header["body_length"],
+        "record_counts": header["record_counts"],
+        "samples": samples,
+    }
+    (OUT_DIR / "expected.json").write_text(
+        json.dumps(expected, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+    # Prove the Python reader agrees with the fixture before Godot sees it.
+    back = dcp1.read_pack(pack_path)
+    for rtype, records in RECORDS.items():
+        if len(back[rtype]) != len(records):
+            raise SystemExit(f"python reader: {rtype} count {len(back[rtype])} != {len(records)}")
+        for written, read in zip(records, back[rtype]):
+            for key, value in written.items():
+                got = read[key]
+                want = [tuple(p) for p in value] if key == "xy" else value
+                if got != want:
+                    raise SystemExit(f"python reader: {rtype}.{key} {got!r} != {want!r}")
+
+    print(f"wrote {pack_path.relative_to(ROOT)} ({pack_path.stat().st_size} bytes)")
+    print(f"wrote {(OUT_DIR / 'expected.json').relative_to(ROOT)}")
+    print(f"body sha256 {header['body_sha256']}")
+    print(f"records {header['record_counts']}")
     return 0
 
 

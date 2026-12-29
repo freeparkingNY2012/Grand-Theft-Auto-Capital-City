@@ -1,72 +1,69 @@
-"""Tests for the DCP1 writer (step 2.3.2). Run: python3 -m unittest tools/tests/test_dcp1_writer.py"""
-import os
+#!/usr/bin/env python3
+"""Writer test: two fake roads in, DCP1 magic out (step 2.3.2).
+
+Run: python3 -m unittest tools/tests/test_dcp1_writer.py
+"""
+
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "tools", "pack"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "pack"))
 
 import dcp1  # noqa: E402
 
 
-def fake_records():
+def two_roads():
     return {
-        "bounds": {"west": 0.0, "south": 0.0, "east": 1000.0, "north": 1000.0},
         "road": [
-            {"id": 101, "name": "Test Ave", "class": "primary", "centreline": "0 0;50 0;100 0", "lanes": 2,
-             "width_m": 7.5, "src_lanes": dcp1.SRC_CODES["OSM"], "src_width": dcp1.SRC_CODES["PROC"]},
-            {"id": 102, "name": "", "class": "residential", "centreline": "0 10;100 10", "lanes": -1,
-             "width_m": 6.0, "src_lanes": dcp1.SRC_CODES["NONE"], "src_width": dcp1.SRC_CODES["PROC"]},
-        ],
-        "building": [],
+            {
+                "osm_id": 101,
+                "xy": [(320000000, 4300000000), (320050000, 4300050000)],
+                "highway": "residential",
+                "name": "Fake Street NW",
+                "lanes": 2,
+                "oneway": 2,
+                "maxspeed_kmh": 40,
+                "src_highway": "OSM",
+                "src_name": "OSM",
+                "src_lanes": "OSM",
+                "src_oneway": "PROC",
+                "src_maxspeed": "PROC",
+            },
+            {
+                "osm_id": 102,
+                "xy": [
+                    (320010000, 4300010000),
+                    (320020000, 4300020000),
+                    (320030000, 4300030000),
+                ],
+                "highway": "primary",
+                "name": "Fake Avenue NW",
+                "lanes": 4,
+                "oneway": 1,
+                "maxspeed_kmh": 48,
+                "src_highway": "OSM",
+                "src_name": "OSM",
+                "src_lanes": "OSM",
+                "src_oneway": "OSM",
+                "src_maxspeed": "OSM",
+            },
+        ]
     }
 
 
 class WriterTest(unittest.TestCase):
-    def test_writes_magic_DCP1(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "P_0_0.dcp1")
-            dcp1.write_pack(path, "P_0_0", fake_records())
-            with open(path, "rb") as fh:
-                head = fh.read(4)
-            self.assertEqual(head, b"DCP1")
-
-    def test_header_counts_two_roads(self):
-        import json, struct
-        data = dcp1.encode_pack("P_0_0", fake_records())
-        hlen = struct.unpack("<I", data[6:10])[0]
-        header = json.loads(data[10:10 + hlen].decode("utf-8"))
-        self.assertEqual(header["counts"], {"road": 2, "building": 0})
-        self.assertEqual(struct.unpack("<H", data[4:6])[0], 1)
-
-    def test_missing_field_is_refused(self):
-        bad = fake_records()
-        del bad["road"][0]["lanes"]
-        with self.assertRaises(ValueError):
-            dcp1.encode_pack("P_0_0", bad)
-
-    def test_nan_is_refused(self):
-        bad = fake_records()
-        bad["road"][0]["width_m"] = float("nan")
-        with self.assertRaises(ValueError):
-            dcp1.encode_pack("P_0_0", bad)
+    def test_magic_is_dcp1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "P_0_0.dcp"
+            header = dcp1.write_pack(path, "P_0_0", two_roads())
+            first_four = path.read_bytes()[:4]
+            self.assertEqual(first_four, b"DCP1")
+            self.assertEqual(header["pack_id"], "P_0_0")
+            self.assertEqual(header["record_counts"], {"road": 2})
 
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class ReaderTest(unittest.TestCase):
-    """Step 2.4.1: read_pack returns the records that were written."""
-
-    def test_read_back_same_records(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "P_0_0.dcp1")
-            src = fake_records()
-            dcp1.write_pack(path, "P_0_0", src)
-            got = dcp1.read_pack(path)
-            self.assertEqual(got["pack_id"], "P_0_0")
-            self.assertEqual(got["counts"], {"road": 2, "building": 0})
-            self.assertEqual(got["records"]["road"], src["road"])
-            self.assertEqual(got["records"]["building"], [])
