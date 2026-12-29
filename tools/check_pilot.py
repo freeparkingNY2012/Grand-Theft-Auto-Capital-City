@@ -1,66 +1,101 @@
 #!/usr/bin/env python3
-"""Check that every must_contain landmark in config/pilot.yaml is inside the pilot box.
+"""Check that every landmark in config/pilot.yaml sits inside the pilot box.
 
-Uses PyYAML when installed; otherwise falls back to a small stdlib regex
-parser for the exact pilot.yaml shape (bounds_wgs84 numbers and inline
-must_contain entries). Prints "pilot box OK" and exits 0 when all points
-are inside; prints the failures and exits 1 otherwise.
+Usage: python3 tools/check_pilot.py
+Prints "pilot box OK" and exits 0 when every must_contain point is inside
+bounds_wgs84. Prints the offending landmarks and exits 1 otherwise.
+
+PyYAML is used when it is importable. It is not installed in every
+environment (the sandbox's system python3 has no yaml module), so a small
+parser for exactly the two shapes this file uses is the fallback: a
+"key: number" block under bounds_wgs84, and "- { name: x, lon: y, lat: z }"
+lines under must_contain. The fallback prints which path it took, so a log
+line or CI log always says which one ran.
 """
+
+from __future__ import annotations
+
 import re
 import sys
-from pathlib import Path
 
-PILOT = Path(__file__).resolve().parent.parent / "config" / "pilot.yaml"
-
-
-def load_with_yaml(text):
-    import yaml  # optional dependency
-
-    data = yaml.safe_load(text)
-    bounds = data["bounds_wgs84"]
-    points = [(p["name"], float(p["lon"]), float(p["lat"])) for p in data["must_contain"]]
-    return bounds, points
+PILOT = "config/pilot.yaml"
 
 
-def load_with_regex(text):
-    bounds = {}
-    for key in ("west", "east", "south", "north"):
-        m = re.search(rf"^\s+{key}:\s*(-?\d+(?:\.\d+)?)\s*$", text, re.M)
-        if not m:
-            raise ValueError(f"missing bounds_wgs84.{key}")
-        bounds[key] = float(m.group(1))
-    points = []
-    for m in re.finditer(
-        r"name:\s*([A-Za-z0-9_]+),\s*lon:\s*(-?\d+(?:\.\d+)?),\s*lat:\s*(-?\d+(?:\.\d+)?)",
-        text,
-    ):
-        points.append((m.group(1), float(m.group(2)), float(m.group(3))))
-    return bounds, points
+def _parse_with_yaml(text: str) -> dict:
+    import yaml  # noqa: PLC0415 - optional dependency, imported only when available
+
+    return yaml.safe_load(text)
 
 
-def main():
-    text = PILOT.read_text()
+def _parse_without_yaml(text: str) -> dict:
+    """Parse the subset of YAML that config/pilot.yaml uses."""
+    out: dict = {"bounds_wgs84": {}, "must_contain": []}
+    section = None
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        if not line.startswith((" ", "\t")):  # top-level key
+            section = line.strip().rstrip(":")
+            if section != "bounds_wgs84" and section != "must_contain":
+                section = None
+            continue
+        if section == "bounds_wgs84":
+            key, _, value = line.strip().partition(":")
+            out["bounds_wgs84"][key.strip()] = float(value)
+        elif section == "must_contain":
+            entry = line.strip().lstrip("-").strip().strip("{}").strip()
+            point = {}
+            for part in re.split(r",\s*", entry):
+                key, _, value = part.partition(":")
+                key = key.strip()
+                value = value.strip()
+                point[key] = value if key == "name" else float(value)
+            if point:
+                out["must_contain"].append(point)
+    return out
+
+
+def load_pilot(path: str = PILOT) -> tuple[dict, str]:
+    """Return (pilot data, name of the parser that was used)."""
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
     try:
-        bounds, points = load_with_yaml(text)
-        parser = "yaml"
+        return _parse_with_yaml(text), "pyyaml"
     except ImportError:
-        bounds, points = load_with_regex(text)
-        parser = "stdlib regex fallback (yaml not installed)"
+        return _parse_without_yaml(text), "built-in fallback"
+
+
+def main() -> int:
+    try:
+        pilot, parser = load_pilot()
+    except OSError as exc:
+        print(f"check_pilot: cannot read {PILOT}: {exc}", file=sys.stderr)
+        return 1
+
+    bounds = pilot["bounds_wgs84"]
+    west, east = float(bounds["west"]), float(bounds["east"])
+    south, north = float(bounds["south"]), float(bounds["north"])
+    print(f"check_pilot: parser={parser}")
+    print(f"check_pilot: box west {west} east {east} south {south} north {north}")
+
+    points = pilot["must_contain"]
     if not points:
-        print("pilot box FAIL: no must_contain points found")
+        print("check_pilot: must_contain is empty", file=sys.stderr)
         return 1
-    failures = [
-        f"{name} ({lon}, {lat}) outside west={bounds['west']} east={bounds['east']} "
-        f"south={bounds['south']} north={bounds['north']}"
-        for name, lon, lat in points
-        if not (bounds["west"] <= lon <= bounds["east"] and bounds["south"] <= lat <= bounds["north"])
-    ]
-    if failures:
-        print("pilot box FAIL:")
-        for line in failures:
-            print("  " + line)
+
+    outside = []
+    for point in points:
+        name, lon, lat = point["name"], float(point["lon"]), float(point["lat"])
+        inside = west <= lon <= east and south <= lat <= north
+        print(f"check_pilot: {name:18s} lon {lon:10.4f} lat {lat:9.4f} {'inside' if inside else 'OUTSIDE'}")
+        if not inside:
+            outside.append(name)
+
+    if outside:
+        print(f"pilot box BAD: outside the box: {', '.join(outside)}", file=sys.stderr)
         return 1
-    print(f"pilot box OK ({len(points)} landmarks inside, parser: {parser})")
+    print("pilot box OK")
     return 0
 
 
