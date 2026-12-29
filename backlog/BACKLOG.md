@@ -536,7 +536,7 @@ Standing constraints for this phase:
 
 ### 5.3 — Terrain heights in the packs
 
-- [ ] **5.3.1** Decide how terrain heights ride in DCP1.
+- [x] **5.3.1** Decide how terrain heights ride in DCP1.
   - Do: write the decision (next free D-number) and update `docs/tech/DCP1.md`: either a new `terrain` record per pack holding tile-corner heights in mm (delta-coded like other integer columns, schema version bump), or a sidecar per pack. State the sample spacing (tile corners of the 128 m grid, i.e. 9×9 heights per tile) and how the Godot reader returns them.
   - Check: `grep -q "terrain" docs/tech/DCP1.md`
   - Done when: the spec names the terrain storage and the format document is updated in the same commit.

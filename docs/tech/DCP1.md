@@ -111,6 +111,21 @@ Coordinates are millimetres in EPSG:32618, absolute (not pack-relative), so a pa
 | `src_levels` | `e` | — | source of `levels` |
 | `src_name` | `e` | — | source of `name` |
 
+### 4.3 `terrain`
+
+One terrain record per pack (step 5.3.1, D-043), under a new record
+type `terrain`. It carries the pack tile's corner heights on the
+128 m grid: 9x9 heights (tile corners of each 128 m cell) for the
+~1 km pack tile, delta-coded in a single `id` column `h_mm` (mm,
+EPSG:32618-independent — heights, not positions), row-major south to
+north, west to east. `src` for the column is `DEM` where the DEM
+covered the sample and `PROC` for the recorded-0 fallback (5.3.3).
+Schema bumps to 2 with this record type; readers reject other schema
+values. The Godot reader returns the heights as a flat
+`PackedInt32Array` (81 values, mm) plus the pack's bounds, feeding
+`terrain_mesh.gd` cell-by-cell; ordering matches the 5.1.2 prototype
+grid so chunk edges can share corner heights between neighbours.
+
 ## 5. Determinism
 
 Same inputs and same pack id must give byte-identical files. This requires:
@@ -126,7 +141,7 @@ Same inputs and same pack id must give byte-identical files. This requires:
 ## 6. What this format does not do
 
 - No compression other than zlib (see D-008: zstd only if measured to be needed).
-- No elevation, water or trees yet; those record types arrive with their phases and bump `schema`.
+- No water or trees yet; those record types arrive with their phases and bump `schema`. Elevation ships as the `terrain` record (section 4.3, schema 2).
 - No spatial index inside a pack; a pack is small enough to read whole.
 - No version negotiation beyond `schema`; a mismatched `schema` is an error, not a best effort.
 
