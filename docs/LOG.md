@@ -33,3 +33,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:42 UTC | NOTE    | 0.3.3    | Godot: sandbox cannot reach the release host, renders happen in CI per D-013 (issue #3 covers this); not retrying get_godot.sh this session; render not verified in sandbox
 2026-12-29 19:42 UTC | START   | 0.3.3    | re-run GODOT=tools/bin/godot tools/ready.sh exactly as written after canonical merge; render sub-check expected skipped (no Godot)
 2026-12-29 19:42 UTC | DONE    | 0.3.3    | ready check passes - GODOT=tools/bin/godot tools/ready.sh exited 0 READY this session; render check skipped, not verified (no Godot in sandbox; renders in CI per D-013)
+2026-12-29 19:42 UTC | START   | 0.4.1    | verify repo URL via git ls-remote this session and log DECISION; step already ticked via canonical merge
+2026-12-29 19:42 UTC | DECISION | 0.4.1    | remote created: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (verified this session: git ls-remote origin main printed a commit ID, exit 0)
