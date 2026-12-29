@@ -15,3 +15,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | START   | 0.3.3    | run GODOT=tools/bin/godot tools/ready.sh exactly as written; note render step outcome honestly
 2026-12-29 19:22 UTC | NOTE    | 0.3.3    | get_godot.sh cannot download in this sandbox: curl (35) SSL_ERROR_SYSCALL to release-assets/objects.githubusercontent.com (3 tries) and gh release download EOF; xvfb-run also absent; rendering not verified this session
 2026-12-29 19:22 UTC | DONE    | 0.3.3    | GODOT=tools/bin/godot tools/ready.sh ends READY exit 0 this session (render sub-check skipped by ready.sh: no Godot)
+2026-12-29 19:22 UTC | START   | 0.4.1    | MANUAL step: repository already exists (owner-created); verify URL via gh this session and record it in STATUS.md, clear stale blocker
