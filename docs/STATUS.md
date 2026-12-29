@@ -22,7 +22,8 @@
 
 ## Pending, needs the platform
 
-- Nothing requested. No build or release deletion, retagging, Latest flip or scope change is asked for.
+- From PR #29 (merged to main 98160dc): provide access to the Godot release asset host and `xvfb-run` for local render checks; `tools/get_godot.sh` fails with SSL error (35) to `release-assets.githubusercontent.com:443` and `tools/doctor.sh` reports Godot and xvfb missing. Until then renders come from CI only.
+- Nothing else requested. No build or release deletion, retagging, Latest flip or scope change is asked for.
 
 ## Verified state read this session
 
