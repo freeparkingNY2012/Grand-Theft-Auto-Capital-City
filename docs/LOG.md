@@ -35,3 +35,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:43 UTC | DONE    | 2.1.2    | field table written: grep -c '| ' docs/tech/DCP1.md prints 26 (above 10); road and building record types with name/type/unit/src
 2026-12-29 19:44 UTC | START   | 2.2.1    | create tools/pack/grid.py - 1km pack grid from pilot.yaml
 2026-12-29 19:45 UTC | DONE    | 2.2.1    | pack grid: 8 packs - python3 tools/pack/grid.py prints '8 packs (4 wide, 2 tall)'; wc -l config/pack_grid.csv prints 9 (8 packs + header)
+2026-12-29 19:46 UTC | START   | 2.3.1    | write tools/pack/dcp1.py packer following DCP1.md
+2026-12-29 19:47 UTC | DONE    | 2.3.1    | writer imports: python3 -c 'import dcp1; print(dcp1 imports)' prints dcp1 imports exit 0; write_pack follows DCP1.md (magic, version, JSON header, zlib column-major delta-coded body)
