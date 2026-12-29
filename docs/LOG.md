@@ -202,3 +202,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:00 UTC | DONE    | 2.2.1    | pack grid: 8 packs; python3 tools/pack/grid.py && wc -l < config/pack_grid.csv printed 9 this session
 2026-12-29 20:00 UTC | START   | 2.3.1    | Create tools/pack/dcp1.py with write_pack(path, pack_id, records)
 2026-12-29 20:00 UTC | DONE    | 2.3.1    | writer imports; dcp1.py import check printed dcp1 imports this session
+2026-12-29 20:00 UTC | START   | 2.3.2    | Create tools/tests/test_dcp1_writer.py to test DCP1 magic header
