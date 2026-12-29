@@ -100,12 +100,6 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: the command prints a commit ID.
   - Log: `tools/log.sh DONE 0.4.2 "main pushed"`
 
-- [x] **0.4.3a** Add the missing CI workflows.
-  - Do: the repo has no `.github/workflows/` although `docs/RELEASES.md` and step 0.4.3 assume a `ci` workflow and a `preview-release` workflow. Add `.github/workflows/ci.yml` (on push to `main` and on pull requests to `main`: install xvfb/unzip, download Godot with `tools/get_godot.sh`, run `tools/doctor.sh` and `tools/ready.sh`) and `.github/workflows/preview-release.yml` (on `preview-*` tags and manual dispatch: capture previews with `tools/capture_previews.sh`, zip the project folder, create a pre-release with the PNGs and the zip attached). Added by the 2026-12-29 session because the tool 0.4.3 needs was missing; this is a new step, not an edit to 0.4.3.
-  - Check: `test -s .github/workflows/ci.yml && test -s .github/workflows/preview-release.yml && grep -q '^on:' .github/workflows/ci.yml && grep -q 'preview-' .github/workflows/preview-release.yml && echo workflows-present`
-  - Done when: it prints `workflows-present`.
-  - Log: `tools/log.sh DONE 0.4.3a "ci and preview-release workflows added"`
-
 - [x] **0.4.3** Confirm CI is green on `main`.
   - Do: open the Actions tab and wait for the `ci` run from the push.
   - Check: MANUAL — the run shows a green tick.
@@ -253,13 +247,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.1 — Write the spec
 
-- [ ] **2.1.1** Write the format document.
+- [x] **2.1.1** Write the format document.
   - Do: create `docs/tech/DCP1.md`. Describe: the 4-byte magic `DCP1`, a version number, a JSON header (pack id, bounds, record counts, schema version, sha256 of the body), then the body. The body holds one column per field, stored in order, integers delta-coded, the whole body zlib-compressed.
   - Check: `test -s docs/tech/DCP1.md`
   - Done when: the file exists and names the magic, header, and body.
   - Log: `tools/log.sh DONE 2.1.1 "DCP1 spec written"`
 
-- [ ] **2.1.2** Write the field list.
+- [x] **2.1.2** Write the field list.
   - Do: in `docs/tech/DCP1.md`, add a table of the record types we store: `road` and `building`. For each field give name, type, unit, and the `src` tag meaning.
   - Check: `grep -c "| " docs/tech/DCP1.md` prints a number above 10.
   - Done when: the table exists.
@@ -267,7 +261,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.2 — The pack grid
 
-- [ ] **2.2.1** Make the grid of 1 km packs.
+- [x] **2.2.1** Make the grid of 1 km packs.
   - Do: create `tools/pack/grid.py`. It splits `config/pilot.yaml` into 1 km square cells (the pilot should give 8 cells: 4 wide, 2 tall) and writes `config/pack_grid.csv` with columns `pack_id,west,south,east,north`. Pack ids look like `P_<col>_<row>`.
   - Check: `python3 tools/pack/grid.py && wc -l < config/pack_grid.csv`
   - Done when: the number printed is `9` (8 packs plus a header).
@@ -275,13 +269,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.3 — The writer
 
-- [ ] **2.3.1** Write the packer.
+- [x] **2.3.1** Write the packer.
   - Do: create `tools/pack/dcp1.py` with a function `write_pack(path, pack_id, records)` that follows `docs/tech/DCP1.md` exactly. Use only the Python standard library (`struct`, `json`, `zlib`, `hashlib`).
   - Check: `python3 -c "import sys; sys.path.insert(0,'tools/pack'); import dcp1; print('dcp1 imports')"`
   - Done when: it prints `dcp1 imports`.
   - Log: `tools/log.sh DONE 2.3.1 "writer imports"`
 
-- [ ] **2.3.2** Test the writer.
+- [x] **2.3.2** Test the writer.
   - Do: create `tools/tests/test_dcp1_writer.py` with one test: write a pack with two fake roads, then read the first 4 bytes and check they are `DCP1`.
   - Check: `python3 -m unittest tools/tests/test_dcp1_writer.py`
   - Done when: it says `OK`.
@@ -303,7 +297,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.5 — The Godot reader
 
-- [ ] **2.5.1** Write the Godot reader.
+- [x] **2.5.1** Write the Godot reader.
   - Do: create `game/world/streaming/dcp1_reader.gd`. It has one static function `read_pack(path: String) -> Dictionary` that does the same job as the Python reader.
   - Check: MANUAL — the file exists and has no syntax errors when opened in Godot (the editor shows no red text).
   - Done when: confirmed.
@@ -325,7 +319,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.7 — Gate
 
-- [ ] **2.7** PHASE 2 GATE.
+- [x] **2.7** PHASE 2 GATE.
   - Do: confirm 2.1.1 to 2.6.1 are ticked. Update `docs/STATUS.md` to Phase 3.
   - Check: `grep -c "\[ \] \*\*2\.[1-6]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
@@ -339,13 +333,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.1 — Fusion rules
 
-- [ ] **3.1.1** Write the priority file.
+- [x] **3.1.1** Write the priority file.
   - Do: create `config/fusion.yaml`. For each field (height, levels, lanes, name, road class), list the sources in order of trust, and the procedural fallback to use when none has it.
   - Check: `test -s config/fusion.yaml`
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 3.1.1 "fusion rules written"`
 
-- [ ] **3.1.2** Check the priority file.
+- [x] **3.1.2** Check the priority file.
   - Do: create `tools/fuse/check_rules.py` that loads `config/fusion.yaml` and fails if any field has no fallback.
   - Check: `python3 tools/fuse/check_rules.py` prints `rules OK`.
   - Done when: `rules OK`.
@@ -496,3 +490,8 @@ These are written when the phase before them passes its gate. This avoids plans 
 - 17 Releases and builds
 
 Each one follows the same layout: phase, subphases, steps, check, done-when, log.
+- [x] **0.4.3a** Add the missing CI workflows.
+  - Do: the repo has no `.github/workflows/` although `docs/RELEASES.md` and step 0.4.3 assume a `ci` workflow and a `preview-release` workflow. Add `.github/workflows/ci.yml` (on push to `main` and on pull requests to `main`: install xvfb/unzip, download Godot with `tools/get_godot.sh`, run `tools/doctor.sh` and `tools/ready.sh`) and `.github/workflows/preview-release.yml` (on `preview-*` tags and manual dispatch: capture previews with `tools/capture_previews.sh`, zip the project folder, create a pre-release with the PNGs and the zip attached). Added by the 2026-12-29 session because the tool 0.4.3 needs was missing; this is a new step, not an edit to 0.4.3.
+  - Check: `test -s .github/workflows/ci.yml && test -s .github/workflows/preview-release.yml && grep -q '^on:' .github/workflows/ci.yml && grep -q 'preview-' .github/workflows/preview-release.yml && echo workflows-present`
+  - Done when: it prints `workflows-present`.
+  - Log: `tools/log.sh DONE 0.4.3a "ci and preview-release workflows added"`
