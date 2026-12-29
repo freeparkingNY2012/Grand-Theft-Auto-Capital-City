@@ -1,27 +1,41 @@
 #!/usr/bin/env bash
-# Parity check (step 2.6.1): one test pack written by Python, read by both
-# the Python reader and the Godot reader (via the ReaderTest scene).
-# Compares record counts and the body sha256. Prints PARITY OK only when
-# the Godot output shows PASS with the same body_sha256 the Python reader
-# recorded in out/packs/test/expected.json.
-set -uo pipefail
+# Checks that the Python and the Godot DCP1 readers agree on one pack (2.6.1).
+# Prints PARITY OK when they do. Needs Godot 4.4 at $GODOT (default tools/bin/godot).
+set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-GODOT="${GODOT:-tools/bin/godot}"
+export GODOT="${GODOT:-tools/bin/godot}"
 
-python3 tools/pack/write_test_pack.py || { echo "PARITY FAIL: python fixture write failed"; exit 1; }
-EXPECTED_SHA="$(python3 -c "import json; print(json.load(open('out/packs/test/expected.json'))['body_sha256'])")"
-echo "python reader: body_sha256=${EXPECTED_SHA}"
+echo "[1/3] build the fixture pack with the Python writer"
+python3 tools/make_test_pack.py
 
-if [ ! -x "$GODOT" ] && ! command -v "$GODOT" >/dev/null 2>&1; then
-  echo "PARITY FAIL: no Godot at $GODOT (run tools/get_godot.sh; sandbox cannot download it)"
+echo "[2/3] python reader"
+python3 - <<'PY'
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "tools/pack")
+import dcp1
+
+pack = Path("out/packs/test/P_2_1.dcp")
+expected = json.loads(Path("out/packs/test/expected.json").read_text())
+got = dcp1.read_pack(pack)
+assert got["header"]["body_sha256"] == expected["body_sha256"], "python: body sha256 differs"
+for rtype, want in expected["record_counts"].items():
+    have = len(got.get(rtype, []))
+    assert have == want, f"python: {rtype} {have} != {want}"
+print("python reader agrees with expected.json")
+PY
+
+echo "[3/3] godot reader"
+if ! "$GODOT" --version 2>/dev/null | grep -q '^4\.4'; then
+  echo "PARITY FAILED: no Godot 4.4 at $GODOT (set GODOT=/path/to/godot)" >&2
   exit 1
 fi
+"$GODOT" --headless --path game --script res://tests/dcp1_parity.gd -- \
+  --pack="$ROOT/out/packs/test/P_2_1.dcp" \
+  --expected="$ROOT/out/packs/test/expected.json" | tee /tmp/dcp1_parity.log
 
-LOG="$(mktemp)"
-trap 'rm -f "$LOG"' EXIT
-GODOT="$GODOT" tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 >"$LOG" 2>&1
-cat "$LOG"
-grep -q "^PASS:" "$LOG" || { echo "PARITY FAIL: Godot reader did not print PASS"; exit 1; }
-grep -q "body_sha256=${EXPECTED_SHA}" "$LOG" || { echo "PARITY FAIL: Godot body_sha256 differs from python (${EXPECTED_SHA})"; exit 1; }
+grep -q "PARITY OK" /tmp/dcp1_parity.log || { echo "PARITY FAILED: godot reader disagreed" >&2; exit 1; }
 echo "PARITY OK"

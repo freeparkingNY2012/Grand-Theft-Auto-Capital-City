@@ -1,99 +1,98 @@
 extends RefCounted
-## Buildings (step 4.4.2). Extrudes each building footprint to its height
-## as a flat-shaded prism with one flat colour per building.
+## Buildings from the packs (step 4.4.2): extrude each footprint ring to its
+## height, one flat colour per building.
 ##
-## Geometry data is built on a WorkerThreadPool task; the MeshInstance3D
-## is added on the main thread via call_deferred (same pattern as roads).
-## Vertex colours carry the per-building colour and the material uses
-## them as albedo. Footprints are the first ring of record `geom`
-## ("lon,lat;..."); roofs are fan-triangulated from the first vertex,
-## which is exact for convex footprints and approximate otherwise
-## (documented limitation until triangulation lands in a later phase).
-## Flat shading: each triangle gets its own face normal, vertices are
-## not shared between faces.
+## Records carry xy as [x_mm, y_mm] EPSG:32618 millimetres and height_mm.
+## Geometry is built in metres relative to the floating origin: local X is
+## east, local Z is -north, Y is up. A missing or zero height falls back to
+## 10 m so the building is still visible.
+##
+## Top faces use a triangle fan, which is exact for the convex footprints in
+## the synthetic fixture and for most real building outlines; walls are one
+## quad per ring edge. build_arrays() is pure data so it can run on a
+## WorkerThreadPool thread; make_mesh() must be called on the main thread.
 
-const RoadMeshScript := preload("res://world/roads/road_mesh.gd")
-
-
-static func building_colour(record: Dictionary) -> Color:
-	var h := float(posmod(int(record.get("id", 0)) * 2654435761, 100000)) / 100000.0
-	return Color.from_hsv(0.06 + h * 0.04, 0.25 + h * 0.2, 0.55 + h * 0.25)
+const FALLBACK_HEIGHT_MM := 10_000
 
 
-static func _add_tri(verts: PackedVector3Array, normals: PackedVector3Array, colours: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, colour: Color) -> void:
-	var n := (b - a).cross(c - a)
-	if n.length() < 0.000001:
-		return
-	n = n.normalized()
-	# Godot front faces are counter-clockwise; keep winding so faces show.
-	verts.append_array([a, b, c])
-	normals.append_array([n, n, n])
-	colours.append_array([colour, colour, colour])
-
-
-static func build_building_data(records: Array, origin_lon: float, origin_lat: float) -> Dictionary:
+static func build_arrays(records: Array, origin_mm: Array) -> Dictionary:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
-	var colours := PackedColorArray()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var ox := float(int(origin_mm[0]))
+	var oy := float(int(origin_mm[1]))
 	for record in records:
-		var r: Dictionary = record
-		var lonlat_pts: Array = RoadMeshScript.parse_geom(String(r.get("geom", "")))
-		if lonlat_pts.size() < 3:
+		var ring: Array = record.get("xy", [])
+		if ring.size() < 3:
 			continue
-		var height := maxf(float(r.get("height", 6.0)), 0.5)
-		var colour := building_colour(r)
-		var bottom: Array = []
-		var top: Array = []
-		for p in lonlat_pts:
-			var v: Vector2 = p
-			var base := RoadMeshScript.lonlat_to_local(v.x, v.y, origin_lon, origin_lat)
-			bottom.append(base)
-			top.append(base + Vector3(0.0, height, 0.0))
-		# Roof fan (seen from above: reverse winding so the normal points up
-		# given z grows southwards).
-		for i in range(1, bottom.size() - 1):
-			_add_tri(verts, normals, colours, top[0], top[i + 1], top[i], colour)
-		# Walls.
-		var n := bottom.size()
-		for i in n:
-			var j := (i + 1) % n
-			if bottom[i] == bottom[j]:
-				continue
-			_add_tri(verts, normals, colours, bottom[i], bottom[j], top[j], colour)
-			_add_tri(verts, normals, colours, bottom[i], top[j], top[i], colour)
-	return {"verts": verts, "normals": normals, "colours": colours}
+		var height_m := float(int(record.get("height_mm", 0))) / 1000.0
+		if height_m <= 0.0:
+			height_m = float(FALLBACK_HEIGHT_MM) / 1000.0
+		var tone := _tone_for(int(record.get("osm_id", 0)))
+		var points: Array = []
+		for p in ring:
+			points.append(Vector3((float(int(p[0])) - ox) / 1000.0, 0.0, -(float(int(p[1])) - oy) / 1000.0))
+		# drop a duplicated closing point; walls wrap around instead
+		if points.size() > 1 and points[0].distance_squared_to(points[points.size() - 1]) < 0.000001:
+			points.pop_back()
+		if points.size() < 3:
+			continue
+		# top face (fan) at height, normal up
+		var top_base := verts.size()
+		for pt in points:
+			verts.append(Vector3(pt.x, height_m, pt.z))
+			normals.append(Vector3.UP)
+			colors.append(tone)
+		for i in range(1, points.size() - 1):
+			indices.append_array(PackedInt32Array([top_base, top_base + i, top_base + i + 1]))
+		# walls: one quad per edge
+		for i in points.size():
+			var a: Vector3 = points[i]
+			var b: Vector3 = points[(i + 1) % points.size()]
+			var edge := Vector3(b.x - a.x, 0.0, b.z - a.z)
+			var n := Vector3(edge.z, 0.0, -edge.x)
+			if n.length() > 0.0001:
+				n = n.normalized()
+			else:
+				n = Vector3.RIGHT
+			var wall_base := verts.size()
+			verts.append(Vector3(a.x, 0.0, a.z))
+			verts.append(Vector3(b.x, 0.0, b.z))
+			verts.append(Vector3(b.x, height_m, b.z))
+			verts.append(Vector3(a.x, height_m, a.z))
+			for k in 4:
+				normals.append(n)
+				colors.append(tone.darkened(0.25))
+			indices.append_array(PackedInt32Array([wall_base, wall_base + 1, wall_base + 2, wall_base, wall_base + 2, wall_base + 3]))
+	return {"vertex": verts, "normal": normals, "color": colors, "index": indices, "records": records.size()}
 
 
-static func make_mesh(data: Dictionary) -> ArrayMesh:
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = data.get("verts", PackedVector3Array())
-	arrays[Mesh.ARRAY_NORMAL] = data.get("normals", PackedVector3Array())
-	arrays[Mesh.ARRAY_COLOR] = data.get("colours", PackedColorArray())
+## Wrap build_arrays() output in a mesh. Call on the main thread only.
+static func make_mesh(arrays: Dictionary) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	if int(arrays.get("vertex", PackedVector3Array()).size()) == 0:
+		return mesh
+	var packed: Array = []
+	packed.resize(Mesh.ARRAY_MAX)
+	packed[Mesh.ARRAY_VERTEX] = arrays["vertex"]
+	packed[Mesh.ARRAY_NORMAL] = arrays["normal"]
+	packed[Mesh.ARRAY_COLOR] = arrays["color"]
+	packed[Mesh.ARRAY_INDEX] = arrays["index"]
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, packed)
 	return mesh
 
 
-static func colour_material() -> StandardMaterial3D:
+static func make_material() -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.85
+	mat.albedo_color = Color.WHITE
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return mat
 
 
-func build_buildings_async(parent: Node3D, records: Array, origin_lon: float, origin_lat: float) -> void:
-	var task := func() -> void:
-		var data := build_building_data(records, origin_lon, origin_lat)
-		_finish.call_deferred(data, parent)
-	WorkerThreadPool.add_task(task)
-
-
-func _finish(data: Dictionary, parent: Node3D) -> void:
-	if not is_instance_valid(parent):
-		return
-	var mi := MeshInstance3D.new()
-	mi.name = "Buildings"
-	mi.mesh = make_mesh(data)
-	mi.material_override = colour_material()
-	parent.add_child(mi)
+## Deterministic flat colour per building, from its osm_id.
+static func _tone_for(osm_id: int) -> Color:
+	var h := float(abs(osm_id) % 997) / 997.0
+	return Color(0.55 + 0.3 * h, 0.48 + 0.2 * (1.0 - h), 0.42)

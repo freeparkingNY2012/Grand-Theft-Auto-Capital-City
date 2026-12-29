@@ -3,14 +3,12 @@ extends Node3D
 ## record counts are what the fixture says. tools/shot.sh renders it, so the
 ## result is also a picture: the label shows PASS or the problem.
 ##
-## Build the fixture first: python3 tools/pack/write_test_pack.py
-## The Shot node (scripts/shot_mode.gd) saves the PNG and quits; this script
-## only does the read and prints PASS/FAIL lines (body_sha256=... for parity).
+## Build the fixture first: python3 tools/make_test_pack.py
 
 const Reader := preload("res://world/streaming/dcp1_reader.gd")
 
 const EXPECTED := {"road": 3, "building": 2}
-const PACK_RELATIVE := "../out/packs/test/P_0_0.dcp"
+const PACK_RELATIVE := "../out/packs/test/P_2_1.dcp"
 
 
 func _ready() -> void:
@@ -22,17 +20,16 @@ func _ready() -> void:
 	if result.is_empty():
 		problems.append("reader returned nothing for " + pack_path)
 	else:
-		print("body_sha256=" + String(result.get("body_sha256", "")))
-		var records: Dictionary = result.get("records", {})
 		for rtype in EXPECTED:
 			var got := -1
-			if records.has(rtype):
-				got = (records[rtype] as Array).size()
+			if result.has(rtype):
+				got = (result[rtype] as Array).size()
 			if got != int(EXPECTED[rtype]):
 				problems.append("%s: %d records, fixture says %d" % [rtype, got, int(EXPECTED[rtype])])
 
 	if problems.is_empty():
-		var digest := String(result.get("body_sha256", ""))
+		var header: Dictionary = result["header"]
+		var digest := String(header.get("body_sha256", ""))
 		print("PASS: %s roads=%d buildings=%d body_sha256=%s" % [
 			pack_path.get_file(), int(EXPECTED["road"]), int(EXPECTED["building"]), digest
 		])
@@ -47,3 +44,4 @@ func _ready() -> void:
 		print("FAIL: " + joined.strip_edges())
 		label.text = "FAIL\n" + joined
 		label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
+		get_tree().quit(2)

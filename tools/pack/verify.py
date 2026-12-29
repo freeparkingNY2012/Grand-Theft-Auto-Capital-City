@@ -1,61 +1,114 @@
 #!/usr/bin/env python3
-"""Verify compiled pilot packs in a directory (step 3.4.1).
+"""Verify the compiled packs (step 3.4.1).
 
-Expected pack ids come from config/pack_grid.csv. Every expected .dcp file
-must exist, read back through the Python reader, and have record_counts
-matching its decoded records. Prints "<n> packs OK" and exits 0 when all
-expected packs verify; otherwise lists problems and exits 1.
+For every pack in the directory this checks, through the DCP1 reader:
 
-Run: python3 tools/pack/verify.py out/packs/pilot
+- the file parses at all (magic, version, header, body_length, body sha256);
+- `pack_id` matches the file name and the grid row;
+- the bounds in the header match `config/pack_grid.csv`;
+- the record counts in the header match the records that came out;
+- the manifest, when present, matches the pack file's sha256 and record counts.
+
+Prints "8 packs OK" (the grid's pack count) when everything agrees, and lists
+what is wrong otherwise.
+
+Usage: python3 tools/pack/verify.py out/packs/pilot [--grid config/pack_grid.csv]
 """
 
-import csv
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT / "tools" / "pack"))
+
 import dcp1  # noqa: E402
 
-
-def expected_ids(grid_path):
-    with Path(grid_path).open(newline="") as fh:
-        return [row["pack_id"] for row in csv.DictReader(fh)]
+GRID = ROOT / "config" / "pack_grid.csv"
 
 
-def main():
-    if len(sys.argv) < 2:
-        print("verify: usage: verify.py <pack-dir>", file=sys.stderr)
-        return 2
-    pack_dir = Path(sys.argv[1])
-    grid_path = ROOT / "config" / "pack_grid.csv"
-    ids = expected_ids(grid_path) if grid_path.exists() else sorted(
-        p.stem for p in pack_dir.glob("*.dcp")
-    )
+def read_grid(path: Path):
+    rows = {}
+    for line in path.read_text(encoding="utf-8").strip().splitlines()[1:]:
+        pack_id, west, south, east, north = line.split(",")
+        rows[pack_id] = {"west": float(west), "south": float(south), "east": float(east), "north": float(north)}
+    return rows
+
+
+def verify(pack_dir: Path, grid_path: Path):
     problems = []
-    for pack_id in ids:
-        path = pack_dir / f"{pack_id}.dcp"
-        if not path.exists():
-            problems.append(f"{pack_id}: missing {path}")
-            continue
+    grid = read_grid(grid_path)
+    if not pack_dir.is_dir():
+        return [f"no pack directory at {pack_dir}"], 0
+
+    packs = sorted(pack_dir.glob("*.dcp"))
+    if not packs:
+        return [f"no .dcp files in {pack_dir}"], 0
+
+    manifest_path = pack_dir / "manifest.json"
+    manifest = {}
+    if manifest_path.is_file():
         try:
-            pack = dcp1.read_pack(path)
-        except (ValueError, OSError) as exc:
-            problems.append(f"{pack_id}: unreadable ({exc})")
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8")).get("packs", {})
+        except json.JSONDecodeError as exc:
+            problems.append(f"manifest.json does not parse: {exc}")
+
+    seen = set()
+    for path in packs:
+        pack_id = path.stem
+        seen.add(pack_id)
+        try:
+            data = dcp1.read_pack(path)
+        except Exception as exc:  # the reader raises ValueError with a reason
+            problems.append(f"{path.name}: {exc}")
             continue
-        if pack["pack_id"] != pack_id:
-            problems.append(f"{pack_id}: header pack_id is {pack['pack_id']!r}")
-        for type_name, count in pack["record_counts"].items():
-            got = len(pack["records"].get(type_name, []))
-            if got != count:
-                problems.append(f"{pack_id}: {type_name} count {count} != decoded {got}")
-        print(f"{pack_id}: OK counts={pack['record_counts']}")
+        header = data["header"]
+        if header.get("pack_id") != pack_id:
+            problems.append(f"{path.name}: header pack_id {header.get('pack_id')} does not match the file name")
+        if pack_id not in grid:
+            problems.append(f"{path.name}: not a pack id in {grid_path.name}")
+        else:
+            want = grid[pack_id]
+            got = header.get("bounds_wgs84", {})
+            for key in ("west", "south", "east", "north"):
+                if abs(float(got.get(key, 1e9)) - want[key]) > 1e-6:
+                    problems.append(f"{path.name}: bounds {key} {got.get(key)} != grid {want[key]}")
+        for kind, count in (header.get("record_counts") or {}).items():
+            read = len(data.get(kind) or [])
+            if read != count:
+                problems.append(f"{path.name}: header says {count} {kind}, reader returned {read}")
+        entry = manifest.get(pack_id)
+        if manifest and not entry:
+            problems.append(f"{path.name}: missing from manifest.json")
+        elif entry:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if entry.get("pack_sha256") != digest:
+                problems.append(f"{path.name}: sha256 {digest[:12]}... != manifest {str(entry.get('pack_sha256'))[:12]}...")
+
+    for pack_id in grid:
+        if pack_id not in seen:
+            problems.append(f"{grid_path.name} lists {pack_id} but there is no {pack_id}.dcp")
+
+    return problems, len(packs)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("pack_dir", nargs="?", default=str(ROOT / "out" / "packs" / "pilot"))
+    ap.add_argument("--grid", default=str(GRID))
+    args = ap.parse_args(argv)
+
+    problems, count = verify(Path(args.pack_dir), Path(args.grid))
     if problems:
-        print("verify FAIL:")
-        for problem in problems:
-            print(f"  {problem}")
+        print(f"verify: {len(problems)} problem(s):")
+        for line in problems:
+            print("  " + line)
         return 1
-    print(f"{len(ids)} packs OK")
+    print(f"verify: {count} packs OK")
     return 0
 
 
