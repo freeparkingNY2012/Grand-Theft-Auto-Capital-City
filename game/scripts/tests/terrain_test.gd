@@ -1,124 +1,116 @@
 extends Node3D
-## Step 5.1.6 prototype: one chunked heightfield mesh built from a fixed
-## synthetic height grid (a ramp with a pit in the middle), on a
-## WorkerThreadPool task; mesh assembly happens here on the main thread.
+## Step 5.1.6: one chunked heightfield mesh built from a fixed synthetic
+## height grid (a ramp and a pit, no DEM yet) on a WorkerThreadPool thread,
+## then turned into an ArrayMesh and added to the scene on the main thread.
+## Prints PASS with its vertex, triangle and draw-call counts.
+## Rendered by tools/shot.sh so the result is also a picture
+## (out/preview/terrain_tile.png).
 ##
-## The grid matches one DTM1 tile's worth of samples: 33 x 33 posts at 16 m
-## spacing (docs/tech/TERRAIN.md). No DEM yet. Heights are metres, Y is up,
-## X is east, Z is south (row index), centred on the origin.
-##
-## Prints "PASS: terrain chunk ..." with its vertex and triangle counts.
+## Sizes: docs/tech/TERRAIN_SPIKE.md and docs/tech/TERRAIN.md size a tile at
+## 512 m with 16 m posts (33 x 33 samples). The prototype keeps the 16 m post
+## and cuts a 128 m chunk out of it (9 x 9 samples) so the picture is legible.
 
-const GRID := 33
+const Heightfield := preload("res://world/terrain/heightfield.gd")
+
+const TILE_M := 128.0
 const POST_M := 16.0
-const PIT_RADIUS_CELLS_SQ := 25.0   # 5 cells
-const PIT_DEPTH_M := 12.0
+const GRID := 9  # (128 / 16) + 1 samples per side
+const EXPECTED_VERTICES := GRID * GRID
+const EXPECTED_TRIANGLES := (GRID - 1) * (GRID - 1) * 2
 
-# --- pure maths, worker-thread safe (no scene nodes, no engine singletons) ---
-
-static func build_samples() -> PackedFloat32Array:
-	var samples := PackedFloat32Array()
-	samples.resize(GRID * GRID)
-	for row in range(GRID):
-		for col in range(GRID):
-			var h := float(col) * 0.8 - float(row) * 0.4   # the ramp
-			var dx := float(col - 16)
-			var dy := float(row - 16)
-			if dx * dx + dy * dy < PIT_RADIUS_CELLS_SQ:
-				h -= PIT_DEPTH_M                             # the pit
-			samples[row * GRID + col] = h
-	return samples
-
-static func build_arrays(samples: PackedFloat32Array) -> Dictionary:
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
-	var half := (float(GRID) - 1.0) * POST_M * 0.5
-	for row in range(GRID):
-		for col in range(GRID):
-			var h := samples[row * GRID + col]
-			verts.append(Vector3(float(col) * POST_M - half, h, float(row) * POST_M - half))
-			normals.append(Vector3.UP)  # placeholder, set from the gradient below
-			colors.append(_band_color(h))
-	for row in range(GRID - 1):
-		for col in range(GRID - 1):
-			var a := row * GRID + col
-			var b := a + 1
-			var c := a + GRID
-			var d := c + 1
-			# (a, c, b) and (b, c, d) face +Y
-			indices.append_array(PackedInt32Array([a, c, b, b, c, d]))
-	# smooth normals from the height gradient (central differences, clamped edges)
-	for row in range(GRID):
-		for col in range(GRID):
-			var hl := samples[row * GRID + max(col - 1, 0)]
-			var hr := samples[row * GRID + min(col + 1, GRID - 1)]
-			var ht := samples[max(row - 1, 0) * GRID + col]
-			var hb := samples[min(row + 1, GRID - 1) * GRID + col]
-			var dhdx := (hr - hl) / (float(min(col + 1, GRID - 1) - max(col - 1, 0)) * POST_M)
-			var dhdz := (hb - ht) / (float(min(row + 1, GRID - 1) - max(row - 1, 0)) * POST_M)
-			normals[row * GRID + col] = Vector3(-dhdx, 1.0, -dhdz).normalized()
-	return {"vertex": verts, "normal": normals, "color": colors, "index": indices}
-
-static func _band_color(h: float) -> Color:
-	if h < -2.0:
-		return Color(0.36, 0.30, 0.42)   # the pit — shadowed low ground
-	if h < 9.0:
-		return Color(0.30, 0.48, 0.25)   # lowland green
-	if h < 18.0:
-		return Color(0.42, 0.38, 0.30)   # urban grey-brown
-	return Color(0.62, 0.60, 0.58)      # rock-ish high ground
-
-static func _build_entry(samples: PackedFloat32Array, box: Dictionary) -> void:
-	box["result"] = build_arrays(samples)
-
-static func make_mesh(arrays: Dictionary) -> ArrayMesh:
-	var mesh := ArrayMesh.new()
-	if int(arrays.get("vertex", PackedVector3Array()).size()) == 0:
-		return mesh
-	var packed: Array = []
-	packed.resize(Mesh.ARRAY_MAX)
-	packed[Mesh.ARRAY_VERTEX] = arrays["vertex"]
-	packed[Mesh.ARRAY_NORMAL] = arrays["normal"]
-	packed[Mesh.ARRAY_COLOR] = arrays["color"]
-	packed[Mesh.ARRAY_INDEX] = arrays["index"]
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, packed)
-	return mesh
-
-# --- main thread ---
 
 func _ready() -> void:
+	_build()
+
+
+func _build() -> void:
 	var label: Label = $UI/Label
-	var samples := build_samples()
+	_setup_camera()
+	var main_thread_id := OS.get_thread_caller_id()
+
 	var box: Dictionary = {"result": null}
-	var task := _build_entry.bind(samples, box)
-	var task_id := WorkerThreadPool.add_task(task, false, "terrain_test:synthetic_ramp_pit")
+	var builder := Heightfield.new()
+	var task_id := builder.request_synthetic(GRID, POST_M, box)
+	if task_id < 0:
+		_fail(label, ["WorkerThreadPool refused the terrain task"])
+		return
+
+	# Wait on the main thread for the worker (the road_mesh.gd polling shape,
+	# but a bounded blocking wait here so a 5-frame shot cannot race it: the
+	# worker does pure maths and never waits for the main thread).
 	WorkerThreadPool.wait_for_task_completion(task_id)
+
 	var arrays: Dictionary = box["result"]
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.name = "TerrainChunk"
-	mesh_instance.mesh = make_mesh(arrays)
+	var problems: Array = []
+	var vertex_count := int(arrays.get("vertex_count", 0))
+	var triangle_count := int(arrays.get("triangle_count", 0))
+	var indices: PackedInt32Array = arrays.get("indices", PackedInt32Array())
+
+	if vertex_count != EXPECTED_VERTICES:
+		problems.append("expected %d vertices, built %d" % [EXPECTED_VERTICES, vertex_count])
+	if triangle_count != EXPECTED_TRIANGLES:
+		problems.append("expected %d triangles, built %d" % [EXPECTED_TRIANGLES, triangle_count])
+	if indices.size() != triangle_count * 3:
+		problems.append("index count is not 3 per triangle")
+
+	var worker_thread := int(box.get("thread_id", 0))
+	if worker_thread == 0:
+		problems.append("the worker did not record its thread id")
+	elif worker_thread == main_thread_id:
+		problems.append("the chunk was built on the main thread, not a worker")
+
+	var mesh := Heightfield.make_mesh(arrays)
+	if mesh.get_surface_count() != 1:
+		problems.append("mesh has %d surfaces, expected 1" % mesh.get_surface_count())
+
+	var instance := MeshInstance3D.new()
+	instance.name = "TerrainChunk"
+	instance.mesh = mesh
 	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
+	material.albedo_color = Color(0.42, 0.5, 0.34)
 	material.roughness = 0.95
-	mesh_instance.material_override = material
-	add_child(mesh_instance)
+	instance.material_override = material
+	add_child(instance)
 
-	var verts := int(arrays["vertex"].size())
-	var tris := int(arrays["index"].size()) / 3
-	var camera: Camera3D = $Camera3D
-	camera.look_at(Vector3(0.0, 0.0, 0.0), Vector3.UP)
+	var heights := Heightfield.synthetic_heights(GRID, POST_M)
+	var lowest := 1.0e9
+	var highest := -1.0e9
+	for h in heights:
+		lowest = minf(lowest, float(h))
+		highest = maxf(highest, float(h))
 
-	if verts == GRID * GRID and tris == (GRID - 1) * (GRID - 1) * 2:
-		var msg := "PASS: terrain chunk verts=%d tris=%d grid=%dx%d post_m=%.0f"
-		print(msg % [verts, tris, GRID, GRID, POST_M])
-		label.text = "PASS\nterrain chunk\nverts = %d\ntris = %d\n33x33 posts @ 16 m" % [verts, tris]
+	var counts := "vertices=%d triangles=%d draw_calls=1" % [vertex_count, triangle_count]
+	if problems.is_empty():
+		print("PASS: TERRAIN CHUNK %s grid=%d spacing_m=%.0f tile_m=%.0f worker_thread=%d main_thread=%d height_m=%.1f..%.1f" % [
+			counts, GRID, POST_M, TILE_M, worker_thread, main_thread_id, lowest, highest
+		])
+		label.text = "PASS  TERRAIN CHUNK\n" + counts.replace(" ", "\n") + "\ngrid %d @ %.0f m posts, %.0f m chunk\nheights %.1f .. %.1f m\nbuilt on worker thread %d" % [
+			GRID, POST_M, TILE_M, lowest, highest, worker_thread
+		]
 		label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
 	else:
-		var want_tris := (GRID - 1) * (GRID - 1) * 2
-		var msg := "FAIL: terrain chunk verts=%d tris=%d (expected verts=%d tris=%d)"
-		print(msg % [verts, tris, GRID * GRID, want_tris])
-		label.text = "FAIL\nverts = %d\ntris = %d" % [verts, tris]
-		label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
-		get_tree().quit(2)
+		_fail(label, problems)
+
+
+func _setup_camera() -> void:
+	var camera: Camera3D = $Camera
+	camera.fov = 55.0
+	# low south-east view across the ramp toward the pit in the north-east
+	camera.position = Vector3(150, 95, 165)
+	camera.look_at(Vector3(-10, 28, -20), Vector3.UP)
+
+	var light := DirectionalLight3D.new()
+	light.name = "Sun"
+	light.rotation_degrees = Vector3(-45, -40, 0)
+	light.light_energy = 1.3
+	add_child(light)
+
+
+func _fail(label: Label, problems: Array) -> void:
+	var joined := ""
+	for problem in problems:
+		joined += String(problem) + "\n"
+	print("FAIL: TERRAIN CHUNK " + joined.strip_edges())
+	label.text = "FAIL  TERRAIN CHUNK\n" + joined
+	label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
+	get_tree().quit(2)
