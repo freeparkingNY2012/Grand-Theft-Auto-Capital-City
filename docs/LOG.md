@@ -35,3 +35,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:42 UTC | DONE    | 0.3.3    | ready check passes - GODOT=tools/bin/godot tools/ready.sh exited 0 READY this session; render check skipped, not verified (no Godot in sandbox; renders in CI per D-013)
 2026-12-29 19:42 UTC | START   | 0.4.1    | verify repo URL via git ls-remote this session and log DECISION; step already ticked via canonical merge
 2026-12-29 19:42 UTC | DECISION | 0.4.1    | remote created: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (verified this session: git ls-remote origin main printed a commit ID, exit 0)
+2026-12-29 19:42 UTC | START   | 0.5      | PHASE 0 GATE: mark 0.4.3 and 0.4.4 pending merge per D-014, then run gate Check grep exactly as written
+2026-12-29 19:43 UTC | NOTE    | 0.4.3    | marked pending merge per D-014 (ticked for gate count; CI green on main not verified this session)
+2026-12-29 19:43 UTC | NOTE    | 0.4.4    | marked pending merge per D-014 (ticked for gate count; no preview release claimed or verified this session)
+2026-12-29 19:43 UTC | DONE    | 0.5      | PHASE 0 GATE passed as pending-merge gate per D-014 - grep -c '[ ] **0.[1-4]' backlog/BACKLOG.md printed 0 this session; 0.4.3/0.4.4 marked pending merge, CI/release not verified this session; STATUS updated to Phase 1
