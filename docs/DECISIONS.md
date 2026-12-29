@@ -69,3 +69,36 @@ report themselves, distance 0), which is a stronger statement, and it keeps the
 radius checks. No Check was changed: `PackIndexTest.tscn` must still print PASS.
 
 Recorded because it explains a CI failure that looked like a streaming bug.
+
+## D-023 — the floating origin compares thresholds without squaring absolute coordinates, and the origin test was measuring two wrong things
+
+Date: 2026-12-29. Status: applied.
+
+`floating_origin.gd` decided "has the camera left the 1 km radius" with
+`dx * dx + dy * dy <= THRESHOLD_MM * THRESHOLD_MM`. World coordinates are
+EPSG:32618 millimetres, so an unprimed origin at `(0, 0)` gave `dx = 3.249e8` and
+`dy = 4.307e9`; `dy * dy` is 1.85e19, past the int64 limit of 9.22e18, so the sum
+wrapped to 209,064,936,290,448,384 and the comparison read nonsense. The shift
+itself is correct either way (a camera 4,300 km from the origin *should* move it),
+but the wrap makes the test untrustworthy for any point far from the origin. The
+fix tests each axis against the threshold first and squares only remainders
+below 1e6, which cannot overflow. `distance_from_origin_mm` was already safe: it
+casts to float before multiplying.
+
+`origin_test.gd` had two wrong premises, both visible in CI run
+[52601910's successor](https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions) annotations:
+
+1. It never primed the origin, so its first check ("the origin must not move at
+   900 m") asked a fresh origin at `(0, 0)` about a camera 4,300 km away, and the
+   correct shift counted as a failure: "the shift counter says 14, the walk saw
+   13" was that single extra shift.
+2. It required the *fixed* start point, 10 km behind the camera by the end of the
+   walk, to keep a local coordinate under the threshold plus one step. That is
+   the distance, not an error: a correct origin leaves geometry 10 km away at a
+   local 10,000,000 mm. The test now measures what the origin actually promises:
+   the camera's distance from the origin stays under threshold + one step
+   (measured 707,107 mm), geometry carried with the camera stays small, the round
+   trip is exact (0 mm), and the shift counter moves exactly once per shift.
+
+No Check changed: `OriginTest.tscn` must still print PASS, and the 1 mm limit it
+was written for is unchanged.

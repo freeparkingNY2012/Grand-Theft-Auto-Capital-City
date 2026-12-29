@@ -1,9 +1,11 @@
 extends Node3D
 ## Step 4.3.1: a scripted 10 km walk for the floating origin.
 ##
-## The check the backlog asks for is a position error under 1 mm. With int64
-## millimetres the shift is exact, so the measured error should be 0 mm; the
-## test allows 1 mm and prints the worst error it saw.
+## What the origin promises: the camera is never further than the threshold plus
+## one step from the origin, a shift is exact (round trip error under 1 mm), and
+## the origin does not move inside the threshold. What it does not promise, and
+## cannot: that geometry far behind the camera keeps a small local coordinate -
+## that local coordinate is the distance, and it is allowed to grow (D-023).
 
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 
@@ -21,12 +23,20 @@ func _ready() -> void:
 	var point := [int(START[0]), int(START[1])]
 	var camera := [int(START[0]), int(START[1])]
 	var worst_error := 0
-	var biggest_local := 0
+	var worst_camera := 0
 	var shifts_seen := 0
 	var max_shift := 0
 
+	# The stream starts with the origin at the camera, as the game does, before
+	# anything is asked about a 1 km radius. Without this the first call sees an
+	# origin at (0, 0) - 4.3e9 mm away - and correctly shifts (D-023).
+	origin.update(camera)
+	var shifts_after_start: int = origin.shifts
+	if origin.origin_mm != camera:
+		problems.append("priming the origin at the start camera did not move it there")
+
 	# the origin must not move while the camera stays inside 1000 m
-	var small_step := origin.update([camera[0] + 900_000, camera[1]])
+	var small_step: Array = origin.update([camera[0] + 900_000, camera[1]])
 	if small_step != [0, 0]:
 		problems.append("the origin moved at 900 m; the threshold is 1000 m")
 	else:
@@ -38,27 +48,36 @@ func _ready() -> void:
 		if shift != [0, 0]:
 			shifts_seen += 1
 			max_shift = max(max_shift, abs(int(shift[0])), abs(int(shift[1])))
-		# a fixed piece of world geometry near the start, carried across shifts
-		var local := origin.to_local(point)
-		var back := origin.to_world(local)
-		var error: int = abs(int(back[0]) - int(point[0])) + abs(int(back[1]) - int(point[1]))
-		worst_error = max(worst_error, error)
-		biggest_local = max(biggest_local, abs(int(local[0])), abs(int(local[1])))
+		# the camera must never be further than the threshold plus one step
+		worst_camera = max(worst_camera, origin.distance_from_origin_mm(camera))
+		# a piece of geometry that travels with the camera must stay small and
+		# must come back to its absolute position exactly
+		var carried := [camera[0] + 50_000, camera[1] - 30_000]
+		var carried_local := origin.to_local(carried)
+		var carried_back := origin.to_world(carried_local)
+		var carried_error: int = abs(int(carried_back[0]) - int(carried[0])) + abs(int(carried_back[1]) - int(carried[1]))
+		worst_error = max(worst_error, carried_error)
+
+	# a fixed point far behind the camera still round-trips exactly
+	var local := origin.to_local(point)
+	var back := origin.to_world(local)
+	worst_error = max(worst_error, abs(int(back[0]) - int(point[0])) + abs(int(back[1]) - int(point[1])))
 
 	var travelled := STEPS * STEP_MM
 	lines.append("walked %d m in %d steps" % [travelled, STEPS])
 	lines.append("origin shifts: %d, biggest single shift %d m" % [shifts_seen, max_shift / 1000])
 	lines.append("worst position error: %d mm" % worst_error)
-	lines.append("biggest local coordinate: %d m" % (biggest_local / 1000))
+	lines.append("camera's worst distance from the origin: %d m" % (worst_camera / 1000))
+	lines.append("local coordinate of the fixed start point at the end: %d m" % (abs(int(local[0])) / 1000))
 
 	if shifts_seen == 0:
 		problems.append("the origin never moved over a %d m walk" % travelled)
 	if worst_error > 1:
 		problems.append("position error %d mm is above the 1 mm limit" % worst_error)
-	if biggest_local > FloatingOrigin.THRESHOLD_MM + STEP_MM:
-		problems.append("a local coordinate of %d mm is larger than the threshold plus one step" % biggest_local)
-	if origin.shifts != shifts_seen:
-		problems.append("the shift counter says %d, the walk saw %d" % [origin.shifts, shifts_seen])
+	if worst_camera > FloatingOrigin.THRESHOLD_MM + STEP_MM:
+		problems.append("the camera got %d mm from the origin, beyond the threshold plus one step" % worst_camera)
+	if origin.shifts - shifts_after_start != shifts_seen:
+		problems.append("the shift counter moved %d times, the walk saw %d" % [origin.shifts - shifts_after_start, shifts_seen])
 
 	# the engine-facing helper must agree with the integer path
 	var metres := origin.to_local_metres(point)
