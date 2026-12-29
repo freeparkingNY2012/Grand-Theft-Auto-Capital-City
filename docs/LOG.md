@@ -37,3 +37,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:37 UTC | DECISION | 1.1.4    | D-011 pilot size (4x2 km, 8 packs) written in DECISIONS.md; grep finds D-011 this session
 2026-12-29 19:37 UTC | START   | 1.2.1    | create config/sources.yaml with dc_osm entry (Geofabrik DC extract URL, ODbL 1.0, sha256 TBD until download)
 2026-12-29 19:37 UTC | DONE    | 1.2.1    | sources.yaml started: dc_osm grep passes this session (sha256 TBD until 1.2.2/1.2.3)
+2026-12-29 19:37 UTC | START   | 1.2.2    | download DC OSM extract from Geofabrik into data/raw/ exactly as written in step
