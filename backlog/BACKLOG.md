@@ -496,13 +496,13 @@ Standing constraints for this phase:
   - Done when: the file exists and names both options and the recommendation.
   - Log: `tools/log.sh DONE 5.1.1 "terrain spike written"`
 
-- [ ] **5.1.2** Prototype one heightfield chunk in CI.
+- [x] **5.1.2** Prototype one heightfield chunk in CI.
   - Do: add a test scene under `game/scenes/tests/` that builds one chunked heightfield mesh from a fixed synthetic height grid (a ramp and a pit, no DEM yet) on a worker thread, prints `PASS` with its vertex and triangle counts, and saves a picture via `tools/shot.sh`. Wire it into `.github/workflows/ci.yml` the same way the other test scenes are wired (proof lines as check-run annotations).
   - Check: MANUAL — the CI run on the exact commit shows the scene's `PASS` annotation (sandbox has no Godot; D-017).
   - Done when: CI proves the prototype builds and renders without errors.
   - Log: `tools/log.sh DONE 5.1.2 "terrain chunk prototype PASS on CI run <id>"`
 
-- [ ] **5.1.3** Decide the terrain approach.
+- [x] **5.1.3** Decide the terrain approach.
   - Do: record the decision in `docs/DECISIONS.md` as the next free D-number, superseding D-009, based on `docs/tech/TERRAIN_SPIKE.md` and the 5.1.2 prototype numbers.
   - Check: `grep -q "TERRAIN_SPIKE" docs/DECISIONS.md`
   - Done when: the grep finds the entry and it states which option won and why.
