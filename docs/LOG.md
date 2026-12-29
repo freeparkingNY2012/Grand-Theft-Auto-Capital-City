@@ -57,3 +57,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:43 UTC | BLOCKED | 1.2.2    | curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.geofabrik.de:443 (single try this session; file absent). Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
 2026-12-29 19:43 UTC | BLOCKED | 1.2.3    | depends on 1.2.2 download: no PBF file to hash (same curl 35 error this session). Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
 2026-12-29 19:43 UTC | START   | 1.3.1    | install osmium via pip --user
+2026-12-29 19:43 UTC | DONE    | 1.3.1    | osmium installed (pip install --user --break-system-packages osmium 4.4.0; PEP 668 required the override flag; check prints 'osmium ok' this session)
