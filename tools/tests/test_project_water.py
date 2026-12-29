@@ -124,6 +124,30 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(json.dumps(one, sort_keys=True, indent=1), json.dumps(two, sort_keys=True, indent=1))
 
 
+class SceneContractTest(unittest.TestCase):
+    """The projected JSON must carry the keys game/world/water/water_mesh.gd reads.
+
+    Neither half can catch this alone: a renamed field in the projection only
+    fails on a runner, where the scene reads a file with no such key and prints
+    "nothing drawn". Reading the GDScript's own text here keeps the two in step
+    without a Godot install.
+    """
+
+    def test_the_scene_reads_the_keys_the_projection_writes(self):
+        source = (ROOT / "game" / "world" / "water" / "water_mesh.gd").read_text(encoding="utf-8")
+        out, _ = water_project.project_document(ProjectTest().doc())
+        record = out["records"][0]
+        for key in ("xy_mm", "level_mm"):
+            self.assertIn(f'"{key}"', source, f"water_mesh.gd does not read {key}")
+            self.assertIn(key, record, f"project.py does not write {key}")
+
+    def test_the_scene_looks_for_the_paths_the_project_writes(self):
+        source = (ROOT / "game" / "world" / "water" / "water_mesh.gd").read_text(encoding="utf-8")
+        self.assertIn("../out/water/pilot.json", source)
+        self.assertIn("../out/water/test.json", source)
+        self.assertIn("out/water/pilot.json", str(water_project.DEFAULT_OUT))
+
+
 class CommandLineTest(unittest.TestCase):
     def test_fixture_then_project(self):
         with tempfile.TemporaryDirectory() as tmp:
