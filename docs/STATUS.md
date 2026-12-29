@@ -1,9 +1,9 @@
-- Phase: 5 — Terrain and water (to be written when we get there). Phase 4 gate (4.6) passed 2026-12-29. Phase 1 (1.5), Phase 2 (2.7) and Phase 3 (3.6) gates passed; 3.5.2 was ticked this session against preview release `preview-0003`. Phase 4 steps 4.1.1–4.6.1 are all ticked (synthetic packs via CI evidence, D-016/D-027; 4.6.1 by preview-0004 release read-back). Phase 5 is not yet broken down in the backlog.
-- Last done steps: 3.5.2 (pack picture looked at and published in `preview-0003`) and 3.6 (PHASE 3 GATE, gate grep prints 0). Earlier: 3.4.1, 3.4.2, 3.5.1 (synthetic) and 4.1.1-4.4.1 (CI evidence).
-- Next steps: Phase 5 (Terrain and water) — not yet broken down; per the backlog it is written when the previous gate passes, which is now. No Phase 4 work remains open.
+- Phase: 5 — Terrain and water (breakdown written this session; no 5.x step ticked yet). Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) gates are all ticked on main.
+- Last done steps: 5.1.1 (terrain spike doc ticked on main via PR #74, `docs/tech/TERRAIN_SPIKE.md` present in this tree) and 5.0 (Phase 5 breakdown on main via PR #67, canonical; this branch PR #72 parallel breakdown superseded) and 4.6 (PHASE 4 GATE). Earlier: 4.6.1, 3.5.2, 2.1.1-2.7 (see session notes below).
+- Next step: 5.1.2 (prototype one heightfield chunk in CI) — see backlog Phase 5 on main.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 (tag on `c02aa47`, PR #52 prep; assets incl roads.png + buildings.png — step 4.6.1). Prior: preview-0003 (eb19f094 session, from main `012865d`)
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 
@@ -68,8 +68,18 @@
 - Gate 3.6 ticked on `grep -c "\[ \] \*\*3\.[1-5]" backlog/BACKLOG.md` = 0. STATUS says Phase 4 in progress, not Phase 5: the gate text was written before any Phase 4 work existed, and 4.4.2, 4.5.1, 4.6.1 and gate 4.6 are still open (D-035).
 - The picture in the release was not re-downloaded here (release-assets host EOF); the asset is 4542 B, the same size as the file opened in this session.
 
+## Session note — 2026-12-29, `arena/eb19f094` (4.6.1 and gate 4.6)
+
+- 4.6.1: `tools/preview_scenes.txt` lists `scenes/PilotStreamed.tscn` twice (`roads`, `buildings`). Published `preview-0005` from main `347c30b` (preview-release run 52606488232, success): roads.png 80938 B, buildings.png 80938 B, pilot_packs.png 4542 B, reader_test.png 32837 B, main.png 96981 B, preview-bundle.zip 210689 B. Both PNGs are the same scene captured twice, so they are the same view; the file says so.
+- 4.6: gate grep `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` printed 1 before the gate box was ticked and 0 after; both runs are in this session.
+- Not verified: the release PNGs were never downloaded in the sandbox (release-assets host EOF, docs/SANDBOX.md). The picture contents are unchecked here; `ci` on this branch does report `PASS: ROADS` and `PASS: BUILDINGS` for the same scene on the runner.
+
+
+## Session note — 2026-12-29, `arena/d84f2f50` (Phase 5 elevation pipeline, reconciled)
+
 - Sync (same session, to main `98663e3`, PRs #52/#56): main ticked 3.5.2 + gate 3.6 (PR #43, runner real packs) — the "3.5.2 open" wording in my earlier note is superseded. Main also landed its own 4.4.2/4.5.1 implementations and the 4.6.1 preview prep (PR #52); this branch's parallel BenchFrames/buildings_node copies are dropped, main's kept canonical (D-030 precedent). Kept from this branch: LOG lines (union), D-040/D-041 (renumbered), STATUS notes, `test_plot_writes_real_png`. Next: 4.6.1 — a `preview-0004` tag exists on the remote (per the PR #52 session's 20:17 START, to be made after its merge); verifying its target and release next, tick only from read-back.
 - Update (same session): 4.6.1 ticked from read-back of the `preview-0004` release (tag on `c02aa47`, prep `d4fea4b` landed via PR #52; assets include `roads.png` + `buildings.png`). PNG contents not opened in this sandbox (asset host unreachable); existence and asset list verified via the Releases API.
 - Update (same session): **PHASE 4 GATE (4.6) passed** — 4.1.1–4.6.1 ticked (synthetic packs via CI evidence, D-016/D-027, plus 4.6.1 by preview-0004 release read-back); STATUS head moved to Phase 5. Next backlog work: break down Phase 5 (Terrain and water), which the backlog says is written when the previous gate passes.
 - Sync (same session, to main `d075fa3`, PR #49): LOG union-merged (0 lines lost either side); STATUS head kept main's text with this session's Phase 5 edits re-applied; 4.6.1/4.6 ticks from this branch preserved for PR #10.
 - Update (same session): Phase 5 broken down in `backlog/BACKLOG.md` (step 5.0): 5.1 elevation data (source pick, runner checksum, sampling, DCP1 schema bump), 5.2 terrain mesh (D-009 spike, chunked mesh, triplanar material), 5.3 water records + mesh, 5.4 preview + gate. Every step traces to `docs/ARCHITECTURE.md`, D-009, `docs/tech/DCP1.md` section 6, or `docs/TECHNIQUES.md` on main. Next: 5.1.1.
+- Sync (same session, to main `ea5f096`): this branch's Phase 5 ran under its own step numbering (source/download/sampling/DCP1 schema 2, commits b5926d8..b927616); reconciled onto main's canonical breakdown (PR #67): main's backlog/DECISIONS/STATUS taken, branch decisions renumbered D-042–D-045, D-046 records dc_dem filling 5.2.1/5.2.2 in place of the SRTM prescription, D-047 decides 5.3.1 (DCP1 elevation records over sidecar). Ticks added with substitution notes: 5.2.1, 5.2.2, 5.2.3, 5.3.1, 5.3.2, 5.3.3. Still open: 5.1.2 (prototype chunk in CI), 5.1.3 (decide builder, supersedes D-009), 5.2.4 (draw/count pilot elevation). Next step: 5.1.2.

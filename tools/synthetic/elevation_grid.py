@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthetic elevation relief for the D-016 test set (step 5.1.3).
+"""Synthetic elevation relief for the D-016 test set (backlog 5.2.3).
 
 Deterministic height (millimetres) as a pure function of EPSG:32618
 millimetre coordinates: gentle swells plus a low basin dip in the

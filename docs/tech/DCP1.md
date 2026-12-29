@@ -29,7 +29,7 @@ Required keys. Extra keys are allowed and ignored by readers.
 |---|---|---|
 | `format` | string | always `"DCP1"` |
 | `version` | int | container version, `1` |
-| `schema` | int | record schema version, `2` (elevation records added in schema 2, step 5.1.4); a field list change bumps this |
+| `schema` | int | record schema version, `2` (elevation records added in schema 2; backlog 5.3.1/5.3.2, D-047); a field list change bumps this |
 | `pack_id` | string | from `config/pack_grid.csv`, e.g. `P_2_1` |
 | `bounds_wgs84` | object | `west`, `east`, `south`, `north` as floats in EPSG:4326 degrees |
 | `crs_data` | string | `"EPSG:4326"`, the CRS of `bounds_wgs84` |
@@ -114,7 +114,7 @@ Coordinates are millimetres in EPSG:32618, absolute (not pack-relative), so a pa
 
 ### 4.3 `elevation`
 
-One record per grid sample (schema 2, step 5.1.4). The grid geometry (`spacing_mm`, `nx`, `ny`) is in the header's optional `elevation_grid` object; samples are stored in row-major order from the south-west corner, west to east within each row.
+One record per terrain grid sample (schema 2; backlog 5.3.1/5.3.2). The grid geometry (`spacing_mm`, `nx`, `ny`) is in the header's optional `elevation_grid` object; samples are stored in row-major order from the south-west corner, west to east within each row.
 
 | field | kind | unit | `src` tag meaning |
 |---|---|---|---|
@@ -140,7 +140,7 @@ Same inputs and same pack id must give byte-identical files. This requires:
 ## 6. What this format does not do
 
 - No compression other than zlib (see D-008: zstd only if measured to be needed).
-- No water or trees yet; those record types arrive with their phases and bump `schema`. Elevation arrived in schema 2 (step 5.1.4).
+- No water or trees yet; those record types arrive with their phases and bump `schema`. Elevation arrived in schema 2 (backlog 5.3.1/5.3.2, D-047).
 - No spatial index inside a pack; a pack is small enough to read whole.
 - No version negotiation beyond `schema`; a mismatched `schema` is an error, not a best effort.
 

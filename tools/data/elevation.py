@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sample elevation onto the pilot packs (step 5.1.3).
+"""Sample elevation onto the pilot packs (backlog 5.2.3).
 
 Modes:
   --synthetic   heights from tools/synthetic/elevation_grid.py (D-016).
@@ -390,7 +390,7 @@ def main() -> int:
         if not dem_path.is_file():
             ap.error(
                 f"DEM not found at {dem_path}: real-mode sampling needs the dc_dem file "
-                "downloaded by .github/workflows/data-pilot.yml (step 5.1.2); "
+                "downloaded by .github/workflows/data-pilot.yml (backlog 5.2.2); "
                 "use --synthetic for the offline D-016 path"
             )
         dem = read_tiff_float(dem_path)
