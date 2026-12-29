@@ -1,66 +1,132 @@
-"""Step 2.4.2: write a pack, read it back, every value equal; same records give identical bytes."""
-import os
-import pathlib
+#!/usr/bin/env python3
+"""Round-trip test: write a pack, read it back, compare every value.
+
+Also checks that writing the same records twice gives byte-identical files
+(step 2.4.2; the reader itself is step 2.4.1).
+
+Run: python3 -m unittest tools/tests/test_dcp1_roundtrip.py
+"""
+
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "pack"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "pack"))
+
 import dcp1  # noqa: E402
 
-RECORDS = [
-    {"type": "road", "id": 101, "highway": "primary", "name": "Constitution Ave NW", "lanes": 4,
-     "oneway": 0, "maxspeed": 40, "src": "osm:test",
-     "pts": [(-77.0365123, 38.8930001), (-77.0300000, 38.8950000), (-77.0250000, 38.8961234)]},
-    {"type": "road", "id": 102, "highway": "residential", "name": "", "lanes": None,
-     "oneway": 1, "maxspeed": None, "src": "osm:test",
-     "pts": [(-77.0100000, 38.8900000), (-77.0200000, 38.8910000)]},
-    {"type": "building", "id": 9001, "name": "Capitol", "height_m": 88.125, "levels": None,
-     "src": "osm:test", "pts": [(-77.0091000, 38.8899000), (-77.0090000, 38.8899000),
-                                (-77.0090000, 38.8898000), (-77.0091000, 38.8898000)]},
-    {"type": "building", "id": 9002, "name": "", "height_m": None, "levels": 3,
-     "src": "procedural", "pts": [(-77.0400000, 38.8900000), (-77.0410000, 38.8900000),
-                                  (-77.0410000, 38.8910000)]},
-]
+BOUNDS = {"west": -77.026, "east": -77.0125, "south": 38.892, "north": 38.901}
 
 
-def _same(a, b):
-    """Field-by-field equality. A missing name reads back as '' (docs/tech/DCP1.md section 4)."""
-    for key in set(a) | set(b):
-        av, bv = a.get(key), b.get(key)
-        if key in ("name", "highway", "src") and av is None:
-            av = ""
-        if av != bv:
-            return False, key
-    return True, None
+def sample_records():
+    roads = [
+        {
+            "osm_id": 2101,
+            "xy": [(321234567, 4301234567), (321234999, 4301234999), (321235500, 4301235000)],
+            "highway": "residential",
+            "name": "E Street NW",
+            "lanes": 2,
+            "oneway": 2,
+            "maxspeed_kmh": 40,
+            "src_highway": "OSM",
+            "src_name": "OSM",
+            "src_lanes": "PROC",
+            "src_oneway": "PROC",
+            "src_maxspeed": "PROC",
+        },
+        {
+            "osm_id": 2102,
+            "xy": [(321240000, 4301240000), (321241000, 4301241000)],
+            "highway": "footway",
+            "name": "",
+            "lanes": 0,
+            "oneway": 0,
+            "maxspeed_kmh": 0,
+            "src_highway": "OSM",
+            "src_name": "PROC",
+            "src_lanes": "PROC",
+            "src_oneway": "PROC",
+            "src_maxspeed": "PROC",
+        },
+    ]
+    buildings = [
+        {
+            "osm_id": 3101,
+            "xy": [
+                (321250000, 4301250000),
+                (321250400, 4301250000),
+                (321250400, 4301250400),
+                (321250000, 4301250400),
+            ],
+            "height_mm": 32000,
+            "levels": 10,
+            "name": "Sample Building",
+            "src_height": "OSM",
+            "src_levels": "OSM",
+            "src_name": "OSM",
+        },
+        {
+            "osm_id": 3102,
+            "xy": [(321260000, 4301260000), (321260300, 4301260000), (321260300, 4301260300)],
+            "height_mm": 0,
+            "levels": 0,
+            "name": "",
+            "src_height": "PROC",
+            "src_levels": "PROC",
+            "src_name": "PROC",
+        },
+    ]
+    return {"road": roads, "building": buildings}
 
 
 class RoundTripTest(unittest.TestCase):
-    def test_every_value_equal_after_read_back(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "P_0_0.dcp1")
-            dcp1.write_pack(path, "P_0_0", RECORDS)
-            got = dcp1.read_pack(path)["records"]
-            self.assertEqual(len(got), len(RECORDS))
-            # order: roads first, then buildings (the file's table order)
-            expected = [r for r in RECORDS if r["type"] == "road"] + [r for r in RECORDS if r["type"] == "building"]
-            for want, have in zip(expected, got):
-                ok, key = _same(want, have)
-                self.assertTrue(ok, f"record {want['id']} differs at {key}: {want.get(key)!r} vs {have.get(key)!r}")
+    def test_every_value_survives(self):
+        records = sample_records()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "P_2_1.dcp"
+            dcp1.write_pack(path, "P_2_1", records, BOUNDS)
+            back = dcp1.read_pack(path)
 
-    def test_same_pack_written_twice_gives_identical_bytes(self):
-        a = dcp1.encode_pack("P_0_0", RECORDS)
-        b = dcp1.encode_pack("P_0_0", RECORDS)
-        self.assertEqual(a, b)
+        self.assertEqual(back["header"]["pack_id"], "P_2_1")
+        self.assertEqual(back["header"]["record_counts"], {"road": 2, "building": 2})
+        for rtype in ("road", "building"):
+            self.assertEqual(len(back[rtype]), len(records[rtype]), rtype)
+            for written, read in zip(records[rtype], back[rtype]):
+                for key, value in written.items():
+                    if key == "xy":
+                        # points come back as a list of (x, y) tuples
+                        self.assertEqual([tuple(p) for p in value], read["xy"], "xy")
+                    else:
+                        self.assertEqual(value, read[key], f"{rtype}.{key}")
 
-    def test_body_checksum_is_checked(self):
-        data = bytearray(dcp1.encode_pack("P_0_0", RECORDS))
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "bad.dcp1")
-            data[-3] ^= 0xFF  # flip a bit inside the zlib stream
-            with open(path, "wb") as fh:
-                fh.write(bytes(data))
-            with self.assertRaises(Exception):
+    def test_header_bounds_survive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "P_2_1.dcp"
+            dcp1.write_pack(path, "P_2_1", sample_records(), BOUNDS)
+            header = dcp1.read_pack(path)["header"]
+        for key, value in BOUNDS.items():
+            self.assertAlmostEqual(header["bounds_wgs84"][key], value, places=9)
+        self.assertEqual(header["src_enum"], dcp1.SRC_ENUM)
+        self.assertEqual(header["schema"], dcp1.SCHEMA)
+
+    def test_two_writes_are_identical(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "a.dcp"
+            second = Path(tmp) / "b.dcp"
+            dcp1.write_pack(first, "P_2_1", sample_records(), BOUNDS)
+            dcp1.write_pack(second, "P_2_1", sample_records(), BOUNDS)
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+
+    def test_body_sha_is_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "P_2_1.dcp"
+            dcp1.write_pack(path, "P_2_1", sample_records(), BOUNDS)
+            raw = bytearray(path.read_bytes())
+            raw[-1] ^= 0xFF  # corrupt the last body byte
+            path.write_bytes(bytes(raw))
+            with self.assertRaises(ValueError):
                 dcp1.read_pack(path)
 
 

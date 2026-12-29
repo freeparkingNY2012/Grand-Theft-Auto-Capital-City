@@ -1,90 +1,135 @@
-# DCP1 — pack format, version 1
+# DCP1 — Downtown City Pack, version 1
 
-DCP1 is our own pack format (D-004). One pack holds the records for one cell of the
-pack grid (`config/pack_grid.csv`, 1 km cells, D-025). Python writes and reads it in
-`tools/pack/dcp1.py`; Godot will read it in `game/world/streaming/dcp1_reader.gd` (2.5.1).
-Nothing here is copied from another project's format.
+One pack holds one square piece of the city: its roads and its buildings, with the source of every field kept. A pack is a single file, about one kilometre on a side, streamed by the game and written by `tools/pack/compile.py`.
 
-## 1. File layout (all integers little-endian)
+This document is the contract. The Python writer (`tools/pack/dcp1.py`), the Python reader (same file), and the Godot reader (`game/world/streaming/dcp1_reader.gd`) all follow it, and `tools/parity.sh` checks that the two readers agree byte for byte.
 
-| Offset | Size | Field | Meaning |
-|---|---|---|---|
-| 0 | 4 bytes | magic | ASCII `DCP1`. Anything else is not a DCP1 file. |
-| 4 | 2 bytes | version | `uint16`. This document describes version `1`. |
-| 6 | 4 bytes | header_len | `uint32`. Length in bytes of the header JSON. |
-| 10 | header_len | header | UTF-8 JSON object, see section 2. Written with sorted keys, no spaces. |
-| 10 + header_len | rest | body | zlib stream (RFC 1950, default level 6). Decompresses to the body in section 3. |
+Status: written in phase 2. Nothing here may change without a new `schema` number in the header and a line in `docs/DECISIONS.md`.
 
-A reader checks the magic and the version first, then the header, then decompresses
-the body and checks its sha256 against `body_sha256` before it trusts any column.
+## 1. File layout
 
-## 2. Header (JSON)
+```
+offset 0   4 bytes      magic, ASCII "DCP1"
+offset 4   2 bytes      version, uint16 little-endian (1 today)
+offset 6   4 bytes      header_length, uint32 little-endian
+offset 10  header_length bytes   header, UTF-8 JSON object (no BOM, no trailing newline)
+offset 10+header_length          body, zlib (RFC 1950) stream, deflate level 9
+```
 
-| Key | Type | Meaning |
+- The body's length is `filesize - 10 - header_length`. It is also written in the header as `body_length`, and both must agree; the reader fails if they do not.
+- Every integer in the file is little-endian.
+- The header is JSON with no whitespace control of its own; the writer emits `json.dumps(..., sort_keys=True, separators=(",", ":"))` so two runs on the same records give identical bytes.
+- An empty body is legal (a pack with no roads and no buildings still compresses to a non-empty zlib stream).
+
+## 2. Header JSON
+
+Required keys. Extra keys are allowed and ignored by readers.
+
+| key | type | meaning |
 |---|---|---|
 | `format` | string | always `"DCP1"` |
-| `version` | int | always `1` |
-| `schema_version` | int | always `1` for this document |
-| `pack_id` | string | pack id from the grid, e.g. `P_1_0` |
-| `bounds_wgs84` | object | `{"west","south","east","north"}` in degrees, the pack's cell |
-| `counts` | object | `{"road": n, "building": m}`, number of records of each type |
-| `compression` | string | always `"zlib"` |
-| `body_len` | int | length of the body in bytes **after** decompression |
-| `body_sha256` | string | hex sha256 of the **decompressed** body |
-| `precision` | string | `"1e-7 deg"`: coordinates are stored as integers in units of 1e-7 degree |
+| `version` | int | container version, `1` |
+| `schema` | int | record schema version, `1`; a field list change bumps this |
+| `pack_id` | string | from `config/pack_grid.csv`, e.g. `P_2_1` |
+| `bounds_wgs84` | object | `west`, `east`, `south`, `north` as floats in EPSG:4326 degrees |
+| `crs_data` | string | `"EPSG:4326"`, the CRS of `bounds_wgs84` |
+| `crs_local` | string | `"EPSG:32618"` (UTM 18N), the CRS of stored coordinates |
+| `xy_unit` | string | `"mm"`; coordinates are integers in millimetres |
+| `record_order` | array of string | the record types present, in body order: `["road","building"]` |
+| `record_counts` | object | number of records per type, e.g. `{"road": 812, "building": 2140}` |
+| `src_enum` | array of string | the source tags, in index order: `["OSM","TIGER","COUNTY","DEM","AERIAL","PROC"]` |
+| `body_length` | int | body bytes after compression |
+| `body_plain_length` | int | body bytes before compression; the Godot reader needs it because `PackedByteArray.decompress` requires the output size |
+| `body_sha256` | string | lowercase hex sha256 of the compressed body |
 
-## 3. Body (decompressed)
+A reader that sees another `schema` value refuses the file rather than guessing.
 
-The body is a string table, then one table per record type in the order `road`,
-`building`.
+## 3. Body: columnar encoding
 
-1. **String table.** `uint32` count `S`, then `S` entries of `uint32` byte length
-   followed by UTF-8 bytes. Entry 0 is always the empty string. A string field in a
-   record is stored as an index into this table (an `int64` column).
-2. **Record tables.** For each type: `uint32` record count `N`, then one column per
-   field in the order listed in section 4. Every column is `N` values of `int64`
-   little-endian, **delta-coded**: the first value is stored as is, every later value
-   is stored as the difference from the previous value in that column. Columns that
-   hold points (`pts_n`, `lon_e7`, `lat_e7`) are flattened over all records, so the
-   point column for record 0 comes first.
-3. **Missing numbers** are stored as the sentinel `-2147483648` (`INT_MIN32`). Height
-   is stored in millimetres so it stays an integer.
+The body is the zlib stream of the concatenated columns. There are no row separators, no padding and no per-column lengths: the reader knows the column order from the schema below and the record count from `record_counts`, so it can walk the stream from start to end.
 
-Coordinates: `lon_e7 = round(lon * 1e7)`, `lat_e7 = round(lat * 1e7)`. A reader
-divides by `1e7`. The precision is about 1 cm.
+Columns are written in this order: for each record type in `record_order`, for each field in the fixed field order of section 4. All values of one column are contiguous.
 
-Determinism: the same records, written twice, give identical bytes. The header JSON is
-written with sorted keys and the zlib level is fixed at 6, so the output is stable.
+### 3.1 Primitive encodings
 
-## 4. Field table
+| kind | bytes | meaning |
+|---|---|---|
+| `uvarint` | 1..10 | unsigned LEB128, little-endian groups of 7 bits, high bit means "more" |
+| `svarint` | 1..10 | zigzag then uvarint: `(n << 1) ^ (n >> 63)` for int64 `n` |
+| `string` | `uvarint` length + that many bytes | UTF-8, no terminator, no length limit below 2^32 |
 
-The table lists the fields in the order they are stored. `src` names where the record
-came from (the source tag). Units are metres unless stated.
+### 3.2 Column kinds
 
-| Record | Field | Type | Unit | Meaning |
-|---|---|---|---|---|
-| road | id | int | — | OSM way id (or a stable id from the source) |
-| road | highway | string | — | OSM `highway` tag value, e.g. `primary`, `residential` |
-| road | name | string | — | OSM `name` tag, `""` if none |
-| road | lanes | int | lanes | OSM `lanes` tag, sentinel if none |
-| road | oneway | int | 0 or 1 | 1 if the way is one-way (OSM `oneway=yes`), else 0 |
-| road | maxspeed | int | km/h | OSM `maxspeed` converted to km/h, sentinel if none |
-| road | src | string | — | source tag: `osm:<extract>` for OSM-derived records |
-| road | pts_n | int | points | number of points of this road |
-| road | lon_e7 | int | 1e-7 deg | longitude of each point, all roads flattened |
-| road | lat_e7 | int | 1e-7 deg | latitude of each point, all roads flattened |
-| building | id | int | — | OSM way or relation id |
-| building | name | string | — | OSM `name` tag, `""` if none |
-| building | height_mm | int | mm | height in millimetres, sentinel if unknown |
-| building | levels | int | storeys | OSM `building:levels`, sentinel if none |
-| building | src | string | — | source tag: `osm:<extract>` or `procedural` (3.3.1) |
-| building | pts_n | int | points | number of ring points of this building |
-| building | lon_e7 | int | 1e-7 deg | longitude of each ring point, all buildings flattened |
-| building | lat_e7 | int | 1e-7 deg | latitude of each ring point, all buildings flattened |
+| kind | encoding |
+|---|---|
+| `i` | one `svarint` per record: absolute value |
+| `id` | one `svarint` per record: the difference from the previous record's value, with the first record's difference taken from `0` |
+| `e` | one `uvarint` per record: index into `src_enum` |
+| `str` | one `uvarint` `n_unique`; then `n_unique` `string`s in order of first appearance; then one `uvarint` per record, the index into that list |
 
-A count of table rows for this document: 2 record types, 18 fields in total.
+- `id` keeps city coordinates small even though absolute UTM values are around 5 400 000 000 mm. It is used for coordinates only.
+- The dictionary in a `str` column is ordered by first appearance, never sorted, so the same records always give the same bytes.
+- Missing or unknown numbers are written as `0`; the `src` column says whether the value came from data or from a fallback.
 
-## 5. Versioning
+## 4. Records and fields
 
-A reader that sees a version it does not know refuses the file and says which version it
-found. Version changes are decisions (write them in `docs/DECISIONS.md`).
+Coordinates are millimetres in EPSG:32618, absolute (not pack-relative), so a pack can be read without its neighbours. Geometry is a flat list of point offsets into the shared `x_mm` / `y_mm` columns: record *r* owns the next `n_points[r]` points after the points of records `0..r-1`.
+
+`src` values are the `src_enum` indices: `OSM` (from OpenStreetMap), `TIGER` (Census road geometry), `COUNTY` (county or city open data), `DEM` (elevation), `AERIAL` (aerial imagery), `PROC` (procedural fallback).
+
+### 4.1 `road`
+
+| field | kind | unit | `src` tag meaning |
+|---|---|---|---|
+| `osm_id` | `i` | none (OSM way id) | always `OSM`; not a `src`-tracked field |
+| `n_points` | `i` | count | number of points this road owns; at least 2 |
+| `x_mm` | `id` | mm, EPSG:32618 easting | `OSM` or `TIGER` — whichever supplied the geometry |
+| `y_mm` | `id` | mm, EPSG:32618 northing | same `src` as `x_mm` |
+| `highway` | `str` | none | `OSM`; the `highway` tag value (`residential`, `primary`, …) |
+| `name` | `str` | none | `OSM`; empty string when unnamed |
+| `lanes` | `i` | count, 0 = unknown | `OSM` when the tag exists, `PROC` when filled from the road class |
+| `oneway` | `i` | 0 unknown, 1 yes, 2 no | `OSM` when tagged, `PROC` when derived from road class |
+| `maxspeed_kmh` | `i` | km/h, 0 = unknown | `OSM` when tagged, `PROC` when derived from road class |
+| `src_highway` | `e` | — | source of `highway` |
+| `src_name` | `e` | — | source of `name` |
+| `src_lanes` | `e` | — | source of `lanes` |
+| `src_oneway` | `e` | — | source of `oneway` |
+| `src_maxspeed` | `e` | — | source of `maxspeed_kmh` |
+
+### 4.2 `building`
+
+| field | kind | unit | `src` tag meaning |
+|---|---|---|---|
+| `osm_id` | `i` | none (OSM way or relation id) | always `OSM`; not a `src`-tracked field |
+| `n_points` | `i` | count | points in the footprint ring; at least 3 |
+| `x_mm` | `id` | mm, EPSG:32618 easting | `OSM` or `COUNTY` — whichever supplied the footprint |
+| `y_mm` | `id` | mm, EPSG:32618 northing | same `src` as `x_mm` |
+| `height_mm` | `i` | mm, 0 = unknown | `OSM` from `height`, `COUNTY` from a county layer, `DEM` from elevation, `PROC` from the seeded fallback |
+| `levels` | `i` | floors, 0 = unknown | `OSM` from `building:levels`, else `PROC` |
+| `name` | `str` | none | `OSM`; empty string when unnamed |
+| `src_height` | `e` | — | source of `height_mm` |
+| `src_levels` | `e` | — | source of `levels` |
+| `src_name` | `e` | — | source of `name` |
+
+## 5. Determinism
+
+Same inputs and same pack id must give byte-identical files. This requires:
+
+- `json.dumps(..., sort_keys=True, separators=(",", ":"))` for the header.
+- Records sorted by `osm_id` before writing (the compiler sorts; the writer does not reorder).
+- Dictionary columns ordered by first appearance, which is stable once the records are sorted.
+- zlib level 9, default strategy, no timestamp (zlib streams from `zlib.compress` carry no mtime).
+- Floats never stored; all numbers are integers.
+
+`tools/tests/test_dcp1_roundtrip.py` writes the same records twice and compares the bytes.
+
+## 6. What this format does not do
+
+- No compression other than zlib (see D-008: zstd only if measured to be needed).
+- No elevation, water or trees yet; those record types arrive with their phases and bump `schema`.
+- No spatial index inside a pack; a pack is small enough to read whole.
+- No version negotiation beyond `schema`; a mismatched `schema` is an error, not a best effort.
+
+## 7. In-memory shape (Python and GDScript)
+
+A record is a dict with `osm_id`, `xy` (a list of `(x_mm, y_mm)` integer points) and the named fields of section 4. `n_points` is never set by hand: it is `len(xy)` on write and rebuilt on read. Missing numbers default to `0`, missing strings to `""`, and a missing `src` tag to `PROC`.

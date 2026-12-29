@@ -1,89 +1,100 @@
-"""Step 2.2.1: split the pilot box into 1 km pack cells.
+#!/usr/bin/env python3
+"""Cut the pilot box into its packs and write config/pack_grid.csv.
 
-Reads config/pilot.yaml, writes config/pack_grid.csv with columns
-pack_id,west,south,east,north (WGS84 degrees; each cell's lon/lat bounding box).
+The pilot box (`config/pilot.yaml`) is cut into COLS x ROWS cells, per
+D-011: eight packs for downtown DC, 4 across and 2 up. Cells are equal in
+degrees, which is what the CSV stores; the metre sizes printed below are for
+the log only.
 
-Layout (decision D-025): 4 columns x 2 rows of 1 km cells = 8 packs, as the backlog
-expects. The pilot box is 4.73 km x 1.89 km in UTM 18N, so 8 cells cannot cover all of
-it. The grid is therefore placed to cover every must_contain landmark: columns start
-at the midpoint of the landmark span minus 2 km, rows are centred on the box. The
-script fails if any landmark falls outside the grid.
+Output columns: pack_id,west,south,east,north
+Pack ids: P_<col>_<row>, col 0 = west edge, row 0 = south edge.
 
-Run from the repository root: python3 tools/pack/grid.py
+Usage: python3 tools/pack/grid.py [--cols 4] [--rows 2] [--out config/pack_grid.csv]
 """
-import csv
+
+import argparse
 import math
-import pathlib
 import re
 import sys
+from pathlib import Path
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import utm  # noqa: E402
-
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[2]
 PILOT = ROOT / "config" / "pilot.yaml"
-OUT = ROOT / "config" / "pack_grid.csv"
-CELL_M = 1000.0
-COLS, ROWS = 4, 2
+
+M_PER_DEG_LAT = 110574.0
+M_PER_DEG_LON_AT_EQUATOR = 111320.0
 
 
-def read_pilot(path: pathlib.Path) -> tuple[dict, list[tuple[str, float, float]]]:
-    """Read the bounds and must_contain points. The file format is fixed (see 1.1.2)."""
+def read_bounds(path: Path):
+    """Return (west, east, south, north) from config/pilot.yaml."""
     text = path.read_text(encoding="utf-8")
-    bounds = {}
-    for key in ("west", "east", "south", "north"):
-        m = re.search(rf"^\s+{key}:\s*(-?[0-9.]+)\s*$", text, re.M)
-        if not m:
-            raise SystemExit(f"grid: bounds '{key}' not found in {path}")
-        bounds[key] = float(m.group(1))
-    points = []
-    for m in re.finditer(r"\{\s*name:\s*(\w+),\s*lon:\s*(-?[0-9.]+),\s*lat:\s*(-?[0-9.]+)\s*\}", text):
-        points.append((m.group(1), float(m.group(2)), float(m.group(3))))
-    if not points:
-        raise SystemExit(f"grid: no must_contain points found in {path}")
-    return bounds, points
+    try:
+        import yaml  # type: ignore
+
+        bord = (yaml.safe_load(text) or {}).get("bounds_wgs84") or {}
+        return tuple(float(bord[k]) for k in ("west", "east", "south", "north"))
+    except ImportError:
+        pass
+    # Stdlib fallback: the four numbers under the bounds_wgs84 key.
+    block = re.search(r"^bounds_wgs84:\s*$(.*?)(?=^\S|\Z)", text, re.M | re.S)
+    if not block:
+        raise SystemExit(f"no bounds_wgs84 block in {path}")
+    values = {}
+    for key, number in re.findall(r"^\s+([a-z]+):\s*(-?\d+(?:\.\d+)?)", block.group(1), re.M):
+        values[key] = float(number)
+    missing = [k for k in ("west", "east", "south", "north") if k not in values]
+    if missing:
+        raise SystemExit(f"bounds_wgs84 in {path} is missing: {', '.join(missing)}")
+    return values["west"], values["east"], values["south"], values["north"]
 
 
-def build_cells(bounds: dict, points: list) -> list[tuple[str, float, float, float, float]]:
-    """Return (pack_id, west, south, east, north) in degrees for COLS x ROWS cells."""
-    bx0, by0 = utm.to_utm(bounds["west"], bounds["south"])
-    bx1, by1 = utm.to_utm(bounds["east"], bounds["north"])
-    lm_x = [utm.to_utm(lon, lat)[0] for _, lon, lat in points]
-    lm_y = [utm.to_utm(lon, lat)[1] for _, lon, lat in points]
-    origin_x = (min(lm_x) + max(lm_x)) / 2 - COLS * CELL_M / 2
-    origin_y = (by0 + by1) / 2 - ROWS * CELL_M / 2
+def build_grid(bounds, cols: int, rows: int):
+    west, east, south, north = bounds
+    if not (west < east and south < north):
+        raise SystemExit(f"pilot box is not a box: {bounds}")
+    dlon = (east - west) / cols
+    dlat = (north - south) / rows
     cells = []
-    for row in range(ROWS):
-        for col in range(COLS):
-            x0 = origin_x + col * CELL_M
-            y0 = origin_y + row * CELL_M
-            corners = [utm.to_lonlat(x, y) for x in (x0, x0 + CELL_M) for y in (y0, y0 + CELL_M)]
-            lons = [c[0] for c in corners]
-            lats = [c[1] for c in corners]
-            cells.append((f"P_{col}_{row}", min(lons), min(lats), max(lons), max(lats)))
-    # every landmark must sit inside some cell
-    for name, lon, lat in points:
-        x, y = utm.to_utm(lon, lat)
-        inside = origin_x <= x <= origin_x + COLS * CELL_M and origin_y <= y <= origin_y + ROWS * CELL_M
-        if not inside:
-            raise SystemExit(f"grid: landmark {name} is outside the {COLS}x{ROWS} grid")
+    for row in range(rows):
+        for col in range(cols):
+            c_west = west + col * dlon
+            c_east = c_west + dlon
+            c_south = south + row * dlat
+            c_north = c_south + dlat
+            cells.append((f"P_{col}_{row}", c_west, c_south, c_east, c_north))
     return cells
 
 
-def main() -> int:
-    bounds, points = read_pilot(PILOT)
-    cells = build_cells(bounds, points)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with OUT.open("w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["pack_id", "west", "south", "east", "north"])
-        for pid, west, south, east, north in cells:
-            w.writerow([pid, f"{west:.7f}", f"{south:.7f}", f"{east:.7f}", f"{north:.7f}"])
-    print(f"grid: wrote {len(cells)} packs to {OUT.relative_to(ROOT)}")
-    for name, lon, lat in points:
-        print(f"grid: landmark {name} inside grid")
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--cols", type=int, default=4, help="cells across (default 4, see D-011)")
+    ap.add_argument("--rows", type=int, default=2, help="cells up (default 2, see D-011)")
+    ap.add_argument("--out", default=str(ROOT / "config" / "pack_grid.csv"))
+    ap.add_argument("--pilot", default=str(PILOT))
+    args = ap.parse_args(argv)
+
+    bounds = read_bounds(Path(args.pilot))
+    cells = build_grid(bounds, args.cols, args.rows)
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    lines = ["pack_id,west,south,east,north"]
+    for pack_id, w, s, e, n in cells:
+        lines.append(f"{pack_id},{w:.6f},{s:.6f},{e:.6f},{n:.6f}")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    west, east, south, north = bounds
+    lat_mid = (south + north) / 2.0
+    width_m = (east - west) * M_PER_DEG_LON_AT_EQUATOR * math.cos(math.radians(lat_mid))
+    height_m = (north - south) * M_PER_DEG_LAT
+    print(
+        f"pilot box {width_m / 1000:.2f} km x {height_m / 1000:.2f} km -> "
+        f"{args.cols} x {args.rows} = {len(cells)} packs, "
+        f"cell {width_m / args.cols:.0f} m x {height_m / args.rows:.0f} m"
+    )
+    print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

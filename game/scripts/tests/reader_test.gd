@@ -1,26 +1,47 @@
-extends Node
-## Step 2.5.2: reads one DCP1 pack and prints PASS if the record count is right.
-## Run: godot --headless --path game -- --pack=<abs path> --expect=<record count>
-## NOT RUN in the sandbox (no Godot). Written to satisfy the step's Do list only.
+extends Node3D
+## Step 2.5.2: read one DCP1 pack from out/packs/test/ and print PASS when the
+## record counts are what the fixture says. tools/shot.sh renders it, so the
+## result is also a picture: the label shows PASS or the problem.
+##
+## Build the fixture first: python3 tools/make_test_pack.py
+
+const Reader := preload("res://world/streaming/dcp1_reader.gd")
+
+const EXPECTED := {"road": 3, "building": 2}
+const PACK_RELATIVE := "../out/packs/test/P_2_1.dcp"
+
 
 func _ready() -> void:
-	var pack_path := ""
-	var expect := -1
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--pack="):
-			pack_path = a.substr(7)
-		elif a.begins_with("--expect="):
-			expect = int(a.substr(9))
-	var result := DCP1Reader.read_pack(pack_path)
-	if result.has("error"):
-		print("FAIL: ", result["error"])
-		get_tree().quit(1)
-		return
-	var n: int = result["records"].size()
-	print("records: ", n, " header.body_sha256: ", result["header"]["body_sha256"])
-	if n == expect:
-		print("PASS")
-		get_tree().quit(0)
+	var pack_path := ProjectSettings.globalize_path("res://").path_join(PACK_RELATIVE).simplify_path()
+	var label: Label = $UI/Label
+	var result: Dictionary = Reader.read_pack(pack_path)
+	var problems: Array = []
+
+	if result.is_empty():
+		problems.append("reader returned nothing for " + pack_path)
 	else:
-		print("FAIL: expected %d records, got %d" % [expect, n])
-		get_tree().quit(1)
+		for rtype in EXPECTED:
+			var got := -1
+			if result.has(rtype):
+				got = (result[rtype] as Array).size()
+			if got != int(EXPECTED[rtype]):
+				problems.append("%s: %d records, fixture says %d" % [rtype, got, int(EXPECTED[rtype])])
+
+	if problems.is_empty():
+		var header: Dictionary = result["header"]
+		var digest := String(header.get("body_sha256", ""))
+		print("PASS: %s roads=%d buildings=%d body_sha256=%s" % [
+			pack_path.get_file(), int(EXPECTED["road"]), int(EXPECTED["building"]), digest
+		])
+		label.text = "PASS\nroad: %d\nbuilding: %d\nbody sha256:\n%s\n%s" % [
+			int(EXPECTED["road"]), int(EXPECTED["building"]), digest, pack_path.get_file()
+		]
+		label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
+	else:
+		var joined := ""
+		for problem in problems:
+			joined += String(problem) + "\n"
+		print("FAIL: " + joined.strip_edges())
+		label.text = "FAIL\n" + joined
+		label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
+		get_tree().quit(2)
