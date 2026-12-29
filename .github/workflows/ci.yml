@@ -48,7 +48,34 @@ jobs:
         run: python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
 
       - name: dcp1 parity (python writer vs godot reader)
-        run: tools/parity.sh
+        run: |
+          set +e
+          tools/parity.sh > /tmp/parity.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/parity.log
+          if [ "$code" -ne 0 ] || ! grep -q "PARITY OK" /tmp/parity.log; then
+            tail -40 /tmp/parity.log | while IFS= read -r line; do echo "::error::parity: $line"; done
+            exit 1
+          fi
+          # annotations are the only way to read a run's text from a sandbox that
+          # cannot download logs, so the proof line is repeated as a notice
+          grep -E "PARITY OK|python reader agrees" /tmp/parity.log | while IFS= read -r line; do echo "::notice::parity: $line"; done
+
+      - name: dcp1 parity negative control (a corrupted expectation must fail)
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          d = json.loads(pathlib.Path("out/packs/test/expected.json").read_text())
+          d["body_sha256"] = "0" * 64
+          pathlib.Path("/tmp/bad_expected.json").write_text(json.dumps(d, indent=2, sort_keys=True) + "\n")
+          PY
+          if tools/bin/godot --headless --path game --script res://tests/dcp1_parity.gd -- \
+               --pack="$PWD/out/packs/test/P_2_1.dcp" --expected=/tmp/bad_expected.json; then
+            echo "::error::the godot reader accepted a wrong body_sha256, so the parity check is not live"
+            exit 1
+          fi
+          echo "negative control ok: the godot reader rejected the corrupted expectation"
 
       - name: reader test scene prints PASS
         run: |
@@ -60,6 +87,7 @@ jobs:
             tail -40 /tmp/reader_test.log | while IFS= read -r line; do echo "::error::reader test: $line"; done
             exit 1
           fi
+          grep -E "PASS:|screenshot saved" /tmp/reader_test.log | while IFS= read -r line; do echo "::notice::reader test: $line"; done
 
       - name: ready check (main only)
         if: github.ref == 'refs/heads/main'

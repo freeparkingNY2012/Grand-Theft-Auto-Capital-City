@@ -8,8 +8,11 @@ extends RefCounted
 ## millimetres (about 4.3e9) is safe; Vector2i is not, because it is 32-bit.
 ##
 ## The body is a zlib stream (RFC 1950: 2-byte header, deflate data, 4-byte
-## adler32). Godot's Compression.MODE_DEFLATE wants raw deflate, so the two
-## header bytes and the four trailer bytes are stripped before decompressing.
+## adler32). Godot 4.4 has no Compression class in GDScript, so this uses
+## PackedByteArray.decompress(), which needs the decompressed size; that is
+## header key body_plain_length. Mode 1 is COMPRESSION_DEFLATE. Both the raw
+## deflate payload (zlib header and trailer stripped) and the whole zlib stream
+## are tried, because engines differ on which one mode 1 expects.
 
 const MAGIC := "DCP1"
 const VERSION := 1
@@ -79,10 +82,16 @@ static func read_pack(path: String) -> Dictionary:
 		push_error("DCP1: %s body is too short to be a zlib stream" % path)
 		return {}
 
+	var plain_length := int(header.get("body_plain_length", -1))
+	if plain_length < 0:
+		push_error("DCP1: %s header has no body_plain_length" % path)
+		return {}
 	var payload := body.slice(2, body.size() - 4)
-	var plain := Compression.decompress(payload, Compression.MODE_DEFLATE)
-	if plain.size() == 0 and payload.size() > 0:
-		push_error("DCP1: %s body did not inflate" % path)
+	var plain := _inflate(payload, plain_length)
+	if plain.size() != plain_length:
+		plain = _inflate(body, plain_length)
+	if plain.size() != plain_length:
+		push_error("DCP1: %s body did not inflate to %d bytes" % [path, plain_length])
 		return {}
 
 	var cursor := [plain, 0]
@@ -207,6 +216,11 @@ static func _string(cursor: Array) -> String:
 		return ""
 	cursor[1] = pos + length
 	return buf.slice(pos, pos + length).get_string_from_utf8()
+
+
+## Inflate raw deflate (mode 1 = COMPRESSION_DEFLATE) to exactly `size` bytes.
+static func _inflate(data: PackedByteArray, size: int) -> PackedByteArray:
+	return data.decompress(size, 1)
 
 
 static func _sha256(data: PackedByteArray) -> String:

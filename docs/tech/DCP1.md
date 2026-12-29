@@ -39,6 +39,7 @@ Required keys. Extra keys are allowed and ignored by readers.
 | `record_counts` | object | number of records per type, e.g. `{"road": 812, "building": 2140}` |
 | `src_enum` | array of string | the source tags, in index order: `["OSM","TIGER","COUNTY","DEM","AERIAL","PROC"]` |
 | `body_length` | int | body bytes after compression |
+| `body_plain_length` | int | body bytes before compression; the Godot reader needs it because `PackedByteArray.decompress` requires the output size |
 | `body_sha256` | string | lowercase hex sha256 of the compressed body |
 
 A reader that sees another `schema` value refuses the file rather than guessing.

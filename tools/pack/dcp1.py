@@ -332,6 +332,7 @@ def write_pack(path, pack_id: str, records: dict, bounds_wgs84=None) -> dict:
         "record_counts": {t: len(records[t]) for t in types},
         "src_enum": list(SRC_ENUM),
         "body_length": len(compressed),
+        "body_plain_length": len(body),
         "body_sha256": hashlib.sha256(compressed).hexdigest(),
     }
     header_bytes = json.dumps(
@@ -381,6 +382,10 @@ def read_pack(path) -> dict:
         raise ValueError(f"{path}: body sha256 does not match the header")
 
     plain = zlib.decompress(body)
+    if header.get("body_plain_length") != len(plain):
+        raise ValueError(
+            f"{path}: body_plain_length {header.get('body_plain_length')} but {len(plain)} bytes inflated"
+        )
     pos = 0
     out = {"header": header}
     for rtype in header.get("record_order", []):
