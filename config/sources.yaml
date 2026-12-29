@@ -11,3 +11,14 @@ sources:
     attribution: "© OpenStreetMap contributors"
     sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29, corroborated by dc_osm_sha256 check annotation on data-pilot run 52600679247 (data-report-13) read back 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
     note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.
+  usgs_dem:
+    what: USGS 3DEP 1/3 arc-second (about 10 m) elevation, the 1 x 1 degree GeoTIFF tiles covering the pilot box; a county or city 1 m lidar product replaces it where one is published (recorded here when it is used)
+    url: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n39w078/USGS_13_n39w078.tif  # the tile that holds the pilot box (west -77.0530, east -76.9990, south 38.8830, north 38.9010); neighbouring tiles are n39w077 and n40w078 if the box grows
+    file: data/raw/USGS_13_n39w078.tif
+    format: geotiff
+    crs: EPSG:4269  # NAD83 geographic, the source's own CRS; reprojected to EPSG:32618 when it becomes DTM1 tiles (docs/tech/TERRAIN.md)
+    vertical_datum: NAVD88, metres
+    licence: public domain (US Government work, USGS 3DEP)
+    attribution: "USGS 3D Elevation Program (3DEP)"
+    sha256: TBD  # filled in by step 5.2.2 when the runner downloads the tile; the tile is republished by USGS, so a new download gets a new digest
+    note: not downloaded from the Arena sandbox (any non-GitHub/PyPI host is unreachable, docs/SANDBOX.md); the download belongs in .github/workflows/data-pilot.yml on a runner, the D-012/D-021 pattern

@@ -1,6 +1,6 @@
 - Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 was broken down in `backlog/BACKLOG.md` this session (5.1 to 5.5); 5.1.1 to 5.1.4 are done: the height tile format, the tile grid, the writer/reader and its test.
-- Last done steps: 5.1.4 (DTM1 round trip: 6 tests OK here). Also this session: 5.1.1-5.1.3 (terrain spec, 512 m grid -> 40 tiles, `tools/terrain/dtm.py`), 4.6.1 and 4.6 (streamed city published, PHASE 4 GATE), 3.5.2 and 3.6 (pack picture, PHASE 3 GATE).
-- Next steps: 5.2.1 is claimed on arena/f0ca2010 (START in its LOG, read this session) — check there before taking it; next free after 5.1.5-5.1.7 (this branch) is 5.2.2 (runner download, needs 5.2.1) or 5.2.3 DEM reader on a fixture.
+- Last done steps: 5.2.1 (the `usgs_dem` source entry is listed in `config/sources.yaml`). Earlier this session: 5.1.1-5.1.4 (DTM1 spec, 40-tile grid, writer/reader, 6 tests), the Phase 5 breakdown, 4.6.1 and 4.6, 3.5.2 and 3.6.
+- Next step: 5.1.5 (terrain approach notes) and 5.2.2 (DEM download on the runner, which needs the network), then 5.2.3/5.2.4.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
