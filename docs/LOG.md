@@ -162,3 +162,9 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 
 2026-12-29 19:50 UTC | NOTE    | 2.1.1    | merged origin/main 3d04757 (PR #17) into session branch pre-PR7-merge; LOG union both sides; STATUS/DECISIONS/sources/check_pilot took main; tools/data/* auto-took main real implementations (my earlier versions remain in pre-merge commits 78f2c48)
 2026-12-29 19:50 UTC | DECISION | 2.1.1    | D-012 collision resolved: main D-012 (runner data) kept; session entries renumbered to D-013/D-014/D-015 (next free numbers)
+2026-12-29 19:54 UTC | DECISION | 0.3.3    | D-022 use origin/main ready.sh as stands (491ee3e not in fetched refs this session); render check skipped, not verified wording accepted
+2026-12-29 19:54 UTC | DECISION | 1.3.4    | D-023 gitignore /data/ anchored - renumbered from session-local D-015 (main D-015 is pending-merge); session D-012/D-013/D-014 renumbered to main D-013/D-014/D-015
+2026-12-29 19:54 UTC | NOTE    | 1.1.4    | D-011 correction recorded: Lincoln-Capitol 3.56 km measured, box 4.68x1.99 km, 10 packs of 1024 m; box coordinates unchanged
+2026-12-29 19:54 UTC | DONE    | 0.4.3    | ci green - run 52595961485 on fa5ac21 success read via gh api this session (pre-existing on main, not this session action); also ci run 52600651646 on main 36515d7 success
+2026-12-29 19:54 UTC | DONE    | 0.4.4    | preview 0001: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 exists as prerelease with main.png and preview-bundle.zip assets read this session (pre-existing release, not this session action)
+2026-12-29 19:54 UTC | NOTE    | 1.3.2    | session stubs dropped per D-020: merged origin/main 36515d7 keeping main real tools/data scripts and tests; tools/tests/test_data_stubs.py deleted (main tests test_data_scripts/test_extract_pilot pass this session)

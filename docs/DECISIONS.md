@@ -31,3 +31,7 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 **D-014 — Do not write new CI workflows; the existing ones (`ci`, `preview-release`, `data-pilot`) come in with the PR.** Renumbered from session-local D-013. Reason: workflows already exist (step 0.4.3a and the data-pilot workflow).
 
 **D-015 — Phase 0 can close as `pending merge`; Phase 1 can start on the session branch.** Renumbered from session-local D-014. Reason: parallel sessions would otherwise idle behind merges they cannot perform.
+
+**D-022 — Use `origin/main`'s `tools/ready.sh` as it stands; “render check skipped, not verified” wording accepted.** Accepted. Reason: commit `491ee3e` is not in the repo or fetched refs (checked this session), and main’s `ready.sh` already accepts `arena/*` (D-013) and skips the render sub-check with a “skipped: no Godot” line when Godot is missing. Log lines must say the render check was skipped and is not verified; no render is claimed from the sandbox.
+
+**D-023 — `.gitignore` data pattern anchored to the repo root (`/data/`).** Accepted. Renumbered from a session-local D-015 (main’s D-015 above is the pending-merge decision). Reason: the unanchored `data/` pattern also ignored `tools/data/*.py` (verified with `git check-ignore` this session); root `data/` stays ignored.
