@@ -138,7 +138,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: you can say which number is north.
   - Log: `tools/log.sh DONE 1.1.1 "region read"`
 
-- [ ] **1.1.2** Create the pilot box file.
+- [x] **1.1.2** Create the pilot box file.
   - Do: create `config/pilot.yaml` with exactly this content:
     ```
     name: downtown_dc
