@@ -19,7 +19,10 @@ const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
 const Heightfield := preload("res://world/terrain/heightfield.gd")
+const WaterMesh := preload("res://world/water/water_mesh.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
+
+const WATER_GEOJSON_RELATIVE := "../data/clean/water.geojson"
 
 const PACKS_RELATIVE := "../out/packs/pilot"
 const TERRAIN_RELATIVE := "../out/terrain/pilot"
@@ -34,6 +37,8 @@ var _total_roads := 0
 var _total_vertices := 0
 var _total_buildings := 0
 var _building_packs := 0
+var _water_polygons := 0
+var _water_built := false
 var _terrain: Dictionary = {"tiles": []}
 var _terrain_tiles := 0
 var _terrain_vertices := 0
@@ -75,6 +80,7 @@ func _ready() -> void:
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
 	_add_water_plane(west, east, south, north, origin.origin_mm)
+	_build_water_polygons(origin.origin_mm)
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
@@ -128,6 +134,11 @@ func _ready() -> void:
 		print("PASS: BUILDINGS packs=%d buildings=%d" % [_building_packs, _total_buildings])
 	else:
 		_problems.append("no loaded pack near the centre has buildings")
+
+	if _water_built:
+		print("PASS: WATER polygons=%d" % _water_polygons)
+	else:
+		push_warning("water: no water polygons built (geojson absent or empty); plane shown")
 
 	if _expected == 0:
 		_fail("no loaded pack near the centre has roads (synthetic set: roads sit in %s)" % str(changes["load"]))
@@ -378,6 +389,44 @@ func _add_water_plane(west: int, east: int, south: int, north: int, origin_mm: A
 	mat.roughness = 0.2
 	water.material_override = mat
 	add_child(water)
+
+
+## Step 5.4.3: draw the water from OSM polygons (data/clean/water.geojson,
+## step 5.4.2) on top of the sea-level plane. The polygon mesh replaces the
+## plane where polygons exist. The geojson is runner-produced and may be absent
+## in a sandbox, so a missing file is skipped (the plane still shows). On a
+## runner with the geojson present, the polygon mesh is built and PASS: WATER
+## is printed.
+func _build_water_polygons(origin_mm: Array) -> void:
+	var path := ProjectSettings.globalize_path("res://").path_join(WATER_GEOJSON_RELATIVE).simplify_path()
+	if not FileAccess.file_exists(path):
+		push_warning("water_mesh: " + path + " absent; sea-level plane shown, polygons deferred")
+		return
+	var origin := Vector2(float(origin_mm[0]), float(origin_mm[1]))
+	var rings := WaterMesh.load_water(path, origin)
+	if rings.is_empty():
+		push_warning("water_mesh: no water polygons in " + path)
+		return
+	var arrays := WaterMesh.build_arrays(rings)
+	if int(arrays.get("vertex_count", 0)) == 0:
+		push_warning("water_mesh: water polygons produced no geometry")
+		return
+	var instance := MeshInstance3D.new()
+	instance.name = "WaterPolygons"
+	instance.mesh = WaterMesh.make_mesh(arrays)
+	instance.material_override = _make_water_material()
+	add_child(instance)
+	_water_polygons = rings.size()
+	_water_built = true
+
+
+## A semi-transparent water material matching the plane (5.4.1).
+func _make_water_material() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.10, 0.30, 0.55, 0.7)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.2
+	return mat
 
 
 ## Step 4.5.1: record every frame delta so the CI frame check can read the
