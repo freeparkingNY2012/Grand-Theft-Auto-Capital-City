@@ -311,3 +311,9 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:57 UTC | BLOCKED | 0.3.3    | tools/get_godot.sh: curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443; doctor also reports MISS xvfb-run; issue #11
 2026-12-29 19:57 UTC | NOTE    | 2.1.1    | PR #26 overlaps Phase 2; merge-base with current main exits 1 and GitHub reports CONFLICTING; PR comment records evidence. Gate 1.5 grep prints 0; corrected stale STATUS blockers.
 2026-12-29 19:59 UTC | NOTE    | 0.0      | merged canonical main 98160dc (PR #29): kept canonical LOG entries and current branch Phase 2/3 STATUS; exact-head CI render claims remain pending after OriginTest correction
+2026-12-29 20:00 UTC | DONE    | 2.5.2    | Godot ReaderTest PASS and screenshot saved in CI run 52602049153 on 6abad7a; push-triggered CI checks the exact documentation head
+2026-12-29 20:00 UTC | DONE    | 2.6.1    | PARITY OK and Godot reader PARITY OK in CI run 52602049153 on 6abad7a; corrupted-body negative control also passed
+2026-12-29 20:00 UTC | DONE    | 4.1.1    | PackIndexTest PASS in CI run 52602049153 on 6abad7a; 8 packs, near/far queries verified; shared-edge overlap is intentional
+2026-12-29 20:00 UTC | DONE    | 4.2.1    | KeepNearTest PASS in CI run 52602049153 on 6abad7a; scripted walk verified 420 m load and 520 m unload hysteresis
+2026-12-29 20:00 UTC | DONE    | 4.3.1    | OriginTest PASS in CI run 52602049153 on 6abad7a; worst position error 0 mm over 10 km; biggest camera local coordinate 500 m
+2026-12-29 20:00 UTC | NOTE    | 0.0      | CI run 52602049153 succeeded on 6abad7a: ready/main scene, fusion rules, DCP1 parity and negative control, reader render, synthetic pipeline, PackIndexTest, KeepNearTest and OriginTest all passed
