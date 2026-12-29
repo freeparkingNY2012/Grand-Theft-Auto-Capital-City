@@ -45,3 +45,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:43 UTC | DONE    | 1.1.2    | pilot.yaml written - test -s config/pilot.yaml exited 0 this session; content re-read after writing
 2026-12-29 19:43 UTC | START   | 1.1.3    | create tools/check_pilot.py reading config/pilot.yaml and checking must_contain points inside box; run Check exactly
 2026-12-29 19:43 UTC | DONE    | 1.1.3    | pilot box holds landmarks - python3 tools/check_pilot.py printed pilot box OK exit 0 this session; yaml module not installed this session (ModuleNotFoundError checked) so script uses PyYAML if present else stdlib fallback parser reading config/pilot.yaml
+2026-12-29 19:44 UTC | START   | 1.1.4    | write D-011 pilot size decision into docs/DECISIONS.md and supersede D-005 size line
