@@ -44,6 +44,9 @@ jobs:
         run: bash tools/ready.sh
 
       - name: GDScript parses, checked by the engine (not gdparse)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
         run: |
           # tools/ready.sh [4/6] parses every tracked .gd with gdtoolkit's
           # gdparse. gdparse accepts a reserved word used as an identifier, so a
@@ -90,6 +93,29 @@ jobs:
             exit 1
           fi
           echo "::notice::gdcheck: every tracked .gd parses under Godot 4.4.1; negative control rejected with 'Expected parameter name' (exit $neg)"
+
+          # Annotations cap at ten per level, so the log also goes to the pull
+          # request as text: that is the channel a sandbox session can read
+          # (docs/SANDBOX.md), and the engine's own words are the evidence.
+          pr="$EVENT_PR"
+          if [ -z "$pr" ]; then
+            pr=$(gh pr list --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty' || true)
+          fi
+          if [ -z "$pr" ]; then
+            echo "no open pull request for $GITHUB_REF_NAME, nothing to post"
+            exit 0
+          fi
+          {
+            echo "## GDScript parse check: godot --check-only, every tracked .gd"
+            echo ""
+            echo "Engine on the runner; gdparse is not consulted here (issue #154)."
+            echo ""
+            echo '```'
+            cat /tmp/gdcheck.log
+            echo '```'
+          } > gdcheck_comment.md
+          head -c 60000 gdcheck_comment.md > gdcheck_comment_trimmed.md
+          gh pr comment "$pr" --body-file gdcheck_comment_trimmed.md
 
       - name: Fusion rules
         run: python3 tools/fuse/check_rules.py
