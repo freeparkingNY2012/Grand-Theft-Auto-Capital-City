@@ -54,7 +54,7 @@ from pathlib import Path
 
 MAGIC = b"DCP1"
 VERSION = 1
-SCHEMA = 2
+SCHEMA = 1
 
 SRC_ENUM = ["OSM", "TIGER", "COUNTY", "DEM", "AERIAL", "PROC"]
 
@@ -91,14 +91,7 @@ FIELDS = {
     ],
 }
 
-FIELDS["terrain"] = [
-    ("osm_id", "i"),
-    ("n_heights", "i"),
-    ("h_mm", "id"),
-    ("src_h", "e"),
-]
-
-RECORD_ORDER = ["road", "building", "terrain"]
+RECORD_ORDER = ["road", "building"]
 
 # Fields whose default src tag is PROC when the record does not say otherwise.
 GEOMETRY_FIELDS = ("n_points", "x_mm", "y_mm")
@@ -251,10 +244,6 @@ def _src_index(value) -> int:
 def _column_values(kind, records, field, points):
     if field == "n_points":
         return [len(r.get("xy") or []) for r in records]
-    if field == "n_heights":
-        return [len(r.get("h_mm") or []) for r in records]
-    if field == "h_mm":
-        return [int(h) for r in records for h in (r.get("h_mm") or [])]
     if field == "x_mm":
         return points[0]
     if field == "y_mm":
@@ -419,29 +408,22 @@ def read_pack(path) -> dict:
                 if "n_points" not in columns:
                     raise ValueError(f"{path}: {rtype} has points before n_points")
                 total = sum(columns["n_points"])
-            elif field == "h_mm":
-                if "n_heights" not in columns:
-                    raise ValueError(f"{path}: {rtype} has heights before n_heights")
-                total = sum(columns["n_heights"])
             values, pos = _decode_column(kind, plain, pos, total)
             columns[field] = values
 
-        count_field = "n_points" if rtype in ("road", "building") else "n_heights"
         rows = []
         cursor = 0
         for i in range(count):
-            n = columns[count_field][i]
+            n = columns["n_points"][i]
             row = {}
             for field, _kind in FIELDS[rtype]:
-                if field == count_field:
+                if field == "n_points":
                     continue
                 if field == "x_mm":
                     row["xy"] = [
                         (columns["x_mm"][cursor + j], columns["y_mm"][cursor + j])
                         for j in range(n)
                     ]
-                elif field == "h_mm":
-                    row["h_mm"] = list(columns["h_mm"][cursor : cursor + n])
                 elif field == "y_mm":
                     continue
                 else:

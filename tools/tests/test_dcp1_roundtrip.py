@@ -119,27 +119,6 @@ class RoundTripTest(unittest.TestCase):
             dcp1.write_pack(second, "P_2_1", sample_records(), BOUNDS)
             self.assertEqual(first.read_bytes(), second.read_bytes())
 
-    def test_terrain_roundtrip(self):
-        # Step 5.3.2: one terrain record, 81 corner heights (9x9), including
-        # negatives; values equal and bytes deterministic.
-        heights = [(-1500 + 137 * i) for i in range(81)]
-        records = sample_records()
-        records["terrain"] = [
-            {"osm_id": 0, "h_mm": heights, "src_h": "DEM"},
-        ]
-        with tempfile.TemporaryDirectory() as tmp:
-            first = Path(tmp) / "a.dcp"
-            second = Path(tmp) / "b.dcp"
-            dcp1.write_pack(first, "P_2_1", records, BOUNDS)
-            dcp1.write_pack(second, "P_2_1", records, BOUNDS)
-            self.assertEqual(first.read_bytes(), second.read_bytes())
-            back = dcp1.read_pack(first)
-        self.assertEqual(back["header"]["schema"], 2)
-        self.assertEqual(len(back["terrain"]), 1)
-        self.assertEqual(back["terrain"][0]["h_mm"], heights)
-        self.assertEqual(back["terrain"][0]["src_h"], "DEM")
-        self.assertEqual(back["terrain"][0]["osm_id"], 0)
-
     def test_body_sha_is_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "P_2_1.dcp"

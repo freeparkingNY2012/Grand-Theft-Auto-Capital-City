@@ -16,7 +16,7 @@ extends RefCounted
 
 const MAGIC := "DCP1"
 const VERSION := 1
-const SCHEMA := 2
+const SCHEMA := 1
 
 const SRC_ENUM := ["OSM", "TIGER", "COUNTY", "DEM", "AERIAL", "PROC"]
 
@@ -33,12 +33,9 @@ const FIELDS := {
 		["height_mm", "i"], ["levels", "i"], ["name", "str"],
 		["src_height", "e"], ["src_levels", "e"], ["src_name", "e"],
 	],
-	"terrain": [
-		["osm_id", "i"], ["n_heights", "i"], ["h_mm", "id"], ["src_h", "e"],
-	],
 }
 
-const RECORD_ORDER := ["road", "building", "terrain"]
+const RECORD_ORDER := ["road", "building"]
 
 
 ## Read one pack from an absolute or res:// path. Returns {} and pushes an
@@ -115,15 +112,7 @@ static func read_pack(path: String) -> Dictionary:
 			var field_name: String = field[0]
 			var kind: String = field[1]
 			var total := count
-			if field_name == "h_mm":
-				if not columns.has("n_heights"):
-					push_error("DCP1: %s decodes heights before n_heights" % path)
-					return {}
-				var sum_heights := 0
-				for n in columns["n_heights"]:
-					sum_heights += int(n)
-				total = sum_heights
-			elif field_name in ["x_mm", "y_mm"]:
+			if field_name in ["x_mm", "y_mm"]:
 				if not columns.has("n_points"):
 					push_error("DCP1: %s decodes points before n_points" % path)
 					return {}
@@ -144,17 +133,14 @@ static func read_pack(path: String) -> Dictionary:
 static func _assemble(fields: Array, columns: Dictionary, count: int) -> Array:
 	var rows: Array = []
 	var point_cursor := 0
-	var count_name := "n_points" if columns.has("n_points") else "n_heights"
 	for i in count:
-		var n := int(columns[count_name][i])
+		var n := int(columns["n_points"][i])
 		var row := {}
 		for field in fields:
 			var field_name: String = field[0]
-			if field_name == count_name:
+			if field_name == "n_points":
 				continue
-			if field_name == "h_mm":
-				row["h_mm"] = columns["h_mm"].slice(point_cursor, point_cursor + n)
-			elif field_name == "x_mm":
+			if field_name == "x_mm":
 				var xy: Array = []
 				for j in n:
 					xy.append([int(columns["x_mm"][point_cursor + j]), int(columns["y_mm"][point_cursor + j])])

@@ -29,7 +29,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "pack"))
 sys.path.insert(0, str(ROOT / "tools" / "fuse"))
-sys.path.insert(0, str(ROOT / "tools" / "data"))
 
 import dcp1  # noqa: E402
 import utm  # noqa: E402
@@ -37,7 +36,6 @@ import utm  # noqa: E402
 FUSED_DIR = ROOT / "data" / "fused"
 GRID = ROOT / "config" / "pack_grid.csv"
 OUT_DIR = ROOT / "out" / "packs" / "pilot"
-DEM_DIR = ROOT / "data" / "raw" / "srtm"
 
 # Bumped when the manifest's derived fields (bounds_mm, centre_mm) change
 # meaning: the token is part of each pack's inputs_sha256, so a manifest
@@ -110,48 +108,7 @@ def as_dcp1_records(records):
     return out
 
 
-def load_dem(tiles_dir: Path):
-    """(Dem or None, {tile name: sha256}). No tiles -> (None, {}) (step 5.3.3)."""
-    if not tiles_dir.is_dir():
-        return None, {}
-    tiles = sorted(tiles_dir.glob("*.hgt"))
-    if not tiles:
-        return None, {}
-    import dem as dem_mod  # tools/data/dem.py (5.2.3)
-
-    digests = {tile.name: sha256_bytes(tile.read_bytes()) for tile in tiles}
-    return dem_mod.Dem.from_dir(tiles_dir), digests
-
-
-def terrain_record(dem, row):
-    """One DCP1 terrain record for a grid row (step 5.3.3, D-043).
-
-    9x9 heights at the tile corners (128 m cells), row-major south to
-    north, west to east, in mm. A sample the DEM cannot answer (no tiles,
-    or nodata/outside) falls back to a recorded 0; the record's single
-    src tag is DEM when every sample came from the DEM, else PROC.
-    Returns (record, fallback_count).
-    """
-    heights = []
-    fallbacks = 0
-    for r in range(9):
-        lat = row["south"] + (row["north"] - row["south"]) * r / 8.0
-        for c in range(9):
-            lon = row["west"] + (row["east"] - row["west"]) * c / 8.0
-            h = dem.elevation(lon, lat) if dem is not None else None
-            if h is None:
-                heights.append(0)
-                fallbacks += 1
-            else:
-                heights.append(int(round(h * 1000.0)))
-    return {
-        "osm_id": 0,
-        "h_mm": heights,
-        "src_h": "DEM" if fallbacks == 0 else "PROC",
-    }, fallbacks
-
-
-def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool = False, tiles_dir: Path = None):
+def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool = False):
     rows = read_grid(grid_path)
     roads_doc = load_fused(fused_dir / "roads.json")
     buildings_doc = load_fused(fused_dir / "buildings.json")
@@ -162,9 +119,6 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
     synthetic = bool(roads_doc.get("synthetic") or buildings_doc.get("synthetic"))
     roads_sha = sha256_bytes((fused_dir / "roads.json").read_bytes())
     buildings_sha = sha256_bytes((fused_dir / "buildings.json").read_bytes())
-    dem, dem_digests = load_dem(tiles_dir or DEM_DIR)
-    # the manifest input hash must cover the DEM tile digests (5.3.3)
-    dem_token = ",".join(f"{name}={dem_digests[name]}" for name in sorted(dem_digests)) or "no-dem"
 
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "manifest.json"
@@ -184,13 +138,12 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
         buildings_by_pack.setdefault(record.get("pack_id"), []).append(record)
 
     built = rebuilt = skipped = 0
-    terrain_fallbacks = 0
     counts = {}
     for row in rows:
         pack_id = row["pack_id"]
         pack_path = out_dir / f"{pack_id}.dcp"
         inputs_sha = sha256_bytes(
-            f"{row['row_sha256']}:{roads_sha}:{buildings_sha}:{'synthetic' if synthetic else 'data'}:{BOUNDS_VERSION}:{dem_token}".encode("utf-8")
+            f"{row['row_sha256']}:{roads_sha}:{buildings_sha}:{'synthetic' if synthetic else 'data'}:{BOUNDS_VERSION}".encode("utf-8")
         )
         previous = manifest["packs"].get(pack_id) or {}
         # a manifest written before bounds were added is not reusable
@@ -201,12 +154,10 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
 
         roads = as_dcp1_records(roads_by_pack.get(pack_id, []))
         buildings = as_dcp1_records(buildings_by_pack.get(pack_id, []))
-        terrain, fallbacks = terrain_record(dem, row)
-        terrain_fallbacks += fallbacks
         header = dcp1.write_pack(
             pack_path,
             pack_id,
-            {"road": roads, "building": buildings, "terrain": [terrain]},
+            {"road": roads, "building": buildings},
             {"west": row["west"], "east": row["east"], "south": row["south"], "north": row["north"]},
             extra_header={"synthetic": True} if synthetic else None,
         )
@@ -235,7 +186,7 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
                         "bounds_wgs84 is exact"),
         "synthetic": synthetic,
         "grid": grid_path.name,
-        "inputs": {"roads.json": roads_sha, "buildings.json": buildings_sha, "dem_tiles": dem_digests},
+        "inputs": {"roads.json": roads_sha, "buildings.json": buildings_sha},
         "pack_count": len(rows),
     })
     manifest_path.write_text(json.dumps(manifest, sort_keys=True, indent=1) + "\n", encoding="utf-8")
@@ -243,7 +194,6 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
     report = {
         "packs": len(rows), "built": built, "rebuilt": rebuilt, "skipped": skipped,
         "synthetic": synthetic, "out_dir": str(out_dir), "counts": counts,
-        "dem_tiles": sorted(dem_digests), "terrain_fallbacks": terrain_fallbacks,
     }
     return report, None
 
@@ -255,10 +205,9 @@ def main(argv=None) -> int:
     ap.add_argument("--fused-dir", default=str(FUSED_DIR))
     ap.add_argument("--out-dir", default=str(OUT_DIR))
     ap.add_argument("--force", action="store_true", help="rebuild packs whose inputs did not change")
-    ap.add_argument("--tiles", default=str(DEM_DIR), help="SRTM .hgt directory for terrain heights (5.3.3)")
     args = ap.parse_args(argv)
 
-    report, error = compile_packs(Path(args.grid), Path(args.fused_dir), Path(args.out_dir), args.force, Path(args.tiles))
+    report, error = compile_packs(Path(args.grid), Path(args.fused_dir), Path(args.out_dir), args.force)
     if error:
         print(f"compile: {error}", file=sys.stderr)
         return 2
@@ -270,11 +219,6 @@ def main(argv=None) -> int:
     print(f"compile: {report['packs']} packs, {total_records.get('road', 0)} roads, "
           f"{total_records.get('building', 0)} buildings"
           + (" [synthetic data, D-016]" if report["synthetic"] else ""))
-    if report["dem_tiles"]:
-        print(f"terrain: DEM tiles {', '.join(report['dem_tiles'])}; "
-              f"{report['terrain_fallbacks']} fallback samples recorded as 0/PROC")
-    else:
-        print(f"terrain: no DEM tiles in {args.tiles}, heights recorded as 0/PROC (step 5.3.3 fallback)")
     print(f"compile: {report['rebuilt']} rebuilt")
     print(f"compile: {report['built']} new, {report['skipped']} skipped, wrote {report['out_dir']}")
     return 0
