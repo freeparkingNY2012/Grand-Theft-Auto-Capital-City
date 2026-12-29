@@ -635,3 +635,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:09 UTC | BLOCKED | 2.6.1    | tools/parity.sh written; run prints Python half OK (synthetic fixture, D-016, roads=2 buildings=1) then 'PARITY BLOCKED: no Godot at tools/bin/godot' exit 3; no PARITY OK claim without Godot output
 2026-12-29 20:12 UTC | NOTE    | 3.5.2    | decision renumbered D-035 to D-036 on merge of main 012865d (PR #39 via PR #44 took D-035 for the preview-step note; main's kept); DONE 3.5.2 line above refers to the old number
 2026-12-29 20:13 UTC | NOTE    | 3.5.2    | decision renumbered D-036 to D-037 on merge of main 5e571aa (PR #36 took D-036 on main); earlier DECISION 3.5.2 lines saying D-035/D-036 refer to D-037; both LOG sides kept
+2026-12-29 20:17 UTC | NOTE    | 4.5.1    | merge of main 897a833 (PR #50): 3.5.2+3.6 ticked on main from real pilot runner packs (run 52603741209); decision renumbered D-036 -> D-038 (main D-036/D-037 first)
