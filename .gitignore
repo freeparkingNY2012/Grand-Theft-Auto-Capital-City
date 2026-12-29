@@ -1,0 +1,19 @@
+# Godot
+game/.godot/
+game/.import/
+game/export/
+*.translation
+
+# Outputs and data (never committed)
+out/
+data/
+tools/bin/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local
+.env
+.DS_Store
