@@ -102,3 +102,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:49 UTC | NOTE    | 1.4.2    | tools/data/plot_pilot.py adopted canonical as-is; added tools/tests/test_plot_pilot.py this session and ran it: 1 test OK (synthetic shapes in pilot box -> PNG magic + size>100)
 2026-12-29 19:49 UTC | START   | 2.2.1    | synthetic-data session (D-016): implement + run Check on synthetic data, label DONE with data used
 2026-12-29 19:49 UTC | START   | 3.1.1    | synthetic-data session (D-016): implement + run Check on synthetic data, label DONE with data used
+2026-12-29 19:49 UTC | START   | 3.1.2    | synthetic-data session (D-016): implement + run Check on synthetic data, label DONE with data used
