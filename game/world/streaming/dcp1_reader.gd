@@ -1,202 +1,234 @@
 extends RefCounted
-## DCP1 pack reader (GDScript). Mirrors tools/pack/dcp1.py read_pack.
+## DCP1 pack reader. Mirrors tools/pack/dcp1.py and follows docs/tech/DCP1.md.
 ##
-## Reads a DCP1 binary pack: 4-byte magic "DCP1", 4-byte big-endian version,
-## a UTF-8 JSON header terminated by a newline, then a zlib-compressed body.
-## The body is columnar: for each record type (sorted by name) a
-## length-prefixed type name, then one column per field. Integers are
-## delta-coded signed 64-bit big-endian, floats are IEEE-754 doubles
-## big-endian, strings are length-prefixed UTF-8, booleans are one byte.
+## One static function, read_pack(path), returns:
+##   { "header": <Dictionary>, "road": [record, ...], "building": [record, ...] }
+## A record is a Dictionary: osm_id, xy (Array of [x_mm, y_mm] int pairs), and
+## the named fields. ints are 64-bit GDScript ints, so UTM northing in
+## millimetres (about 4.3e9) is safe; Vector2i is not, because it is 32-bit.
 ##
-## Returns a Dictionary: { "header": Dictionary, "records": Dictionary }.
-## records maps type_name -> Array of field Dictionary per row.
+## The body is a zlib stream (RFC 1950: 2-byte header, deflate data, 4-byte
+## adler32). Godot 4.4 has no Compression class in GDScript, so this uses
+## PackedByteArray.decompress(), which needs the decompressed size; that is
+## header key body_plain_length. Mode 1 is COMPRESSION_DEFLATE. Both the raw
+## deflate payload (zlib header and trailer stripped) and the whole zlib stream
+## are tried, because engines differ on which one mode 1 expects.
 
-const MAGIC: PackedByteArray = "DCP1".to_byte_array()
-const VERSION: int = 1
+const MAGIC := "DCP1"
+const VERSION := 1
+const SCHEMA := 1
 
-## Field names and kinds per record type. Kind: 0=int(delta), 1=float, 2=str, 3=bool.
-const KIND_INT: int = 0
-const KIND_FLOAT: int = 1
-const KIND_STR: int = 2
-const KIND_BOOL: int = 3
+const SRC_ENUM := ["OSM", "TIGER", "COUNTY", "DEM", "AERIAL", "PROC"]
 
-const ROAD_FIELDS: Array = ["id", "x1", "y1", "x2", "y2", "width", "lanes", "oneway", "maxspeed", "name", "src"]
-const ROAD_KINDS: Array = [KIND_INT, KIND_FLOAT, KIND_FLOAT, KIND_FLOAT, KIND_FLOAT, KIND_FLOAT, KIND_INT, KIND_BOOL, KIND_FLOAT, KIND_STR, KIND_STR]
-const BUILDING_FIELDS: Array = ["id", "ring", "height", "levels", "name", "src"]
-const BUILDING_KINDS: Array = [KIND_INT, KIND_STR, KIND_FLOAT, KIND_INT, KIND_STR, KIND_STR]
+# Fixed field order per record type. Must match FIELDS in tools/pack/dcp1.py.
+const FIELDS := {
+	"road": [
+		["osm_id", "i"], ["n_points", "i"], ["x_mm", "id"], ["y_mm", "id"],
+		["highway", "str"], ["name", "str"], ["lanes", "i"], ["oneway", "i"],
+		["maxspeed_kmh", "i"], ["src_highway", "e"], ["src_name", "e"],
+		["src_lanes", "e"], ["src_oneway", "e"], ["src_maxspeed", "e"],
+	],
+	"building": [
+		["osm_id", "i"], ["n_points", "i"], ["x_mm", "id"], ["y_mm", "id"],
+		["height_mm", "i"], ["levels", "i"], ["name", "str"],
+		["src_height", "e"], ["src_levels", "e"], ["src_name", "e"],
+	],
+}
+
+const RECORD_ORDER := ["road", "building"]
 
 
-static func field_spec(type_name: String) -> Array:
-	## Returns [field_names, kinds] for a record type, or [] if unknown.
-	if type_name == "road":
-		return [ROAD_FIELDS, ROAD_KINDS]
-	if type_name == "building":
-		return [BUILDING_FIELDS, BUILDING_KINDS]
-	return []
-
-
+## Read one pack from an absolute or res:// path. Returns {} and pushes an
+## error when the file is missing or does not follow the spec.
 static func read_pack(path: String) -> Dictionary:
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null:
-		push_error("dcp1_reader: cannot open " + path)
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("DCP1: cannot open %s (error %d)" % [path, FileAccess.get_open_error()])
 		return {}
-	var data: PackedByteArray = f.get_buffer(f.get_length())
-	f.close()
+	var raw := file.get_buffer(file.get_length())
+	file.close()
 
-	if data.size() < 8:
-		push_error("dcp1_reader: file too short")
+	if raw.size() < 10 or raw.slice(0, 4).get_string_from_ascii() != MAGIC:
+		push_error("DCP1: %s is not a DCP1 file (bad magic)" % path)
 		return {}
-
-	# Magic.
-	if data.slice(0, 4) != MAGIC:
-		push_error("dcp1_reader: bad magic")
-		return {}
-
-	# Version (big-endian uint32).
-	var version: int = _be32(data, 4)
+	var version: int = raw.decode_u16(4)
+	var header_length: int = raw.decode_u32(6)
 	if version != VERSION:
-		push_error("dcp1_reader: unsupported version " + str(version))
+		push_error("DCP1: %s has version %d, this reader is %d" % [path, version, VERSION])
+		return {}
+	var header_end := 10 + header_length
+	if header_end > raw.size():
+		push_error("DCP1: %s header runs past the end of the file" % path)
+		return {}
+	var header_text := raw.slice(10, header_end).get_string_from_utf8()
+	var parsed: Variant = JSON.parse_string(header_text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("DCP1: %s header is not a JSON object" % path)
+		return {}
+	var header: Dictionary = parsed
+	if int(header.get("schema", -1)) != SCHEMA:
+		push_error("DCP1: %s schema %s does not match %d" % [path, str(header.get("schema")), SCHEMA])
 		return {}
 
-	# JSON header: from byte 8 to the first newline.
-	var nl: int = -1
-	var i: int = 8
-	while i < data.size():
-		if data[i] == 0x0A:
-			nl = i
-			break
-		i += 1
-	if nl == -1:
-		push_error("dcp1_reader: no header newline")
+	var body := raw.slice(header_end, raw.size())
+	if int(header.get("body_length", -1)) != body.size():
+		push_error("DCP1: %s body_length does not match the file" % path)
 		return {}
-	var header: Dictionary = JSON.parse_string(data.slice(8, nl).utf8_text())
-	if header == null:
-		push_error("dcp1_reader: bad header JSON")
+	var computed := _sha256(body)
+	if String(header.get("body_sha256", "")) != computed:
+		push_error("DCP1: %s body sha256 %s does not match the header" % [path, computed])
+		return {}
+	if body.size() < 6:
+		push_error("DCP1: %s body is too short to be a zlib stream" % path)
 		return {}
 
-	# Body: zlib-compressed. Godot's PackedByteArray.inflate decompresses it.
-	var body_bytes: PackedByteArray = data.slice(nl + 1)
-	var body: PackedByteArray = body_bytes.inflate()
-	if body.size() == 0 and body_bytes.size() != 0:
-		push_error("dcp1_reader: body inflate failed")
+	var plain_length := int(header.get("body_plain_length", -1))
+	if plain_length < 0:
+		push_error("DCP1: %s header has no body_plain_length" % path)
+		return {}
+	# An empty body is legal (spec section 1): decompress(size=0) errors
+	# in the engine, so skip inflation when body_plain_length is 0.
+	var plain := PackedByteArray()
+	if plain_length > 0:
+		var payload := body.slice(2, body.size() - 4)
+		plain = _inflate(payload, plain_length)
+		if plain.size() != plain_length:
+			plain = _inflate(body, plain_length)
+	if plain.size() != plain_length:
+		push_error("DCP1: %s body did not inflate to %d bytes" % [path, plain_length])
 		return {}
 
-	# body_len is verified. (sha256 is not checked here: GDScript has no
-	# built-in sha256; the Python reader verifies it. See docs/tech/DCP1.md.)
-	if body.size() != int(header.get("body_len", 0)):
-		push_error("dcp1_reader: body length mismatch")
+	var cursor := [plain, 0]
+	var out := {"header": header}
+	var order: Array = header.get("record_order", [])
+	var counts: Dictionary = header.get("record_counts", {})
+	for rtype in order:
+		if not FIELDS.has(rtype):
+			push_error("DCP1: %s has unknown record type %s" % [path, str(rtype)])
+			return {}
+		var count := int(counts.get(rtype, 0))
+		var columns := {}
+		for field in FIELDS[rtype]:
+			var field_name: String = field[0]
+			var kind: String = field[1]
+			var total := count
+			if field_name in ["x_mm", "y_mm"]:
+				if not columns.has("n_points"):
+					push_error("DCP1: %s decodes points before n_points" % path)
+					return {}
+				var sum_points := 0
+				for n in columns["n_points"]:
+					sum_points += int(n)
+				total = sum_points
+			columns[field_name] = _decode_column(kind, cursor, total)
+		out[rtype] = _assemble(FIELDS[rtype], columns, count)
+
+	if int(cursor[1]) != plain.size():
+		push_error("DCP1: %s has %d unread body bytes" % [path, plain.size() - int(cursor[1])])
 		return {}
-
-	var records: Dictionary = _decode_body(body, header)
-	return { "header": header, "records": records }
+	return out
 
 
-static func _be32(arr: PackedByteArray, off: int) -> int:
-	return ((arr[off] << 24) | (arr[off + 1] << 16) | (arr[off + 2] << 8) | arr[off + 3]) & 0xFFFFFFFF
+## Turn decoded columns into one Dictionary per record.
+static func _assemble(fields: Array, columns: Dictionary, count: int) -> Array:
+	var rows: Array = []
+	var point_cursor := 0
+	for i in count:
+		var n := int(columns["n_points"][i])
+		var row := {}
+		for field in fields:
+			var field_name: String = field[0]
+			if field_name == "n_points":
+				continue
+			if field_name == "x_mm":
+				var xy: Array = []
+				for j in n:
+					xy.append([int(columns["x_mm"][point_cursor + j]), int(columns["y_mm"][point_cursor + j])])
+				row["xy"] = xy
+			elif field_name == "y_mm":
+				continue
+			else:
+				row[field_name] = columns[field_name][i]
+		point_cursor += n
+		rows.append(row)
+	return rows
 
 
-static func _be64_signed(arr: PackedByteArray, off: int) -> int:
-	var v: int = ((arr[off] & 0xFF) << 56) | ((arr[off + 1] & 0xFF) << 48) \
-		| ((arr[off + 2] & 0xFF) << 40) | ((arr[off + 3] & 0xFF) << 32) \
-		| ((arr[off + 4] & 0xFF) << 24) | ((arr[off + 5] & 0xFF) << 16) \
-		| ((arr[off + 6] & 0xFF) << 8) | (arr[off + 7] & 0xFF)
-	if v >= (1 << 63):
-		v -= (1 << 64)
-	return v
-
-
-static func _bytes_to_float(arr: PackedByteArray, off: int) -> float:
-	## Big-endian IEEE-754 double from 8 bytes.
-	var bits: int = ((arr[off] & 0xFF) << 56) | ((arr[off + 1] & 0xFF) << 48) \
-		| ((arr[off + 2] & 0xFF) << 40) | ((arr[off + 3] & 0xFF) << 32) \
-		| ((arr[off + 4] & 0xFF) << 24) | ((arr[off + 5] & 0xFF) << 16) \
-		| ((arr[off + 6] & 0xFF) << 8) | (arr[off + 7] & 0xFF)
-	var sign: int = (bits >> 63) & 1
-	var exp: int = (bits >> 52) & 0x7FF
-	var mant: int = bits & 0x0FFFFFFFFFFFFF
-	var result: float = 0.0
-	if exp == 0:
-		if mant == 0:
-			result = 0.0
-		else:
-			# Subnormal.
-			result = float(mant) * pow(2.0, -1074.0)
-	elif exp == 0x7FF:
-		result = float(mant) * pow(2.0, 1023.0)  # Infinity / NaN approximation.
-	else:
-		result = (1.0 + float(mant) / float(1 << 52)) * pow(2.0, float(exp) - 1023.0)
-	return -result if sign == 1 else result
-
-
-static func _read_len_str(arr: PackedByteArray, pos: int) -> Array:
-	## Returns [string, new_pos] for a length-prefixed UTF-8 string.
-	var n: int = _be32(arr, pos)
-	var text: String = arr.slice(pos + 4, pos + 4 + n).utf8_text()
-	return [text, pos + 4 + n]
-
-
-static func _decode_column(kind: int, arr: PackedByteArray, pos: int, count: int) -> Array:
-	## Returns [values_array, new_pos].
+static func _decode_column(kind: String, cursor: Array, count: int) -> Array:
 	var values: Array = []
-	var p: int = pos
-	if kind == KIND_INT:
-		var prev: int = 0
-		for _i in count:
-			var delta: int = _be64_signed(arr, p)
-			p += 8
-			prev = prev + delta
-			values.append(prev)
-	elif kind == KIND_FLOAT:
-		for _i in count:
-			values.append(_bytes_to_float(arr, p))
-			p += 8
-	elif kind == KIND_STR:
-		for _i in count:
-			var r: Array = _read_len_str(arr, p)
-			values.append(r[0])
-			p = r[1]
-	elif kind == KIND_BOOL:
-		for _i in count:
-			values.append(arr[p] != 0)
-			p += 1
-	else:
-		push_error("dcp1_reader: unknown field kind " + str(kind))
-	return [values, p]
+	match kind:
+		"i":
+			for i in count:
+				values.append(_unzigzag(_uvarint(cursor)))
+		"id":
+			var prev := 0
+			for i in count:
+				prev += _unzigzag(_uvarint(cursor))
+				values.append(prev)
+		"e":
+			for i in count:
+				var index := _uvarint(cursor)
+				values.append(SRC_ENUM[index] if index < SRC_ENUM.size() else "PROC")
+		"str":
+			var unique := _uvarint(cursor)
+			var dictionary: Array = []
+			for i in unique:
+				dictionary.append(_string(cursor))
+			for i in count:
+				var index := _uvarint(cursor)
+				values.append(dictionary[index] if index < dictionary.size() else "")
+		_:
+			push_error("DCP1: unknown column kind %s" % kind)
+	return values
 
 
-static func _decode_body(body: PackedByteArray, header: Dictionary) -> Dictionary:
-	var records: Dictionary = {}
-	var pos: int = 0
-	var types: Array = header.get("records", {}).keys()
-	types.sort()
-	for type_name in types:
-		var count: int = int(header["records"][type_name])
-		if count == 0:
-			continue
-		var spec: Array = field_spec(type_name)
-		if spec.is_empty():
-			push_error("dcp1_reader: unknown record type " + type_name)
-			return {}
-		var names: Array = spec[0]
-		var kinds: Array = spec[1]
+static func _uvarint(cursor: Array) -> int:
+	var buf: PackedByteArray = cursor[0]
+	var pos: int = cursor[1]
+	var value := 0
+	var shift := 0
+	while true:
+		if pos >= buf.size():
+			push_error("DCP1: truncated varint")
+			cursor[1] = pos
+			return value
+		var byte: int = buf[pos]
+		pos += 1
+		value |= (byte & 0x7F) << shift
+		if (byte & 0x80) == 0:
+			break
+		shift += 7
+		if shift > 70:
+			push_error("DCP1: varint too long")
+			cursor[1] = pos
+			return value
+	cursor[1] = pos
+	return value
 
-		var r: Array = _read_len_str(body, pos)
-		if r[0] != type_name:
-			push_error("dcp1_reader: type name mismatch")
-			return {}
-		pos = r[1]
 
-		var columns: Dictionary = {}
-		for j in names.size():
-			var cr: Array = _decode_column(kinds[j], body, pos, count)
-			columns[names[j]] = cr[0]
-			pos = cr[1]
+static func _unzigzag(value: int) -> int:
+	return (value >> 1) ^ -(value & 1)
 
-		var rows: Array = []
-		for row_i in count:
-			var row: Dictionary = {}
-			for j in names.size():
-				row[names[j]] = columns[names[j]][row_i]
-			rows.append(row)
-		records[type_name] = rows
-	return records
+
+static func _string(cursor: Array) -> String:
+	var length := _uvarint(cursor)
+	var buf: PackedByteArray = cursor[0]
+	var pos: int = cursor[1]
+	if pos + length > buf.size():
+		push_error("DCP1: truncated string")
+		cursor[1] = buf.size()
+		return ""
+	cursor[1] = pos + length
+	return buf.slice(pos, pos + length).get_string_from_utf8()
+
+
+## Inflate raw deflate (mode 1 = COMPRESSION_DEFLATE) to exactly `size` bytes.
+static func _inflate(data: PackedByteArray, size: int) -> PackedByteArray:
+	return data.decompress(size, 1)
+
+
+static func _sha256(data: PackedByteArray) -> String:
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(data)
+	return context.finish().hex_encode()

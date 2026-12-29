@@ -1,128 +1,100 @@
 #!/usr/bin/env python3
-"""Split config/pilot.yaml into 1 km pack cells and write config/pack_grid.csv.
+"""Cut the pilot box into its packs and write config/pack_grid.csv.
 
-The pilot box is given in WGS84 lon/lat. Packs are 1 km squares in EPSG:32618
-(UTM zone 18N) metres, so this script projects the box corners to UTM, splits
-the bounding box into 1 km cells, and writes a CSV:
+The pilot box (`config/pilot.yaml`) is cut into COLS x ROWS cells, per
+D-011: eight packs for downtown DC, 4 across and 2 up. Cells are equal in
+degrees, which is what the CSV stores; the metre sizes printed below are for
+the log only.
 
-    pack_id,west,south,east,north
+Output columns: pack_id,west,south,east,north
+Pack ids: P_<col>_<row>, col 0 = west edge, row 0 = south edge.
 
-Pack ids look like P_<col>_<row>, col 0 is the westernmost cell, row 0 the
-southernmost. Bounds are in EPSG:32618 metres, matching docs/tech/DCP1.md.
-
-Standard library only (math, csv, re). PyYAML is used if present, otherwise a
-small parser reads the four bounds_wgs84 numbers from the file.
+Usage: python3 tools/pack/grid.py [--cols 4] [--rows 2] [--out config/pack_grid.csv]
 """
-import csv
+
+import argparse
 import math
-import os
 import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PILOT = os.path.join(ROOT, "config", "pilot.yaml")
-OUT = os.path.join(ROOT, "config", "pack_grid.csv")
-CELL = 1000.0  # 1 km
+ROOT = Path(__file__).resolve().parents[2]
+PILOT = ROOT / "config" / "pilot.yaml"
 
-# WGS84 ellipsoid
-A = 6378137.0
-F = 1 / 298.257223563
-E2 = F * (2 - F)                 # first eccentricity squared
-EP2 = E2 / (1 - E2)              # second eccentricity squared
-K0 = 0.9996                       # UTM scale factor
-LON0 = math.radians(-75.0)       # UTM zone 18N central meridian
-FE = 500000.0                     # false easting
-FN = 0.0                          # false northing (north hemisphere)
+M_PER_DEG_LAT = 110574.0
+M_PER_DEG_LON_AT_EQUATOR = 111320.0
 
 
-def utm_forward(lat_deg, lon_deg):
-    """WGS84 -> EPSG:32618 (UTM 18N) easting, northing in metres."""
-    phi = math.radians(lat_deg)
-    lam = math.radians(lon_deg)
-    n = A / math.sqrt(1 - E2 * math.sin(phi) ** 2)
-    t = math.tan(phi) ** 2
-    c = EP2 * math.cos(phi) ** 2
-    a = math.cos(phi) * (lam - LON0)
-    m = A * (
-        (1 - E2 / 4 - 3 * E2 ** 2 / 64 - 5 * E2 ** 3 / 256) * phi
-        - (3 * E2 / 8 + 3 * E2 ** 2 / 32 + 45 * E2 ** 3 / 1024) * math.sin(2 * phi)
-        + (15 * E2 ** 2 / 256 + 45 * E2 ** 3 / 1024) * math.sin(4 * phi)
-        - (35 * E2 ** 3 / 3072) * math.sin(6 * phi)
-    )
-    easting = FE + K0 * n * (
-        a + (1 - t + c) * a ** 3 / 6
-        + (5 - 18 * t + t ** 2 + 72 * c - 58 * EP2) * a ** 5 / 120
-    )
-    northing = FN + K0 * (
-        m + n * t * a ** 2 / 2
-        + n * (5 - t + 9 * c + 4 * c ** 2) * a ** 4 / 24
-        + n * (61 - 58 * t + t ** 2 + 600 * c - 330 * EP2) * a ** 6 / 720
-    )
-    return easting, northing
-
-
-def read_bounds(path):
-    """Return (west, south, east, north) WGS84 from pilot.yaml."""
-    with open(path) as fh:
-        text = fh.read()
+def read_bounds(path: Path):
+    """Return (west, east, south, north) from config/pilot.yaml."""
+    text = path.read_text(encoding="utf-8")
     try:
         import yaml  # type: ignore
-        data = yaml.safe_load(text)
-        b = data["bounds_wgs84"]
-        return (float(b["west"]), float(b["south"]),
-                float(b["east"]), float(b["north"]))
-    except Exception:
-        # Fallback: pull the four numbers out of the bounds_wgs84 block.
-        m = re.search(
-            r"bounds_wgs84:\s*\n"
-            r"\s*west:\s*(-?[\d.]+)\s*\n"
-            r"\s*east:\s*(-?[\d.]+)\s*\n"
-            r"\s*south:\s*(-?[\d.]+)\s*\n"
-            r"\s*north:\s*(-?[\d.]+)",
-            text,
-        )
-        if not m:
-            print("grid: could not parse bounds_wgs84 from", path, file=sys.stderr)
-            sys.exit(1)
-        return (float(m.group(1)), float(m.group(3)),
-                float(m.group(2)), float(m.group(4)))
+
+        bord = (yaml.safe_load(text) or {}).get("bounds_wgs84") or {}
+        return tuple(float(bord[k]) for k in ("west", "east", "south", "north"))
+    except ImportError:
+        pass
+    # Stdlib fallback: the four numbers under the bounds_wgs84 key.
+    block = re.search(r"^bounds_wgs84:\s*$(.*?)(?=^\S|\Z)", text, re.M | re.S)
+    if not block:
+        raise SystemExit(f"no bounds_wgs84 block in {path}")
+    values = {}
+    for key, number in re.findall(r"^\s+([a-z]+):\s*(-?\d+(?:\.\d+)?)", block.group(1), re.M):
+        values[key] = float(number)
+    missing = [k for k in ("west", "east", "south", "north") if k not in values]
+    if missing:
+        raise SystemExit(f"bounds_wgs84 in {path} is missing: {', '.join(missing)}")
+    return values["west"], values["east"], values["south"], values["north"]
 
 
-def main():
-    west, south, east, north = read_bounds(PILOT)
-    # Project the south-west corner (grid origin) and the two edges that
-    # define the box's extent: the south edge (east-west) and the west edge
-    # (north-south). Measuring along the box's own edges, not the bounding
-    # box of all four corners, avoids the UTM shear that would inflate the
-    # north-south extent and add a spurious row.
-    sw = utm_forward(south, west)
-    se = utm_forward(south, east)
-    nw = utm_forward(north, west)
-
-    min_e, min_n = sw
-    ew_extent = se[0] - sw[0]   # east-west extent along the south edge
-    ns_extent = nw[1] - sw[1]   # north-south extent along the west edge
-
-    cols = int(math.ceil(ew_extent / CELL))
-    rows = int(math.ceil(ns_extent / CELL))
-
-    rows_out = []
+def build_grid(bounds, cols: int, rows: int):
+    west, east, south, north = bounds
+    if not (west < east and south < north):
+        raise SystemExit(f"pilot box is not a box: {bounds}")
+    dlon = (east - west) / cols
+    dlat = (north - south) / rows
+    cells = []
     for row in range(rows):
         for col in range(cols):
-            w = min_e + col * CELL
-            s = min_n + row * CELL
-            rows_out.append((f"P_{col}_{row}",
-                             round(w, 3), round(s, 3),
-                             round(w + CELL, 3), round(s + CELL, 3)))
+            c_west = west + col * dlon
+            c_east = c_west + dlon
+            c_south = south + row * dlat
+            c_north = c_south + dlat
+            cells.append((f"P_{col}_{row}", c_west, c_south, c_east, c_north))
+    return cells
 
-    with open(OUT, "w", newline="") as fh:
-        writer = csv.writer(fh)
-        writer.writerow(["pack_id", "west", "south", "east", "north"])
-        writer.writerows(rows_out)
 
-    print(f"grid: {len(rows_out)} packs ({cols} wide x {rows} tall) "
-          f"-> {OUT}")
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--cols", type=int, default=4, help="cells across (default 4, see D-011)")
+    ap.add_argument("--rows", type=int, default=2, help="cells up (default 2, see D-011)")
+    ap.add_argument("--out", default=str(ROOT / "config" / "pack_grid.csv"))
+    ap.add_argument("--pilot", default=str(PILOT))
+    args = ap.parse_args(argv)
+
+    bounds = read_bounds(Path(args.pilot))
+    cells = build_grid(bounds, args.cols, args.rows)
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    lines = ["pack_id,west,south,east,north"]
+    for pack_id, w, s, e, n in cells:
+        lines.append(f"{pack_id},{w:.6f},{s:.6f},{e:.6f},{n:.6f}")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    west, east, south, north = bounds
+    lat_mid = (south + north) / 2.0
+    width_m = (east - west) * M_PER_DEG_LON_AT_EQUATOR * math.cos(math.radians(lat_mid))
+    height_m = (north - south) * M_PER_DEG_LAT
+    print(
+        f"pilot box {width_m / 1000:.2f} km x {height_m / 1000:.2f} km -> "
+        f"{args.cols} x {args.rows} = {len(cells)} packs, "
+        f"cell {width_m / args.cols:.0f} m x {height_m / args.rows:.0f} m"
+    )
+    print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

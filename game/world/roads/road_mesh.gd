@@ -1,91 +1,185 @@
 extends Node3D
-## Road ribbons (GDScript). Step 4.4.1.
+## Road ribbons from pack records (step 4.4.1).
 ##
-## Turns each road from a DCP1 pack into a flat grey strip mesh. Roads are
-## stored in EPSG:32618 metres (easting=x, northing=z); the strip is built in
-## the XZ plane at a fixed Y (flat on the ground), extruded across the road's
-## width. Vertex arrays are built on a background thread (WorkerThreadPool) and
-## the resulting ArrayMesh is added to the scene on the main thread.
+## Each road record is a centreline: "xy" holds [x_mm, y_mm] int64 pairs in
+## EPSG:32618 millimetres, plus "lanes". The builder turns the centreline into
+## a flat strip of quads: at every point the strip direction is the normalised
+## average of its neighbouring segments, the two edge vertices sit half the
+## road width either side of the point, and consecutive points form quads.
+## Width: lanes * 3.5 m, clamped to [3, 18] m; a record with no usable lanes
+## value is drawn 2 lanes wide (7 m). Records with fewer than 2 points, and
+## zero-length segments, are skipped.
+##
+## Coordinates are converted from absolute millimetres to metres relative to
+## an origin (see floating_origin.gd): east becomes +X, north becomes -Z, so
+## looking down with up=north puts the map the right way up. The subtraction
+## is int64 before any float conversion, so a northing near 4.3e9 mm loses
+## nothing.
+##
+## Threading: the geometry maths (build_road_arrays) touches no scene nodes
+## and no engine singletons, so it runs on a WorkerThreadPool task. Creating
+## the ArrayMesh and adding the MeshInstance3D to the tree happens here on
+## the main thread when the task completes. Usage:
+##
+##     var roads := RoadMesh.new()          # preload this script, add as child
+##     roads.build_finished.connect(_on_roads_done)
+##     roads.request_roads("P_1_1", pack["road"], origin_mm)
+##
+## signal build_finished(pack_id, mesh_instance, stats)
 
-const Y_LEVEL: float = 0.2
-const ROAD_GREY: Color = Color(0.42, 0.42, 0.45)
+signal build_finished(pack_id: String, mesh_instance: MeshInstance3D, stats: Dictionary)
 
-@export var pack_path: String = "out/packs/pilot/P_0_0.pack"
+const LANE_WIDTH_M := 3.5
+const MIN_WIDTH_M := 3.0
+const MAX_WIDTH_M := 18.0
+const DEFAULT_LANES := 2
+const LIFT_M := 0.15  # strip height above the ground plane, avoids z-fighting
 
-var _reader: RefCounted
-
-
-func _ready() -> void:
-	_reader = load("res://world/streaming/dcp1_reader.gd")
-	build_roads()
+var _pending: Dictionary = {}  # task_id -> {"pack_id", "box"}
 
 
-func build_roads() -> void:
-	var result: Dictionary = _reader.call("read_pack", pack_path)
-	if result.is_empty():
-		push_error("road_mesh: failed to read " + pack_path)
+## Queue one pack's roads for building on a worker thread. Returns the
+## WorkerThreadPool task id, or -1 when there is nothing to build. The worker
+## writes its arrays into a shared box (@see _build_entry); the box is read
+## here only after the task reports completion. (get_task_result is not used:
+## Godot 4.4.1's GDScript parser rejects it — CI run 52603186905, exact error
+## 'Static function "get_task_result()" not found in base
+## "GDScriptNativeClass"'.)
+func request_roads(pack_id: String, records: Array, origin_mm: Array) -> int:
+	if records.is_empty():
+		return -1
+	var box: Dictionary = {"result": null}
+	var task_id := WorkerThreadPool.add_task(
+		_build_entry.bind(records, origin_mm.duplicate(), box), false, "road_mesh:" + pack_id)
+	_pending[task_id] = {"pack_id": pack_id, "box": box}
+	return task_id
+
+
+## Worker-thread entry point. Pure maths (build_road_arrays) plus one write
+## into the shared box; nothing here touches the scene tree.
+static func _build_entry(records: Array, origin_mm: Array, box: Dictionary) -> void:
+	box["result"] = build_road_arrays(records, origin_mm)
+
+
+func _process(_delta: float) -> void:
+	if _pending.is_empty():
 		return
-	var roads: Array = result.get("records", {}).get("road", [])
-	if roads.is_empty():
-		return
-	# out_array is a refcounted Array; the worker mutates it and the main
-	# thread reads it after wait_to_finish() returns.
-	var out_array := []
-	var task_id := WorkerThreadPool.add_task(_build_task.create_func(roads, out_array), "road_mesh_build")
-	WorkerThreadPool.wait_for_task_completion(task_id)
-	_add_mesh(out_array)
-
-
-func _build_task(roads: Array, out_array: Array) -> void:
-	## Runs on a worker thread. Appends [vertices, indices] to out_array.
-	var verts: PackedVector3Array = PackedVector3Array()
-	var indices: PackedInt32Array = PackedInt32Array()
-	var v: int = 0
-	for road in roads:
-		var x1: float = float(road["x1"])
-		var y1: float = float(road["y1"])
-		var x2: float = float(road["x2"])
-		var y2: float = float(road["y2"])
-		var width: float = float(road.get("width", 6.0))
-		var half: float = width * 0.5
-		var dx: float = x2 - x1
-		var dy: float = y2 - y1
-		var len: float = sqrt(dx * dx + dy * dy)
-		if len < 1e-6:
+	for task_id in _pending.keys():
+		if not WorkerThreadPool.is_task_completed(task_id):
 			continue
-		# Perpendicular offset (in the XZ plane) for the two ribbon edges.
-		var nx: float = -dy / len * half
-		var nz: float = dx / len * half
-		# Quad corners.
-		verts.append(Vector3(x1 + nx, Y_LEVEL, y1 + nz))
-		verts.append(Vector3(x2 + nx, Y_LEVEL, y2 + nz))
-		verts.append(Vector3(x2 - nx, Y_LEVEL, y2 - nz))
-		verts.append(Vector3(x1 - nx, Y_LEVEL, y1 - nz))
-		indices.append_array([v, v + 1, v + 2, v, v + 2, v + 3])
-		v += 4
-	out_array.append(verts)
-	out_array.append(indices)
+		var info: Dictionary = _pending[task_id]
+		var pack_id := String(info["pack_id"])
+		_pending.erase(task_id)
+		var arrays: Dictionary = info["box"]["result"]
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "Roads_" + pack_id
+		mesh_instance.mesh = make_mesh(arrays)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.32, 0.32, 0.33)
+		material.roughness = 0.95
+		# The strip is a flat surface meant to be seen from above. Its winding
+		# reads as a back face from that side (the Z axis is negated to put north
+		# up), so with the default culling the ribbons are invisible in a
+		# top-down shot - which is exactly what the first 4.4.1 picture showed.
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mesh_instance.material_override = material
+		add_child(mesh_instance)
+		build_finished.emit(pack_id, mesh_instance, arrays)
 
 
-func _add_mesh(arrays: Array) -> void:
-	## Runs on the main thread. Assembles the ArrayMesh and adds it to the scene.
-	if arrays.is_empty() or arrays.size() < 2:
-		return
-	var verts: PackedVector3Array = arrays[0]
-	var indices: PackedInt32Array = arrays[1]
+## Build the ribbon for one pack synchronously and return it as a node.
+## For tests and small packs; streaming code uses request_roads().
+static func build_mesh_sync(records: Array, origin_mm: Array) -> MeshInstance3D:
+	var arrays := build_road_arrays(records, origin_mm)
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.mesh = make_mesh(arrays)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.32, 0.32, 0.33)
+	material.roughness = 0.95
+	# Flat strip meant to be seen from above; its winding reads as a back face
+	# from that side, so the default culling hides it in a top-down shot.
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh_instance.material_override = material
+	return mesh_instance
+
+
+## Turn one pack's road records into vertex/index arrays. Pure maths; safe to
+## run on a worker thread. Returns {"vertices", "normals", "indices",
+## "road_count", "skipped", "vertex_count"}.
+static func build_road_arrays(records: Array, origin_mm: Array) -> Dictionary:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var indices := PackedInt32Array()
+	var built := 0
+	var skipped := 0
+	var origin_x := int(origin_mm[0])
+	var origin_y := int(origin_mm[1])
+
+	for record in records:
+		var xy: Array = record.get("xy", [])
+		if xy.size() < 2:
+			skipped += 1
+			continue
+		var lanes := int(record.get("lanes", 0))
+		if lanes <= 0:
+			lanes = DEFAULT_LANES
+		var half_width := clampf(float(lanes) * LANE_WIDTH_M, MIN_WIDTH_M, MAX_WIDTH_M) * 0.5
+
+		var points: Array = []
+		for pair in xy:
+			var east_m := float(int(pair[0]) - origin_x) / 1000.0
+			var north_m := float(int(pair[1]) - origin_y) / 1000.0
+			points.append(Vector2(east_m, north_m))
+
+		var first_vertex := vertices.size()
+		var kept := 0
+		for i in points.size():
+			var dir: Vector2
+			if i == 0:
+				dir = points[1] - points[0]
+			elif i == points.size() - 1:
+				dir = points[i] - points[i - 1]
+			else:
+				dir = points[i + 1] - points[i - 1]
+			if dir.length_squared() <= 0.0:
+				continue
+			dir = dir.normalized()
+			var side := Vector2(-dir.y, dir.x) * half_width
+			var centre: Vector2 = points[i]
+			vertices.append(Vector3(centre.x + side.x, LIFT_M, -(centre.y + side.y)))
+			vertices.append(Vector3(centre.x - side.x, LIFT_M, -(centre.y - side.y)))
+			normals.append(Vector3.UP)
+			normals.append(Vector3.UP)
+			kept += 1
+		if kept < 2:
+			# Degenerate centreline: drop the vertices just appended.
+			vertices.resize(first_vertex)
+			normals.resize(first_vertex)
+			skipped += 1
+			continue
+		for i in range(first_vertex, vertices.size() - 2, 2):
+			indices.append_array(PackedInt32Array([i, i + 1, i + 2, i + 1, i + 3, i + 2]))
+		built += 1
+
+	return {
+		"vertices": vertices,
+		"normals": normals,
+		"indices": indices,
+		"road_count": built,
+		"skipped": skipped,
+		"vertex_count": vertices.size(),
+	}
+
+
+## Make an ArrayMesh from build_road_arrays output. Main thread only.
+static func make_mesh(arrays: Dictionary) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	var surface := MeshSurface.new()
-	surface.set_vertex_array(verts)
-	surface.set_index_array(indices)
-	surface.set_material(_road_material())
-	mesh.add_surface(surface)
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	add_child(mi)
-
-
-func _road_material() -> Material:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = ROAD_GREY
-	mat.roughness = 0.9
-	return mat
+	if int(arrays.get("vertex_count", 0)) == 0:
+		return mesh
+	var surface_arrays: Array = []
+	surface_arrays.resize(Mesh.ARRAY_MAX)
+	surface_arrays[Mesh.ARRAY_VERTEX] = arrays["vertices"]
+	surface_arrays[Mesh.ARRAY_NORMAL] = arrays["normals"]
+	surface_arrays[Mesh.ARRAY_INDEX] = arrays["indices"]
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_arrays)
+	return mesh

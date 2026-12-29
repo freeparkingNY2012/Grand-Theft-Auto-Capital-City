@@ -1,28 +1,122 @@
-import os
+#!/usr/bin/env python3
+"""Tests for tools/fuse/run.py (steps 3.2.2 and 3.3.1).
+
+The backlog's 3.2.2 asks for one test: a building with no height gets a height
+from the fallback and src = PROC. The rest pin the behaviour the pipeline relies
+on: levels x 3.2 m when only levels exist, the seeded fallback when neither
+exists, determinism of that seed, and that a value taken from a tag carries the
+dataset's provenance (OSM for a real extract, PROC for the synthetic set, D-016).
+
+Run: python3 -m unittest tools.tests.test_fuse
+"""
+
 import sys
 import unittest
+from pathlib import Path
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "fuse"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "fuse"))
+
 import run as fuse_run  # noqa: E402
 
+RULES = fuse_run.load_rules(ROOT / "config" / "fusion.yaml")
+CELLS = [("P_2_1", -77.026, 38.892, -77.0125, 38.901)]
 
-class TestFuse(unittest.TestCase):
-    def test_building_no_height_gets_proc_fallback(self):
-        # A building with no height and no levels: the fallback must supply a
-        # height and tag it src = PROC.
-        props = {"id": 1, "name": "NoHeight", "src": "OSM"}
-        rec = fuse_run.fuse_building(props, "0,0 10,0 10,10 0,10")
-        self.assertIn("height", rec)
-        self.assertIsInstance(rec["height"], float)
-        self.assertGreater(rec["height"], 0.0)
-        self.assertEqual(rec["height_src"], "PROC")
 
-    def test_building_with_height_keeps_source(self):
-        props = {"id": 2, "name": "HasHeight", "height": 12.0,
-                 "building:levels": 3, "src": "OSM"}
-        rec = fuse_run.fuse_building(props, "0,0 10,0 10,10 0,10")
-        self.assertEqual(rec["height"], 12.0)
-        self.assertEqual(rec["height_src"], "OSM")
+def building(props, ring=None):
+    ring = ring or [
+        [-77.0200, 38.8950],
+        [-77.0190, 38.8950],
+        [-77.0190, 38.8958],
+        [-77.0200, 38.8950],
+    ]
+    return {
+        "type": "Feature",
+        "properties": props,
+        "geometry": {"type": "Polygon", "coordinates": [ring]},
+    }
+
+
+def road(props, coords=None):
+    coords = coords or [[-77.0200, 38.8950], [-77.0150, 38.8960]]
+    return {
+        "type": "Feature",
+        "properties": props,
+        "geometry": {"type": "LineString", "coordinates": coords},
+    }
+
+
+class FallbackTest(unittest.TestCase):
+    def test_building_without_height_gets_the_fallback_and_proc(self):
+        feature = building({"building": "yes", "osm_id": 900103, "src": "PROC", "synthetic": True})
+        record, why = fuse_run.fuse_building(feature, RULES, CELLS)
+        self.assertIsNone(why)
+        self.assertEqual(record["src_height"], "PROC")
+        self.assertGreaterEqual(record["height_mm"], 6000)
+        self.assertLessEqual(record["height_mm"], 40000)
+
+    def test_levels_give_the_height(self):
+        feature = building(
+            {"building": "yes", "building:levels": "4", "osm_id": 900102, "src": "PROC", "synthetic": True}
+        )
+        record, why = fuse_run.fuse_building(feature, RULES, CELLS)
+        self.assertIsNone(why)
+        self.assertEqual(record["levels"], 4)
+        self.assertEqual(record["height_mm"], 4 * 3200)
+        self.assertEqual(record["src_height"], "PROC")
+
+    def test_tag_wins_over_fallback_and_keeps_provenance(self):
+        synthetic = building({"building": "yes", "height": "32", "osm_id": 1, "src": "PROC", "synthetic": True})
+        record, _ = fuse_run.fuse_building(synthetic, RULES, CELLS)
+        self.assertEqual(record["height_mm"], 32000)
+        self.assertEqual(record["src_height"], "PROC", "synthetic data must not claim OSM provenance")
+
+        real = building({"building": "yes", "height": "32", "osm_id": 1, "src": "OSM"})
+        record, _ = fuse_run.fuse_building(real, RULES, CELLS)
+        self.assertEqual(record["height_mm"], 32000)
+        self.assertEqual(record["src_height"], "OSM", "real extract keeps OSM provenance")
+
+    def test_seeded_height_is_deterministic(self):
+        first = fuse_run.seeded_height_mm("P_2_1", 900103)
+        second = fuse_run.seeded_height_mm("P_2_1", 900103)
+        other = fuse_run.seeded_height_mm("P_2_1", 900104)
+        another_pack = fuse_run.seeded_height_mm("P_3_1", 900103)
+        self.assertEqual(first, second)
+        self.assertNotEqual(first, other)
+        self.assertNotEqual(first, another_pack)
+
+
+class RoadTest(unittest.TestCase):
+    def test_lanes_and_speed_fall_back_by_class(self):
+        feature = road({"highway": "footway", "osm_id": 900002, "src": "PROC", "synthetic": True})
+        record, why = fuse_run.fuse_road(feature, RULES, CELLS)
+        self.assertIsNone(why)
+        self.assertEqual(record["lanes"], 0)
+        self.assertEqual(record["maxspeed_kmh"], 8)
+        self.assertEqual(record["src_lanes"], "PROC")
+        self.assertEqual(record["src_maxspeed"], "PROC")
+
+    def test_mph_is_converted(self):
+        feature = road(
+            {"highway": "residential", "maxspeed": "25 mph", "lanes": "2", "osm_id": 900001,
+             "src": "PROC", "synthetic": True}
+        )
+        record, _ = fuse_run.fuse_road(feature, RULES, CELLS)
+        self.assertEqual(record["maxspeed_kmh"], 40)
+        self.assertEqual(record["lanes"], 2)
+
+    def test_oneway_values(self):
+        self.assertEqual(fuse_run.parse_oneway("yes"), 1)
+        self.assertEqual(fuse_run.parse_oneway("-1"), 1)
+        self.assertEqual(fuse_run.parse_oneway("no"), 2)
+        self.assertIsNone(fuse_run.parse_oneway("sometimes"))
+
+    def test_points_are_utm_millimetres(self):
+        feature = road({"highway": "residential", "osm_id": 5, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(feature, RULES, CELLS)
+        for x, y in record["xy_mm"]:
+            self.assertTrue(200_000_000 < x < 800_000_000, f"easting {x} mm is not in zone 18")
+            self.assertTrue(4_200_000_000 < y < 4_400_000_000, f"northing {y} mm is not DC")
 
 
 if __name__ == "__main__":
