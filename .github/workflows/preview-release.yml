@@ -1,23 +1,26 @@
 name: preview-release
 
-# Builds a preview pre-release from a preview tag. See docs/RELEASES.md.
+# Builds a preview pre-release from a preview-NNNN tag, per docs/RELEASES.md:
+# captures every scene in tools/preview_scenes.txt, writes the captures out as
+# text as well as PNG, zips the project folder, and creates a pre-release with
+# the PNGs and preview-bundle.zip attached.
 #
-# Why this runs here and not in the agent sandbox: the sandbox has no GPU, no
-# display, no OpenGL libraries and cannot download a Godot build, so it cannot
+# Why the engine runs here and not in the agent sandbox: the sandbox has no GPU,
+# no display, no OpenGL libraries and cannot download a Godot build, so it cannot
 # render anything (GitHub issue #3). A GitHub runner has a network, Xvfb and
-# Mesa, so the engine renders the exact tagged commit here and the PNGs are
-# attached to the release.
+# Mesa, so the engine renders here and the PNGs are attached to the release.
 #
 # Triggers:
-#   - push of a tag matching preview-*      -> render and publish the pre-release.
-#   - push to an arena/** session branch    -> render and upload artifacts only
-#                                              (this is how the pipeline is tested
-#                                              without spending a tag).
-#   - workflow_dispatch                     -> render only, or publish the tag
-#                                              given in the "tag" input.
+#   - push of a tag matching preview-*   -> render and publish the pre-release.
+#   - push to an arena/** session branch -> render only, and upload the captures
+#                                           as artifacts. This is how the pipeline
+#                                           is tested without spending a tag.
+#   - workflow_dispatch                  -> render only, or publish the tag given
+#                                           in the "tag" input.
 #
-# Note: workflow_dispatch can only be started once the workflow exists on the
-# default branch, so the branch-push trigger is the way to test it earlier.
+# Tags are made on main only (see docs/RELEASES.md). workflow_dispatch can only
+# be started once this file exists on the default branch, which is why the
+# branch-push trigger exists.
 
 on:
   push:
@@ -65,30 +68,34 @@ jobs:
           echo "ref=$GITHUB_REF type=$GITHUB_REF_TYPE resolved tag: '${T}'"
           echo "tag=$T" >> "$GITHUB_OUTPUT"
 
-      - name: install Godot 4.4.1 and the display/GL libraries it needs
+      - name: install xvfb, zip, unzip and the display/GL libraries Godot needs
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            xvfb libgl1 libgl1-mesa-dri libglu1-mesa mesa-utils \
+            xvfb zip unzip mesa-utils libgl1 libgl1-mesa-dri libglu1-mesa \
             libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libasound2t64 || {
             echo "full library list failed, retrying the minimum Godot needs"
-            sudo apt-get install -y --no-install-recommends xvfb libgl1 libgl1-mesa-dri
+            sudo apt-get install -y --no-install-recommends xvfb zip unzip libgl1 libgl1-mesa-dri
           }
+
+      - name: download Godot 4.4.1 and run the doctor
+        run: |
           tools/get_godot.sh
           tools/doctor.sh
           tools/bin/godot --version
           glxinfo -B || true
 
-      - name: render every preview scene
+      - name: capture every preview scene
         run: |
           GODOT=tools/bin/godot tools/capture_previews.sh out/preview
           ls -l out/preview
           for f in out/preview/*.png; do test -s "$f"; done
 
-      - name: describe the renders in text
+      - name: describe the captures in text
         # The agent sandbox cannot download artifacts or release assets (both
-        # redirect to a host it cannot reach), so the picture is also written out
-        # as text: statistics plus a coarse ASCII luminance map.
+        # redirect to a host it cannot reach), so each capture is also written out
+        # as text: statistics plus a coarse ASCII luminance map. That text is put
+        # in the run summary and posted on the commit by the step below.
         run: |
           python3 tools/png_stats.py out/preview/*.png | tee out/preview/render_description.txt
           {
@@ -98,10 +105,12 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: bundle the project
+      - name: make the preview bundle
         run: |
-          zip -q -r out/preview/preview-bundle.zip game config -x 'game/.godot/*' 'game/.import/*'
-          ls -l out/preview/preview-bundle.zip
+          zip -q -r out/preview/preview-bundle.zip \
+            game config tools docs backlog README.md .gitignore \
+            -x 'tools/bin/*' 'game/.godot/*' 'game/.import/*'
+          unzip -l out/preview/preview-bundle.zip | tail -3
 
       - name: write the release notes
         env:
@@ -110,14 +119,14 @@ jobs:
           tools/release_notes.sh "${TAG_NAME:-preview-pending}" out/preview > out/preview/notes.md
           cat out/preview/notes.md
 
-      - name: upload the rendered files as artifacts
+      - name: upload the captures and the bundle as artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: preview-pngs
+          name: preview-captures
           path: out/preview/
           if-no-files-found: error
 
-      - name: attach the render description to the commit
+      - name: post the render description on the commit
         # Evidence tied to the exact commit that was rendered. Read it with:
         #   gh api repos/<owner>/<repo>/commits/<sha>/comments --jq '.[].body'
         env:
@@ -125,7 +134,7 @@ jobs:
         run: |
           {
             echo "Render description for \`${GITHUB_SHA:0:7}\` (\`$GITHUB_REF_NAME\`), produced by the preview-release workflow."
-            echo "Captured PNGs are artifacts of run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID unless a preview tag published them."
+            echo "The captured PNGs are artifacts of run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID unless a preview tag published them."
             echo '```'
             cat out/preview/render_description.txt
             echo '```'
@@ -133,7 +142,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" -f body="$(cat out/preview/comment.md)" > /dev/null
           echo "commit comment posted"
 
-      - name: publish the pre-release
+      - name: create the pre-release (tag pushes only)
         if: steps.tag.outputs.tag != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -142,7 +151,7 @@ jobs:
           NUM="${TAG_NAME#preview-}"
           gh release create "$TAG_NAME" \
             --prerelease \
-            --title "Preview $NUM — 0.4.4 — first engine render of the placeholder scene" \
+            --title "Preview $NUM — 0.4.4 — first preview render" \
             --notes-file out/preview/notes.md \
             --verify-tag \
             out/preview/*.png out/preview/preview-bundle.zip

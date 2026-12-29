@@ -1,7 +1,8 @@
 # Status
 
 - Phase: 0 — Foundation
-- Last done step: 0.2.3 (preview captures run; `out/preview/main.png` exists)
-- Next step: 0.3.1 (read the rules) — see `backlog/BACKLOG.md`
-- Blockers: 0.4.1 needs the owner to create the GitHub repository
+- Last done step: 0.4.3a (ci and preview-release workflows added; check run this session)
+- Next step: 0.4.3 (confirm CI green) — see `backlog/BACKLOG.md`
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
+- Blockers: none for 0.4.1 (stale blocker cleared)
 - Latest preview release: none yet
