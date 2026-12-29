@@ -54,6 +54,7 @@ jobs:
             https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
           ls -l data/raw
           sha256sum data/raw/district-of-columbia-latest.osm.pbf | tee sha256.txt
+          echo "bytes $(stat -c %s data/raw/district-of-columbia-latest.osm.pbf) data/raw/district-of-columbia-latest.osm.pbf" | tee -a sha256.txt
 
       - name: Run the pilot pipeline, capturing every step's output
         run: |
