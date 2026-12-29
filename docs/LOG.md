@@ -24,3 +24,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:38 UTC | START   | 1.2.1    | create config/sources.yaml with dc_osm entry
 2026-12-29 19:38 UTC | DONE    | 1.2.1    | sources.yaml started: grep -q dc_osm config/sources.yaml passes; dc_osm entry with url, licence ODbL 1.0, sha256 TBD
 2026-12-29 19:39 UTC | BLOCKED | 1.2.2    | download.geofabrik.de blocked by sandbox egress (SSL_ERROR_SYSCALL HTTP 000); cannot fetch DC PBF; 1.2.3/1.3.2/1.3.3 depend on it
+2026-12-29 19:39 UTC | START   | 1.3.1    | install osmium map reader
+2026-12-29 19:40 UTC | DONE    | 1.3.1    | osmium installed: pip install --user refused (PEP 668), used python3 -m pip install --break-system-packages osmium; Check python3 -c 'import osmium; print(osmium ok)' prints osmium ok exit 0; venv .venv also created as fallback
