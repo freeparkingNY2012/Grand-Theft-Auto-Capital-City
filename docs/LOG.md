@@ -107,3 +107,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:49 UTC | START   | 3.2.2    | synthetic-data session (D-016): implement + run Check on synthetic data, label DONE with data used
 2026-12-29 19:49 UTC | START   | 3.3.1    | synthetic-data session (D-016): implement + run Check on synthetic data, label DONE with data used
 2026-12-29 19:49 UTC | START   | 3.4.1    | synthetic-data session (D-016): implement + run Check on synthetic data, label DONE with data used
+2026-12-29 19:49 UTC | START   | 3.4.2    | synthetic-data session (D-016): implement + run Check on synthetic data, label DONE with data used
