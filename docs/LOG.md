@@ -46,3 +46,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:42 UTC | START   | 1.1.1    | read config/region.yaml bounds_wgs84
 2026-12-29 19:42 UTC | DONE    | 1.1.1    | region read (north=39.4210052 Towson; grep -c bounds_wgs84 = 1 this session)
 2026-12-29 19:42 UTC | START   | 1.1.2    | create config/pilot.yaml with exact backlog content
+2026-12-29 19:42 UTC | DONE    | 1.1.2    | pilot.yaml written (test -s passes this session)
