@@ -194,3 +194,8 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | DONE    | 1.2.3    | sha256 recorded: grep -q sha256 TBD config/sources.yaml || echo recorded prints recorded this session (after header reword, D-023)
 2026-12-29 19:55 UTC | DONE    | 1.5      | PHASE 1 GATE: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session; 1.2.2 ticked on evidence (D-024)
 2026-12-29 19:55 UTC | NOTE    | 1.5      | issue #20 defect 1 (example line counted by gate) already reworded on main to N.N.N by another session; confirmed this session: example line 8 no longer matches the gate pattern
+2026-12-29 19:57 UTC | DECISION | 2.1.1    | D-025: Phase 2 built on this branch (PR 21 conflicting, ready FAILURE; 8cf61131 has no PR). Steps claimed here. Existing main files extended, not replaced
+2026-12-29 19:57 UTC | DECISION | 2.2.1    | D-026: pack grid = 8 packs of 1 km anchored at pilot box SW corner in UTM 18N (box bbox 4728.1 x 2101.7 m); coverage gap 728 m E, 102 m N recorded; csv in metres EPSG:32618
+2026-12-29 19:57 UTC | START   | 2.1.1    | write docs/tech/DCP1.md: magic DCP1, version, JSON header, zlib body (rebuilt on this branch, see D-025)
+2026-12-29 19:57 UTC | START   | 2.1.2    | add field table to docs/tech/DCP1.md: road and building, name, type, unit, src meaning
+2026-12-29 19:57 UTC | START   | 2.2.1    | write tools/pack/grid.py and config/pack_grid.csv (8 packs, D-026)
