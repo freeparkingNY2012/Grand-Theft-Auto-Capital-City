@@ -16,6 +16,9 @@ echo "    branch: ${BRANCH:-detached (CI)}"
 echo "[2/5] tools and docs parse"
 bash -n tools/*.sh
 python3 -m py_compile $(find tools -name '*.py' 2>/dev/null) 2>/dev/null || true
+python3 -m unittest discover -s tools/tests -t . 2>&1 | tail -3
+python3 -m unittest discover -s tools/tests -t . >/dev/null 2>&1 \
+  || { echo "NOT READY: tools/tests failed (run: python3 -m unittest discover -s tools/tests -t .)"; exit 1; }
 
 echo "[3/5] backlog has no duplicate step ids"
 DUP="$(grep -oE '^\s*- \[[ x]\] \*\*[0-9.]+\*\*' backlog/BACKLOG.md | sort | uniq -d || true)"
