@@ -489,7 +489,7 @@ Goal: the streamed city gains ground — sampled elevation under the roads and b
   - Done when: the source is recorded (D-number) and the config entry exists; the digest stays TBD until a runner download measures it (D-032).
   - Log: `tools/log.sh DONE 5.1.1 "elevation source picked: dc_dem (D-0NN)"`
 
-- [ ] **5.1.2** Runner download and checksum for dc_dem.
+- [x] **5.1.2** Runner download and checksum for dc_dem. _(DONE: data-pilot run 52607833330 (data-report-45) on `9d9cf31`; resolved USGS_13_n38w077_20260324.tif; digest read back via `dc_dem_sha256` annotation and recorded in config from that read-back only, D-032.)_
   - Do: extend `.github/workflows/data-pilot.yml` with a step that resolves and downloads the `dc_dem` tile file from `config/sources.yaml` on the runner, computes its sha256, emits it as a `dc_dem_sha256` check annotation, and appends the byte count to `sha256.txt` (the D-017/D-032/D-034 pattern used for dc_osm).
   - Check: MANUAL — the run's annotation read back through api.github.com shows the digest.
   - Done when: `config/sources.yaml` holds that exact digest for `dc_dem` (never a digest from anywhere else).

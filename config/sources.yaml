@@ -19,5 +19,5 @@ sources:
     format: geotiff (single-band elevation, metres, NAVD88)
     licence: Public domain (USGS 3DEP)
     attribution: "U.S. Geological Survey, 3D Elevation Program (3DEP) 1/3 arc-second DEM"
-    sha256: TBD
+    sha256: 3b1eca5a7a331bbf709e7ca7f93a7054859290822976a7e93c09fa439cd63b24  # measured by .github/workflows/data-pilot.yml run 52607833330 (data-report-45, head 9d9cf31), 343319944 bytes, read back 2026-12-29 via dc_dem_sha256 check annotation (D-032); resolved upstream file USGS_13_n38w077_20260324.tif (dc_dem_file annotation)
     note: The dated upstream file (USGS_13_n38w077_<yyyymmdd>.tif) is resolved from the url prefix listing by .github/workflows/data-pilot.yml (step 5.1.2), downloaded to `file:` on the runner, and sha256-recorded only from that run's read-back annotation (D-032/D-034). Choice recorded as D-043.
