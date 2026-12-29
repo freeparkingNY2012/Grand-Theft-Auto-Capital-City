@@ -12,6 +12,7 @@ extends Node3D
 const PackIndex := preload("res://world/streaming/pack_index.gd")
 const Reader := preload("res://world/streaming/dcp1_reader.gd")
 const RoadMesh := preload("res://world/roads/road_mesh.gd")
+const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
 
 const PACKS_RELATIVE := "../out/packs/pilot"
 
