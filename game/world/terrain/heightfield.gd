@@ -11,9 +11,15 @@ extends RefCounted
 ## arrives in 5.2, the DTM1 tile build in 5.3.2). Coordinates follow the
 ## game convention: east is +X, north is -Z, Y is up, all in metres.
 ##
-## Triangles are wound so the front face (and the vertex normals) point up,
-## the same order road_mesh.gd uses for its ribbons, so the chunk is visible
-## from a camera above it with back-face culling left on.
+## Triangles are wound so the front face points up in Godot terms: clockwise
+## viewed from above. This code originally used the opposite order, on the
+## mistaken belief that it matched road_mesh.gd — road_mesh.gd documents the
+## opposite: its winding "reads as a back face" from above (the Z axis is
+## negated to put north up) and it has to disable culling to be seen at all.
+## With neither reversed winding nor cull-off, terrain meshes were culled
+## from every camera above them: the 5.3.3 captures were an empty dark field
+## (terrain_tile.png, ci run 52633942071, decoded and opened 2026-12-29).
+## Vertex normals still point up, as before.
 
 const RAMP_BASE_M := 20.0
 const RAMP_SLOPE := 0.03
@@ -87,8 +93,10 @@ static func build_arrays_rectangular(heights: PackedFloat32Array, columns: int, 
 			var b := a + 1
 			var c := a + columns
 			var d := c + 1
-			# (b - a) x (c - a) is east x north = up, the road_mesh.gd winding
-			indices.append_array(PackedInt32Array([a, b, c, b, d, c]))
+			# Clockwise viewed from above (Godot's front-face order): the
+			# reverse of [a, b, c, b, d, c], which read as a back face from
+			# above and was culled — see the header note.
+			indices.append_array(PackedInt32Array([a, c, b, b, c, d]))
 	return {
 		"vertices": vertices,
 		"normals": normals,
