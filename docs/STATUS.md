@@ -1,6 +1,6 @@
 - Phase: 5 — Terrain and water (breakdown written this session; no 5.x step ticked yet). Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) gates are all ticked on main.
-- Last done steps: 5.0 (Phase 5 breakdown written in `backlog/BACKLOG.md`: subphases 5.1–5.5 plus gate 5.6, 13 steps unticked) and 4.6 (PHASE 4 GATE). Earlier: 4.6.1 (streamed city published), 3.5.2 (pack picture on runner evidence), 2.1.1-2.7 (adopted onto the main line, then superseded by PR #9's identical copies, D-030/D-031).
-- Next step: 5.1.1 (terrain spike: chunked mesh vs Terrain3D, decision recorded in `docs/DECISIONS.md`) — see backlog Phase 5.
+- Last done steps: 5.0 (Phase 5 breakdown reached main via PR #67 — that text is canonical per the D-030 precedent; this branch's parallel breakdown in PR #72 history is superseded, see LOG NOTE 5.0) and 4.6 (PHASE 4 GATE). Earlier: 4.6.1 (streamed city published), 3.5.2 (pack picture on runner evidence), 2.1.1-2.7 (adopted onto the main line, then superseded by PR #9's identical copies, D-030/D-031).
+- Next step: 5.1.1 (Write the terrain spike notes, `docs/tech/TERRAIN_SPIKE.md`) — see backlog Phase 5 on main.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
