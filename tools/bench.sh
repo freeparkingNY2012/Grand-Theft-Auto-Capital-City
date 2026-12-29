@@ -107,6 +107,8 @@ RECORD="out/bench/bench-$STAMP.txt"
 {
   echo "# bench record — step 6.7.2 (tools/bench.sh)"
   echo "# run: $(date -u '+%Y-%m-%d %H:%M UTC')"
+  echo "# workflow run: ${GITHUB_RUN_ID:-local (not on CI)}"
+  echo "# head commit: ${GITHUB_SHA:-local}"
   echo "# scene: $SCENE"
   echo "# renderer: gl_compatibility under xvfb (llvmpipe) — software rendering, NOT a real frame rate"
   echo "# resolution: 1280x720 (game/project.godot window/size; shot.sh screen)"
@@ -137,4 +139,7 @@ if [ -n "$BASELINE_P95" ]; then
 fi
 echo "bench: record written to $RECORD"
 echo "bench: $VERDICT — numbers are software-rendered (llvmpipe), not a real frame rate (D-017)"
+echo "--- record ---"
+cat "$RECORD"
+echo "---"
 rm -f "$LOG"
