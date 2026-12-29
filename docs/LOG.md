@@ -203,3 +203,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:59 UTC | START   | 2.2.1    | transplant tools/pack/grid.py (identical across PR21-family); generate config/pack_grid.csv by running it; run backlog Check
 2026-12-29 19:59 UTC | DONE    | 2.2.1    | python3 tools/pack/grid.py && wc -l prints 9 this session; 8 packs P_0_0..P_3_1
 2026-12-29 19:59 UTC | START   | 2.3.1    | transplant tools/pack/dcp1.py writer (stdlib only, per DCP1.md); run import Check
+2026-12-29 19:59 UTC | DONE    | 2.3.1    | import Check prints dcp1 imports this session
