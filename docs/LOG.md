@@ -122,3 +122,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:35 UTC | START   | 3.1.1    | writing config/fusion.yaml priority rules
 2026-12-29 19:35 UTC | DONE    | 3.1.1    | ran: test -s config/fusion.yaml -> exit 0; five fields (height, levels, lanes, name, road_class) each with an ordered source list and a PROC fallback
 2026-12-29 19:35 UTC | DONE    | 3.1.2    | ran: python3 tools/fuse/check_rules.py -> 'rules OK' exit 0; also ran it with PyYAML blocked (stdlib parser, same output) and against a broken copy (no fallback, PROC in an order, empty order) which lists all three problems
+2026-12-29 19:50 UTC | DONE    | 2.4.1    | reader added; python3 -m unittest tools/tests/test_dcp1_writer.py ran 1 test OK this session
+2026-12-29 19:50 UTC | DONE    | 2.4.2    | round trip ok, deterministic; python3 -m unittest tools/tests/test_dcp1_roundtrip.py ran 4 tests OK this session
+2026-12-29 19:50 UTC | BLOCKED | 2.5.2    | Godot scene check failed: tools/shot.sh line 12: xvfb-run: command not found; tools/bin/godot is absent; PASS not seen and step left unticked
+2026-12-29 19:50 UTC | BLOCKED | 2.6.1    | tools/parity.sh failed: PARITY FAILED: no Godot 4.4 at tools/bin/godot; Python reader half passed but Godot half did not run; PARITY OK not seen and step left unticked
