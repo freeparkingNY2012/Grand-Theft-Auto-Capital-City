@@ -289,7 +289,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.4 — The Python reader
 
-- [ ] **2.4.1** Write the reader.
+- [x] **2.4.1** Write the reader.
   - Do: add `read_pack(path)` to `tools/pack/dcp1.py`. It returns the same records you wrote.
   - Check: `python3 -m unittest tools/tests/test_dcp1_writer.py`
   - Done when: `OK`.

@@ -132,3 +132,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:13 UTC | START   | 2.3.2    | create tools/tests/test_dcp1_writer.py: write a pack with two fake roads, read first 4 bytes, check they are DCP1
 2026-12-29 20:13 UTC | DONE    | 2.3.2    | writer test ok: python3 -m unittest tools/tests/test_dcp1_writer.py printed OK exit 0 this session; test writes a pack with two fake roads and checks the first 4 bytes are DCP1
 2026-12-29 20:14 UTC | START   | 2.4.1    | add read_pack(path) to tools/pack/dcp1.py (already present with write_pack); verify it returns the same records; run the Check
+2026-12-29 20:14 UTC | DONE    | 2.4.1    | reader added: python3 -m unittest tools/tests/test_dcp1_writer.py printed OK exit 0 this session (the Check); read_pack(path) also verified this session to return the same records written (2 roads + 1 building round-tripped)
