@@ -84,9 +84,16 @@ def main() -> int:
         payload = records[pack_id]
         digest = hashlib.sha256(
             json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
-        manifest[pack_id] = digest
+        # Entry carries bounds too so the Godot pack index (step 4.1.1) can
+        # answer "packs near a point" from the manifest alone.
+        manifest[pack_id] = {
+            "sha256": digest,
+            "bounds": {k: bounds[pack_id][k] for k in ("west", "south", "east", "north")},
+        }
         pack_path = OUT / f"{pack_id}.json"
-        if old.get(pack_id) == digest and pack_path.is_file():
+        old_entry = old.get(pack_id)
+        old_digest = old_entry.get("sha256") if isinstance(old_entry, dict) else old_entry
+        if old_digest == digest and pack_path.is_file():
             continue
         doc = {"format": "SYNTHETIC-TEST", "pack_id": pack_id,
                "bounds": {k: bounds[pack_id][k] for k in ("west", "south", "east", "north")},
