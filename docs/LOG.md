@@ -93,3 +93,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | DONE    | 2.1.1    | DCP1 spec written: test -s docs/tech/DCP1.md exited 0 this session; doc names magic DCP1, version, JSON header keys (pack_id, bounds, record_counts, schema_version, body_sha256), columnar delta-coded zlib body
 2026-12-29 19:45 UTC | START   | 2.1.2    | field table in docs/tech/DCP1.md for road and building (name, type, unit, src meaning); file already written with 2.1.1, running its Check
 2026-12-29 19:45 UTC | DONE    | 2.1.2    | field table written: grep -c '| ' docs/tech/DCP1.md printed 57 (>10) this session; road and building tables give name, type, unit and src meaning
+2026-12-29 19:45 UTC | START   | 2.2.1    | write tools/pack/grid.py splitting config/pilot.yaml into 1 km cells (4 wide x 2 tall = 8 packs per D-011) and writing config/pack_grid.csv
