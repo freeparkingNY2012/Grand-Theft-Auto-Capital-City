@@ -106,6 +106,36 @@ jobs:
             sha256.txt
             logs/
 
+      - name: Report to the pull request in plain text
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo "## data-pilot run ${GITHUB_RUN_NUMBER}"
+            echo ""
+            echo "This comment exists because the sandbox that writes the code cannot read job"
+            echo "logs, artifacts or release assets (those hosts are unreachable). Text here is"
+            echo "readable through api.github.com."
+            echo ""
+            echo '```'
+            cat logs/summary.txt 2>/dev/null || echo "no summary.txt"
+            echo '```'
+            for f in logs/*.log; do
+              [ -f "$f" ] || continue
+              echo ""
+              echo "<details><summary>$f (last 40 lines)</summary>"
+              echo ""
+              echo '```'
+              tail -40 "$f"
+              echo '```'
+              echo "</details>"
+            done
+          } > comment.md
+          head -c 60000 comment.md > comment_trimmed.md
+          gh pr comment "$PR" --body-file comment_trimmed.md
+
       - name: Fail the job if a pipeline step failed
         if: always()
         run: |
