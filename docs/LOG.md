@@ -1163,3 +1163,4 @@
 Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 23:01 UTC | START   | 6.1.3    | widen ROAD_KEYS in tools/data/extract_pilot.py (bridge, tunnel, layer, surface, width, sidewalk per docs/tech/DCP2.md), derive PROC defaults (width/surface by class, sidewalk in pilot box), compile prints 'road width from class:'; tick from test_extract_pilot + compile output checks
 2026-12-29 23:02 UTC | DONE    | 6.1.3    | road tags extracted: ROAD_KEYS widened (bridge/tunnel/layer/surface/width/sidewalk), OSM values pass through in fuse_road, class-derived width+surface and in-box sidewalk tagged PROC, compile prints 'road width from class: 3 of 3 roads' on synthetic pilot pack
+2026-12-29 23:03 UTC | START   | 6.2.1    | pure width fn in road_mesh.gd (width_mm tag value, then lanes, then class, clamped) replacing lanes*3.5; RoadsTest.tscn prints PASS: ROAD WIDTH with 3+ widths; tick from CI shot on exact head
