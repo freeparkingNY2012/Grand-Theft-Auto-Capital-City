@@ -54,6 +54,7 @@ static func build_terrain_arrays(heights_mm: PackedInt32Array, cols: int, rows: 
 		h[i] = float(heights_mm[i]) / 1000.0
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
 	for r in range(rows - 1):
 		for c in range(cols - 1):
 			var quads := [
@@ -67,8 +68,33 @@ static func build_terrain_arrays(heights_mm: PackedInt32Array, cols: int, rows: 
 					offset_m.x + gx * cell_m,
 					offset_m.y + h[gy * cols + gx],
 					offset_m.z + gy * cell_m))
-				normals.append(_gradient_normal(h, cols, rows, gx, gy, cell_m))
-	return {"vertices": verts, "normals": normals}
+				var n := _gradient_normal(h, cols, rows, gx, gy, cell_m)
+				normals.append(n)
+				colors.append(band_color(h[gy * cols + gx], n))
+	return {"vertices": verts, "normals": normals, "colors": colors}
+
+
+## First terrain material palette (step 5.4.2): flat vertex colours by
+## height band, steep slopes (normal.y < 0.75) overridden to rock grey.
+## Full triplanar blending stays a TECHNIQUES.md goal, deliberately not
+## done here — bands are flat and cheap, per the step text.
+static func band_color(height_m: float, normal: Vector3) -> Color:
+	if normal.y < 0.75:
+		return Color(0.52, 0.50, 0.47)  # rock
+	if height_m < 0.0:
+		return Color(0.36, 0.33, 0.25)  # below sea level: mud
+	if height_m < 15.0:
+		return Color(0.42, 0.58, 0.33)  # lowland green
+	if height_m < 60.0:
+		return Color(0.55, 0.50, 0.42)  # urban grey-brown
+	return Color(0.68, 0.60, 0.48)  # high pale brown
+
+
+static func make_terrain_material() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 1.0
+	return mat
 
 
 static func _gradient_normal(h: PackedFloat32Array, cols: int, rows: int, gx: int, gy: int, cell_m: float) -> Vector3:
