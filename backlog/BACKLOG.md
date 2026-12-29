@@ -417,7 +417,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.1 — Find packs
 
-- [ ] **4.1.1** Pack index.
+- [x] **4.1.1** Pack index.
   - Do: create `game/world/streaming/pack_index.gd`. It reads `out/packs/pilot/manifest.json` and can return the pack ids near a point.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/PackIndexTest.tscn out/preview/pack_index.png 5` shows `PASS`.
   - Done when: `PASS` appears.
@@ -425,7 +425,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.2 — Load and unload
 
-- [ ] **4.2.1** Keep-near streaming.
+- [x] **4.2.1** Keep-near streaming.
   - Do: create `game/world/streaming/keep_near.gd`. Load a pack when the camera is within 420 m. Unload it only when the camera is beyond 520 m. (The gap stops packs flickering on and off at the edge.)
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/KeepNearTest.tscn out/preview/keep_near.png 5` shows `PASS` for a scripted walk.
   - Done when: `PASS` appears.
@@ -433,7 +433,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.3 — Floating origin
 
-- [ ] **4.3.1** Shift the world origin.
+- [x] **4.3.1** Shift the world origin.
   - Do: when the camera is more than 1000 m from the origin, move the origin to the camera and move everything else by the same amount.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/OriginTest.tscn out/preview/origin.png 5` shows `PASS` (position error under 1 mm).
   - Done when: `PASS` appears.
