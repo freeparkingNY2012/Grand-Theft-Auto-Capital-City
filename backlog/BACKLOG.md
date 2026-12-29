@@ -567,7 +567,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
 
 ### 5.3 — Heights into tiles and onto the screen
 
-- [ ] **5.3.1** Compile heights into DTM1 tiles.
+- [x] **5.3.1** Compile heights into DTM1 tiles.
   - Do: create `tools/terrain/compile.py` that cuts the pilot DEM into the tiles of `config/terrain_grid.csv` and writes `out/terrain/pilot/<tile_id>.dtm` through `tools/terrain/dtm.py`, printing how many tiles it wrote and the height range.
   - Check: `python3 tools/terrain/compile.py --pilot && ls out/terrain/pilot/*.dtm | wc -l`
   - Done when: the printed count equals the tiles in `config/terrain_grid.csv` (40 for the pilot).
