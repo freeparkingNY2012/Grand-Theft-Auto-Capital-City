@@ -13,3 +13,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | START   | 0.3.2    | checking that LOG.md has content and STATUS.md still says Phase 0 with a next step
 2026-12-29 19:22 UTC | DONE    | 0.3.2    | ran: test -s docs/LOG.md && grep -q 'Phase: 0' docs/STATUS.md -> exit 0 this session
 2026-12-29 19:22 UTC | BLOCKED | 0.3.3    | ready.sh stops at its branch gate (NOT READY: you are not on main) and no Godot/display exists in this sandbox; issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/3
+2026-12-29 19:22 UTC | DECISION | 0.4.1    | remote exists and is reachable: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (private, default branch main); URL now in docs/STATUS.md
+2026-12-29 19:22 UTC | START   | 0.4.1    | recording the existing remote URL in STATUS (the owner-created repo already exists)
+2026-12-29 19:22 UTC | DONE    | 0.4.1    | ran this session: gh repo view freeparkingNY2012/Grand-Theft-Auto-Capital-City -> url https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City, default=main
+2026-12-29 19:22 UTC | DONE    | 0.4.2    | ran this session: git ls-remote origin main -> 83b7f59a5c019b3475b7496bd5e0aefb77cd1d0f refs/heads/main (main is pushed; this session's commits are on the arena branch for merge)

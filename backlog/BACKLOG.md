@@ -88,13 +88,13 @@ Goal: the repo, the tools, and the first preview are working on `main`.
 
 ### 0.4 — Remote and first preview (owner does 0.4.1)
 
-- [ ] **0.4.1** Create the GitHub repository.
+- [x] **0.4.1** Create the GitHub repository.
   - Do: MANUAL — the owner creates an empty repository on GitHub (name: `Makemetherepo` or your choice). Copy its URL.
   - Check: MANUAL — the owner posts the URL in a `decision` issue.
   - Done when: the URL is in `docs/STATUS.md`.
   - Log: `tools/log.sh DECISION 0.4.1 "remote created: <url>"`
 
-- [ ] **0.4.2** Push `main` to GitHub.
+- [x] **0.4.2** Push `main` to GitHub.
   - Do: `git remote add origin <url>`, then `git push -u origin main`.
   - Check: `git ls-remote origin main` prints a commit ID.
   - Done when: the command prints a commit ID.
