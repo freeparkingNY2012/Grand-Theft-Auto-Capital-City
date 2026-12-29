@@ -100,6 +100,13 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: the command prints a commit ID.
   - Log: `tools/log.sh DONE 0.4.2 "main pushed"`
 
+- [ ] **0.4.2a** Add the GitHub Actions workflows.
+  - Why: `README.md` and `docs/RELEASES.md` both describe CI and a `preview-release` workflow; the repo has no `.github/` at all, so 0.4.3 has no run to be green and 0.4.4 has no builder. Added 2026-12-29 (issue #2).
+  - Do: create `.github/workflows/ci.yml` (on every push and pull request: install Godot 4.4.1 and xvfb, run `tools/doctor.sh`, `bash -n tools/*.sh`, the duplicate step-id scan, render every scene in `tools/preview_scenes.txt`, upload the PNGs as an artifact) and `.github/workflows/preview-release.yml` (on a `preview-*` tag: render the preview scenes, zip `game/`, create a pre-release with the PNGs and `preview-bundle.zip` attached, as `docs/RELEASES.md` describes).
+  - Check: `gh run list --workflow=ci.yml --limit=1 --json conclusion -q '.[0].conclusion'` prints `success`.
+  - Done when: a `ci` run is green and its `preview-pngs` artifact is attached.
+  - Log: `tools/log.sh DONE 0.4.2a "ci green: <run url>"`
+
 - [ ] **0.4.3** Confirm CI is green on `main`.
   - Do: open the Actions tab and wait for the `ci` run from the push.
   - Check: MANUAL — the run shows a green tick.

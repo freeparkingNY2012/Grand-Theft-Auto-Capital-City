@@ -1,0 +1,85 @@
+name: ci
+
+# Runs on every push to every branch and on every pull request, so an Arena
+# session branch gets the same checks as main (tools/ready.sh refuses to run off
+# main, so the same gates are spelled out here step by step).
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: doctor, shell, backlog, render
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install Godot 4.4.1 and the display libraries
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            xvfb libgl1 libglu1-mesa libgl1-mesa-dri \
+            libxcursor1 libxinerama1 libxi6 libxrandr2 libfontconfig1
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+          tools/get_godot.sh
+
+      - name: doctor (tools/doctor.sh must exit 0)
+        run: tools/doctor.sh
+
+      - name: shell syntax and backlog step ids
+        run: |
+          set -euo pipefail
+          bash -n tools/*.sh
+          echo "bash -n tools/*.sh OK"
+          DUP="$(grep -oE '^\s*- \[[ x]\] \*\*[0-9.]+\*\*' backlog/BACKLOG.md | sort | uniq -d || true)"
+          if [ -n "$DUP" ]; then echo "duplicate step ids: $DUP"; exit 1; fi
+          echo "no duplicate step ids"
+
+      - name: render every scene in tools/preview_scenes.txt
+        run: GODOT=tools/bin/godot tools/capture_previews.sh out/preview
+
+      - name: no scene may render an empty file
+        run: |
+          set -euo pipefail
+          count=0
+          while read -r scene name; do
+            [ -z "${scene:-}" ] && continue
+            case "$scene" in \#*) continue ;; esac
+            test -s "out/preview/$name.png" || { echo "empty render: $name.png"; exit 1; }
+            python3 - "out/preview/$name.png" <<'PY'
+          import struct, sys
+          path = sys.argv[1]
+          data = open(path, 'rb').read()
+          assert data[:8] == b'\x89PNG\r\n\x1a\n', f'{path}: not a PNG'
+          w, h = struct.unpack('>II', data[16:24])
+          assert w >= 320 and h >= 240, f'{path}: {w}x{h} is too small'
+          print(f'{path}: PNG {w}x{h}, {len(data)} bytes')
+          PY
+            count=$((count + 1))
+          done < tools/preview_scenes.txt
+          test "$count" -gt 0
+
+      - name: put the pictures in the log as base64
+        # The sandbox agents cannot reach github's release-asset hosts, but they
+        # can read a run's log through api.github.com. This block is how a
+        # render gets eyeballed without a GPU: decode PNG_BASE64_BEGIN/END.
+        run: |
+          for f in out/preview/*.png; do
+            echo "PNG_BASE64_BEGIN $f"
+            base64 -w 3000 "$f"
+            echo "PNG_BASE64_END $f"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-pngs
+          path: out/preview/*.png
+          if-no-files-found: error
