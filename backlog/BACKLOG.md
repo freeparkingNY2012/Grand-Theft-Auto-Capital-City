@@ -323,7 +323,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 2.5.1 "gdscript reader written"`
 
-- [ ] **2.5.2** Make a Godot test scene.
+- [x] **2.5.2** Make a Godot test scene.
   - Do: create `game/scenes/tests/ReaderTest.tscn` with a script that reads one pack from `out/packs/test/` and prints `PASS` if the record count is right.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5` shows `PASS` in the output.
   - Done when: `PASS` appears.
