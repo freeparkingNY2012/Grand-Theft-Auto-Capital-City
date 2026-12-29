@@ -151,3 +151,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:51 UTC | BLOCKED | 4.5.1    | frame check needs a Godot run (CI); sandbox has no Godot/xvfb; not ticked
 2026-12-29 19:51 UTC | BLOCKED | 4.6.1    | publish streamed city needs PR merged + CI renders (D-014); preview pending; not ticked
 2026-12-29 19:51 UTC | BLOCKED | 4.6      | PHASE 4 GATE cannot pass: 4.1.1-4.6.1 unticked awaiting CI/Godot evidence; GDScript written unverified in sandbox
+2026-12-29 19:52 UTC | DECISION | 0.5      | renumber map for next main merge (smallest reversible, owner absent): keep main D-012 runner/D-013 arena-branches/D-014 workflows/D-015 pending-merge; map our D-012->main D-013, D-013->D-014, D-014->D-015, D-017->D-012; keep our D-016 synthetic (next free on main)
+2026-12-29 19:52 UTC | NOTE    | 0.4.3    | PR #5 OPEN CONFLICTING with main 36515d7 and no checks reported on head d1c3fa2 (gh pr view/checks this session): merge conditions (CI green exact head) unmet, PR left open, not merged; needs merge-main + renumber map above, then CI green exact head

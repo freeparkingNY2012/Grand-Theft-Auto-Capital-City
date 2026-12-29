@@ -1,24 +1,15 @@
 # Status
 
-- Phase: 1 — Pilot data (downtown DC). Phase 1 gate (1.5) NOT passed.
-- Last done step: 1.4.3 (pilot map published: release `data-report-8`, pilot_map.png 163,118 B; looked at a 900 px copy).
-- Next step: 1.2.2 (download the DC extract) — BLOCKED in the sandbox (issue #4). 1.5 cannot be ticked until 1.2.2 is ticked.
-- Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main, green on `ready`)
-- Blockers: 1.2.2 (local extract download) blocks 1.5 and every later phase. The data pipeline itself runs on a GitHub runner (D-012) and produces the numbers and the map there.
+- Phase: 1 — Pilot data (gate 1.5 NOT passed; 1.2.2 blocked). Phase 2/3 pipeline work below was done ahead of the gate on synthetic data per owner instruction (D-016), labelled synthetic wherever data was used.
+- Last done step: 3.5.1 (pack preview drawn from synthetic packs; PNG viewed this session: 4x2 cell grid, road line + 3 buildings per cell coloured by src, 4 records per pack)
+- Next step: merge `origin/main` (36515d7 or later) into `arena/0272ff8c-grand-theft-auto-capital-city` using the renumber map in Blockers, rerun `tools/ready.sh`, push, then merge PR #5 only if CI is green on the exact head commit; retry 1.2.2 at most once next session and log the exact result.
+- Blockers: (1) PR #5 OPEN CONFLICTING vs main 36515d7, no checks reported on head d1c3fa2 — left open, merge conditions unmet. (2) Decision renumber on merge: keep main D-012 runner / D-013 arena branches / D-014 workflows / D-015 pending-merge; map this branch D-012->D-013, D-013->D-014, D-014->D-015, D-017->D-012; keep D-016 synthetic (next free on main). (3) 1.2.2 Geofabrik curl (35) SSL error, issue #4 — blocks gate 1.5. (4) Godot evidence: 2.5.1/2.5.2/2.6.1/4.1.1/4.2.1/4.3.1 GDScript + test scenes written but NOT executed in sandbox (xvfb-run/Godot missing); configured CI runs the ready/Main render check, not these test scenes, so PASS evidence still needs a CI Godot run of the exact head — steps stay unticked. (5) Gates 2.7/3.6/4.6 and steps 3.5.2/4.4.1/4.4.2/4.5.1/4.6.1 BLOCKED as logged in docs/LOG.md.
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render, canonical); latest data report seen via `gh release list` this session: data-report-12
 
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-8 (pilot map data)
+## Done this session on this branch (all checks run this session)
 
-## Blockers (exact, as of 2026-12-29 session)
-
-1. **1.2.2 download blocked.** `curl -L ... https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf` → `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.geofabrik.de:443` (exit 35). Issue #4. Blocks gate 1.5 and phases 2–4 in this sandbox. The runner (`data-pilot.yml`) has the data; see `docs/SANDBOX.md`.
-2. **Render check blocked (0.3.3 render sub-check).** `tools/get_godot.sh` → `curl (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`. No `tools/bin/godot`, so `tools/ready.sh` step [4/5] prints "skipped". Renders come from CI (`ci.yml`). Issues #3, #11.
-3. **Phase 1 gate 1.5 Check.** `grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md` prints `1` (only 1.2.2). Fails until 1.2.2 is ticked.
-4. **Phases 2–4** wait on gate 1.5 (rule: nothing in the next phase starts until the gate is ticked). Not started.
-
-## Not done, and why
-
-- Phase 1 steps 1.1.x, 1.2.1, 1.3.x, 1.4.x, D-011 were already on `main` before this session. They were re-checked, not rewritten. The "write stub" instruction for `tools/data/*.py` was not carried out: real implementations exist on `main`, and a stub would have deleted them.
-- `tools/data/coverage.py` and `tools/data/plot_pilot.py` have no unit tests in the repo (only `tools/tests/test_extract_pilot.py` exists). They ran on the runner (1.4.1, 1.4.2), not here.
-- `tools/ready.sh` on `main` prints `READY`; it does not print the suffix `READY (render check skipped, not verified this run)`. Not changed (canonical file).
-- Decisions D-012 to D-014 cited in the session instruction: D-012 exists on `main`. D-013 and D-014 do not exist in `docs/DECISIONS.md`.
+- 0.3.3 DONE (ready READY, render check skipped, not verified); gate 0.5 already ticked on canonical main (grep prints 0); D-014/D-016/D-017 recorded per owner instruction.
+- Phase 1 tools adopted from canonical main as real implementations (not stubs); added tests for coverage.py (2 OK) and plot_pilot.py (1 OK); extract test SKIPPED (no pyosmium in sandbox).
+- 2.2.1 pack grid (wc-l = 9), DCP1 spec/field list, Python writer+reader round-trip (all OK) — synthetic records D-016.
+- 3.1.1/3.1.2 fusion rules OK; 3.2.1/3.2.2/3.3.1 fuse + procedural heights on synthetic data; 3.4.1 compile+verify "8 packs OK" and 3.4.2 "0 rebuilt" on synthetic SYNTHETIC-TEST packs; 3.5.1 preview PNG drawn and viewed.
+- 4.1.1 pack index, 4.2.1 keep-near (420/520), 4.3.1 floating origin: GDScript + test scenes written for CI, BLOCKED unticked (no Godot evidence here).
