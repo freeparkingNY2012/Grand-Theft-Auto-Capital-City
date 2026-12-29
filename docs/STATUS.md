@@ -1,12 +1,12 @@
 - Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 was broken down in `backlog/BACKLOG.md` (5.1 to 5.5); 5.1.1 to 5.1.7, 5.2.1 and 5.2.2 are done (DTM1 height tile spec + grid + writer/reader + round trip, terrain approach notes, heightfield chunk prototype, terrain approach decision D-043, DEM source listed, DEM downloaded on the runner and its digest recorded).
 - Last done steps: 5.2.2 (DEM downloaded + clipped on the data-pilot runner: run 52613191976 / data-report-54, 579x195 = 112905 samples at post_m=9.13, heights -5.64..31.63 m, sha256 8c67738d…f3d18 recorded in `config/sources.yaml`; tools/terrain/extract_dem.py + data-pilot step + D-044 rasterio) and 5.1.3-5.1.7 (terrain decision). Earlier: 5.1.1-5.2.1, the Phase 5 breakdown, 4.6.1 and 4.6, 3.5.2 and 3.6.
-- Next step: 5.2.3 (`tools/terrain/dem.py` stdlib reader for `data/clean/pilot_dem.json` → DTM1 tile + `tools/tests/test_dem.py`), then 5.2.4 (draw and count the pilot elevation), then 5.3.1 (compile DTM1 tiles) and 5.3.2-5.4.3.
+- Next step: 5.2.4 (`tools/terrain/plot_dem.py` draw + count pilot elevation) — see `backlog/BACKLOG.md`
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 
 # Status
 
 - Phase: 4 — Streaming and the first real city. Phase 0, 1, 2 and 3 gates are ticked (0.5, 1.5, 2.7, 3.6).
-- Last done step: 4.3.1 (runner PASS after the fix below), 4.2.1 and 4.1.1 (runner PASS), 4.4.1 (runner PASS on `main`'s `ci` step), 3.6 (phase 3 gate), 1.5 (phase 1 gate), 1.2.2 (D-021).
+- Last done step: 5.2.3 (`python3 -m unittest tools/tests/test_dem.py` OK, 5 tests, synthetic DEMR1 fixture). Before that: 5.2.2 (runner DEM), 5.1.1-5.1.7, 5.2.1.
 - In progress: 4.4.2 — the geometry is on `main`; this branch adds the `buildings.png` capture and a way to look at it (`tools/data/post_png.py`).
 - Next step: 4.5.1 (frame time), then 4.6.1 and the phase 4 gate.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
