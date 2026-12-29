@@ -1,154 +1,171 @@
 extends RefCounted
-## Water surfaces from the extracted OSM polygons (step 5.4.3).
+## Water mesh from polygons (GDScript). Step 5.4.3.
 ##
-## read_water() parses the GeoJSON written by tools/data/extract_water.py
-## (WGS84 lon/lat FeatureCollection, Polygon/MultiPolygon features,
-## data/clean/water.geojson). build_arrays() projects each outer ring to
-## EPSG:32618 metres relative to the floating origin (the transverse
-## Mercator series of tools/fuse/utm.py, mirrored here so the game needs
-## no projection library), triangulates it with Geometry2D, and emits a
-## flat sheet at water_y_m. Inner rings (holes) are counted and skipped:
-## Geometry2D.triangulate_polygon takes one ring, and the sea-level plane
-## (5.4.1) still shows through a skipped hole, which is the safe failure.
+## Reads the water polygons written by tools/data/extract_water.py (step 5.4.2,
+## data/clean/water.geojson: a GeoJSON FeatureCollection in WGS84 lon/lat, with
+## Polygon and MultiPolygon geometries) and builds flat water surfaces at the
+## height the data gives (default 0 m, sea level), replacing the sea-level plane
+## where polygons exist. The 5.4.1 plane stays as the fallback where no polygon
+## covers the ground.
 ##
-## Coordinates: x east, z = -north (the heightfield convention), y up.
+## Coordinates follow the game convention: east is +X, north is -Z, Y is up, in
+## metres relative to the floating origin. WGS84 lon/lat is converted to UTM 18N
+## (EPSG:32618) with the transverse-Mercator series from Snyder (the same maths
+## tools/fuse/utm.py uses), then offset by the scene's origin so the numbers stay
+## small. Each polygon ring becomes a flat surface (triangle fan) with thin
+## walls so the water edge is visible.
+##
+## build_arrays() is pure data and runs on a WorkerThreadPool thread;
+## make_mesh() must be called on the main thread (the building_mesh.gd pattern).
 
-const WATER_Y_M := 0.05
+const WATER_HEIGHT_M: float = 0.0
+const WALL_DEPTH_M: float = 1.0
 
-# WGS84 / UTM18N constants, mirroring tools/fuse/utm.py (Snyder 8-9/8-10).
-const _A := 6378137.0
-const _F := 1.0 / 298.257223563
-const _K0 := 0.9996
-const _LON0 := -75.0
-const _FALSE_EASTING := 500000.0
-
-
-## Parse a water GeoJSON file. Returns {} (after push_error) on failure,
-## else {"features": [...], "polygons": int, "holes_skipped": int} where
-## each polygon is {"outer": [[lon, lat], ...]} in degrees.
-static func read_water(path: String) -> Dictionary:
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_error("WATER: cannot open %s" % path)
-		return {}
-	var text := file.get_as_text()
-	file.close()
-	var root: Dictionary = JSON.parse_string(text)
-	if root.is_empty() or str(root.get("type", "")) != "FeatureCollection":
-		push_error("WATER: %s is not a GeoJSON FeatureCollection" % path)
-		return {}
-	var polygons: Array = []
-	var holes := 0
-	for feature in root.get("features", []):
-		var geometry: Dictionary = (feature as Dictionary).get("geometry", {})
-		var kind := str(geometry.get("type", ""))
-		var polys: Array = []
-		if kind == "Polygon":
-			polys = [geometry.get("coordinates", [])]
-		elif kind == "MultiPolygon":
-			polys = geometry.get("coordinates", [])
-		else:
-			continue
-		for poly in polys:
-			var rings: Array = poly
-			if rings.is_empty():
-				continue
-			holes += maxi(rings.size() - 1, 0)
-			polygons.append({"outer": rings[0]})
-	return {"features": (root.get("features", []) as Array).size(),
-			"polygons": polygons.size(), "holes_skipped": holes,
-			"rings": polygons}
+# WGS84 / UTM 18N constants (tools/fuse/utm.py).
+const A_M := 6378137.0
+const F_M := 1.0 / 298.257223563
+const E2 := 2.0 * F_M - F_M * F_M
+const EP2 := E2 / (1.0 - E2)
+const K0 := 0.9996
+const LON0 := -75.0 * PI / 180.0
+const FALSE_EASTING := 500000.0
+const _E4 := E2 * E2
+const _E6 := _E4 * E2
+const _M0 := A_M * (1.0 - E2 / 4.0 - 3.0 * _E4 / 64.0 - 5.0 * _E6 / 256.0)
+const _M2 := A_M * (3.0 * E2 / 8.0 + 3.0 * _E4 / 32.0 + 45.0 * _E6 / 1024.0)
+const _M4 := A_M * (15.0 * _E4 / 256.0 + 45.0 * _E6 / 1024.0)
+const _M6 := A_M * (35.0 * _E6 / 3072.0)
 
 
-## Flat triangulated arrays for every polygon in a read_water() result,
-## metres relative to origin_mm. Returns {"vertex", "normal", "index",
-## "vertex_count", "triangle_count", "polygons", "holes_skipped"}; a ring
-## Geometry2D refuses (degenerate) is skipped and counted in the result.
-static func build_arrays(water: Dictionary, origin_mm: Array) -> Dictionary:
-	var vertices := PackedVector3Array()
+static func _meridional_arc(phi: float) -> float:
+	return _M0 * phi - _M2 * sin(2.0 * phi) + _M4 * sin(4.0 * phi) - _M6 * sin(6.0 * phi)
+
+
+## WGS84 lon/lat (degrees) -> UTM 18N (easting, northing) metres.
+static func to_utm18n(lon: float, lat: float) -> Vector2:
+	var phi := rad(lat)
+	var lam := rad(lon)
+	var sin_phi := sin(phi)
+	var cos_phi := cos(phi)
+	var tan_phi := tan(phi)
+	var n := A_M / sqrt(1.0 - E2 * sin_phi * sin_phi)
+	var t := tan_phi * tan_phi
+	var c := EP2 * cos_phi * cos_phi
+	var a := cos_phi * (lam - LON0)
+	var a2 := a * a
+	var a3 := a2 * a
+	var a4 := a2 * a2
+	var a5 := a4 * a
+	var a6 := a3 * a3
+	var easting := FALSE_EASTING + K0 * n * (
+		a
+		+ (1.0 - t + c) * a3 / 6.0
+		+ (5.0 - 18.0 * t + t * t + 72.0 * c - 58.0 * EP2) * a5 / 120.0
+	)
+	var northing := K0 * (
+		_meridional_arc(phi)
+		+ n * tan_phi * (
+			a2 / 2.0
+			+ (5.0 - t + 9.0 * c + 4.0 * c * c) * a4 / 24.0
+			+ (61.0 - 58.0 * t + t * t + 600.0 * c - 330.0 * EP2) * a6 / 720.0
+		)
+	)
+	return Vector2(easting, northing)
+
+
+## Read a water.geojson file. Returns an Array of polygon rings, each ring an
+## Array of Vector3 (x east, z = -north, y = 0), in metres relative to origin.
+static func load_water(path: String, origin: Vector2) -> Array:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("water_mesh: cannot open " + path)
+		return []
+	var data = JSON.parse_string(f.get_as_text())
+	f.close()
+	if data == null or not typeof(data) == TYPE_DICTIONARY:
+		push_error("water_mesh: bad geojson")
+		return []
+	var rings: Array = []
+	for feature in data.get("features", []):
+		var geom: Dictionary = feature.get("geometry", {})
+		var gtype: String = geom.get("type", "")
+		var coords: Array = geom.get("coordinates", [])
+		var poly_rings: Array = []
+		if gtype == "Polygon":
+			poly_rings = coords
+		elif gtype == "MultiPolygon":
+			for poly in coords:
+				poly_rings.append(poly[0])  # outer ring of each polygon
+		for ring in poly_rings:
+			var pts: Array = []
+			for coord in ring:
+				var lon := float(coord[0])
+				var lat := float(coord[1])
+				var e_n := to_utm18n(lon, lat)
+				pts.append(Vector3(e_n.x - origin.x, 0.0, -(e_n.y - origin.y)))
+			if pts.size() >= 3:
+				rings.append(pts)
+	return rings
+
+
+## Turn water rings into vertex/normal/color/index arrays. Pure data; safe to
+## run on a worker thread. Returns a Dictionary with the arrays and counts.
+static func build_arrays(rings: Array, height_m: float = WATER_HEIGHT_M) -> Dictionary:
+	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
-	var built := 0
-	var skipped_holes := int(water.get("holes_skipped", 0))
-	for ring_entry in water.get("rings", []):
-		var ring: Array = (ring_entry as Dictionary).get("outer", [])
-		var points := PackedVector2Array()
-		for coord in ring:
-			var pair: Array = coord
-			if pair.size() < 2:
-				continue
-			var mm := lonlat_to_mm(float(pair[0]), float(pair[1]))
-			points.append(Vector2(float(mm[0] - int(origin_mm[0])) / 1000.0,
-					float(mm[1] - int(origin_mm[1])) / 1000.0))
-		if points.size() > 1 and points[0] == points[points.size() - 1]:
-			points.remove_at(points.size() - 1)  # GeoJSON rings close on themselves
+	var water_colour := Color(0.25, 0.45, 0.62, 0.7)
+	var top_h := height_m
+	var bottom_h := height_m - WALL_DEPTH_M
+	for points in rings:
+		# drop a duplicated closing point
+		if points.size() > 1 and points[0].distance_squared_to(points[points.size() - 1]) < 0.000001:
+			points.pop_back()
 		if points.size() < 3:
 			continue
-		var tris := Geometry2D.triangulate_polygon(points)
-		if tris.is_empty():
-			skipped_holes += 1
-			continue
-		var base := vertices.size()
-		for p in points:
-			vertices.append(Vector3(p.x, WATER_Y_M, -p.y))
-			normals.append(Vector3(0, 1, 0))
-		for idx in tris:
-			indices.append(base + int(idx))
-		built += 1
-	return {"vertex": vertices, "normal": normals, "index": indices,
-			"vertex_count": vertices.size(),
-			"triangle_count": int(indices.size() / 3),
-			"polygons": built, "holes_skipped": skipped_holes}
+		# top surface (fan), normal up
+		var top_base := verts.size()
+		for pt in points:
+			verts.append(Vector3(pt.x, top_h, pt.z))
+			normals.append(Vector3.UP)
+			colors.append(water_colour)
+		for i in range(1, points.size() - 1):
+			indices.append_array(PackedInt32Array([top_base, top_base + i, top_base + i + 1]))
+		# walls around the edge
+		for i in points.size():
+			var a: Vector3 = points[i]
+			var b: Vector3 = points[(i + 1) % points.size()]
+			var wall_base := verts.size()
+			verts.append(Vector3(a.x, bottom_h, a.z))
+			verts.append(Vector3(a.x, top_h, a.z))
+			verts.append(Vector3(b.x, top_h, b.z))
+			verts.append(Vector3(b.x, bottom_h, b.z))
+			normals.append(Vector3(0.0, 0.0, -1.0))
+			normals.append(Vector3(0.0, 0.0, -1.0))
+			normals.append(Vector3(0.0, 0.0, -1.0))
+			normals.append(Vector3(0.0, 0.0, -1.0))
+			colors.append(water_colour)
+			colors.append(water_colour)
+			colors.append(water_colour)
+			colors.append(water_colour)
+			indices.append_array(PackedInt32Array([wall_base, wall_base + 1, wall_base + 2, wall_base, wall_base + 2, wall_base + 3]))
+	return {
+		"vertices": verts, "normals": normals, "colors": colors, "indices": indices,
+		"vertex_count": verts.size(), "triangle_count": int(indices.size() / 3),
+	}
 
 
+## Wrap build_arrays() output in an ArrayMesh. Main thread only.
 static func make_mesh(arrays: Dictionary) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	if int(arrays.get("vertex_count", 0)) == 0:
 		return mesh
-	var packed: Array = []
-	packed.resize(Mesh.ARRAY_MAX)
-	packed[Mesh.ARRAY_VERTEX] = arrays["vertex"]
-	packed[Mesh.ARRAY_NORMAL] = arrays["normal"]
-	packed[Mesh.ARRAY_INDEX] = arrays["index"]
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, packed)
+	var surface_arrays: Array = []
+	surface_arrays.resize(Mesh.ARRAY_MAX)
+	surface_arrays[Mesh.ARRAY_VERTEX] = arrays["vertices"]
+	surface_arrays[Mesh.ARRAY_NORMAL] = arrays["normals"]
+	surface_arrays[Mesh.ARRAY_COLOR] = arrays["colors"]
+	surface_arrays[Mesh.ARRAY_INDEX] = arrays["indices"]
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_arrays)
 	return mesh
-
-
-static func make_material() -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.10, 0.30, 0.60, 0.85)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.4
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return mat
-
-
-## WGS84 lon/lat degrees -> EPSG:32618 millimetres [x_mm, y_mm], mirroring
-## tools/fuse/utm.py to_utm18n (Snyder eq. 8-9/8-10, k0=0.9996, lon0=-75).
-static func lonlat_to_mm(lon_deg: float, lat_deg: float) -> Array:
-	var e2 := 2.0 * _F - _F * _F
-	var ep2 := e2 / (1.0 - e2)
-	var phi := deg_to_rad(lat_deg)
-	var lam := deg_to_rad(lon_deg)
-	var lon0 := deg_to_rad(_LON0)
-	var sin_phi := sin(phi)
-	var cos_phi := cos(phi)
-	var tan_phi := tan(phi)
-	var n := _A / sqrt(1.0 - e2 * sin_phi * sin_phi)
-	var t := tan_phi * tan_phi
-	var c := ep2 * cos_phi * cos_phi
-	var a := cos_phi * (lam - lon0)
-	var easting := _FALSE_EASTING + _K0 * n * (a
-			+ (1.0 - t + c) * pow(a, 3.0) / 6.0
-			+ (5.0 - 18.0 * t + t * t + 72.0 * c - 58.0 * ep2) * pow(a, 5.0) / 120.0)
-	var e4 := e2 * e2
-	var e6 := e4 * e2
-	var m0 := _A * (1.0 - e2 / 4.0 - 3.0 * e4 / 64.0 - 5.0 * e6 / 256.0)
-	var m2 := _A * (3.0 * e2 / 8.0 + 3.0 * e4 / 32.0 + 45.0 * e6 / 1024.0)
-	var m4 := _A * (15.0 * e4 / 256.0 + 45.0 * e6 / 1024.0)
-	var m6 := _A * (35.0 * e6 / 3072.0)
-	var arc := m0 * phi - m2 * sin(2.0 * phi) + m4 * sin(4.0 * phi) - m6 * sin(6.0 * phi)
-	var northing := _K0 * (arc + n * tan_phi * (a * a / 2.0
-			+ (5.0 - t + 9.0 * c + 4.0 * c * c) * pow(a, 4.0) / 24.0
-			+ (61.0 - 58.0 * t + t * t + 600.0 * c - 330.0 * ep2) * pow(a, 6.0) / 720.0))
-	return [int(round(easting * 1000.0)), int(round(northing * 1000.0))]

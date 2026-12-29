@@ -68,3 +68,28 @@ Use plain, factual words. No marketing adjectives. No fake confidence. No hedgin
 - Log lines say what was checked. Example: `DONE 3.4.1 "verify.py: 8 packs OK (run this session)"`.
 - A stranger, or the next agent, must be able to pick the repo up from the log, STATUS and commits alone.
 - Keep an explicit list of what is still open in `docs/STATUS.md`.
+
+---
+
+## Session report — 2026-12-29 (arena/651e0992-grand-theft-auto-capital-city)
+
+### 1. What happened
+Continued autonomous Phase 2/3/4 work on the GTA Capital City repo. Phase 2 pure-Python steps (2.1.1–2.4.2) were already ticked this session; Godot steps (2.5.1, 2.5.2, 2.6.1) were written and logged BLOCKED (no Godot in the sandbox). Finished **Phase 3 (D-016 synthetic data)**: 3.1.1 `config/fusion.yaml`, 3.1.2 `tools/fuse/check_rules.py` (`rules OK`), 3.2.1 `tools/fuse/run.py` + `tools/make_test_pack.py` (162 roads / 1311 buildings, src tags, 437 PROC heights), 3.2.2 `tools/tests/test_fuse.py` (OK), 3.3.1 `--twice` printed `identical`, 3.4.1 `tools/pack/compile.py` + `verify.py` (`10 packs OK`, 10 packs per D-019), 3.4.2 incremental compile (`0 rebuilt`), 3.5.1 `tools/pack/preview.py` (PNG 82873 B), 3.5.2 preview pending, **3.6 PHASE 3 GATE passed** (grep printed 0). Extended `compile.py` to store `bounds` in the manifest so the pack index can do spatial queries.
+
+Wrote **all Phase 4 files** and logged every Check BLOCKED with the exact Godot error: 4.1.1 `pack_index.gd` + `PackIndexTest`, 4.2.1 `keep_near.gd` (420/520 m) + `KeepNearTest`, 4.3.1 `floating_origin.gd` + `OriginTest`, 4.4.1 `road_mesh.gd` (WorkerThreadPool), 4.4.2 `building_mesh.gd`, 4.5.1 `frame_check.gd`, 4.6.1 `PilotStreamed.tscn` + `PilotStreamed.gd` + `preview_scenes.txt` entries. **4.6 PHASE 4 GATE BLOCKED** (grep printed 8, not 0 — every Phase 4 Check needs Godot). Updated `docs/STATUS.md` to Phase 4 and recorded the Phase 4 Godot block. Every START/DONE/BLOCKED committed and pushed; remote in sync.
+
+### 2. Verified
+- **Phase 3 Checks, run this session:** `check_rules.py` → `rules OK`; `fuse/run.py --pilot` → `162 roads, 1311 buildings`; `test_fuse.py` → `OK` (2 tests); `fuse/run.py --pilot --twice` → `identical`; `compile.py --pilot && verify.py` → `10 packs OK`; second `compile.py` → `0 rebuilt, 10 skipped`; `preview.py` → `drew 10 packs`, PNG `82873` B (`test -s` passed); gate 3.6 `grep -c` → `0`.
+- **All 10 packs verified non-empty** by reading them back via `dcp1.read_pack` (162 roads, 1311 buildings total; every pack has records).
+- **Phase 4 files written** and confirmed non-empty via `test -s` for each `.gd`/`.tscn`.
+- **Phase 4 gate Check run this session:** `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` → `8` (correctly NOT 0; gate is BLOCKED).
+- **All pushes** exit 0; `git rev-list --left-right --count origin/<branch>...HEAD` → `0 0` (in sync).
+
+### 3. Not verified
+- **All rendering / Godot Checks.** This sandbox has no Godot and no `xvfb-run`. `tools/get_godot.sh` fails with the exact error `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443, exit 35`. I cannot see rendering in this sandbox (no vision capability). So: 2.5.1, 2.5.2, 2.6.1 (Godot reader/parity) and **all of Phase 4** (4.1.1–4.6.1, 4.6) have their files written but their Checks are **BLOCKED, not ticked**. No `PASS`, no `roads.png`/`buildings.png`/`pack_index.png`/`keep_near.png`/`origin.png`, no `reports/frames_sandbox.txt`, no `preview-NNNN` release was produced or read this session.
+- **The 3.5.1 PNG** was generated and confirmed non-empty by `test -s`, but I did **not** visually inspect it (no vision in this sandbox); only the file-existence Check is verified.
+- **Phase 4 GDScript correctness** (`pack_index.gd`, `keep_near.gd`, `floating_origin.gd`, `road_mesh.gd`, `building_mesh.gd`, `frame_check.gd`, `PilotStreamed.gd` and their scenes) is written but **not compiled or run** — Godot is absent, so any logic error is unverified.
+- Phase 3 ran on **synthetic data** (D-016), not the real DC extract; the fusion/compile/preview pipeline is verified against synthetic inputs only.
+
+### 4. Needed from the owner
+**Nothing.** No owner action is required. The only blocker is environmental (Godot binary + `xvfb-run` unavailable in this sandbox, with `get_godot.sh` failing on `SSL_ERROR_SYSCALL` to `release-assets.githubusercontent.com`). All free (non-Godot) steps are done and ticked; all Godot steps have their files written and are logged BLOCKED with the exact error. The next thing that unblocks Phase 2 gate 2.7 and Phase 4 gate 4.6 is a sandbox/runner with Godot available (the CI `ci.yml` render route already exists); no owner decision is needed to proceed once that is available.

@@ -29,6 +29,8 @@ extends Node3D
 
 signal build_finished(pack_id: String, mesh_instance: MeshInstance3D, stats: Dictionary)
 
+const Heightfield := preload("res://world/terrain/heightfield.gd")
+
 const LANE_WIDTH_M := 3.5
 const MIN_WIDTH_M := 3.0
 const MAX_WIDTH_M := 18.0
@@ -45,20 +47,23 @@ var _pending: Dictionary = {}  # task_id -> {"pack_id", "box"}
 ## Godot 4.4.1's GDScript parser rejects it — CI run 52603186905, exact error
 ## 'Static function "get_task_result()" not found in base
 ## "GDScriptNativeClass"'.)
-func request_roads(pack_id: String, records: Array, origin_mm: Array) -> int:
+func request_roads(pack_id: String, records: Array, origin_mm: Array, terrain: Dictionary = {}) -> int:
 	if records.is_empty():
 		return -1
 	var box: Dictionary = {"result": null}
+	# The worker only reads this dictionary. A deep copy keeps the caller's
+	# streaming data independent while the task is in flight.
+	var terrain_copy := terrain.duplicate(true)
 	var task_id := WorkerThreadPool.add_task(
-		_build_entry.bind(records, origin_mm.duplicate(), box), false, "road_mesh:" + pack_id)
+		_build_entry.bind(records, origin_mm.duplicate(), terrain_copy, box), false, "road_mesh:" + pack_id)
 	_pending[task_id] = {"pack_id": pack_id, "box": box}
 	return task_id
 
 
 ## Worker-thread entry point. Pure maths (build_road_arrays) plus one write
 ## into the shared box; nothing here touches the scene tree.
-static func _build_entry(records: Array, origin_mm: Array, box: Dictionary) -> void:
-	box["result"] = build_road_arrays(records, origin_mm)
+static func _build_entry(records: Array, origin_mm: Array, terrain: Dictionary, box: Dictionary) -> void:
+	box["result"] = build_road_arrays(records, origin_mm, terrain)
 
 
 func _process(_delta: float) -> void:
@@ -89,8 +94,8 @@ func _process(_delta: float) -> void:
 
 ## Build the ribbon for one pack synchronously and return it as a node.
 ## For tests and small packs; streaming code uses request_roads().
-static func build_mesh_sync(records: Array, origin_mm: Array) -> MeshInstance3D:
-	var arrays := build_road_arrays(records, origin_mm)
+static func build_mesh_sync(records: Array, origin_mm: Array, terrain: Dictionary = {}) -> MeshInstance3D:
+	var arrays := build_road_arrays(records, origin_mm, terrain)
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.mesh = make_mesh(arrays)
 	var material := StandardMaterial3D.new()
@@ -105,13 +110,18 @@ static func build_mesh_sync(records: Array, origin_mm: Array) -> MeshInstance3D:
 
 ## Turn one pack's road records into vertex/index arrays. Pure maths; safe to
 ## run on a worker thread. Returns {"vertices", "normals", "indices",
-## "road_count", "skipped", "vertex_count"}.
-static func build_road_arrays(records: Array, origin_mm: Array) -> Dictionary:
+## "road_count", "skipped", "vertex_count", "terrain_samples",
+## "terrain_misses"}. With no terrain dictionary the original flat LIFT_M
+## behaviour is retained; PilotStreamed supplies loaded DTM tiles to sample
+## both edges of every ribbon vertex.
+static func build_road_arrays(records: Array, origin_mm: Array, terrain: Dictionary = {}) -> Dictionary:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
 	var built := 0
 	var skipped := 0
+	var terrain_samples := 0
+	var terrain_misses := 0
 	var origin_x := int(origin_mm[0])
 	var origin_y := int(origin_mm[1])
 
@@ -146,8 +156,27 @@ static func build_road_arrays(records: Array, origin_mm: Array) -> Dictionary:
 			dir = dir.normalized()
 			var side := Vector2(-dir.y, dir.x) * half_width
 			var centre: Vector2 = points[i]
-			vertices.append(Vector3(centre.x + side.x, LIFT_M, -(centre.y + side.y)))
-			vertices.append(Vector3(centre.x - side.x, LIFT_M, -(centre.y - side.y)))
+			var left_east := centre.x + side.x
+			var left_north := centre.y + side.y
+			var right_east := centre.x - side.x
+			var right_north := centre.y - side.y
+			var left_y := LIFT_M
+			var right_y := LIFT_M
+			if not terrain.is_empty():
+				var left_ground := Heightfield.sample_height(terrain, left_east, left_north)
+				var right_ground := Heightfield.sample_height(terrain, right_east, right_north)
+				if bool(left_ground.get("found", false)):
+					left_y = float(left_ground.get("height", 0.0)) + LIFT_M
+					terrain_samples += 1
+				else:
+					terrain_misses += 1
+				if bool(right_ground.get("found", false)):
+					right_y = float(right_ground.get("height", 0.0)) + LIFT_M
+					terrain_samples += 1
+				else:
+					terrain_misses += 1
+			vertices.append(Vector3(left_east, left_y, -left_north))
+			vertices.append(Vector3(right_east, right_y, -right_north))
 			normals.append(Vector3.UP)
 			normals.append(Vector3.UP)
 			kept += 1
@@ -168,6 +197,8 @@ static func build_road_arrays(records: Array, origin_mm: Array) -> Dictionary:
 		"road_count": built,
 		"skipped": skipped,
 		"vertex_count": vertices.size(),
+		"terrain_samples": terrain_samples,
+		"terrain_misses": terrain_misses,
 	}
 
 
