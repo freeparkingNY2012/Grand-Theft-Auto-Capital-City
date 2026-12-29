@@ -126,3 +126,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:07 UTC | START   | 2.1.2    | add the road/building field table to docs/tech/DCP1.md; check grep -c '| ' > 10
 2026-12-29 20:07 UTC | DONE    | 2.1.2    | field table written: grep -c '| ' docs/tech/DCP1.md printed 28 this session (above 10); table covers road and building fields with name, type, unit, and src tag meaning
 2026-12-29 20:08 UTC | START   | 2.2.1    | create tools/pack/grid.py: project pilot box to EPSG:32618, split into 1 km cells, write config/pack_grid.csv (expect 10 packs + header = 11 lines)
+2026-12-29 20:11 UTC | DONE    | 2.2.1    | pack grid: 10 packs: python3 tools/pack/grid.py && wc -l < config/pack_grid.csv printed 11 this session (10 packs + header); 5 wide x 2 tall in EPSG:32618; extent measured along the box edges (4.68 km EW x 1.99 km NS) per D-019

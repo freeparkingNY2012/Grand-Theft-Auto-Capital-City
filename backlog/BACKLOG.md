@@ -267,7 +267,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.2 — The pack grid
 
-- [ ] **2.2.1** Make the grid of 1 km packs.
+- [x] **2.2.1** Make the grid of 1 km packs.
   - Do: create `tools/pack/grid.py`. It splits `config/pilot.yaml` into 1 km square cells (the pilot should give 10 cells: 5 wide, 2 tall) and writes `config/pack_grid.csv` with columns `pack_id,west,south,east,north`. Pack ids look like `P_<col>_<row>`.
   - Check: `python3 tools/pack/grid.py && wc -l < config/pack_grid.csv`
   - Done when: the number printed is `11` (10 packs plus a header).
