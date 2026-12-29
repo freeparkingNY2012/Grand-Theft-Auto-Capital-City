@@ -131,3 +131,14 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:50 UTC | START   | 2.4.2    | implement this session (synthetic records D-016 where data needed); tick only if exact Check passes here
 2026-12-29 19:50 UTC | START   | 2.5.1    | implement this session (synthetic records D-016 where data needed); tick only if exact Check passes here
 2026-12-29 19:50 UTC | START   | 3.5.1    | implement this session (synthetic records D-016 where data needed); tick only if exact Check passes here
+2026-12-29 19:51 UTC | DONE    | 2.1.1    | test -s docs/tech/DCP1.md passed this session; spec names magic/header/body
+2026-12-29 19:51 UTC | DONE    | 2.1.2    | grep -c '| ' docs/tech/DCP1.md printed 29 this session (>10)
+2026-12-29 19:51 UTC | DONE    | 2.3.1    | python3 -c import dcp1 printed 'dcp1 imports' this session
+2026-12-29 19:51 UTC | DONE    | 2.3.2    | python3 -m unittest tools/tests/test_dcp1_writer.py OK this session on synthetic fake roads (D-016)
+2026-12-29 19:51 UTC | DONE    | 2.4.1    | reader added; writer+roundtrip tests OK this session on synthetic records (D-016)
+2026-12-29 19:51 UTC | DONE    | 2.4.2    | python3 -m unittest tools/tests/test_dcp1_roundtrip.py OK (2 tests: equal round-trip + identical bytes twice) this session on synthetic records (D-016)
+2026-12-29 19:51 UTC | BLOCKED | 2.5.1    | dcp1_reader.gd written (header parse + StreamPeerCompression inflate) but MANUAL Godot-open check cannot run in sandbox (no Godot/xvfb): GDScript unverified here, tick only on Godot/CI evidence for exact head
+2026-12-29 19:51 UTC | START   | 2.5.2    | attempt Godot test scene evidence for synthetic DCP1 pack
+2026-12-29 19:51 UTC | BLOCKED | 2.5.2    | ReaderTest.tscn + synthetic out/packs/test/P_0_0.dcp1 written (441B, python-verified roundtrip); sandbox shot.sh fails xvfb-run command not found - no PASS evidence here, tick only on CI/Godot run of exact head
+2026-12-29 19:51 UTC | START   | 2.6.1    | parity needs Godot reader evidence from 2.5.2
+2026-12-29 19:51 UTC | BLOCKED | 2.6.1    | parity.sh not written: depends on 2.5.2 Godot PASS evidence which sandbox cannot produce (no Godot/xvfb); python side roundtrip OK this session, Godot side unverified
