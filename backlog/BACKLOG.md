@@ -100,6 +100,12 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: the command prints a commit ID.
   - Log: `tools/log.sh DONE 0.4.2 "main pushed"`
 
+- [x] **0.4.3a** Add the missing CI workflows.
+  - Do: the repo has no `.github/workflows/` although `docs/RELEASES.md` and step 0.4.3 assume a `ci` workflow and a `preview-release` workflow. Add `.github/workflows/ci.yml` (on push to `main` and on pull requests to `main`: install xvfb/unzip, download Godot with `tools/get_godot.sh`, run `tools/doctor.sh` and `tools/ready.sh`) and `.github/workflows/preview-release.yml` (on `preview-*` tags and manual dispatch: capture previews with `tools/capture_previews.sh`, zip the project folder, create a pre-release with the PNGs and the zip attached). Added by the 2026-12-29 session because the tool 0.4.3 needs was missing; this is a new step, not an edit to 0.4.3.
+  - Check: `test -s .github/workflows/ci.yml && test -s .github/workflows/preview-release.yml && grep -q '^on:' .github/workflows/ci.yml && grep -q 'preview-' .github/workflows/preview-release.yml && echo workflows-present`
+  - Done when: it prints `workflows-present`.
+  - Log: `tools/log.sh DONE 0.4.3a "ci and preview-release workflows added"`
+
 - [x] **0.4.3** Confirm CI is green on `main`.
   - Do: open the Actions tab and wait for the `ci` run from the push.
   - Check: MANUAL — the run shows a green tick.
@@ -435,7 +441,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.4 — Build the geometry
 
-- [ ] **4.4.1** Road ribbons.
+- [x] **4.4.1** Road ribbons.
   - Do: create `game/world/roads/road_mesh.gd`. Turn each road from the pack into a flat strip of grey mesh, built on a background thread (`WorkerThreadPool`), added to the scene on the main thread.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60` runs without errors.
   - Done when: `out/preview/roads.png` shows grey road lines.
@@ -490,9 +496,3 @@ These are written when the phase before them passes its gate. This avoids plans 
 - 17 Releases and builds
 
 Each one follows the same layout: phase, subphases, steps, check, done-when, log.
-- [x] **0.4.3a** Add the missing CI workflows.
-  - Do: the repo has no `.github/workflows/` although `docs/RELEASES.md` and step 0.4.3 assume a `ci` workflow and a `preview-release` workflow. Add `.github/workflows/ci.yml` (on push to `main` and on pull requests to `main`: install xvfb/unzip, download Godot with `tools/get_godot.sh`, run `tools/doctor.sh` and `tools/ready.sh`) and `.github/workflows/preview-release.yml` (on `preview-*` tags and manual dispatch: capture previews with `tools/capture_previews.sh`, zip the project folder, create a pre-release with the PNGs and the zip attached). Added by the 2026-12-29 session because the tool 0.4.3 needs was missing; this is a new step, not an edit to 0.4.3.
-  - Check: `test -s .github/workflows/ci.yml && test -s .github/workflows/preview-release.yml && grep -q '^on:' .github/workflows/ci.yml && grep -q 'preview-' .github/workflows/preview-release.yml && echo workflows-present`
-  - Done when: it prints `workflows-present`.
-  - Log: `tools/log.sh DONE 0.4.3a "ci and preview-release workflows added"`
-
