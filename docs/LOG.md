@@ -50,3 +50,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:44 UTC | START   | 1.2.1    | create config/sources.yaml with dc_osm entry, Geofabrik URL, ODbL 1.0, sha256 TBD
 2026-12-29 19:44 UTC | DONE    | 1.2.1    | sources.yaml started - grep -q dc_osm config/sources.yaml exited 0 this session; sha256 TBD pending download (1.2.2/1.2.3)
 2026-12-29 19:44 UTC | START   | 1.2.2    | try download once: mkdir data/raw and curl -L Geofabrik DC extract exactly as backlog; if it fails log BLOCKED with exact error
+2026-12-29 19:44 UTC | BLOCKED | 1.2.2    | download failed on single attempt this session: curl exit 35 - curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.geofabrik.de:443; test -s data/raw/district-of-columbia-latest.osm.pbf exited 1 (no file); step unticked, sha256 stays TBD. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
