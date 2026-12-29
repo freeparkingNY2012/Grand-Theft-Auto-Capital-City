@@ -10,7 +10,7 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 
 **D-004 — Own pack format DCP1.** Accepted. We design our own format so we can version it and test it. The method (tiles, packs, streaming) follows the BikeNYC world-building approach; no code or format is copied.
 
-**D-005 — Pilot area is downtown DC (National Mall and Capitol).** Proposed. Confirmed when the owner reviews the first preview.
+**D-005 — Pilot area is downtown DC (National Mall and Capitol).** Proposed. Confirmed when the owner reviews the first preview. Size: see D-011 (this entry previously implied one pack).
 
 **D-006 — Sandbox does data, tests and software screenshots. The owner's GPU machine signs off visuals.** Accepted.
 
@@ -21,6 +21,8 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 **D-009 — Terrain approach: Godot chunked meshes first; Terrain3D only after a spike.** Proposed.
 
 **D-010 — Global illumination: SDFGI first, VoxelGI as the fallback.** Proposed. Decided on the GPU machine.
+
+**D-011 — Pilot is 4 km by 2 km around the Mall (8 packs of 1 km), not one pack.** Reason: the Lincoln Memorial and the Capitol are 4 km apart.
 
 **D-012 — Pinned `arena/*` session branches are allowed; work on the session branch and open one PR to `main` at the end; do not merge it.** Reason: session platform rule outranks the docs' main-only workflow.
 

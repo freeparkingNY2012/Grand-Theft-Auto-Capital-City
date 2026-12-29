@@ -50,3 +50,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:42 UTC | START   | 1.1.3    | create tools/check_pilot.py (stdlib parse; PyYAML not installed, verified)
 2026-12-29 19:42 UTC | DONE    | 1.1.3    | pilot box holds landmarks (python3 tools/check_pilot.py prints 'pilot box OK' exit 0 this session; stdlib parse because PyYAML not installed; test_check_pilot OK)
 2026-12-29 19:42 UTC | START   | 1.1.4    | write D-011 pilot size decision; update D-005 line
+2026-12-29 19:43 UTC | DECISION | 1.1.4    | D-011 pilot size (grep D-011 passes this session)
