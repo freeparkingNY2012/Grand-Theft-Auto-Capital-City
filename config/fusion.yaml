@@ -1,62 +1,52 @@
-# Fusion rules for the offline compiler (step 3.1.1).
+# Priority rules for fusing cleaned map data into DCP1 records (step 3.1.1).
 #
-# For each field, list the sources in order of trust (most trusted first).
-# The first source that has a value wins. If none has it, the procedural
-# fallback is used and the field's `src` tag is set to `PROC`. A field with a
-# real source gets `src` = the source name (e.g. `OSM`).
+# For each field: the sources in order of trust, then the procedural fallback
+# used when none of them has the field. The winning source is written into that
+# field's src tag in the pack (docs/tech/DCP1.md), so the game can tell data
+# from filler.
 #
-# Fields covered: height, levels, lanes, name, road_class.
+# Order means: the first source that has the value wins. PROC is never listed in
+# an order: it is the fallback, not a source.
+# tools/fuse/check_rules.py validates this file.
+
+version: 1
+known_sources: [OSM, TIGER, COUNTY, DEM, AERIAL, PROC]
 
 fields:
-
   height:
-    # Metres. Trusted sources, in order.
-    sources:
-      - { src: OSM, tag: height }                 # explicit OSM height tag
-      - { src: OSM_LEVELS, expr: "levels * 3.2" } # derived from building:levels
-    fallback:
-      # Seeded random so the result is deterministic for a given pack id.
-      type: seeded_random
-      range: [6.0, 40.0]
-      seed_from: pack_id
+    order: [COUNTY, OSM, DEM]
+    fallback: PROC
+    fallback_rule: "levels * 3.2 m when levels came from data; otherwise a seeded value of 6-40 m, seed from the pack id and the feature id"
+    note: "OSM building:height wins over DEM because a survey of the building beats a terrain model"
 
   levels:
-    # Floor levels. Trusted sources, in order.
-    sources:
-      - { src: OSM, tag: building:levels }
-      - { src: OSM_HEIGHT, expr: "height / 3.2" } # inferred from height
-    fallback:
-      type: constant
-      value: 1.0
+    order: [OSM, COUNTY]
+    fallback: PROC
+    fallback_rule: "round(height / 3.2 m) when height came from data; otherwise a seeded integer of 2-12"
+    note: "filled after height, because height is the better signal when only one of the two exists"
 
   lanes:
-    # Lane count. Trusted sources, in order.
-    sources:
-      - { src: OSM, tag: lanes }
-    fallback:
-      # Default lane count by road class, so the result is plausible.
-      type: by_road_class
-      defaults:
-        motorway: 3
-        trunk: 2
-        primary: 2
-        secondary: 1
-        residential: 1
-        default: 1
+    order: [OSM]
+    fallback: PROC
+    fallback_rule: "road class default: motorway 4, trunk 4, primary 3, secondary 2, tertiary 2, residential 2, service 1, footway 0"
 
   name:
-    # Display name. Trusted sources, in order.
-    sources:
-      - { src: OSM, tag: name }
-    fallback:
-      # Generated from the road class and a short id, so every feature has a name.
-      type: generated
-      pattern: "{road_class} {id}"
+    order: [OSM, COUNTY]
+    fallback: PROC
+    fallback_rule: "empty string; an unnamed road stays unnamed rather than getting an invented name"
+
+  oneway:
+    order: [OSM]
+    fallback: PROC
+    fallback_rule: "road class default: motorway and trunk are one-way, everything else is two-way"
+
+  maxspeed:
+    order: [OSM]
+    fallback: PROC
+    fallback_rule: "road class default in km/h: motorway 105, trunk 100, primary 65, secondary 55, tertiary 48, residential 40, service 30, footway 8"
 
   road_class:
-    # The road class / highway type. Trusted sources, in order.
-    sources:
-      - { src: OSM, tag: highway }
-    fallback:
-      type: constant
-      value: residential
+    order: [OSM, TIGER]
+    fallback: PROC
+    fallback_rule: "residential; the most common class, so a guess errs towards a slower street"
+    note: "OSM highway tag first; TIGER MTFCC mapped to our classes when OSM is missing"

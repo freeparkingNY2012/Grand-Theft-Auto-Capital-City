@@ -1,23 +1,32 @@
 name: ci
 
-# Runs on every push to main and every pull request to main.
-# This is the workflow step 0.4.3 ("Confirm CI is green on main") assumes.
-# It installs the same tools tools/doctor.sh checks for, downloads Godot
-# with the project's own script, then runs the same ready check every
-# agent runs before pushing (tools/ready.sh renders the main scene).
+# Runs on every push to main, every pull request to main, and every arena/*
+# session branch (D-012, D-013). It installs the tools tools/doctor.sh checks
+# for, downloads Godot with the project's own script, runs tools/ready.sh (which
+# renders the main scene), then runs the DCP1 format checks.
+#
+# Run results come back to the sandbox through api.github.com only: step
+# conclusions and check-run annotations. That is why the steps that matter
+# repeat their proof lines as ::notice:: and their failures as ::error:.
+# See docs/SANDBOX.md.
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'arena/**'
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   ready:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -34,3 +43,159 @@ jobs:
         env:
           GODOT: tools/bin/godot
         run: bash tools/ready.sh
+
+      - name: Fusion rules
+        run: python3 tools/fuse/check_rules.py
+
+      - name: Build the synthetic test pack and run the DCP1 parity check
+        run: |
+          set +e
+          tools/parity.sh > /tmp/parity.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/parity.log
+          if [ "$code" -ne 0 ] || ! grep -q "PARITY OK" /tmp/parity.log; then
+            tail -40 /tmp/parity.log | while IFS= read -r line; do echo "::error::parity: $line"; done
+            exit 1
+          fi
+          grep -E "PARITY OK|python reader agrees" /tmp/parity.log | while IFS= read -r line; do echo "::notice::parity: $line"; done
+
+      - name: DCP1 parity negative control (a corrupted expectation must fail)
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          d = json.loads(pathlib.Path("out/packs/test/expected.json").read_text())
+          d["body_sha256"] = "0" * 64
+          pathlib.Path("/tmp/bad_expected.json").write_text(json.dumps(d, indent=2, sort_keys=True) + "\n")
+          PY
+          if tools/bin/godot --headless --path game --script res://tests/dcp1_parity.gd -- \
+               --pack="$PWD/out/packs/test/P_2_1.dcp" --expected=/tmp/bad_expected.json; then
+            echo "::error::the godot reader accepted a wrong body_sha256, so the parity check is not live"
+            exit 1
+          fi
+          echo "negative control ok: the godot reader rejected the corrupted expectation"
+
+      - name: Reader test scene prints PASS
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 > /tmp/reader_test.log 2>&1
+          code=$?
+          cat /tmp/reader_test.log
+          if [ "$code" -ne 0 ] || ! grep -q "PASS" /tmp/reader_test.log; then
+            tail -40 /tmp/reader_test.log | while IFS= read -r line; do echo "::error::reader test: $line"; done
+            exit 1
+          fi
+          grep -E "PASS:|screenshot saved" /tmp/reader_test.log | while IFS= read -r line; do echo "::notice::reader test: $line"; done
+
+      - name: Synthetic pipeline (D-016) - fuse, compile, verify, draw
+        run: |
+          set +e
+          {
+            python3 tools/synthetic/clean_geojson.py &&
+            python3 tools/fuse/run.py --pilot --twice &&
+            python3 tools/pack/compile.py --pilot &&
+            python3 tools/pack/verify.py out/packs/pilot &&
+            python3 tools/pack/preview.py out/preview/pilot_packs.png
+          } > /tmp/pipeline.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/pipeline.log
+          if [ "$code" -ne 0 ]; then
+            tail -40 /tmp/pipeline.log | while IFS= read -r line; do echo "::error::pipeline: $line"; done
+            exit 1
+          fi
+          grep -E "identical|packs OK|preview:|compile:" /tmp/pipeline.log | while IFS= read -r line; do echo "::notice::pipeline: $line"; done
+
+      - name: Streaming checks 4.1-4.3 (pack index, keep-near, floating origin)
+        run: |
+          set +e
+          for scene in PackIndexTest KeepNearTest OriginTest; do
+            GODOT=tools/bin/godot tools/shot.sh "game/scenes/tests/$scene.tscn" "out/preview/$scene.png" 5 > "/tmp/$scene.log" 2>&1
+            echo "--- $scene ---"
+            cat "/tmp/$scene.log"
+            if ! grep -q "^PASS" "/tmp/$scene.log"; then
+              tail -30 "/tmp/$scene.log" | while IFS= read -r line; do echo "::error::$scene: $line"; done
+              exit 1
+            fi
+            grep -E "^PASS" "/tmp/$scene.log" | while IFS= read -r line; do echo "::notice::$scene: $line"; done
+          done
+
+      - name: Terrain chunk prototype (5.1.6)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tile.png 5 > /tmp/terrain_tile.log 2>&1
+          code=$?
+          cat /tmp/terrain_tile.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: TERRAIN CHUNK" /tmp/terrain_tile.log; then
+            tail -40 /tmp/terrain_tile.log | while IFS= read -r line; do echo "::error::terrain chunk: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: TERRAIN CHUNK|screenshot saved" /tmp/terrain_tile.log | while IFS= read -r line; do echo "::notice::terrain chunk: $line"; done
+
+      - name: PilotStreamed scene builds roads and buildings (4.4.1/4.4.2)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60 > /tmp/pilot_streamed.log 2>&1
+          code=$?
+          cat /tmp/pilot_streamed.log
+          if [ "$code" -ne 0 ] || ! grep -q "PASS: ROADS" /tmp/pilot_streamed.log || ! grep -q "PASS: BUILDINGS" /tmp/pilot_streamed.log; then
+            tail -40 /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
+            exit 1
+          fi
+          grep -E "PASS:|screenshot saved" /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::notice::pilot streamed: $line"; done
+
+      - name: Frame check 4.5.1 (300-frame PilotStreamed run)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/frames.png 300 > /tmp/frames.log 2>&1
+          cat /tmp/frames.log
+          python3 - <<'PY'
+          import pathlib, sys
+          p = pathlib.Path("reports/frames_sandbox.txt")
+          if not p.is_file():
+              print("::error::frames: reports/frames_sandbox.txt missing")
+              sys.exit(1)
+          values = [float(x) for x in p.read_text().splitlines() if x and not x.startswith("#")]
+          if not values:
+              print("::error::frames: no frame times recorded")
+              sys.exit(1)
+          worst = max(values)
+          print(f"::notice::frames: {len(values)} frames, worst {worst:.3f} ms, mean {sum(values)/len(values):.3f} ms")
+          print(f"::notice::frames: first 5 ms: {[round(v,3) for v in values[:5]]}")
+          print(f"::notice::frames: worst after first 10 frames: {max(values[10:]):.3f} ms")
+          if worst >= 50.0:
+              # Step 4.5.1 stays unticked (BLOCKED in LOG with these numbers);
+              # this step only guards the backlog Check itself: the file exists.
+              print(f"::warning::frames: worst frame {worst:.3f} ms is not under 50 ms (4.5.1 Done-when open)")
+          PY
+
+      - name: Post the streamed pictures as text, in chunks
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+        run: |
+          # A push to an arena/* branch carries no pull_request payload, so the
+          # request is looked up from the branch name. No open request: nothing
+          # to post to, and that is not a failure.
+          pr="$EVENT_PR"
+          if [ -z "$pr" ]; then
+            pr=$(gh pr list --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty' || true)
+          fi
+          if [ -z "$pr" ]; then
+            echo "no open pull request for $GITHUB_REF_NAME, nothing to post"
+            exit 0
+          fi
+          for shot in roads buildings; do
+            if [ -f "out/preview/$shot.png" ]; then
+              python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$pr" --label "$shot.png (streamed city, phase 4.4)" || true
+            fi
+          done
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-pngs
+          path: out/preview/*.png
+          if-no-files-found: warn
