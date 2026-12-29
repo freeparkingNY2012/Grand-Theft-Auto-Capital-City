@@ -1,0 +1,14 @@
+# Region box. Source of truth for bounds. See docs/DECISIONS.md D-002, D-003.
+crs: EPSG:32618
+origin: { lat: 39.1031, lon: -76.9615 }
+bounds_wgs84:
+  west: -77.3932590    # westernmost point of Reston, VA
+  east: -76.5296757    # easternmost point of Baltimore City, MD
+  north: 39.4210052    # northernmost point of Towson, MD
+  south: 38.7851837    # southernmost point of Alexandria, VA
+pilot:
+  name: downtown_dc
+  note: National Mall and Capitol; exact box set in phase 1
+grid:
+  tile_m: 128
+  pack_tiles: 8

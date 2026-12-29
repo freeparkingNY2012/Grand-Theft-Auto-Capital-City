@@ -1,0 +1,2 @@
+# <scene under game/> <output name>
+scenes/Main.tscn main
