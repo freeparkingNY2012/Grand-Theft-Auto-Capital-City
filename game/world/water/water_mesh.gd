@@ -20,7 +20,6 @@ extends RefCounted
 
 const WATER_HEIGHT_M: float = 0.0
 const WALL_DEPTH_M: float = 1.0
-const WATER_COLOUR := Color(0.25, 0.45, 0.62, 0.7)
 
 # WGS84 / UTM 18N constants (tools/fuse/utm.py).
 const A_M := 6378137.0
@@ -28,7 +27,7 @@ const F_M := 1.0 / 298.257223563
 const E2 := 2.0 * F_M - F_M * F_M
 const EP2 := E2 / (1.0 - E2)
 const K0 := 0.9996
-const LON0 := rad(-75.0)
+const LON0 := -75.0 * PI / 180.0
 const FALSE_EASTING := 500000.0
 const _E4 := E2 * E2
 const _E6 := _E4 * E2
@@ -53,17 +52,22 @@ static func to_utm18n(lon: float, lat: float) -> Vector2:
 	var t := tan_phi * tan_phi
 	var c := EP2 * cos_phi * cos_phi
 	var a := cos_phi * (lam - LON0)
+	var a2 := a * a
+	var a3 := a2 * a
+	var a4 := a2 * a2
+	var a5 := a4 * a
+	var a6 := a3 * a3
 	var easting := FALSE_EASTING + K0 * n * (
 		a
-		+ (1.0 - t + c) * a ** 3 / 6.0
-		+ (5.0 - 18.0 * t + t * t + 72.0 * c - 58.0 * EP2) * a ** 5 / 120.0
+		+ (1.0 - t + c) * a3 / 6.0
+		+ (5.0 - 18.0 * t + t * t + 72.0 * c - 58.0 * EP2) * a5 / 120.0
 	)
 	var northing := K0 * (
 		_meridional_arc(phi)
 		+ n * tan_phi * (
-			a ** 2 / 2.0
-			+ (5.0 - t + 9.0 * c + 4.0 * c * c) * a ** 4 / 24.0
-			+ (61.0 - 58.0 * t + t * t + 600.0 * c - 330.0 * EP2) * a ** 6 / 720.0
+			a2 / 2.0
+			+ (5.0 - t + 9.0 * c + 4.0 * c * c) * a4 / 24.0
+			+ (61.0 - 58.0 * t + t * t + 600.0 * c - 330.0 * EP2) * a6 / 720.0
 		)
 	)
 	return Vector2(easting, northing)
@@ -111,6 +115,7 @@ static func build_arrays(rings: Array, height_m: float = WATER_HEIGHT_M) -> Dict
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
+	var water_colour := Color(0.25, 0.45, 0.62, 0.7)
 	var top_h := height_m
 	var bottom_h := height_m - WALL_DEPTH_M
 	for points in rings:
@@ -124,7 +129,7 @@ static func build_arrays(rings: Array, height_m: float = WATER_HEIGHT_M) -> Dict
 		for pt in points:
 			verts.append(Vector3(pt.x, top_h, pt.z))
 			normals.append(Vector3.UP)
-			colors.append(WATER_COLOUR)
+			colors.append(water_colour)
 		for i in range(1, points.size() - 1):
 			indices.append_array(PackedInt32Array([top_base, top_base + i, top_base + i + 1]))
 		# walls around the edge
@@ -140,10 +145,10 @@ static func build_arrays(rings: Array, height_m: float = WATER_HEIGHT_M) -> Dict
 			normals.append(Vector3(0.0, 0.0, -1.0))
 			normals.append(Vector3(0.0, 0.0, -1.0))
 			normals.append(Vector3(0.0, 0.0, -1.0))
-			colors.append(WATER_COLOUR)
-			colors.append(WATER_COLOUR)
-			colors.append(WATER_COLOUR)
-			colors.append(WATER_COLOUR)
+			colors.append(water_colour)
+			colors.append(water_colour)
+			colors.append(water_colour)
+			colors.append(water_colour)
 			indices.append_array(PackedInt32Array([wall_base, wall_base + 1, wall_base + 2, wall_base, wall_base + 2, wall_base + 3]))
 	return {
 		"vertices": verts, "normals": normals, "colors": colors, "indices": indices,
