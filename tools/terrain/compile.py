@@ -7,8 +7,8 @@ tools/terrain/dtm.py (format: docs/tech/TERRAIN.md). Per-tile post spacing
 comes from the tile's own bounds: a 512 m tile is 16.0 m posts, the pilot's
 468 m cells are 14.625 m — readers must use the header's post_m.
 
-The input DEM defaults to the `usgs_dem` file in config/sources.yaml
-(data/raw/USGS_13_n39w078.tif, produced by step 5.2.2 on a runner). Prints
+The input DEM defaults to the DEMR1 clip data/clean/pilot_dem.json
+written by step 5.2.2 on a runner (decision D-044 on main). Prints
 how many tiles it wrote and the height range over all valid posts.
 """
 
@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "tools" / "fuse"))
 import dem  # noqa: E402
 
 GRID_CSV = ROOT / "config" / "terrain_grid.csv"
-DEFAULT_TIF = ROOT / "data" / "raw" / "USGS_13_n39w078.tif"
+DEFAULT_TIF = ROOT / "data" / "clean" / "pilot_dem.json"  # DEMR1 from extract_dem.py (5.2.2)
 EARTH_R = 6371008.8
 
 
@@ -79,9 +79,9 @@ def main(argv=None) -> int:
 
     tif = Path(args.tif)
     if not tif.exists():
-        print(f"compile: DEM not found at {tif} (step 5.2.2 downloads it on a runner)")
+        print(f"compile: DEM not found at {tif} (step 5.2.2 produces it on a runner)")
         return 2
-    grid = dem.read_geotiff(tif)
+    grid = dem.read_demr1(tif)
     tiles = read_grid(args.grid)
     count, lo, hi = compile_tiles(grid, tiles, args.out_dir)
     lo_m = f"{lo / 10.0:.1f}" if lo is not None else "none"

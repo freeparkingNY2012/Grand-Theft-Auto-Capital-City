@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Draw the pilot elevation as a grey PNG and print min/max/mean (5.2.4).
 
-Input is either the clipped DEM GeoTIFF (default: the `usgs_dem` file in
-config/sources.yaml, data/raw/USGS_13_n39w078.tif, downloaded by step
-5.2.2 on a runner) read through tools/terrain/dem.py, or a directory of
+Input is either the DEMR1 clip data/clean/pilot_dem.json written by step
+5.2.2 on a runner, read through tools/terrain/dem.py, or a directory of
 compiled DTM1 tiles (--tiles) placed by their T_<col>_<row> ids. Heights
 are stretched linearly to grey between the data min and max; nodata posts
 draw magenta so holes are obvious at a glance. Standard library only; the
@@ -24,7 +23,7 @@ import dem  # noqa: E402
 import dtm  # noqa: E402
 import raster  # noqa: E402
 
-DEFAULT_TIF = "data/raw/USGS_13_n39w078.tif"
+DEFAULT_TIF = "data/clean/pilot_dem.json"  # DEMR1 from extract_dem.py (5.2.2)
 NODATA_COLOUR = (255, 0, 255)
 
 
@@ -60,9 +59,8 @@ def draw_elevation(values, nodata_values, out_path):
 
 
 def tif_values(grid):
-    """DemGrid -> (values, nodata set); nodata becomes None-free sentinel use."""
-    nodata = {grid.nodata} if grid.nodata is not None else set()
-    return grid.values, nodata
+    """DemReader -> (values north->south for drawing, nodata set)."""
+    return list(reversed(grid.values)), {grid.nodata_m}
 
 
 def tile_values(tiles_dir):
@@ -106,7 +104,7 @@ def main(argv=None) -> int:
         values, nodata = tile_values(args.tiles)
         unit = "dm"
     else:
-        grid = dem.read_geotiff(args.tif or DEFAULT_TIF)
+        grid = dem.read_demr1(args.tif or DEFAULT_TIF)
         values, nodata = tif_values(grid)
         unit = "m"
     lo, hi, mean, count = draw_elevation(values, nodata, args.out)

@@ -17,9 +17,8 @@ script = ExtResource("1")
 environment = SubResource("env")
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 128, 240, 150)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
 current = true
-fov = 60.0
 
 [node name="UI" type="CanvasLayer" parent="."]
 
@@ -27,8 +26,8 @@ fov = 60.0
 offset_left = 32.0
 offset_top = 32.0
 offset_right = 1240.0
-offset_bottom = 320.0
-theme_override_font_sizes/font_size = 30
+offset_bottom = 400.0
+theme_override_font_sizes/font_size = 26
 text = "building terrain chunk..."
 
 [node name="Shot" type="Node" parent="."]

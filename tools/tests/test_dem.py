@@ -1,12 +1,15 @@
-"""Tests for tools/terrain/dem.py on a hand-written tiny GeoTIFF fixture.
+"""Tests for tools/terrain/dem.py on a hand-written DEMR1 fixture.
 
-The fixture is a 6x4 int16 GeoTIFF (little-endian, one strip, uncompressed)
-with 1-degree pixels, west corner -78, north corner 40, sample centres at
-lon -77.5..-72.5 and lat 39.5..36.5. Values are 100 + col + 10*row (row 0 =
-northernmost), except pixel (col 2, row 1) which is the nodata value -32768
-declared by the GDAL_NODATA tag.
+The fixture is a 6x4 DEMR1 JSON (the format tools/terrain/extract_dem.py
+writes on a runner, decision D-044 on main): 1-degree posts, snapped bounds
+west -78, east -72, south 36, north 40, so sample centres sit at
+lon -77.5..-72.5, lat 36.5..39.5. Values are stored south->north as
+100 + col + 10 * (3 - row_s2n) so the northmost row reads 100..105; the
+sample at (col 2, lat 38.5) is nodata -9999.0.
 """
 
+import base64
+import json
 import struct
 import sys
 import tempfile
@@ -21,126 +24,96 @@ import dtm  # noqa: E402
 
 WIDTH = 6
 HEIGHT = 4
-NODATA = -32768
+NODATA_M = -9999.0
 
 
-def fixture_values():
+def fixture_values_s2n():
     rows = []
-    for r in range(HEIGHT):
-        row = [100 + c + 10 * r for c in range(WIDTH)]
-        rows.append(row)
-    rows[1][2] = NODATA
+    for r in range(HEIGHT):  # r=0 is southernmost (lat 36.5)
+        north_index = (HEIGHT - 1) - r
+        rows.append([float(100 + c + 10 * north_index) for c in range(WIDTH)])
+    rows[2][2] = NODATA_M  # lat 38.5, lon -75.5
     return rows
 
 
-def build_tiff(compression=1):
-    """Pack the fixture as a minimal classic TIFF, little-endian."""
-    values = fixture_values()
-    pixels = struct.pack("<" + "h" * (WIDTH * HEIGHT),
-                         *[v for row in values for v in row])
-    scale = struct.pack("<3d", 1.0, 1.0, 0.0)
-    tie = struct.pack("<6d", 0.0, 0.0, 0.0, -78.0, 40.0, 0.0)
-    nodata_text = b"-32768\x00"
-
-    # tag -> (type, count, inline-or-bytes) ; types: 3 SHORT, 4 LONG, 12 DOUBLE, 2 ASCII
-    n_tags = 14
-    ifd_size = 2 + n_tags * 12 + 4
-    data_offset = 8 + ifd_size
-    scale_offset = data_offset
-    tie_offset = scale_offset + len(scale)
-    nodata_offset = tie_offset + len(tie)
-    pixels_offset = nodata_offset + len(nodata_text)
-
-    def entry(tag, typ, count, value_bytes):
-        if len(value_bytes) <= 4:
-            field = value_bytes.ljust(4, b"\x00")
-        else:
-            field = struct.pack("<I", value_bytes[0])
-        return struct.pack("<HHI", tag, typ, count) + field
-
-    def offset_entry(tag, typ, count, offset):
-        return struct.pack("<HHI", tag, typ, count) + struct.pack("<I", offset)
-
-    entries = b"".join([
-        entry(256, 4, 1, struct.pack("<I", WIDTH)),
-        entry(257, 4, 1, struct.pack("<I", HEIGHT)),
-        entry(258, 3, 1, struct.pack("<H", 16)),
-        entry(259, 3, 1, struct.pack("<H", compression)),
-        entry(262, 3, 1, struct.pack("<H", 1)),
-        offset_entry(273, 4, 1, pixels_offset),          # StripOffsets
-        entry(277, 3, 1, struct.pack("<H", 1)),          # SamplesPerPixel
-        entry(278, 4, 1, struct.pack("<I", HEIGHT)),     # RowsPerStrip
-        entry(279, 4, 1, struct.pack("<I", len(pixels))),  # StripByteCounts
-        entry(284, 3, 1, struct.pack("<H", 1)),          # PlanarConfig chunky
-        entry(339, 3, 1, struct.pack("<H", 2)),          # SampleFormat signed int
-        offset_entry(33550, 12, 3, scale_offset),        # ModelPixelScale
-        offset_entry(33922, 12, 6, tie_offset),          # ModelTiepoint
-        offset_entry(42113, 2, len(nodata_text), nodata_offset),  # GDAL_NODATA
-    ])
-    header = b"II" + struct.pack("<HI", 42, 8)
-    ifd = struct.pack("<H", n_tags) + entries + struct.pack("<I", 0)
-    return header + ifd + scale + tie + nodata_text + pixels
+def build_demr1():
+    values = fixture_values_s2n()
+    flat = [v for row in values for v in row]
+    body = struct.pack("<" + "f" * len(flat), *flat)
+    header = {
+        "format": "DEMR1",
+        "source": "usgs_dem",
+        "crs": "EPSG:4269",
+        "unit": "m",
+        "nodata": NODATA_M,
+        "columns": WIDTH,
+        "rows": HEIGHT,
+        "bounds_wgs84": {"west": -78.0, "east": -72.0, "south": 36.0, "north": 40.0},
+        "post_lon_deg": 1.0,
+        "post_lat_deg": 1.0,
+        "samples_b64": base64.b64encode(body).decode("ascii"),
+    }
+    return json.dumps(header)
 
 
 class TestDemReader(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.tif = Path(cls.tmp.name) / "fixture.tif"
-        cls.tif.write_bytes(build_tiff())
-        cls.grid = dem.read_geotiff(cls.tif)
+        cls.dem_path = Path(cls.tmp.name) / "fixture.json"
+        cls.dem_path.write_text(build_demr1(), encoding="utf-8")
+        cls.grid = dem.read_demr1(cls.dem_path)
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def test_reads_dimensions_and_georeferencing(self):
-        self.assertEqual((self.grid.width, self.grid.height), (WIDTH, HEIGHT))
-        self.assertEqual(self.grid.west_corner, -78.0)
-        self.assertEqual(self.grid.north_corner, 40.0)
-        self.assertEqual(self.grid.nodata, -32768.0)
-        self.assertEqual(self.grid.values[0][0], 100)
-        self.assertEqual(self.grid.values[3][5], 135)
+    def test_reads_dimensions_and_bounds(self):
+        self.assertEqual((self.grid.columns, self.grid.rows), (WIDTH, HEIGHT))
+        self.assertEqual((self.grid.west, self.grid.south), (-78.0, 36.0))
+        self.assertEqual(self.grid.nodata_m, NODATA_M)
+        self.assertEqual(self.grid.values[0][0], 130.0)  # southernmost row
+        self.assertEqual(self.grid.values[3][5], 105.0)  # northernmost
 
     def test_elevation_at_sample_centre(self):
-        # col 2 centre lon -75.5, row 0 centre lat 39.5 -> value 102
+        # col 2 centre lon -75.5, northmost row centre lat 39.5 -> 102
         self.assertAlmostEqual(self.grid.elevation_at(-75.5, 39.5), 102.0)
 
     def test_bilinear_midpoint(self):
-        # halfway between col0 (100) and col1 (101) on row 0
+        # halfway between col0 (100) and col1 (101) on the northmost row
         self.assertAlmostEqual(self.grid.elevation_at(-77.0, 39.5), 100.5)
 
     def test_nodata_centre_is_none(self):
         self.assertIsNone(self.grid.elevation_at(-75.5, 38.5))
 
     def test_nodata_corner_renormalised(self):
-        # midway between nodata pixel (2,1) and valid (3,1)=113... row1 col3 = 100+3+10=113
+        # midway between nodata (col2) and col3=113 on the lat 38.5 row
         self.assertAlmostEqual(self.grid.elevation_at(-75.0, 38.5), 113.0)
 
     def test_outside_is_none(self):
         self.assertIsNone(self.grid.elevation_at(-80.0, 39.5))
         self.assertIsNone(self.grid.elevation_at(-75.5, 45.0))
 
-    def test_compressed_tiff_refused(self):
-        bad = Path(self.tmp.name) / "compressed.tif"
-        bad.write_bytes(build_tiff(compression=5))
+    def test_bad_format_refused(self):
+        bad = Path(self.tmp.name) / "bad.json"
+        bad.write_text(json.dumps({"format": "NOPE"}), encoding="utf-8")
         with self.assertRaises(dem.DemError):
-            dem.read_geotiff(bad)
+            dem.read_demr1(bad)
 
     def test_tile_samples_decimetres_and_nodata(self):
         bounds = {"west": -77.5, "east": -72.5, "south": 36.5, "north": 39.5}
         samples = dem.dem_to_tile_samples(self.grid, bounds, columns=6, rows=4)
         self.assertEqual(len(samples), 4)
-        # row 0 is south (lat 36.5 = tif row 3), col 0 west (lon -77.5 = tif col 0)
+        # row 0 is south (lat 36.5), col 0 west (lon -77.5)
         self.assertEqual(samples[0][0], 130 * 10)
         self.assertEqual(samples[3][5], 105 * 10)
-        # tif row 1 (lat 38.5) is samples row 2; col 2 is nodata
+        # lat 38.5 is samples row 2; col 2 is nodata
         self.assertEqual(samples[2][2], dem.NODATA_DM)
 
     def test_write_dtm_tile_round_trip(self):
         bounds = {"west": -77.5, "east": -72.5, "south": 36.5, "north": 39.5}
         out = Path(self.tmp.name) / "sub" / "T_0_0.dtm"
-        header = dem.write_dtm_tile(self.tif, out, "T_0_0", bounds, 16.0,
+        header = dem.write_dtm_tile(self.dem_path, out, "T_0_0", bounds, 16.0,
                                     columns=6, rows=4)
         self.assertEqual(header["tile_id"], "T_0_0")
         self.assertEqual(header["source"], "usgs_dem")
