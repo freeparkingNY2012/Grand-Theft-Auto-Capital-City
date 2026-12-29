@@ -542,7 +542,7 @@ Standing constraints for this phase:
   - Done when: the spec names the terrain storage and the format document is updated in the same commit.
   - Log: `tools/log.sh DECISION 5.3.1 "D-<n>: terrain heights in DCP1 spec"`
 
-- [ ] **5.3.2** Teach the writer and reader the terrain column.
+- [x] **5.3.2** Teach the writer and reader the terrain column.
   - Do: extend `tools/pack/dcp1.py` (writer and reader, both sides) for the 5.3.1 layout, stdlib only, and extend `tools/tests/test_dcp1_roundtrip.py` with a terrain round-trip assertion (values equal, bytes deterministic).
   - Check: `python3 -m unittest tools/tests/test_dcp1_roundtrip.py`
   - Done when: it says `OK`.

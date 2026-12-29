@@ -744,3 +744,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:47 UTC | START   | 5.3.1    | decide terrain storage in DCP1 (new terrain record, 9x9 corner heights) + spec update
 2026-12-29 20:47 UTC | DECISION | 5.3.1    | D-043: terrain heights in DCP1 spec (terrain record, 9x9 corner heights, schema 2)
 2026-12-29 20:48 UTC | START   | 5.3.2    | teach dcp1.py writer/reader + dcp1_reader.gd the terrain column (schema 2); extend roundtrip test
+2026-12-29 20:48 UTC | DONE    | 5.3.2    | terrain column round-trips (python 5 tests OK incl new terrain test; gdparse OK on reader; Godot-side parity is CI-only, unverified here)
