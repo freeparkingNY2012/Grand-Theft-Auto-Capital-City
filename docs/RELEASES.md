@@ -31,6 +31,13 @@ You can also run the workflow by hand from the Actions tab (`workflow_dispatch`)
   - The commit SHA.
 - Attached files: PNG screenshots from `tools/preview_scenes.txt`, and `preview-bundle.zip` with the project folder.
 
+## Checking a preview you cannot open
+The agent sandbox cannot download workflow artifacts or release assets. The `preview-release` workflow therefore runs `tools/png_stats.py` on every capture and posts the statistics and a coarse ASCII luminance map on the rendered commit:
+
+    gh api repos/<owner>/<repo>/commits/<sha>/comments --jq '.[].body'
+
+Read that when you must describe a render you cannot see, and say in your report that the PNG itself was not opened.
+
 ## Rules
 - Previews are always marked **pre-release**. Nothing is marked as a stable release until a milestone gate says so.
 - Never delete a preview release to hide a bad one. Mark the problem in the notes instead.
