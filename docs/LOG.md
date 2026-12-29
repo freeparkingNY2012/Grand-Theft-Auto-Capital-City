@@ -9,3 +9,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | START   | 0.3.1    | read START_HERE, WORKFLOW, COMMUNICATION, RELEASES (plus HONESTY, VISION, TECHNIQUES, ARCHITECTURE, DECISIONS, STATUS, LOG); writing NOTE and ticking step
 2026-12-29 19:22 UTC | NOTE    | 0.3.1    | rules read; START_HERE three rules: read+document+check more, everything on main (session branch here), never break main (ready.sh before push) and be honest; exec bits restored on tools/*.sh
 2026-12-29 19:22 UTC | FIX     | 0.3.3    | ready.sh [1/5] now accepts main, arena/* session branches, and detached CI checkouts; was main-only so READY could never print in this session
+2026-12-29 19:22 UTC | DONE    | 0.3.1    | NOTE logged; three START_HERE rules restated in log line; ready.sh READY this session (render skipped, no Godot in sandbox)
