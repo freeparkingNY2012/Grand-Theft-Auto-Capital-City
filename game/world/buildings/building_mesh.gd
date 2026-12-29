@@ -166,12 +166,15 @@ static func build_building_arrays(records: Array, origin_mm: Array) -> Dictionar
 	}
 
 
-## One material per colour slot: flat albedo, lit by the sun, and no culling so
-## a footprint wound either way still shows its walls.
+## One material per colour slot: flat albedo, unshaded, no culling.
+## Unshaded because the step asks for a flat colour per building and because the
+## first lit attempt drew the buildings near-black in the runner's compatibility
+## renderer (124 dark pixels, no warm ones) while the lit ground plane was fine;
+## an unshaded material removes lighting and shadows from the question entirely.
 static func material(slot: int) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = COLOURS[slot % COLOURS.size()]
-	mat.roughness = 0.9
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return mat
 
