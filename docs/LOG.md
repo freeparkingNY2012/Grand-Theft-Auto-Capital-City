@@ -744,3 +744,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:35 UTC | START   | 5.1.1    | Write docs/tech/TERRAIN_SPIKE.md comparing chunked ArrayMesh vs Terrain3D
 2026-12-29 20:35 UTC | DONE    | 5.1.1    | terrain spike written; test -s docs/tech/TERRAIN_SPIKE.md passed this session
 2026-12-29 20:35 UTC | START   | 5.2.3    | Create tools/data/dem.py and tools/tests/test_dem.py for SRTM .hgt reading and bilinear interpolation
+2026-12-29 20:36 UTC | DONE    | 5.2.3    | DEM reader ok; python3 -m unittest tools/tests/test_dem.py ran 1 test, OK this session
