@@ -599,7 +599,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: water is visible at the pack edges in the preview, or the `BLOCKED` line is written.
   - Log: `tools/log.sh DONE 5.4.1 "water plane at sea level in PilotStreamed"`
 
-- [ ] **5.4.2** Extract water polygons.
+- [x] **5.4.2** Extract water polygons.
   - Do: create `tools/data/extract_water.py` for `natural=water` ways and relations inside the pilot box, writing `data/clean/water.geojson`, and add it to the runner's data workflow with the counts in the run report.
   - Check: `python3 -m unittest tools/tests/test_extract_water.py` (write the test with the script).
   - Done when: the test says `OK` and the runner reports a non-zero water polygon count for the pilot box.
