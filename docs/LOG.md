@@ -94,3 +94,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | START   | 2.1.2    | field table in docs/tech/DCP1.md for road and building (name, type, unit, src meaning); file already written with 2.1.1, running its Check
 2026-12-29 19:45 UTC | DONE    | 2.1.2    | field table written: grep -c '| ' docs/tech/DCP1.md printed 57 (>10) this session; road and building tables give name, type, unit and src meaning
 2026-12-29 19:45 UTC | START   | 2.2.1    | write tools/pack/grid.py splitting config/pilot.yaml into 1 km cells (4 wide x 2 tall = 8 packs per D-011) and writing config/pack_grid.csv
+2026-12-29 19:45 UTC | DONE    | 2.2.1    | pack grid: 8 packs: ran python3 tools/pack/grid.py && wc -l < config/pack_grid.csv this session, printed 9; grid.py uses KM_PER_DEG_LON=75.0 / KM_PER_DEG_LAT=111.0 rule-of-thumb behind D-011 (4.05 km x 2.00 km -> 4x2 cells, edges shared exactly); re-run md5 identical
