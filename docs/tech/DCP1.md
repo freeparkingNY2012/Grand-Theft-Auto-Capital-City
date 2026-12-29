@@ -40,3 +40,35 @@ Records are stored **one column per field**, in fixed order:
 - **Float columns (`float32`)**: Stored as IEEE 754 32-bit little-endian floats.
 - **String columns**: Stored as `uint16` byte length followed by UTF-8 bytes.
 - **Array / geometry columns**: Stored as a `uint32` count per record (delta-coded or raw `uint32` lengths) followed by the flattened coordinate values.
+
+## Record Types and Fields
+
+Every fused field carries a `src` tag indicating its provenance:
+- `OSM`: Read directly from an OpenStreetMap tag.
+- `DERIVED`: Computed from another OSM tag (for example, height from `building:levels * 3.2`).
+- `PROC`: Procedural fallback when no source tag was present.
+
+### `road` Records
+
+| Field | Type | Unit | `src` tag meaning |
+|---|---|---|---|
+| `id` | `int64` | OSM way ID | `OSM` |
+| `highway` | `string` | OSM class (e.g. `primary`, `residential`) | `OSM` or `PROC` |
+| `name` | `string` | UTF-8 street name | `OSM` or `PROC` |
+| `lanes` | `int32` | lane count | `OSM` or `PROC` |
+| `oneway` | `int32` | boolean (`0` or `1`) | `OSM` or `PROC` |
+| `maxspeed` | `float32` | km/h | `OSM` or `PROC` |
+| `points` | `array<float32>` | local metres `(x, z)` pairs | `OSM` |
+| `src` | `string` | provenance tag (`OSM`, `DERIVED`, `PROC`) | — |
+
+### `building` Records
+
+| Field | Type | Unit | `src` tag meaning |
+|---|---|---|---|
+| `id` | `int64` | OSM way/relation ID | `OSM` |
+| `building` | `string` | OSM type (e.g. `yes`, `commercial`) | `OSM` or `PROC` |
+| `name` | `string` | UTF-8 building name | `OSM` or `PROC` |
+| `height` | `float32` | metres | `OSM`, `DERIVED`, or `PROC` |
+| `levels` | `int32` | floor count | `OSM` or `PROC` |
+| `footprint` | `array<float32>` | local metres `(x, z)` polygon ring | `OSM` |
+| `src` | `string` | provenance tag (`OSM`, `DERIVED`, `PROC`) | — |

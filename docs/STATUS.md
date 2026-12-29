@@ -1,8 +1,8 @@
 # Status
 
 - Phase: 2 — The pack format (DCP1). Phase 1 gate (1.5) passed this session (gate grep prints 0).
-- Last done step: 2.1.1 (DCP1 format spec written to `docs/tech/DCP1.md`).
-- Next step: 2.1.2 (write the field list in `docs/tech/DCP1.md`). Phase 2 has an open PR (#21, arena/65490f38) with overlapping files; see DECISION D-022 in docs/DECISIONS.md.
+- Last done step: 2.1.2 (road and building field table added to `docs/tech/DCP1.md`).
+- Next step: 2.2.1 (make the grid of 1 km packs in `tools/pack/grid.py`). Phase 2 has an open PR (#21, arena/65490f38) with overlapping files; see DECISION D-022 in docs/DECISIONS.md.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main, green on `ready`)
 - Blockers: 1.2.2 (local extract download) blocks 1.5 and every later phase. The data pipeline itself runs on a GitHub runner (D-012) and produces the numbers and the map there.
