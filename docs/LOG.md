@@ -263,3 +263,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:59 UTC | DONE    | 4.2.1    | CI run 52601896533 on 1a429b1: KeepNearTest PASS 420 load / 470 kept / 530 unloaded (420/520 hysteresis)
 2026-12-29 19:59 UTC | DONE    | 4.3.1    | CI run 52601896533 on 1a429b1: OriginTest PASS worst error 0 mm, 13 shifts, biggest camera-local 500 m; after test fix (fixed point left behind)
 2026-12-29 19:59 UTC | NOTE    | 2.5.1    | re-verified on CI run 52601896533 exact commit 1a429b1: parity GODOT READER PARITY OK, ReaderTest PASS P_2_1 roads=3 buildings=2 sha256 4962645a...; sandbox has no Godot (curl 35)
+2026-12-29 19:57 UTC | BLOCKED | 0.3.3    | tools/get_godot.sh: curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443; doctor also reports MISS xvfb-run; issue #11
+2026-12-29 19:57 UTC | NOTE    | 2.1.1    | PR #26 overlaps Phase 2; merge-base with current main exits 1 and GitHub reports CONFLICTING; PR comment records evidence. Gate 1.5 grep prints 0; corrected stale STATUS blockers.
+2026-12-29 20:00 UTC | NOTE    | 3.6      | merged main 98160dc (PR29) into adoption branch: LOG union both sides, STATUS rewritten keeping HEAD ticks + main pending-platform section; re-run ready this session before push
