@@ -67,7 +67,8 @@ func _ready() -> void:
 	var geo_east := -1.0e9
 	var geo_north := -1.0e9
 	var have_geo := false
-	for entry in (manifest.get("packs", {}) as Dictionary).values():
+	var packs_table: Dictionary = manifest.get("packs", {})
+	for entry in packs_table.values():
 		if typeof(entry) != TYPE_DICTIONARY:
 			continue
 		var gb: Dictionary = entry.get("bounds_wgs84", {})
@@ -89,7 +90,7 @@ func _ready() -> void:
 	var water_extents := WaterPlane.extent_m([west, south, east, north], origin.origin_mm)
 	var water_size: Vector2 = water_extents["size_m"]
 	var water_centre: Vector2 = water_extents["centre_m"]
-	var water := WaterPlane.make_water_plane([west, south, east, north], origin.origin_mm)
+	var water: MeshInstance3D = WaterPlane.make_water_plane([west, south, east, north], origin.origin_mm)
 	if water == null:
 		_problems.append("water plane bounds degenerate: %dx%d mm" % [east - west, north - south])
 	else:
