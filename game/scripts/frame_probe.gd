@@ -52,6 +52,8 @@ func _finish() -> void:
 	rows.append("median_ms %.2f" % median)
 	rows.append("mean_ms %.2f" % mean)
 	rows.append("frames_over_50_ms %d" % over)
+	rows.append("# delta is capped by the display's refresh (about 16.7 ms at 60 Hz), so a")
+	rows.append("# worst frame equal to the cap means no frame took longer than the cap.")
 	rows.append("verdict %s" % ("UNDER 50 ms" if worst < 50.0 else "OVER 50 ms"))
 
 	var path := ProjectSettings.globalize_path("res://").path_join(OUT_RELATIVE).simplify_path()
@@ -71,4 +73,14 @@ func _finish() -> void:
 	print("FRAME PROBE wrote " + path)
 	label.text = "FRAME PROBE\n" + summary
 	label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
-	get_tree().quit(0)
+	# shot_mode.gd ends the process when it was asked for a picture; otherwise
+	# nothing else would stop this scene.
+	if not _shot_requested():
+		get_tree().quit(0)
+
+
+func _shot_requested() -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shot="):
+			return true
+	return false
