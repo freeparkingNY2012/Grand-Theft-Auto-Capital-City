@@ -1,7 +1,7 @@
 # Status
 
 - Phase: 1 — Pilot data (downtown DC). Phase 1 gate (1.5) NOT passed.
-- Last done step: 1.4.3 (pilot map published: release `data-report-8`, pilot_map.png 163,118 B; looked at a 900 px copy).
+- Last done step: 2.1.1 (DCP1 spec adopted from arena/65490f38; Check passes here)
 - Next step: 1.2.2 (download the DC extract) — BLOCKED in the sandbox (issue #4). 1.5 cannot be ticked until 1.2.2 is ticked.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main, green on `ready`)
