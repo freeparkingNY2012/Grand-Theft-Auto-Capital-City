@@ -149,3 +149,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:53 UTC | START   | 3.1.1    | adopted config/fusion.yaml from arena/65490f38; run Check
 2026-12-29 19:53 UTC | DONE    | 3.1.1    | fusion rules written (adopted config/fusion.yaml; test -s passes here)
 2026-12-29 19:53 UTC | START   | 3.1.2    | run adopted check_rules.py
+2026-12-29 19:53 UTC | DONE    | 3.1.2    | rules checked (check_rules.py prints rules OK here; adopted file)
