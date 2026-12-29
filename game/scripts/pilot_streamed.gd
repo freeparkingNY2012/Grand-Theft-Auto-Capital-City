@@ -18,7 +18,7 @@ const MANIFEST_RELATIVE := "../out/packs/pilot/manifest.json"
 
 
 func _ready() -> void:
-	var base := ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
+	var base := ProjectSettings.globalize_path("res://").simplify_path()
 	var packs_dir := base.path_join("../out/packs/pilot").simplify_path()
 	var manifest: Dictionary = PackIndex.load_manifest(base.path_join(MANIFEST_RELATIVE).simplify_path())
 	if manifest.is_empty():
@@ -30,8 +30,9 @@ func _ready() -> void:
 	building_mat.albedo_color = Color(0.80, 0.68, 0.55)
 	var total_roads := 0
 	var total_buildings := 0
-	for pack_id in PackIndex.pack_ids(manifest):
-		var path: String = PackIndex.pack_path(packs_dir, manifest, pack_id)
+	for info in PackIndex.packs(manifest):
+		var pack_id: String = info["id"]
+		var path: String = packs_dir.path_join(pack_id + ".dcp")
 		var pack: Dictionary = Reader.read_pack(path)
 		if pack.is_empty():
 			push_error("pilot_streamed: reader returned nothing for " + path)
@@ -43,9 +44,12 @@ func _ready() -> void:
 		total_buildings += buildings.size()
 		if roads.is_empty() and buildings.is_empty():
 			continue
-		var road_task := WorkerThreadPool.add_task(Callable(Roads, "build_roads").bind(roads, origin))
-		await WorkerThreadPool.task_completed
-		var road_mesh: ArrayMesh = WorkerThreadPool.get_task_result(road_task)
+		var holder: Array = [null]
+		var build := func() -> void:
+			holder[0] = Roads.build_roads(roads, origin)
+		var road_task := WorkerThreadPool.add_task(build)
+		WorkerThreadPool.wait_for_task_completion(road_task)
+		var road_mesh: ArrayMesh = holder[0]
 		if road_mesh != null and road_mesh.get_surface_count() > 0:
 			_add_mesh(road_mesh, road_mat, origin)
 		var building_mesh: ArrayMesh = Buildings.build_buildings(buildings, origin)
