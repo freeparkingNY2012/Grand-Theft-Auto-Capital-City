@@ -69,3 +69,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:44 UTC | BLOCKED | 1.4.2    | needs data: data/clean/roads.geojson, data/clean/buildings.geojson missing (guard exit 2 this session); blocked on 1.3.2/1.3.3. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
 2026-12-29 19:44 UTC | BLOCKED | 1.4.3    | depends on 1.4.2 pilot map (no PNG exists); cannot look/publish. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
 2026-12-29 19:44 UTC | BLOCKED | 1.5      | PHASE 1 GATE depends on 1.2.2,1.2.3,1.3.2,1.3.3,1.4.1,1.4.2,1.4.3 (all BLOCKED on download). Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
+2026-12-29 19:44 UTC | NOTE    | 1.5      | docs path/link check added (tools/tests/test_docs_paths.py): all required repo paths exist, tools/*.sh executable, intra-repo markdown links resolve; full suite 10 tests OK this session
