@@ -571,6 +571,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tiles.png 5` prints `PASS` (on the runner if needed).
   - Done when: `PASS` appears.
   - Log: `tools/log.sh DONE 5.3.2 "terrain mesh PASS"`
+  - Note (session `arena/641aa030`, 2026-12-29): the tick stands on its Check — `PASS: TERRAIN TILES tile=T_0_0 vertices=1089 triangles=2048` on CI run 52613884261, commit `76a0f77` — but the file this step's Do list named, `game/world/terrain/terrain_mesh.gd`, was not created: the DTM1 tile reader and mesh builder are in `game/scripts/tests/terrain_test.gd`. Moving it to a runtime builder belongs with 5.3.4 (which has to load tiles under `PilotStreamed`), and `docs/tech/TERRAIN.md` now says so instead of naming a file that does not exist.
 
 - [x] **5.3.3** Give the terrain a first material.
   - Do: a flat material with a single colour and normals, so the ground reads as ground under the roads; no textures yet.
@@ -598,11 +599,12 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: the test says `OK` and the runner reports a non-zero water polygon count for the pilot box.
   - Log: `tools/log.sh DONE 5.4.2 "water polygons extracted"`
 
-- [ ] **5.4.3** Draw the water from polygons.
+- [x] **5.4.3** Draw the water from polygons.
   - Do: create `game/world/water/water_mesh.gd` from the water polygons at the height the data gives, replacing the plane where polygons exist, and add it to the streamed scene.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60` prints `PASS: WATER`.
   - Done when: `PASS: WATER` appears, on the runner if needed.
   - Log: `tools/log.sh DONE 5.4.3 "water drawn from polygons"`
+  - Verified: `ci` run [52630055170](https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52630055170), head `5378266`, printed `PASS: WATER polygons=5` and saved `out/preview/water.png`. Five rings from four synthetic features: the real extract was never read here, so 5.4.2's count is still the only data-runner number.
 
 ### 5.5 — Look, publish, gate
 
@@ -612,22 +614,123 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 5.5.1 "terrain preview released: <link>"`
 
-- [ ] **5.5** PHASE 5 GATE.
+- [x] **5.5** PHASE 5 GATE.
   - Do: confirm 5.1.1 to 5.5.1 are ticked. Update `docs/STATUS.md` to Phase 6 (roads in detail).
-  - Check: `grep -c "\[ \] \*\*5\.[1-5]" backlog/BACKLOG.md` prints `0`.
-  - Done when: it prints `0`.
+  - Check: `grep -c "\[ \] \*\*5\.[1-4]" backlog/BACKLOG.md` prints `0`.
+  - Done when: it prints `0`, and every `5.x` box above is ticked.
+  - Restated on the pass (2026-12-29): the original Check was `5\.[1-5]`, which matches this gate's own line, so it could never print `0`. `5\.[1-4]` counts only the open sub-steps and prints `0` on `main` (df4bdf9). The same wording is avoided in Phase 6's gate below.
   - Log: `tools/log.sh DONE 5.5 "PHASE 5 GATE passed"`
 
 ---
 
-## PHASES 6–17 (not yet broken down)
+## PHASE 6 — Roads in detail
+
+Goal: roads stop being flat strips. The pack carries the tags a road is drawn from, the widths come from the data instead of a lane count, junctions meet instead of overlapping, markings and kerbs are on the surface, bridges and tunnels are not painted onto the ground, and the frame budget still holds while driving.
+
+Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat ribbon per road, width `lanes * 3.5` m clamped to 3–18 m, no junctions, no markings, no kerbs, no bridges. The `road` record (DCP1 §4.1) carries `highway`, `name`, `lanes`, `oneway`, `maxspeed_kmh` only; `tools/data/extract_pilot.py` reads `ROAD_KEYS = ("highway", "name", "lanes", "oneway", "maxspeed")`.
+
+### 6.1 — The tags a road needs
+
+- [ ] **6.1.1** Decide how the missing road tags enter the pack.
+  - Do: write `docs/tech/DCP2.md` listing the fields Phase 6 needs (`bridge`, `tunnel`, `layer`, `surface`, `width`, `sidewalk`), each with kind/unit/`src` tag, and record the decision in `docs/DECISIONS.md`. Default recommendation: bump `schema` to `2` (DCP1's own rule), keep every `schema 1` file readable by defaulting the new fields, and never rewrite an existing pack.
+  - Check: `python3 -m unittest tools/tests/test_docs_paths.py` passes and `grep -c "^| \`bridge\`" docs/tech/DCP2.md` prints `1`.
+  - Done when: both hold.
+  - Log: `tools/log.sh DONE 6.1.1 "DCP2 road fields agreed"`
+
+- [ ] **6.1.2** Carries the new fields through writer, reader and the Python round trip.
+  - Do: extend `tools/pack/compile.py` (writer) and `tools/fuse/`'s reader plus `game/scripts/reader.gd` for `schema 2`; a `schema 1` file must still load with the new fields zeroed/empty. Add `tools/tests/test_dcp2_roundtrip.py`.
+  - Check: `python3 -m unittest tools/tests/test_dcp2_roundtrip.py tools/tests/test_dcp1_roundtrip.py` prints `OK`.
+  - Done when: it prints `OK` and a `schema 1` fixture still reads.
+  - Log: `tools/log.sh DONE 6.1.2 "road fields round-trip in schema 2"`
+
+- [ ] **6.1.3** Extract the tags, and derive the ones OSM leaves out.
+  - Do: widen `ROAD_KEYS` in `tools/data/extract_pilot.py`, tag derived values `PROC` (width from class, surface by class, sidewalk inside the pilot box), and print one count line.
+  - Check: `python3 -m unittest tools/tests/test_extract_pilot.py` passes and `python3 tools/pack/compile.py --pilot` prints `road width from class:`.
+  - Done when: both hold.
+  - Log: `tools/log.sh DONE 6.1.3 "road tags extracted, PROC defaults filled"`
+
+### 6.2 — Widths
+
+- [ ] **6.2.1** Width from `width`, then `lanes`, then the class.
+  - Do: replace the `lanes * 3.5` rule in `road_mesh.gd` with a pure function (data tags first, class fallback, clamped), and a test scene `game/scenes/tests/RoadsTest.tscn` that prints the cases it drew.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_width.png 10` prints `PASS: ROAD WIDTH`.
+  - Done when: `PASS: ROAD WIDTH` prints with at least three different widths.
+  - Log: `tools/log.sh DONE 6.2.1 "road widths from data"`
+
+### 6.3 — Junctions
+
+- [ ] **6.3.1** Find the junctions and draw them as polygons.
+  - Do: `game/world/roads/road_junctions.gd`, pure data on a worker thread like `road_mesh.gd`: cluster endpoints within 1 m, intersect the incoming ribbons, emit one convex fill per junction.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_junctions.png 10` prints `PASS: JUNCTIONS junctions=` with a count above zero.
+  - Done when: it prints the count.
+  - Log: `tools/log.sh DONE 6.3.1 "junction polygons"`
+
+- [ ] **6.3.2** Stop the ribbons at the junction edge, so nothing overlaps and nothing gaps.
+  - Do: trim each ribbon to its junction polygon, keep the strips contiguous, and count both the overlaps and the gaps in the test scene.
+  - Check: the same capture prints `PASS: JUNCTIONS overlaps=0 gaps=0`.
+  - Done when: the counts are zero.
+  - Log: `tools/log.sh DONE 6.3.2 "ribbons trimmed at junctions"`
+
+### 6.4 — Markings
+
+- [ ] **6.4.1** Lane markings that follow the curve.
+  - Do: `game/world/roads/road_markings.gd`: a centre line for two-way roads, dashes per lane divider, built in the same pass as the ribbon and lifted 2 cm, never billboarded.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_markings.png 10` prints `PASS: MARKINGS dashes=` with a count above zero.
+  - Done when: it prints the count.
+  - Log: `tools/log.sh DONE 6.4.1 "road markings"`
+
+### 6.5 — Kerbs and sidewalks
+
+- [ ] **6.5.1** Sidewalk strip and kerb, from the tag or the class.
+  - Do: extend the ribbon builder with a 0.15 m kerb and a 2 m footway behind it, skipped where `sidewalk=no` or outside the pilot box.
+  - Check: `PASS: SIDEWALKS strips=` printed by the same test scene.
+  - Done when: it prints the count.
+  - Log: `tools/log.sh DONE 6.5.1 "kerbs and sidewalks"`
+
+### 6.6 — Bridges and tunnels
+
+- [ ] **6.6.1** `bridge=yes` gets a deck and railings; `tunnel=yes` sinks and gets portals.
+  - Do: use `layer` for the deck height, keep the ground mesh out of the way, and never let a tunnel road be sampled onto the terrain.
+  - Check: `PASS: BRIDGES bridges=` with a count above zero, plus `tunnels=`.
+  - Done when: both print.
+  - Log: `tools/log.sh DONE 6.6.1 "bridges and tunnels"`
+
+### 6.7 — Surface and frame budget
+
+- [ ] **6.7.1** One material per road class.
+  - Do: a `StandardMaterial3D` per `highway` class with procedural asphalt/gravel tints, no textures yet; markings and kerbs keep their own.
+  - Check: `PASS: ROAD MATERIAL classes=` printed by the test scene.
+  - Done when: it prints the count.
+  - Log: `tools/log.sh DONE 6.7.1 "road materials"`
+
+- [ ] **6.7.2** Hold the budget while driving.
+  - Do: run `FrameProbe` over the pilot with markings and kerbs on, at the `docs/PERFORMANCE.md` resolution, and record the numbers.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/FrameProbe.tscn out/preview/roads_frame.png 300` prints `PASS: FRAME` and a p95 under the budget.
+  - Done when: it prints and the number is under budget, or the step records `BLOCKED` with the measured value.
+  - Log: `tools/log.sh DONE 6.7.2 "roads inside the frame budget"`
+
+### 6.8 — Look, publish, gate
+
+- [ ] **6.8.1** Publish the road-detail preview.
+  - Do: add the road captures to `tools/preview_scenes.txt` if they are not listed, then publish a preview release following `docs/RELEASES.md` (next `preview-NNNN` tag on main, never reused).
+  - Check: MANUAL — the release exists on GitHub with the road PNGs attached, or the log says `preview pending` with the exact blocker.
+  - Done when: confirmed.
+  - Log: `tools/log.sh DONE 6.8.1 "road preview released: <link>"`
+
+- [ ] **6.8** PHASE 6 GATE.
+  - Do: confirm 6.1.1 to 6.8.1 are ticked. Update `docs/STATUS.md` to Phase 7 (buildings in detail).
+  - Check: `grep -c "\[ \] \*\*6\.[1-7]" backlog/BACKLOG.md` prints `0` (the pattern stops at `6.7` so it cannot count this gate's own line; the 5.5 gate had to be restated for exactly that reason).
+  - Done when: it prints `0`.
+  - Log: `tools/log.sh DONE 6.8 "PHASE 6 GATE passed"`
+
 ---
 
+---
 
+## PHASES 7–17 (not yet broken down)
 
 These are written when the phase before them passes its gate. This avoids plans that go stale. The planned order is:
 
-- 6 Roads in detail
 - 7 Buildings in detail (procedural facades)
 - 8 Vegetation and street furniture
 - 9 Lighting and atmosphere (Forward+)

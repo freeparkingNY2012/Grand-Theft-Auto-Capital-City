@@ -15,3 +15,7 @@ scenes/PilotStreamed.tscn roads_on_ground
 # DTM1 fixture tile that tools/make_test_terrain.py writes. 10 frames: the mesh
 # is built on a worker thread and the scene reports PASS once it is in the tree.
 scenes/tests/TerrainTest.tscn terrain_tiles
+# 5.4.3: water polygons read from data/clean/water.geojson. The real file is a
+# data-runner output (5.4.2); the capture uses the labelled synthetic fixture
+# tools/make_test_water.py writes, exactly as ci does.
+scenes/PilotStreamed.tscn water
