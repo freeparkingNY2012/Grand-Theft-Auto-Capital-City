@@ -247,13 +247,13 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.1 — Write the spec
 
-- [ ] **2.1.1** Write the format document.
+- [x] **2.1.1** Write the format document.
   - Do: create `docs/tech/DCP1.md`. Describe: the 4-byte magic `DCP1`, a version number, a JSON header (pack id, bounds, record counts, schema version, sha256 of the body), then the body. The body holds one column per field, stored in order, integers delta-coded, the whole body zlib-compressed.
   - Check: `test -s docs/tech/DCP1.md`
   - Done when: the file exists and names the magic, header, and body.
   - Log: `tools/log.sh DONE 2.1.1 "DCP1 spec written"`
 
-- [ ] **2.1.2** Write the field list.
+- [x] **2.1.2** Write the field list.
   - Do: in `docs/tech/DCP1.md`, add a table of the record types we store: `road` and `building`. For each field give name, type, unit, and the `src` tag meaning.
   - Check: `grep -c "| " docs/tech/DCP1.md` prints a number above 10.
   - Done when: the table exists.

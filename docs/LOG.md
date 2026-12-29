@@ -35,3 +35,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:24 UTC | START   | 1.3.4    | confirming data/ is ignored by git
 2026-12-29 19:24 UTC | DONE    | 1.3.4    | ran: git check-ignore data/clean/roads.geojson -> printed 'data/clean/roads.geojson' (exit 0)
 2026-12-29 19:24 UTC | NOTE    | 1.3.4    | phase gates 0.5 and 1.5 cannot be ticked here (issues 3 and 4), so the next steps taken are the ones with no dependency on a gate or on the map extract: 2.1.x spec, 2.2.1 grid, 2.3.x/2.4.x DCP1 writer and reader tests
+2026-12-29 19:25 UTC | START   | 2.1.1    | writing docs/tech/DCP1.md (magic, header, body)
+2026-12-29 19:25 UTC | DONE    | 2.1.1    | ran: test -s docs/tech/DCP1.md -> exit 0; doc names magic DCP1, the JSON header keys and the columnar body
+2026-12-29 19:25 UTC | DONE    | 2.1.2    | ran: grep -c '| ' docs/tech/DCP1.md -> 49 (>10); road and building field tables with name, kind, unit, src meaning
