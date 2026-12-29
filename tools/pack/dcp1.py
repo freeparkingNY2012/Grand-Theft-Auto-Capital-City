@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DCP1 pack writer (reader added in step 2.4.1). Format: docs/tech/DCP1.md. Stdlib only.
+"""DCP1 pack writer and reader. Format: docs/tech/DCP1.md. Stdlib only.
 
 write_pack(path, pack_id, records, bounds=None, schema_version=1)
     records: dict mapping record type name (e.g. "road", "building") to a
@@ -7,6 +7,10 @@ write_pack(path, pack_id, records, bounds=None, schema_version=1)
     str; a missing key means the field is absent for that record. All present
     values in one column must be the same kind (int/float/str).
 
+read_pack(path) -> dict with keys version, schema_version, pack_id, bounds,
+record_counts and records (same type -> list-of-dicts shape that was written).
+Raises ValueError on bad magic, unknown version, truncated data or a
+body_sha256 mismatch.
 """
 
 import hashlib
@@ -147,3 +151,91 @@ def write_pack(path, pack_id, records, bounds=None, schema_version=1):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_bytes(MAGIC + struct.pack("<I", len(header_raw)) + header_raw + body)
     return path
+
+
+def _decode_column(data, pos, count):
+    bitmap_len = (count + 7) // 8
+    if pos + bitmap_len + 1 > len(data):
+        raise ValueError("truncated column in DCP1 body")
+    bitmap = data[pos : pos + bitmap_len]
+    pos += bitmap_len
+    kind = data[pos]
+    pos += 1
+    present_idx = [i for i in range(count) if bitmap[i // 8] >> (i % 8) & 1]
+    values = {}
+    if kind == KIND_INT:
+        prev = 0
+        for j, idx in enumerate(present_idx):
+            raw, pos = _decode_varint(data, pos)
+            delta = _unzigzag(raw)
+            prev = delta if j == 0 else prev + delta
+            values[idx] = prev
+    elif kind == KIND_FLOAT:
+        for idx in present_idx:
+            if pos + 8 > len(data):
+                raise ValueError("truncated float column in DCP1 body")
+            (values[idx],) = struct.unpack_from("<d", data, pos)
+            pos += 8
+    elif kind == KIND_STR:
+        for idx in present_idx:
+            if pos + 2 > len(data):
+                raise ValueError("truncated string column in DCP1 body")
+            (n,) = struct.unpack_from("<H", data, pos)
+            pos += 2
+            if pos + n > len(data):
+                raise ValueError("truncated string value in DCP1 body")
+            values[idx] = data[pos : pos + n].decode("utf-8")
+            pos += n
+    else:
+        raise ValueError(f"unknown column kind {kind} in DCP1 body")
+    return values, pos
+
+
+def read_pack(path):
+    """Read a DCP1 pack. Returns header fields plus decoded records."""
+    data = Path(path).read_bytes()
+    if len(data) < 8 or data[:4] != MAGIC:
+        raise ValueError("not a DCP1 pack (bad magic)")
+    (header_len,) = struct.unpack_from("<I", data, 4)
+    header_end = 8 + header_len
+    if header_end > len(data):
+        raise ValueError("truncated DCP1 header")
+    header = json.loads(data[8:header_end].decode("utf-8"))
+    if header.get("version") != FORMAT_VERSION:
+        raise ValueError(f"unsupported DCP1 version: {header.get('version')!r}")
+    body = data[header_end:]
+    if hashlib.sha256(body).hexdigest() != header.get("body_sha256"):
+        raise ValueError("DCP1 body_sha256 mismatch (pack corrupt)")
+    plain = zlib.decompress(body)
+    records = {}
+    pos = 0
+    while pos < len(plain):
+        name_len = plain[pos]
+        pos += 1
+        type_name = plain[pos : pos + name_len].decode("utf-8")
+        pos += name_len
+        (count,) = struct.unpack_from("<I", plain, pos)
+        pos += 4
+        (field_count,) = struct.unpack_from("<H", plain, pos)
+        pos += 2
+        fields = []
+        for _ in range(field_count):
+            flen = plain[pos]
+            pos += 1
+            fields.append(plain[pos : pos + flen].decode("utf-8"))
+            pos += flen
+        rows = [dict() for _ in range(count)]
+        for field in fields:
+            values, pos = _decode_column(plain, pos, count)
+            for idx, value in values.items():
+                rows[idx][field] = value
+        records[type_name] = rows
+    return {
+        "version": header["version"],
+        "schema_version": header["schema_version"],
+        "pack_id": header["pack_id"],
+        "bounds": header["bounds"],
+        "record_counts": header["record_counts"],
+        "body_sha256": header["body_sha256"],
+        "records": records,
+    }

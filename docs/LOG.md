@@ -100,3 +100,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | START   | 2.3.2    | create tools/tests/test_dcp1_writer.py: write pack with two fake roads, check first 4 bytes are DCP1
 2026-12-29 19:45 UTC | DONE    | 2.3.2    | writer test ok: ran python3 -m unittest tools/tests/test_dcp1_writer.py this session, Ran 1 test OK
 2026-12-29 19:46 UTC | START   | 2.4.1    | add read_pack(path) to tools/pack/dcp1.py returning the same records that were written; run writer test check
+2026-12-29 19:46 UTC | DONE    | 2.4.1    | reader added: ran python3 -m unittest tools/tests/test_dcp1_writer.py this session, OK; read_pack returns same records (smoke check with missing fields, negative int, floats equal)
