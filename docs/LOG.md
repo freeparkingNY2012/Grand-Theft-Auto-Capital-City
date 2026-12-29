@@ -743,3 +743,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:47 UTC | BLOCKED | 5.2.4    | dem_plot.py written and synthetic-tested here (fake tile: min 1255.6 max 1340.2 mean 1297.9, PNG ok); real-tile Check fails: 'needs data: no .hgt tiles in data/raw/srtm' exit 2 — tiles only exist on runner run 52610034579 whose read-back is BLOCKED by GitHub API rate limit (403); no tick
 2026-12-29 20:47 UTC | START   | 5.3.1    | decide terrain storage in DCP1 (new terrain record, 9x9 corner heights) + spec update
 2026-12-29 20:47 UTC | DECISION | 5.3.1    | D-043: terrain heights in DCP1 spec (terrain record, 9x9 corner heights, schema 2)
+2026-12-29 20:48 UTC | START   | 5.3.2    | teach dcp1.py writer/reader + dcp1_reader.gd the terrain column (schema 2); extend roundtrip test
