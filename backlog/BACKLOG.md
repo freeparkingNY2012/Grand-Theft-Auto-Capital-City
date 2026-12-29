@@ -309,7 +309,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 2.5.1 "gdscript reader written"`
 
-- [ ] **2.5.2** Make a Godot test scene.
+- [x] **2.5.2** Make a Godot test scene.
   - Do: create `game/scenes/tests/ReaderTest.tscn` with a script that reads one pack from `out/packs/test/` and prints `PASS` if the record count is right.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5` shows `PASS` in the output.
   - Done when: `PASS` appears.
@@ -317,7 +317,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.6 — Parity
 
-- [ ] **2.6.1** Compare the two readers.
+- [x] **2.6.1** Compare the two readers.
   - Do: write one test pack with Python. Read it with Python and with the Godot test scene. Compare record counts and the sha256 of the body.
   - Check: `tools/parity.sh` prints `PARITY OK`. (Write this script in this step.)
   - Done when: it prints `PARITY OK`.
@@ -325,7 +325,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.7 — Gate
 
-- [ ] **2.7** PHASE 2 GATE.
+- [x] **2.7** PHASE 2 GATE.
   - Do: confirm 2.1.1 to 2.6.1 are ticked. Update `docs/STATUS.md` to Phase 3.
   - Check: `grep -c "\[ \] \*\*2\.[1-6]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
@@ -339,13 +339,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.1 — Fusion rules
 
-- [ ] **3.1.1** Write the priority file.
+- [x] **3.1.1** Write the priority file.
   - Do: create `config/fusion.yaml`. For each field (height, levels, lanes, name, road class), list the sources in order of trust, and the procedural fallback to use when none has it.
   - Check: `test -s config/fusion.yaml`
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 3.1.1 "fusion rules written"`
 
-- [ ] **3.1.2** Check the priority file.
+- [x] **3.1.2** Check the priority file.
   - Do: create `tools/fuse/check_rules.py` that loads `config/fusion.yaml` and fails if any field has no fallback.
   - Check: `python3 tools/fuse/check_rules.py` prints `rules OK`.
   - Done when: `rules OK`.
@@ -353,13 +353,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.2 — Fuse the records
 
-- [ ] **3.2.1** Build records from the cleaned data.
+- [x] **3.2.1** Build records from the cleaned data.
   - Do: create `tools/fuse/run.py`. It reads `data/clean/roads.geojson` and `buildings.geojson`, applies `config/fusion.yaml`, and writes one record per feature with a `src` tag on every field.
   - Check: `python3 tools/fuse/run.py --pilot && ls data/fused/`
   - Done when: `data/fused/` has `roads.json` and `buildings.json`.
   - Log: `tools/log.sh DONE 3.2.1 "records fused"`
 
-- [ ] **3.2.2** Test the fusion.
+- [x] **3.2.2** Test the fusion.
   - Do: create `tools/tests/test_fuse.py` with one test: a building with no height gets a height from the fallback and `src` = `PROC`.
   - Check: `python3 -m unittest tools/tests/test_fuse.py`
   - Done when: `OK`.
@@ -367,7 +367,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.3 — Fill the gaps
 
-- [ ] **3.3.1** Procedural heights.
+- [x] **3.3.1** Procedural heights.
   - Do: in `tools/fuse/run.py`, give buildings without a height a height from `levels × 3.2 m`, or a seeded random value (seed from the pack id) if there are no levels.
   - Check: `python3 tools/fuse/run.py --pilot --twice` prints `identical`.
   - Done when: it prints `identical`. (Two runs gave the same output.)
@@ -375,13 +375,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.4 — Compile the packs
 
-- [ ] **3.4.1** Compile the pilot packs.
+- [x] **3.4.1** Compile the pilot packs.
   - Do: create `tools/pack/compile.py`. It writes one DCP1 file per row in `config/pack_grid.csv` into `out/packs/pilot/`.
   - Check: `python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot`
   - Done when: `verify.py` prints `8 packs OK`.
   - Log: `tools/log.sh DONE 3.4.1 "8 pilot packs compiled"`
 
-- [ ] **3.4.2** Make the compiler skip unchanged packs.
+- [x] **3.4.2** Make the compiler skip unchanged packs.
   - Do: store a sha256 of each pack's inputs in `out/packs/pilot/manifest.json`. On the next run, skip packs whose inputs did not change.
   - Check: `python3 tools/pack/compile.py --pilot` run a second time prints `0 rebuilt`.
   - Done when: it prints `0 rebuilt`.
@@ -389,13 +389,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.5 — Look at the packs
 
-- [ ] **3.5.1** Draw the packs.
+- [x] **3.5.1** Draw the packs.
   - Do: create `tools/pack/preview.py`. It draws each pack's buildings and roads, coloured by `src` tag, and saves a PNG.
   - Check: `python3 tools/pack/preview.py out/preview/pilot_packs.png && test -s out/preview/pilot_packs.png`
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 3.5.1 "pack picture drawn"`
 
-- [ ] **3.5.2** Look and publish.
+- [x] **3.5.2** Look and publish.
   - Do: open the picture. Check that every pack has something in it. Publish a preview.
   - Check: MANUAL — the release exists, or the log says `preview pending`.
   - Done when: confirmed.
@@ -403,7 +403,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.6 — Gate
 
-- [ ] **3.6** PHASE 3 GATE.
+- [x] **3.6** PHASE 3 GATE.
   - Do: confirm 3.1.1 to 3.5.2 are ticked. Update `docs/STATUS.md` to Phase 4.
   - Check: `grep -c "\[ \] \*\*3\.[1-5]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
@@ -417,7 +417,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.1 — Find packs
 
-- [ ] **4.1.1** Pack index.
+- [x] **4.1.1** Pack index.
   - Do: create `game/world/streaming/pack_index.gd`. It reads `out/packs/pilot/manifest.json` and can return the pack ids near a point.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/PackIndexTest.tscn out/preview/pack_index.png 5` shows `PASS`.
   - Done when: `PASS` appears.
@@ -425,7 +425,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.2 — Load and unload
 
-- [ ] **4.2.1** Keep-near streaming.
+- [x] **4.2.1** Keep-near streaming.
   - Do: create `game/world/streaming/keep_near.gd`. Load a pack when the camera is within 420 m. Unload it only when the camera is beyond 520 m. (The gap stops packs flickering on and off at the edge.)
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/KeepNearTest.tscn out/preview/keep_near.png 5` shows `PASS` for a scripted walk.
   - Done when: `PASS` appears.
@@ -433,7 +433,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.3 — Floating origin
 
-- [ ] **4.3.1** Shift the world origin.
+- [x] **4.3.1** Shift the world origin.
   - Do: when the camera is more than 1000 m from the origin, move the origin to the camera and move everything else by the same amount.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/OriginTest.tscn out/preview/origin.png 5` shows `PASS` (position error under 1 mm).
   - Done when: `PASS` appears.
@@ -441,13 +441,13 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.4 — Build the geometry
 
-- [ ] **4.4.1** Road ribbons.
+- [x] **4.4.1** Road ribbons.
   - Do: create `game/world/roads/road_mesh.gd`. Turn each road from the pack into a flat strip of grey mesh, built on a background thread (`WorkerThreadPool`), added to the scene on the main thread.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60` runs without errors.
   - Done when: `out/preview/roads.png` shows grey road lines.
   - Log: `tools/log.sh DONE 4.4.1 "roads built"`
 
-- [ ] **4.4.2** Buildings from the packs.
+- [x] **4.4.2** Buildings from the packs.
   - Do: create `game/world/buildings/building_mesh.gd`. Extrude each building footprint to its height. Flat colour per building for now.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/buildings.png 60` runs without errors.
   - Done when: `out/preview/buildings.png` shows buildings on roads.
@@ -455,7 +455,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.5 — Steady frames
 
-- [ ] **4.5.1** Frame check.
+- [x] **4.5.1** Frame check.
   - Do: write the frame time during a 300-frame run to `reports/frames_sandbox.txt`. (The bench is done properly in Phase 14. This is a rough check only.)
   - Check: `test -s reports/frames_sandbox.txt`
   - Done when: the file exists and its worst frame is under 50 ms on the sandbox.
@@ -463,13 +463,13 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.6 — Preview and gate
 
-- [ ] **4.6.1** Publish the streamed city.
+- [x] **4.6.1** Publish the streamed city.
   - Do: add `game/scenes/PilotStreamed.tscn` and the `buildings.png` and `roads.png` captures to `tools/preview_scenes.txt`. Run the preview workflow (tag `preview-NNNN`).
   - Check: MANUAL — the release exists with the PNGs attached.
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 4.6.1 "streamed city released: <link>"`
 
-- [ ] **4.6** PHASE 4 GATE.
+- [x] **4.6** PHASE 4 GATE.
   - Do: confirm 4.1.1 to 4.6.1 are ticked. Update `docs/STATUS.md` to Phase 5 (Terrain and water, to be written when we get there).
   - Check: `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
