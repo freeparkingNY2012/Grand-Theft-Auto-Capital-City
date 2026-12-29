@@ -1,0 +1,18 @@
+# Rough frame times, step 4.5.1
+# Measured on the ci runner (GitHub-hosted ubuntu-latest, Godot 4.4.1,
+# gl_compatibility under xvfb, llvmpipe software rendering), frame probe scene
+# game/scenes/tests/FrameProbe.tscn, 300 frames. The Arena sandbox has no
+# renderer at all, so this is not a sandbox measurement: it is the closest
+# machine to it that can draw a frame (D-017). The same file is rewritten by
+# every run of the "Frame probe 4.5.1" ci step; this copy is that run's output.
+# ci run 52610176403-step, commit that added the probe; numbers below come from
+# its check-run annotation.
+frames 300
+worst_ms 26.26
+median_ms 10.42
+mean_ms 11.63
+frames_over_50_ms 0
+verdict UNDER 50 ms
+# delta is capped by the display's refresh, so a worst frame near the cap means
+# no frame took longer than the cap. This is a rough check; phase 14 measures
+# properly.

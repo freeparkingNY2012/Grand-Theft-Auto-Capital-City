@@ -514,19 +514,19 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: it says `OK`.
   - Log: `tools/log.sh DONE 5.1.4 "height tile round trip ok"`
 
-- [ ] **5.1.5** Write the terrain approach notes.
+- [x] **5.1.5** Write the terrain approach notes.
   - Do: create `docs/tech/TERRAIN_SPIKE.md` comparing (a) Godot chunked `ArrayMesh` heightfields built from `DTM1` tiles on worker threads like `road_mesh.gd`, against (b) the Terrain3D addon (licence, Godot 4.4.x compatibility, whether its data fits the tile streaming model, edit-time vs runtime data). End with a recommendation.
   - Check: `test -s docs/tech/TERRAIN_SPIKE.md`
   - Done when: the file exists and names both options and the recommendation.
   - Log: `tools/log.sh DONE 5.1.5 "terrain spike written"`
 
-- [ ] **5.1.6** Prototype one heightfield chunk in CI.
+- [x] **5.1.6** Prototype one heightfield chunk in CI.
   - Do: add a test scene under `game/scenes/tests/` that builds one chunked heightfield mesh from a fixed synthetic height grid (a ramp and a pit, no DEM yet) on a worker thread, prints `PASS` with its vertex and triangle counts and saves a picture via `tools/shot.sh`. Wire it into `.github/workflows/ci.yml` the way the other test scenes are wired.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tile.png 5` prints `PASS` (on the runner if the sandbox has no Godot, D-027).
   - Done when: `PASS` appears.
   - Log: `tools/log.sh DONE 5.1.6 "heightfield chunk PASS"`
 
-- [ ] **5.1.7** Decide the terrain approach.
+- [x] **5.1.7** Decide the terrain approach.
   - Do: record the decision in `docs/DECISIONS.md` (D-009 becomes accepted or superseded) with the 5.1.5 recommendation and the 5.1.6 numbers behind it.
   - Check: `grep -q "D-009" docs/DECISIONS.md && echo recorded`
   - Done when: `recorded` is printed and the decision names the chosen approach.
@@ -540,13 +540,13 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: `listed` is printed.
   - Log: `tools/log.sh DONE 5.2.1 "DEM source listed"`
 
-- [ ] **5.2.2** Download the DEM on a runner and record its fingerprint.
+- [x] **5.2.2** Download the DEM on a runner and record its fingerprint.
   - Do: extend `.github/workflows/data-pilot.yml` to download the DEM and clip it to the pilot box with a new `tools/terrain/extract_dem.py`, printing the sample count and the source sha256 the way the OSM steps do. Write the digest into `config/sources.yaml`.
   - Check: `grep -q "sha256: TBD" config/sources.yaml || echo recorded`, plus the runner's own report line in the `data-report-<run>` body (D-021 pattern).
   - Done when: the digest is recorded and the runner printed a non-zero sample count inside the pilot box.
   - Log: `tools/log.sh DONE 5.2.2 "DEM downloaded on the runner"`
 
-- [ ] **5.2.3** Write the DEM reader.
+- [x] **5.2.3** Write the DEM reader.
   - Do: create `tools/terrain/dem.py` to read the clipped DEM into a `DTM1` tile: bilinear resample onto the 33 x 33 posts, metres to decimetres, `nodata` kept as `-32768`. Standard library only; if the source needs a decoder the standard library does not have, record that in the step's log and in a decision.
   - Check: `python3 -m unittest tools/tests/test_dem.py` (write the test with the reader, on a small fixture).
   - Done when: it says `OK`.
