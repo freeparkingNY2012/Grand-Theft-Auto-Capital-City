@@ -1,6 +1,6 @@
-- Phase: 4 complete — PHASE 4 GATE (4.6) passed this session. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are all ticked. Phase 5 (terrain and water) is not broken down in backlog/BACKLOG.md yet; writing that breakdown is the next work, per the backlog's own note that a phase is written when the phase before it passes its gate.
-- Last done steps: 4.6.1 (streamed city published) and 4.6 (PHASE 4 GATE). Earlier this session: 3.5.2 (pack picture), 3.6 (PHASE 3 GATE), 2.1.1-2.7 (adopted onto the main line, then superseded by PR #9's identical copies, D-030/D-031).
-- Next step: write the Phase 5 breakdown in `backlog/BACKLOG.md` (terrain and water, subphases, steps, checks) — the backlog has no Phase 5 step to take yet.
+- Phase: 5 (terrain and water) in progress. PHASE 4 GATE (4.6) passed; Phases 1–4 all ticked on main. Phase 5 was broken down in backlog/BACKLOG.md (5.1 spike, 5.2 SRTM DEM via runner, 5.3 pack terrain, 5.4 terrain mesh + water plane, 5.5 preview + gate). 5.1.1 (terrain spike notes, docs/tech/TERRAIN_SPIKE.md) done 2026-12-29.
+- Last done steps: 5.1.1 (terrain spike notes). Earlier: 4.6.1 (streamed city published) and 4.6 (PHASE 4 GATE), 3.6, 3.5.2, 2.x. Earlier this session: 3.5.2 (pack picture), 3.6 (PHASE 3 GATE), 2.1.1-2.7 (adopted onto the main line, then superseded by PR #9's identical copies, D-030/D-031).
+- Next step: 5.1.2 (prototype one heightfield chunk in CI). Terrain approach recommendation in docs/tech/TERRAIN_SPIKE.md: (a) chunked ArrayMesh heightfields; the decision (D-009 supersession) is step 5.1.3, after 5.1.2 numbers.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
@@ -46,10 +46,7 @@
 
 ## Blocked steps (exact reason, not ticked)
 
-- **4.4.2** buildings render: the Check is a Godot render, and no local Godot exists (curl 35); CI PASS lines are the evidence route (D-027). 4.4.1 ticked that way via PR #42.
-- **4.5.1** frame check file: needs a Godot run of 300 frames; no Godot here.
-- **4.6.1** publish the streamed city: needs 4.4.2 first, then a preview tag on main.
-- Gate 4.6: open until 4.4.2–4.6.1 are ticked. (3.5.2 and 4.4.1, previously listed here, are done: 3.5.2 on real runner packs in PR #43, 4.4.1 in PR #42; gate 3.6 passed.)
+- None of the old Phase 4 blockers remain open on main: 4.4.2, 4.5.1 and 4.6.1 are ticked on main (4.6.1 via release preview-0004/preview-0005), and gate 4.6 is ticked. Verified this session with `git show origin/main:backlog/BACKLOG.md`.
 
 ## Pending, needs the platform
 
