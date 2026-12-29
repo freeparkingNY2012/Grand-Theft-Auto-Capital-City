@@ -1,0 +1,57 @@
+name: ci
+
+# Runs the checks every agent relies on: the machine doctor, the shell/python
+# parse checks, a headless render of the main scene, and tools/ready.sh.
+# ready.sh asserts the branch is main, so it only runs for pushes to main;
+# arena/* branches (sandbox sessions) still get the doctor and the render, and
+# their screenshots are uploaded as workflow artifacts.
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: set up python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: install godot 4.4.1 and run the doctor
+        run: |
+          tools/get_godot.sh
+          tools/doctor.sh
+
+      - name: shell and python parse
+        run: |
+          bash -n tools/*.sh
+          find tools -name '*.py' -print0 | xargs -0 -r python3 -m py_compile
+
+      - name: render the main scene
+        run: |
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/Main.tscn out/preview/main.png 10
+          test -s out/preview/main.png
+
+      - name: ready check (main only)
+        if: github.ref == 'refs/heads/main'
+        run: GODOT=tools/bin/godot tools/ready.sh
+
+      - name: upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-pngs
+          path: out/preview/*.png
+          if-no-files-found: warn
