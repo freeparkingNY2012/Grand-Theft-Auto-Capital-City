@@ -1,9 +1,9 @@
-- Phase: 4 — Streaming and the first real city, in progress. Phase 1 (1.5), Phase 2 (2.7) and Phase 3 (3.6) gates passed; 3.5.2 was ticked this session against preview release `preview-0003`. Open in Phase 4: 4.4.2, 4.5.1, 4.6.1 and gate 4.6 (4.1.1 to 4.4.1 already ticked). Phase 5 is not written in the backlog yet, so STATUS stops at Phase 4.
-- Last done steps: 3.5.2 (pack picture looked at and published in `preview-0003`) and 3.6 (PHASE 3 GATE, gate grep prints 0). Earlier: 3.4.1, 3.4.2, 3.5.1 (synthetic) and 4.1.1-4.4.1 (CI evidence).
-- Next steps: 4.4.2 (buildings from the packs), then 4.5.1 (rough frame check) and 4.6.1 (publish the streamed city).
+- Phase: 5 — Terrain and water (not yet broken down in backlog). Phase 4 gate (4.6) passed: `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` prints 0 (re-run this session). Gates 1.5, 2.7, 3.6 and 4.6 are all ticked.
+- Last done steps: 4.6.1 (streamed city published as preview-0004; release assets buildings.png/roads.png verified via api.github.com this session) and 4.6 (PHASE 4 GATE, PR #60). Earlier: 4.4.2/4.5.1 ticked on main by PR #27 (and independently on arena/46f3cabd, see D-040).
+- Next steps: write the Phase 5 breakdown in backlog/BACKLOG.md (Terrain and water; TECHNIQUES.md phase-5 row is triplanar blended terrain, D-009 terrain spike first), then take its first step.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0003 (this session, from main `012865d`: main.png, reader_test.png, pilot_packs.png 4542 B, preview-bundle.zip)
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 (tag on main c02aa47: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip — asset names/sizes read via api.github.com this session; PNG contents not opened here). Tag preview-0005 also exists (at 347c30b) with no release found at check time (404).
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 
