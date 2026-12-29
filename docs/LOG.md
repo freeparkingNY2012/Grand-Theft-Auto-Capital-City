@@ -26,3 +26,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:24 UTC | DONE    | 1.1.3    | ran: python3 tools/check_pilot.py -> 'pilot box OK' exit 0; also checked the stdlib fallback parser (same 4 landmarks) and a negative case (-77.2 lon) which exits 1
 2026-12-29 19:24 UTC | START   | 1.1.4    | writing decision D-011 (pilot is 4 km x 2 km, 8 packs) and superseding D-005
 2026-12-29 19:24 UTC | DONE    | 1.1.4    | ran: grep -q D-011 docs/DECISIONS.md -> found; D-011 written, D-005 marked superseded for pilot size
+2026-12-29 19:24 UTC | START   | 1.2.1    | writing config/sources.yaml with the dc_osm entry
+2026-12-29 19:24 UTC | DONE    | 1.2.1    | ran: grep -q dc_osm config/sources.yaml -> found; entry has URL, ODbL 1.0, sha256: TBD
