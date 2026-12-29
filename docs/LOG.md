@@ -741,3 +741,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:47 UTC | DONE    | 5.2.3    | DEM reader ok (5 tests OK here: bilinear, cross-tile edge, nodata fallback, outside=None; generated-tile fixtures)
 2026-12-29 20:47 UTC | START   | 5.2.4    | write tools/data/dem_plot.py (sample pilot DEM, stats + shaded PNG); synthetic test here, real tiles BLOCKED on API rate limit
 2026-12-29 20:47 UTC | BLOCKED | 5.2.4    | dem_plot.py written and synthetic-tested here (fake tile: min 1255.6 max 1340.2 mean 1297.9, PNG ok); real-tile Check fails: 'needs data: no .hgt tiles in data/raw/srtm' exit 2 — tiles only exist on runner run 52610034579 whose read-back is BLOCKED by GitHub API rate limit (403); no tick
+2026-12-29 20:47 UTC | START   | 5.3.1    | decide terrain storage in DCP1 (new terrain record, 9x9 corner heights) + spec update
