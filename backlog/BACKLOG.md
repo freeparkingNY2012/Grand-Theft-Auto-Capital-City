@@ -185,7 +185,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the file exists. It is about 21 MB.
   - Log: `tools/log.sh DONE 1.2.2 "dc extract downloaded"`
 
-- [ ] **1.2.3** Record the file's fingerprint.
+- [x] **1.2.3** Record the file's fingerprint.
   - Do: run `sha256sum data/raw/district-of-columbia-latest.osm.pbf`. Replace `sha256: TBD` in `config/sources.yaml` with that value.
   - Check: `grep -q "sha256: TBD" config/sources.yaml || echo recorded`
   - Done when: it prints `recorded`.
