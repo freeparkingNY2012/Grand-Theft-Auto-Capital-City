@@ -483,7 +483,7 @@ Goal: the pilot city sits on a chunked terrain mesh with the Potomac and Anacost
 
 ### 5.1 — Elevation grid
 
-- [ ] **5.1.1** Write the terrain grid spec and synthetic heightmap generator.
+- [x] **5.1.1** Write the terrain grid spec and synthetic heightmap generator.
   - Do: create `tools/terrain/gen_heightmap.py` that produces a deterministic per-pack height grid (e.g. 33×33 samples per 1 km pack, 0 m at river level, gentle rise north of the Mall) and writes `out/terrain/pilot/<pack_id>.json` (or `.bin`).
   - Check: `python3 tools/terrain/gen_heightmap.py --synthetic && test -s out/terrain/pilot/P_0_0.json`
   - Done when: the heightmap file exists and is non-empty.
