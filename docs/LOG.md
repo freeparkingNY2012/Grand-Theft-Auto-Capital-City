@@ -130,3 +130,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | DECISION | 1.2.2    | D-021: 1.2.2 amended to a runner download with the digest and run id recorded; Check is python3 tools/data/check_source.py -> 'source OK'. Reversible by restoring the step text
 2026-12-29 19:55 UTC | DONE    | 1.2.2    | python3 tools/data/check_source.py printed 'source OK' this session; digest d20944f7… / 21155355 bytes read from data-pilot run 52600902620 (release data-report-15) body via api.github.com, and the run row is in reports/source_downloads.md. Measured on the runner, not in the sandbox (D-021)
 2026-12-29 19:55 UTC | DONE    | 1.5      | grep -c '\[ \] \*\*1\.[1-4]' backlog/BACKLOG.md printed 0 this session; STATUS moved to Phase 3
+2026-12-29 19:55 UTC | FIX     | 1.1.3    | issue #4 closed with evidence: D-021 makes 1.2.2 checkable via check_source.py; issue #20 closed with the sources.yaml header fix
+2026-12-29 19:55 UTC | NOTE    | 0.0      | commented on PRs #5, #7, #9 with the main commits that supersede them (fa5ac21, d6d9ca5, 3d04757) — left open, because closing is a scope call and the owner is not on GitHub
