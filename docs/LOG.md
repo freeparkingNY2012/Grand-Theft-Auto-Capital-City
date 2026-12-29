@@ -167,3 +167,10 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:54 UTC | BLOCKED | 3.6      | PHASE 3 GATE depends on 3.5.2 (above)
 2026-12-29 19:54 UTC | START   | 4.1.1    | write game/world/streaming/pack_index.gd + PackIndexTest against synthetic packs; run Check (expect sandbox BLOCKED)
 2026-12-29 19:54 UTC | BLOCKED | 4.1.1    | Check run exactly here: GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/PackIndexTest.tscn out/preview/pack_index.png 5 -> 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1; tools/bin/godot absent. PASS not seen; pack_index.gd+test written and gdparse exit 0; manifest query logic unverified in Godot. Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.2.1    | Check run here -> 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1 (no Godot binary either). Files not written this session; not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.3.1    | same exact Check failure here: xvfb-run command not found exit 1. Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.4.1    | same exact Check failure here (PilotStreamed.tscn shot): xvfb-run command not found exit 1. Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.4.2    | depends on 4.4.1 scene; same xvfb-run failure here. Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.5.1    | reports/frames_sandbox.txt absent here (cannot run Godot frames without binary/xvfb). Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.6.1    | depends on 4.4.x captures (none exist; xvfb-run missing here). Not ticked
+2026-12-29 19:54 UTC | BLOCKED | 4.6      | PHASE 4 GATE depends on 4.1.1-4.6.1 (all BLOCKED above)
