@@ -25,26 +25,28 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = ROOT / "out" / "clean_test" / "water.geojson"
 
 # The pilot box is west -77.0530, east -76.9990, south 38.8830, north 38.9010.
-# The Tidal Basin really sits near -77.039, 38.882; these rings are inside the
-# box so a projection can be checked, not to look like the real shoreline.
+# The rings sit near the middle of the box, because that is what PilotStreamed's
+# camera frames (it stands 700 m south of the grid centre looking north); a ring
+# off the edge of that frame is a picture nobody can check. The shapes are
+# rectangles, not the real shoreline, and every coordinate here is invented.
 FEATURES = [
     # a closed way, the shape tools/data/extract_water.py writes for a way
     {"type": "Feature",
      "properties": {"natural": "water", "water": "basin", "name": "Test Basin",
                     "src": "PROC", "osm_id": 9001, "osm_type": "way", "synthetic": True},
      "geometry": {"type": "Polygon", "coordinates": [[
-         [-77.0400, 38.8850], [-77.0350, 38.8850], [-77.0350, 38.8890],
-         [-77.0400, 38.8890], [-77.0400, 38.8850],
+         [-77.0330, 38.8920], [-77.0300, 38.8920], [-77.0300, 38.8950],
+         [-77.0330, 38.8950], [-77.0330, 38.8920],
      ]]}},
     # a multipolygon relation, two outer rings
     {"type": "Feature",
      "properties": {"natural": "water", "water": "river", "name": "Test Channel",
                     "src": "PROC", "osm_id": 9002, "osm_type": "relation", "synthetic": True},
      "geometry": {"type": "MultiPolygon", "coordinates": [
-         [[[-77.0200, 38.8900], [-77.0100, 38.8900], [-77.0100, 38.8930],
-           [-77.0200, 38.8930], [-77.0200, 38.8900]]],
-         [[[-77.0100, 38.8930], [-77.0050, 38.8930], [-77.0050, 38.8950],
-           [-77.0100, 38.8950], [-77.0100, 38.8930]]],
+         [[[-77.0250, 38.8915], [-77.0215, 38.8915], [-77.0215, 38.8940],
+           [-77.0250, 38.8940], [-77.0250, 38.8915]]],
+         [[[-77.0215, 38.8915], [-77.0185, 38.8915], [-77.0185, 38.8940],
+           [-77.0215, 38.8940], [-77.0215, 38.8915]]],
      ]}},
 ]
 
