@@ -1,5 +1,5 @@
 - Phase: 5 — Terrain and water (breakdown written in `backlog/BACKLOG.md`). Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are all ticked.
-- Last done steps: 5.1.1 (terrain spike notes written to `docs/tech/TERRAIN_SPIKE.md`), 5.0 (Phase 5 breakdown written), 4.6.1 (streamed city published).
+- Last done steps: 5.2.3 (SRTM DEM reader `tools/data/dem.py` and `tools/tests/test_dem.py` pass), 5.1.1 (terrain spike notes written to `docs/tech/TERRAIN_SPIKE.md`), 5.0 (Phase 5 breakdown written).
 - Next step: 5.1.2 (prototype one heightfield chunk in CI).
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
