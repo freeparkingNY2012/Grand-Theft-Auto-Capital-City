@@ -1,2 +1,5 @@
 # <scene under game/> <output name>
 scenes/Main.tscn main
+# 2.5.2: the DCP1 reader test scene prints PASS in the picture. Its fixture pack
+# is built by tools/make_test_pack.py, which tools/capture_previews.sh runs first.
+scenes/tests/ReaderTest.tscn reader_test

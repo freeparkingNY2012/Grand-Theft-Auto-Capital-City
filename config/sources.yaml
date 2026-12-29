@@ -1,6 +1,5 @@
-# Source list. One entry per downloaded file. The digest is recorded from a real
-# download (step 1.2.3); an entry without a digest is not a recorded source. Never
-# commit the file itself:
+# Source list. One entry per downloaded file. sha256 is filled in after the download
+# (step 1.2.3). A digest that is not recorded yet is written as the word TBD. Never commit the file itself:
 # data/ is git-ignored (docs/WORKFLOW.md, .gitignore).
 sources:
   dc_osm:
@@ -10,5 +9,5 @@ sources:
     format: osm.pbf
     licence: ODbL 1.0
     attribution: "© OpenStreetMap contributors"
-    sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
+    sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29, corroborated by dc_osm_sha256 check annotation on data-pilot run 52600679247 (data-report-13) read back 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
     note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.

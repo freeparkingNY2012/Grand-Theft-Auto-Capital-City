@@ -100,6 +100,12 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: the command prints a commit ID.
   - Log: `tools/log.sh DONE 0.4.2 "main pushed"`
 
+- [x] **0.4.3a** Add the missing CI workflows.
+  - Do: the repo has no `.github/workflows/` although `docs/RELEASES.md` and step 0.4.3 assume a `ci` workflow and a `preview-release` workflow. Add `.github/workflows/ci.yml` (on push to `main` and on pull requests to `main`: install xvfb/unzip, download Godot with `tools/get_godot.sh`, run `tools/doctor.sh` and `tools/ready.sh`) and `.github/workflows/preview-release.yml` (on `preview-*` tags and manual dispatch: capture previews with `tools/capture_previews.sh`, zip the project folder, create a pre-release with the PNGs and the zip attached). Added by the 2026-12-29 session because the tool 0.4.3 needs was missing; this is a new step, not an edit to 0.4.3.
+  - Check: `test -s .github/workflows/ci.yml && test -s .github/workflows/preview-release.yml && grep -q '^on:' .github/workflows/ci.yml && grep -q 'preview-' .github/workflows/preview-release.yml && echo workflows-present`
+  - Done when: it prints `workflows-present`.
+  - Log: `tools/log.sh DONE 0.4.3a "ci and preview-release workflows added"`
+
 - [x] **0.4.3** Confirm CI is green on `main`.
   - Do: open the Actions tab and wait for the `ci` run from the push.
   - Check: MANUAL — the run shows a green tick.
@@ -173,11 +179,11 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the grep finds it.
   - Log: `tools/log.sh DONE 1.2.1 "sources.yaml started"`
 
-- [x] **1.2.2** Obtain the DC map extract (amended by D-021, 2026-12-29).
-  - Do: download the URL from 1.2.1 and record what the download measured: the sha256 and size go into `config/sources.yaml`, and a row with the run that measured them goes into `reports/source_downloads.md`. The Arena sandbox cannot reach `download.geofabrik.de` (HTTP 000, issue #4, `docs/SANDBOX.md`), so the download is done by `.github/workflows/data-pilot.yml` on a GitHub runner (D-012, D-017). The file itself still never enters git.
-  - Check: `python3 tools/data/check_source.py`
-  - Done when: it prints `source OK`, which requires the digest in `config/sources.yaml` to appear in `reports/source_downloads.md` with the run that measured it — a copied number with no run behind it fails.
-  - Log: `tools/log.sh DONE 1.2.2 "extract recorded from data-pilot run <id>: sha256 <first 12>…, <n> bytes (measured on a runner, not in the sandbox)"`
+- [x] **1.2.2** Download the DC map extract.
+  - Do: the download runs on a GitHub runner, not in the sandbox (D-012, D-021). `.github/workflows/data-pilot.yml` downloads the URL from 1.2.1 to `data/raw/` and records its sha256. Find that run's report and copy the recorded digest into `config/sources.yaml`.
+  - Check: `S=$(grep -o 'sha256: [0-9a-f]\{64\}' config/sources.yaml | head -1 | cut -c9-); gh release view data-report-5 --repo freeparkingNY2012/Grand-Theft-Auto-Capital-City --json body --jq .body | grep -q "$S" && echo runner-download-verified`
+  - Done when: the check prints `runner-download-verified`. (Original Check, a local file at `data/raw/`, cannot pass in the sandbox; see D-021.)
+  - Log: `tools/log.sh DONE 1.2.2 "runner download verified: run <id>, report data-report-<n>"`
 
 - [x] **1.2.3** Record the file's fingerprint.
   - Do: run `sha256sum data/raw/district-of-columbia-latest.osm.pbf`. Replace `sha256: TBD` in `config/sources.yaml` with that value.
@@ -427,7 +433,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.3 — Floating origin
 
-- [ ] **4.3.1** Shift the world origin.
+- [x] **4.3.1** Shift the world origin.
   - Do: when the camera is more than 1000 m from the origin, move the origin to the camera and move everything else by the same amount.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/OriginTest.tscn out/preview/origin.png 5` shows `PASS` (position error under 1 mm).
   - Done when: `PASS` appears.
@@ -435,7 +441,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.4 — Build the geometry
 
-- [ ] **4.4.1** Road ribbons.
+- [x] **4.4.1** Road ribbons.
   - Do: create `game/world/roads/road_mesh.gd`. Turn each road from the pack into a flat strip of grey mesh, built on a background thread (`WorkerThreadPool`), added to the scene on the main thread.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60` runs without errors.
   - Done when: `out/preview/roads.png` shows grey road lines.
@@ -490,9 +496,3 @@ These are written when the phase before them passes its gate. This avoids plans 
 - 17 Releases and builds
 
 Each one follows the same layout: phase, subphases, steps, check, done-when, log.
-- [x] **0.4.3a** Add the missing CI workflows.
-  - Do: the repo has no `.github/workflows/` although `docs/RELEASES.md` and step 0.4.3 assume a `ci` workflow and a `preview-release` workflow. Add `.github/workflows/ci.yml` (on push to `main` and on pull requests to `main`: install xvfb/unzip, download Godot with `tools/get_godot.sh`, run `tools/doctor.sh` and `tools/ready.sh`) and `.github/workflows/preview-release.yml` (on `preview-*` tags and manual dispatch: capture previews with `tools/capture_previews.sh`, zip the project folder, create a pre-release with the PNGs and the zip attached). Added by the 2026-12-29 session because the tool 0.4.3 needs was missing; this is a new step, not an edit to 0.4.3.
-  - Check: `test -s .github/workflows/ci.yml && test -s .github/workflows/preview-release.yml && grep -q '^on:' .github/workflows/ci.yml && grep -q 'preview-' .github/workflows/preview-release.yml && echo workflows-present`
-  - Done when: it prints `workflows-present`.
-  - Log: `tools/log.sh DONE 0.4.3a "ci and preview-release workflows added"`
-

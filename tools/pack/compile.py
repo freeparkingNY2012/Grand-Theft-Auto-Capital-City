@@ -37,6 +37,37 @@ FUSED_DIR = ROOT / "data" / "fused"
 GRID = ROOT / "config" / "pack_grid.csv"
 OUT_DIR = ROOT / "out" / "packs" / "pilot"
 
+# Bumped when the manifest's derived fields (bounds_mm, centre_mm) change
+# meaning: the token is part of each pack's inputs_sha256, so a manifest
+# written under an older meaning is rebuilt instead of being reused.
+BOUNDS_VERSION = "bounds-bbox4-1"
+
+
+def bounds_mm_for(row):
+    """EPSG:32618 millimetre bounding box of a pack [west, south, east, north].
+
+    All four corners are projected, not just SW and NE. A degree cell's
+    corners do not project to an axis-aligned rectangle (northing at a given
+    latitude varies with longitude by metres over one pack), so a SW/NE-only
+    box leaves gaps of tens of metres between neighbouring packs in
+    millimetre space -- the grid centre fell 89 mm outside every pack and
+    PackIndexTest failed on CI run 52601464237. The four-corner bounding box
+    overlaps its neighbours slightly instead of gapping, which is what an
+    index and a near-distance query need.
+    """
+    corners = [
+        utm.to_utm18n_mm(row["west"], row["south"]),
+        utm.to_utm18n_mm(row["east"], row["south"]),
+        utm.to_utm18n_mm(row["west"], row["north"]),
+        utm.to_utm18n_mm(row["east"], row["north"]),
+    ]
+    return [
+        min(x for x, _ in corners),
+        min(y for _, y in corners),
+        max(x for x, _ in corners),
+        max(y for _, y in corners),
+    ]
+
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -112,7 +143,7 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
         pack_id = row["pack_id"]
         pack_path = out_dir / f"{pack_id}.dcp"
         inputs_sha = sha256_bytes(
-            f"{row['row_sha256']}:{roads_sha}:{buildings_sha}:{'synthetic' if synthetic else 'data'}".encode("utf-8")
+            f"{row['row_sha256']}:{roads_sha}:{buildings_sha}:{'synthetic' if synthetic else 'data'}:{BOUNDS_VERSION}".encode("utf-8")
         )
         previous = manifest["packs"].get(pack_id) or {}
         # a manifest written before bounds were added is not reusable
@@ -135,8 +166,7 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
         else:
             built += 1
         counts[pack_id] = header["record_counts"]
-        west_mm, south_mm = utm.to_utm18n_mm(row["west"], row["south"])
-        east_mm, north_mm = utm.to_utm18n_mm(row["east"], row["north"])
+        bounds_mm = bounds_mm_for(row)
         manifest["packs"][pack_id] = {
             "inputs_sha256": inputs_sha,
             "pack_sha256": sha256_bytes(pack_path.read_bytes()),
@@ -145,13 +175,15 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
             # the pack index reads these; bounds in degrees for the record, the
             # same bounds in millimetres for distance queries in the game
             "bounds_wgs84": {key: row[key] for key in ("west", "south", "east", "north")},
-            "bounds_mm": [min(west_mm, east_mm), min(south_mm, north_mm),
-                          max(west_mm, east_mm), max(south_mm, north_mm)],
-            "centre_mm": [(west_mm + east_mm) // 2, (south_mm + north_mm) // 2],
+            "bounds_mm": bounds_mm,
+            "centre_mm": [(bounds_mm[0] + bounds_mm[2]) // 2, (bounds_mm[1] + bounds_mm[3]) // 2],
         }
 
     manifest.update({
         "generated_by": "tools/pack/compile.py",
+        "bounds_note": ("bounds_mm is the enclosing UTM rectangle of the cell's four "
+                        "corners, so neighbours overlap by a few metres at the edges; "
+                        "bounds_wgs84 is exact"),
         "synthetic": synthetic,
         "grid": grid_path.name,
         "inputs": {"roads.json": roads_sha, "buildings.json": buildings_sha},
