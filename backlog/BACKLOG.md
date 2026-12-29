@@ -534,7 +534,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
 
 ### 5.2 — Elevation data
 
-- [ ] **5.2.1** Add the DEM source to the source list.
+- [x] **5.2.1** Add the DEM source to the source list.
   - Do: add a `usgs_dem` entry to `config/sources.yaml`: what it is (USGS 1/3 arc-second DEM, or 1 m lidar where a county publishes it), the URL, the licence, the CRS of the source, and `sha256:` written as the word TBD until a download records it.
   - Check: `grep -q usgs_dem config/sources.yaml && echo listed`
   - Done when: `listed` is printed.
