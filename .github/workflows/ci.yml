@@ -34,3 +34,46 @@ jobs:
         env:
           GODOT: tools/bin/godot
         run: bash tools/ready.sh
+
+      # Synthetic packs (D-016): pipeline checks on labelled test data.
+      # The sandbox cannot read job logs, so each Godot test below reports
+      # its PASS/FAIL first line as a check annotation (D-017).
+      - name: Synthetic pipeline (make_test_pack, fuse, compile, verify)
+        run: |
+          python3 tools/make_test_pack.py
+          python3 tools/fuse/run.py --pilot
+          python3 tools/pack/compile.py --pilot
+          python3 tools/pack/verify.py out/packs/pilot
+
+      - name: Godot reader test (2.5.2)
+        run: |
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 > reader.log 2>&1 || true
+          cat reader.log
+          if grep -q '^PASS$' reader.log; then
+            echo "::notice title=reader_test::$(grep '^records=' reader.log | head -1)"
+          else
+            echo "::error::reader_test FAILED: $(grep -E 'FAIL|ERROR' reader.log | head -1)"
+            exit 1
+          fi
+
+      - name: Parity Python vs Godot (2.6.1)
+        run: |
+          if GODOT=tools/bin/godot tools/parity.sh > parity.log 2>&1; then
+            cat parity.log
+            echo "::notice title=parity::$(grep 'PARITY OK' parity.log | head -1)"
+          else
+            cat parity.log
+            echo "::error::parity FAILED: $(grep -E 'PARITY FAIL|FAIL|ERROR' parity.log | head -1)"
+            exit 1
+          fi
+
+      - name: Pack index test (4.1.1)
+        run: |
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/PackIndexTest.tscn out/preview/pack_index.png 5 > packindex.log 2>&1 || true
+          cat packindex.log
+          if grep -q '^PASS$' packindex.log; then
+            echo "::notice title=pack_index_test::$(grep 'packs_near' packindex.log | head -1)"
+          else
+            echo "::error::pack_index_test FAILED: $(grep -E 'FAIL|ERROR' packindex.log | head -1)"
+            exit 1
+          fi

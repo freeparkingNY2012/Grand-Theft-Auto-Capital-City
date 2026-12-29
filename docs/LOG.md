@@ -216,3 +216,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:01 UTC | NOTE    | 1.3.2    | D-024 extract test: tools/tests/test_extract_pilot.py run this session as part of unittest suite (OK, guards skipped where synthetic data present)
 2026-12-29 20:01 UTC | NOTE    | 1.4.1    | D-024 coverage test: test_data_scripts synthetic coverage passes (50.0% lines) this session; real coverage was runner-produced on main, not re-ticked from synthetic
 2026-12-29 20:01 UTC | DONE    | 1.4.2    | D-024 plot test: test_plot_writes_real_png passes this session (synthetic geojson -> PNG magic, >100 bytes); 1.4.2 itself was ticked on main from runner data, not re-ticked
+2026-12-29 20:01 UTC | NOTE    | 2.5.1    | ci.yml now runs synthetic pipeline + ReaderTest/parity/PackIndexTest steps reporting annotations; verdicts read back via check-runs API before ticking 2.5.1/2.5.2/2.6.1/4.1.1
