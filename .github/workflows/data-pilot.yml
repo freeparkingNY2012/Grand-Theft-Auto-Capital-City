@@ -139,6 +139,37 @@ jobs:
           head -c 60000 comment.md > comment_trimmed.md
           gh pr comment "$PR" --body-file comment_trimmed.md
 
+      - name: Post a small copy of the map as text
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -f out/preview/pilot_map.png ]; then
+            echo "no map this run, nothing to post"
+            exit 0
+          fi
+          python3 tools/data/plot_pilot.py out/preview/pilot_map_small.png --width 400
+          {
+            echo "## pilot_map.png, 400 px wide, as base64"
+            echo ""
+            echo "The sandbox cannot download release assets, so the map comes back as text."
+            echo "Decode: \`base64 -d\` the block below into a .png. The full-size PNG (1400 px)"
+            echo "is on the data-report release for this run."
+            echo ""
+            echo '```base64'
+            base64 -w0 out/preview/pilot_map_small.png
+            echo ""
+            echo '```'
+          } > small_map.md
+          wc -c small_map.md
+          if [ "$(wc -c < small_map.md)" -lt 65000 ]; then
+            gh pr comment "$PR" --body-file small_map.md
+          else
+            echo "the base64 block is too big for one comment; leaving it at 400 px next time"
+            exit 1
+          fi
+
       - name: Fail the job if a pipeline step failed
         if: always()
         run: |
