@@ -7,15 +7,17 @@ Modes:
   (default)     heights from the usgs_dem GeoTIFF (config/sources.yaml,
                 data/raw/USGS_13_n38w077.tif; override with --dem).
                 The TIFF reader below is a minimal pinned reader
-                (single-band float, strips, compression none/LZW/
+                (single-band float, strips or tiles, compression none/LZW/
                 deflate, predictor 1/2/3). LZW and predictor 3 are
                 verified against libtiff-compatible fixtures
                 (tifffile/imagecodecs-produced files pinned in
                 tools/tests/test_elevation.py). The real tile uses
                 LZW (compression 5) — found by data-pilot run
                 52609544613 (data-report-48) — but the first successful
-                read of the real 343 MB tile is still pending on a
-                runner; until then treat real-mode output as
+                read of the real tile is TILED (no strip offsets; found by data-pilot
+                run for 5.2.2, data-report-99), and the first successful
+                read of the real 343 MB tile is still pending; until
+                then treat real-mode output as
                 unverified (a wild height range fails loudly instead
                 of writing garbage).
 
@@ -253,6 +255,39 @@ def _lzw_decode(data: bytes) -> bytes:
     return bytes(out)
 
 
+def _decompress(raw: bytes, compression: int) -> bytes:
+    if compression == 5:
+        return _lzw_decode(raw)
+    if compression == 8:
+        return zlib.decompress(raw)
+    if compression == 32946:
+        return zlib.decompress(raw, -15)
+    return raw
+
+
+def _row_to_array(chunk: bytes, predictor: int, en: str, typecode: str,
+                  bps_bytes: int, width: int):
+    """One stored row -> array('f'/'d') of `width` samples."""
+    if predictor == 3:
+        chunk = _undo_predictor3(chunk, bps_bytes, width)
+        vals = array(typecode)
+        vals.frombytes(chunk)
+        if struct.pack("=f", 1.0) != struct.pack(">f", 1.0):
+            vals.byteswap()
+    elif predictor == 2:
+        chunk = _undo_predictor2(chunk, en, typecode)
+        vals = array(typecode)
+        vals.frombytes(chunk)
+        if struct.pack("=f", 1.0) != struct.pack(en + "f", 1.0):
+            vals.byteswap()
+    else:
+        vals = array(typecode)
+        vals.frombytes(chunk)
+        if struct.pack("=f", 1.0) != struct.pack(en + "f", 1.0):
+            vals.byteswap()
+    return vals
+
+
 def read_tiff_float(path) -> DemGrid:
     """Read a single-band float GeoTIFF (north-up, scale+tiepoint).
 
@@ -324,44 +359,54 @@ def read_tiff_float(path) -> DemGrid:
 
     bps_bytes = bits[0] // 8
     typecode = "f" if bits[0] == 32 else "d"
-    rows_per_strip = int(tags.get(278, (height,))[0]) or height
-    offsets = need(273)
-    counts = need(279)
-    rows: list = []
-    for s, (off, cnt) in enumerate(zip(offsets, counts)):
-        raw = data[off : off + cnt]
-        if compression == 5:
-            raw = _lzw_decode(raw)
-        elif compression == 8:
-            raw = zlib.decompress(raw)
-        elif compression == 32946:
-            raw = zlib.decompress(raw, -15)
-        nrows = min(rows_per_strip, height - len(rows))
-        row_bytes = width * bps_bytes
-        if len(raw) < nrows * row_bytes:
+    if 324 in tags:  # tiled layout (the real usgs_dem tile; data-report-99)
+        tile_w = int(need(322)[0])
+        tile_h = int(need(323)[0])
+        offsets = need(324)
+        counts = need(325)
+        across = (width + tile_w - 1) // tile_w
+        down = (height + tile_h - 1) // tile_h
+        if len(offsets) != across * down or len(counts) != across * down:
             raise ValueError(
-                f"{path}: strip {s} truncated ({len(raw)} bytes, want {nrows * row_bytes})"
+                f"{path}: tile grid {across}x{down} wants {across * down} tiles, "
+                f"tags carry {len(offsets)} offsets / {len(counts)} byte counts"
             )
-        for r in range(nrows):
-            chunk = raw[r * row_bytes : (r + 1) * row_bytes]
-            if predictor == 3:
-                chunk = _undo_predictor3(chunk, bps_bytes, width)
-                vals = array(typecode)
-                vals.frombytes(chunk)
-                if struct.pack("=f", 1.0) != struct.pack(">f", 1.0):
-                    vals.byteswap()
-            elif predictor == 2:
-                chunk = _undo_predictor2(chunk, en, typecode)
-                vals = array(typecode)
-                vals.frombytes(chunk)
-                if struct.pack("=f", 1.0) != struct.pack(en + "f", 1.0):
-                    vals.byteswap()
-            else:
-                vals = array(typecode)
-                vals.frombytes(chunk)
-                if struct.pack("=f", 1.0) != struct.pack(en + "f", 1.0):
-                    vals.byteswap()
-            rows.append(vals)
+        rows = [array(typecode, bytes(width * bps_bytes)) for _ in range(height)]
+        tile_info = {"layout": "tiled", "tile_w": tile_w, "tile_h": tile_h, "tiles": len(offsets)}
+        for ty in range(down):
+            for tx in range(across):
+                idx = ty * across + tx
+                raw = _decompress(data[offsets[idx] : offsets[idx] + counts[idx]], compression)
+                row_bytes = tile_w * bps_bytes
+                if len(raw) < tile_h * row_bytes:
+                    raise ValueError(f"{path}: tile {idx} truncated ({len(raw)} bytes decoded)")
+                for tr in range(tile_h):
+                    gr = ty * tile_h + tr
+                    if gr >= height:
+                        break
+                    chunk = raw[tr * row_bytes : (tr + 1) * row_bytes]
+                    vals = _row_to_array(chunk, predictor, en, typecode, bps_bytes, tile_w)
+                    c0 = tx * tile_w
+                    rows[gr][c0 : c0 + tile_w] = vals[: min(tile_w, width - c0)]
+    else:  # stripped layout
+        rows_per_strip = int(tags.get(278, (height,))[0]) or height
+        offsets = need(273)
+        counts = need(279)
+        if len(counts) != len(offsets):
+            raise ValueError(f"{path}: {len(offsets)} strip offsets but {len(counts)} byte counts")
+        rows = []
+        for s, (off, cnt) in enumerate(zip(offsets, counts)):
+            raw = _decompress(data[off : off + cnt], compression)
+            nrows = min(rows_per_strip, height - len(rows))
+            row_bytes = width * bps_bytes
+            if len(raw) < nrows * row_bytes:
+                raise ValueError(
+                    f"{path}: strip {s} truncated ({len(raw)} bytes, want {nrows * row_bytes})"
+                )
+            for r in range(nrows):
+                chunk = raw[r * row_bytes : (r + 1) * row_bytes]
+                rows.append(_row_to_array(chunk, predictor, en, typecode, bps_bytes, width))
+        tile_info = {"layout": "strips", "rows_per_strip": rows_per_strip, "strips": len(offsets)}
     if len(rows) != height:
         raise ValueError(f"{path}: decoded {len(rows)} rows, TIFF says {height}")
     grid = DemGrid(width, height, rows, tie_x, tie_y, scale_x, scale_y, nodata)
@@ -369,8 +414,7 @@ def read_tiff_float(path) -> DemGrid:
         "compression": compression,
         "predictor": predictor,
         "bits": bits[0],
-        "rows_per_strip": rows_per_strip,
-        "strips": len(offsets),
+        **tile_info,
     }
     return grid
 
@@ -488,9 +532,14 @@ def main() -> int:
         dem = read_tiff_float(dem_path)
         info = getattr(dem, "tiff_info", {})
         if info:
+            layout = info.get("layout", "?")
+            if layout == "tiled":
+                layout_txt = f"tiled {info.get('tile_w')}x{info.get('tile_h')} tiles={info.get('tiles')}"
+            else:
+                layout_txt = f"strips={info.get('strips')} rows_per_strip={info.get('rows_per_strip')}"
             print(
                 f"elevation: TIFF compression={info['compression']} predictor={info['predictor']} "
-                f"bits={info['bits']} strips={info['strips']} rows_per_strip={info['rows_per_strip']}"
+                f"bits={info['bits']} {layout_txt}"
             )
 
         def height_at(x_mm, y_mm):
