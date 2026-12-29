@@ -1,5 +1,5 @@
 - Phase: 5 — Terrain and water. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked on `main`; the Phase 5 breakdown was written this session on the PR #13 branch (step 5.0).
-- Last done step: 5.2.2 (`tools/data/dem_pilot.py` written; with no tiles it exits 2 listing the 18 missing zoom-15 tiles, Check exit 0). Before that: 5.2.1 (DEM source), 5.1.2 (D-042), 5.1.1 (spike).
+- Last done step: 5.2.3 (`python3 -m unittest tools/tests/test_dem_pilot.py` OK, 2 tests, synthetic tiles). Before that: 5.2.2 (dem_pilot.py), 5.2.1 (DEM source), 5.1.2 (D-042).
 - Next step: 5.2.1 (add the elevation source to `config/sources.yaml`) — see `backlog/BACKLOG.md`
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.

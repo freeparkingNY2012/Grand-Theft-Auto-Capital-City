@@ -509,7 +509,7 @@ Goal: the pilot packs carry elevation, the game builds terrain under the roads a
   - Done when: the tool exists and, with no tile present, exits 2 with the needs-data message.
   - Log: `tools/log.sh DONE 5.2.2 "dem_pilot.py written"`
 
-- [ ] **5.2.3** Test the DEM clip on a synthetic tile.
+- [x] **5.2.3** Test the DEM clip on a synthetic tile.
   - Do: create `tools/tests/test_dem_pilot.py` with a small synthetic DEM tile of known heights (labelled synthetic, D-016). Assert the clip to the pilot box, the grid shape and the heights in `dem.json`.
   - Check: `python3 -m unittest tools/tests/test_dem_pilot.py`
   - Done when: the test passes on the synthetic tile (the real tile still comes from the runner).
