@@ -20,3 +20,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | START   | 0.4.2    | verify origin/main exists with git ls-remote (already pushed before this session; session pushes only its own branch)
 2026-12-29 19:22 UTC | DONE    | 0.4.2    | git ls-remote origin main prints 83b7f59a5c019b3475b7496bd5e0aefb77cd1d0f (run this session; main was already pushed before this session, session did not push main)
 2026-12-29 19:23 UTC | START   | 0.4.3a   | add .github/workflows/ci.yml and preview-release.yml (missing tool assumed by 0.4.3/0.4.4 and RELEASES.md)
+2026-12-29 19:23 UTC | DONE    | 0.4.3a   | workflows-present check exits 0 this session; both YAML files also parsed with PyYAML in a /tmp venv this session; Actions run itself not yet observed (see 0.4.3)
