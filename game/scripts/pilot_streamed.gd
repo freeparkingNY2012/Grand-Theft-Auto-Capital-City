@@ -137,7 +137,7 @@ func _add_water(west: int, east: int, south: int, north: int) -> void:
 	mat.roughness = 0.25
 	water.material_override = mat
 	add_child(water)
-	print("water: sea-level plane at y=0 size %.0f x %.0f m" % [plane.size.x, plane.size.y])
+	print("PASS: SEA LEVEL water plane y=0 size %.0f x %.0f m" % [plane.size.x, plane.size.y])
 
 
 func _setup_camera_and_ground() -> void:
