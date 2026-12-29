@@ -13,6 +13,9 @@
 3. **The data host is unreachable.** `download.geofabrik.de` returns 000; step 1.2.2 is closed on the runner's measurement (D-021).
 
 ## Pending, needs the platform
+
+- **BLOCKED 2026-12-29 21:38 UTC — CI cannot start any job.** Every run after about 21:37 UTC fails in ~5 s on every branch and on `main`. The check-run annotation, read through `api.github.com` on this session's head `33cdb31` and on `main`'s run `52619295938`, reads: "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings". `main`'s run `52618779595` at 21:35:11Z was `success`, so this is a cliff. Consequences: no Godot render or `PASS:` line can be produced, so no step whose Check needs a runner can be ticked; no `data-pilot` means no OSM/DEM download and no `data-report-<run>`. **PR #99 is open and cannot merge until checks can pass again** (never merge over a failing check). Issue #121. Only the account's billing can clear this; nothing in the repo can.
+
 - Pending, needs the platform (5.3.1): run `python3 tools/terrain/compile.py --pilot` on the data runner after `data/clean/pilot_dem.json` exists; the sandbox cannot fetch the run artifact (blob host not on allowlist).
 
 
