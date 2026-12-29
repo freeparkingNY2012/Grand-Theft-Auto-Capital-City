@@ -1,0 +1,36 @@
+name: ci
+
+# Runs on every push to main and every pull request to main.
+# This is the workflow step 0.4.3 ("Confirm CI is green on main") assumes.
+# It installs the same tools tools/doctor.sh checks for, downloads Godot
+# with the project's own script, then runs the same ready check every
+# agent runs before pushing (tools/ready.sh renders the main scene).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xvfb and unzip
+        run: sudo apt-get update && sudo apt-get install -y xvfb unzip
+
+      - name: Download Godot 4.4.1
+        run: bash tools/get_godot.sh
+
+      - name: Doctor
+        run: bash tools/doctor.sh
+
+      - name: Ready check (renders the main scene)
+        env:
+          GODOT: tools/bin/godot
+        run: bash tools/ready.sh
