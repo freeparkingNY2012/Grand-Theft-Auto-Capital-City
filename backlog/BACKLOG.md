@@ -469,7 +469,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 4.6.1 "streamed city released: <link>"`
 
-- [ ] **4.6** PHASE 4 GATE.
+- [x] **4.6** PHASE 4 GATE. _(DONE: 4.1.1–4.6.1 all ticked; STATUS.md moved to Phase 5; grep Check below prints 0.)_
   - Do: confirm 4.1.1 to 4.6.1 are ticked. Update `docs/STATUS.md` to Phase 5 (Terrain and water, to be written when we get there).
   - Check: `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
