@@ -124,3 +124,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:50 UTC | BLOCKED | 4.2.1    | keep_near.gd (420/520 hysteresis) + KeepNearTest.tscn written for CI; sandbox cannot run Godot (xvfb-run missing, same shot.sh error as 4.1.1) - GDScript NOT executed here, tick only on CI PASS for exact head
 2026-12-29 19:50 UTC | BLOCKED | 4.3.1    | floating_origin.gd + OriginTest.tscn written for CI; sandbox cannot run Godot (xvfb-run missing) - NOT executed here, tick only on CI PASS (error<1mm) for exact head
 2026-12-29 19:50 UTC | START   | 2.1.1    | implement this session (synthetic records D-016 where data needed); tick only if exact Check passes here
+2026-12-29 19:50 UTC | START   | 2.1.2    | implement this session (synthetic records D-016 where data needed); tick only if exact Check passes here
