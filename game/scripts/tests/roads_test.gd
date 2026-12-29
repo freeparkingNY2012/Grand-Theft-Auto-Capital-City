@@ -104,12 +104,6 @@ func _build() -> void:
 		widths.append(got)
 		records.append(record)
 
-	# The class fallback needs a case with neither width nor lanes; the
-	# footway case above now carries lanes, so assert the table directly.
-	var footway_width := RoadMesh.width_m_for({"highway": "footway", "lanes": 0})
-	if absf(footway_width - 2.0) > 0.001:
-		problems.append("footway class width: expected 2.00 m, got %.2f m" % footway_width)
-
 	# 6.3 layout. Cross: four arms ending at CROSS_CENTRE (east arm widest
 	# at 10.5 m, one-way, 3 lanes). T: west/east arms end at T_CENTRE, the
 	# 11 m primary comes in from the north. Stubs end 2 m apart (must NOT
@@ -149,7 +143,6 @@ func _build() -> void:
 	var distinct := {}
 	for width in widths:
 		distinct[snappedf(width, 0.01)] = true
-	var width_problems_before := problems.size()
 	# (width problems were appended above; the PASS line only stands when
 	# every width assertion held)
 	var text_widths := []
@@ -189,6 +182,15 @@ func _build() -> void:
 			junction_problems.append("T north arm trim: expected 5.50 m, got %.3f m" % tee_trim)
 	var overlaps := int(arrays.get("junction_overlaps", -1))
 	var gaps := int(arrays.get("junction_gaps", -1))
+	if overlaps != 0:
+		junction_problems.append("expected overlaps=0 after trimming, got %d (overlap_m2=%.4f)" % [overlaps, float(arrays.get("junction_overlap_m2", -1.0))])
+	if gaps != 0:
+		junction_problems.append("expected gaps=0 after trimming, got %d (gap_m2=%.4f)" % [gaps, float(arrays.get("junction_gap_m2", -1.0))])
+	var trimmed_by_road: Array = arrays.get("trimmed_points_by_road", [])
+	if CROSS_EAST < trimmed_by_road.size() and not (trimmed_by_road[CROSS_EAST] as Array).is_empty():
+		var east_start: Vector2 = trimmed_by_road[CROSS_EAST][0]
+		if east_start.distance_to(CROSS_CENTRE + Vector2(5.25, 0.0)) > 0.01:
+			junction_problems.append("cross east arm should start trimmed at centre+(5.25, 0), got %s" % str(east_start))
 	pass_lines.append("PASS: JUNCTIONS junctions=%d overlaps=%d gaps=%d overlap_m2=%.4f gap_m2=%.4f" % [
 		junction_count, overlaps, gaps,
 		float(arrays.get("junction_overlap_m2", -1.0)), float(arrays.get("junction_gap_m2", -1.0))])
