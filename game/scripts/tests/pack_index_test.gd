@@ -40,10 +40,29 @@ func _ready() -> void:
 				max_x = max(max_x, int(b[2])); max_y = max(max_y, int(b[3]))
 		var centre := [(min_x + max_x) / 2, (min_y + max_y) / 2]
 
+		lines.append("grid mm x %d..%d y %d..%d" % [min_x, max_x, min_y, max_y])
+		lines.append("centre %s" % str(centre))
+
 		var at := PackIndex.ids_at(index, centre)
-		lines.append("ids_at(centre): %d" % at.size())
+		lines.append("ids_at(centre): %d %s" % [at.size(), str(at)])
 		if at.size() == 0:
-			problems.append("no pack contains the centre of the grid")
+			# a centre that lies exactly on a shared cell edge is a degenerate
+			# query; report the nearest distances so the failure is readable
+			var debug := ""
+			for info in all.slice(0, 3):
+				debug += " %s:%d" % [str(info["id"]), PackIndex.distance_to_pack_mm(info["bounds_mm"], centre)]
+			problems.append("no pack contains the centre of the grid; distances:" + debug)
+
+		# a point that is definitely inside one pack: the middle of the first one
+		var first_bounds: Array = all[0]["bounds_mm"]
+		var first_centre := [
+			(int(first_bounds[0]) + int(first_bounds[2])) / 2,
+			(int(first_bounds[1]) + int(first_bounds[3])) / 2,
+		]
+		var at_first := PackIndex.ids_at(index, first_centre)
+		lines.append("ids_at(first pack centre): %s" % str(at_first))
+		if not at_first.has(String(all[0]["id"])):
+			problems.append("the middle of pack %s does not report that pack" % str(all[0]["id"]))
 
 		var near := PackIndex.ids_near(index, centre, LOAD_RADIUS_MM)
 		lines.append("ids_near(centre, 420 m): %d" % near.size())

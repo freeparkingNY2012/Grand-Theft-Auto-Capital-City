@@ -20,6 +20,9 @@ func _ready() -> void:
 	var origin := FloatingOrigin.new()
 	var point := [int(START[0]), int(START[1])]
 	var camera := [int(START[0]), int(START[1])]
+	# first frame: the origin follows the camera from wherever it was (0,0)
+	origin.update(camera)
+	origin.shifts = 0
 	var worst_error := 0
 	var biggest_local := 0
 	var shifts_seen := 0
