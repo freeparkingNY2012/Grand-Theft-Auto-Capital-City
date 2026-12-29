@@ -349,3 +349,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:04 UTC | START   | 4.5.1    | frame check: 300-frame PilotStreamed run writes reports/frames_sandbox.txt; CI step asserts worst < 50 ms
 2026-12-29 20:04 UTC | DONE    | 4.4.1    | CI run 52602812704 on 5008e1f exact: shot PilotStreamed 60 frames errors none, PASS ROADS 2 records in 4 packs, roads.png saved. PNG NOT viewed here (artifact host blocked); grey-line visual unverified this session
 2026-12-29 20:04 UTC | DONE    | 4.4.2    | CI run 52602812704 on 5008e1f exact: PASS BUILDINGS 2 records in 4 packs (flat colour extrusions); buildings.png is same PilotStreamed capture, not viewed here
+2026-12-29 20:05 UTC | BLOCKED | 4.5.1    | CI run 52603002817 on 41b04eb: 300 frames worst 62.348 ms mean 9.795 ms - over 50 ms Done-when as written. File exists (Check passes) but step NOT ticked. Which frame spiked unverified (artifact/file host blocked here)
