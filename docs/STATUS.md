@@ -11,7 +11,7 @@
 
 ## Blockers (exact, as of 2026-12-29 session)
 
-1. **Render check blocked (0.3.3 render sub-check).** `tools/get_godot.sh` → `curl (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`. No `tools/bin/godot`, so `tools/ready.sh` step [4/5] prints "skipped". Renders come from CI (`ci.yml`). Issues #3, #11. Steps that need Godot (2.5.2, 2.6.1, and later render steps) write their files and log `BLOCKED` with this exact error; nothing that needs a render is ticked.
+1. **Render check blocked (0.3.3 render sub-check).** `tools/get_godot.sh` → `curl (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`. No `tools/bin/godot`, so `tools/ready.sh` step [4/5] prints "skipped". Renders come from CI (`ci.yml`). Issues #3, #11. Steps that need Godot (2.5.1, 2.5.2, 2.6.1, 2.7, and all of Phase 4: 4.1.1–4.6.1, 4.6) write their files and log `BLOCKED` with this exact error; nothing that needs a render is ticked. Phase 3 gate (3.6) passed on SYNTHETIC data (D-016); Phase 4 gate (4.6) is BLOCKED because every Phase 4 Check needs Godot (printed 8, not 0).
 2. **Phase 1 data download (1.2.2) — RESOLVED.** The sandbox cannot reach `download.geofabrik.de` (issue #4), but per D-017 the download runs as a CI step on a runner. Run 52602332023 (data-pilot.yml, dispatched this session on the session branch) succeeded; the extract sha256 `d20944f7…b8a508d6` was read back from the `data-report-26` release body and matches `config/sources.yaml`. 1.2.2 ticked; gate 1.5 passed.
 3. **Phases 2–4** no longer wait on gate 1.5 (passed). Phase 2 steps that need only config and pure Python are free to start.
 
