@@ -242,6 +242,7 @@ jobs:
           fi
           grep -E "^PASS: ROAD WIDTH|screenshot saved" /tmp/roads_test.log | while IFS= read -r line; do echo "::notice::roads width: $line"; done
 
+
       - name: Road junctions (6.3.1/6.3.2)
         run: |
           set +e
@@ -277,6 +278,19 @@ jobs:
             exit 1
           fi
           grep -E "^PASS: ROAD MATERIAL|screenshot saved" /tmp/roads_material.log | while IFS= read -r line; do echo "::notice::roads material: $line"; done
+
+      - name: Kerbs, sidewalks, bridges and tunnels (6.5.1/6.6.1)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/SidewalkBridgeTest.tscn out/preview/roads_sidewalks.png 10 > /tmp/sidewalk_bridge.log 2>&1
+          code=$?
+          cat /tmp/sidewalk_bridge.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: SIDEWALKS" /tmp/sidewalk_bridge.log || ! grep -q "^PASS: BRIDGES" /tmp/sidewalk_bridge.log; then
+            head -40 /tmp/sidewalk_bridge.log | while IFS= read -r line; do echo "::error::sidewalks/bridges: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: (SIDEWALKS|BRIDGES)|screenshot saved" /tmp/sidewalk_bridge.log | while IFS= read -r line; do echo "::notice::sidewalks/bridges: $line"; done
+
 
       - name: PilotStreamed water polygons (5.4.3)
         run: |
