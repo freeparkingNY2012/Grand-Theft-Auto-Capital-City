@@ -41,25 +41,29 @@ func _ready() -> void:
 		if shift != [0, 0]:
 			shifts_seen += 1
 			max_shift = max(max_shift, abs(int(shift[0])), abs(int(shift[1])))
-		# a fixed piece of world geometry near the start, carried across shifts
+		# A fixed point at the start may legitimately be far outside the local
+		# region after a 10 km walk. Measure the camera instead: its local
+		# coordinate must stay within the threshold plus one diagonal step.
+		var camera_local := origin.to_local(camera)
+		biggest_local = max(biggest_local, abs(int(camera_local[0])), abs(int(camera_local[1])))
+		# Carry fixed world geometry across every shift and check exact recovery.
 		var local := origin.to_local(point)
 		var back := origin.to_world(local)
 		var error: int = abs(int(back[0]) - int(point[0])) + abs(int(back[1]) - int(point[1]))
 		worst_error = max(worst_error, error)
-		biggest_local = max(biggest_local, abs(int(local[0])), abs(int(local[1])))
 
 	var travelled := STEPS * STEP_MM
 	lines.append("walked %d m in %d steps" % [travelled, STEPS])
 	lines.append("origin shifts: %d, biggest single shift %d m" % [shifts_seen, max_shift / 1000])
 	lines.append("worst position error: %d mm" % worst_error)
-	lines.append("biggest local coordinate: %d m" % (biggest_local / 1000))
+	lines.append("biggest camera local coordinate: %d m" % (biggest_local / 1000))
 
 	if shifts_seen == 0:
 		problems.append("the origin never moved over a %d m walk" % travelled)
 	if worst_error > 1:
 		problems.append("position error %d mm is above the 1 mm limit" % worst_error)
 	if biggest_local > FloatingOrigin.THRESHOLD_MM + STEP_MM:
-		problems.append("a local coordinate of %d mm is larger than the threshold plus one step" % biggest_local)
+		problems.append("a camera local coordinate of %d mm is larger than the threshold plus one step" % biggest_local)
 	if origin.shifts != shifts_seen:
 		problems.append("the shift counter says %d, the walk saw %d" % [origin.shifts, shifts_seen])
 
