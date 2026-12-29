@@ -1,0 +1,20 @@
+# Fusion priority rules (step 3.1.1). For each field: sources in order of
+# trust, then the procedural fallback used when no source has the field.
+# src tags: OSM (OpenStreetMap), COUNTY (county/city open data),
+# TIGER (Census TIGER), DEM (elevation), AERIAL (imagery), PROC (procedural).
+fields:
+  height:
+    sources: [OSM, COUNTY, TIGER, PROC]
+    fallback: PROC
+  levels:
+    sources: [OSM, COUNTY, PROC]
+    fallback: PROC
+  lanes:
+    sources: [OSM, COUNTY, PROC]
+    fallback: PROC
+  name:
+    sources: [OSM, COUNTY, TIGER, PROC]
+    fallback: PROC
+  road_class:
+    sources: [OSM, TIGER, PROC]
+    fallback: PROC

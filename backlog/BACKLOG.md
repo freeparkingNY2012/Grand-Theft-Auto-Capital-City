@@ -267,7 +267,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.2 — The pack grid
 
-- [ ] **2.2.1** Make the grid of 1 km packs.
+- [x] **2.2.1** Make the grid of 1 km packs.
   - Do: create `tools/pack/grid.py`. It splits `config/pilot.yaml` into 1 km square cells (the pilot should give 8 cells: 4 wide, 2 tall) and writes `config/pack_grid.csv` with columns `pack_id,west,south,east,north`. Pack ids look like `P_<col>_<row>`.
   - Check: `python3 tools/pack/grid.py && wc -l < config/pack_grid.csv`
   - Done when: the number printed is `9` (8 packs plus a header).
@@ -339,13 +339,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.1 — Fusion rules
 
-- [ ] **3.1.1** Write the priority file.
+- [x] **3.1.1** Write the priority file.
   - Do: create `config/fusion.yaml`. For each field (height, levels, lanes, name, road class), list the sources in order of trust, and the procedural fallback to use when none has it.
   - Check: `test -s config/fusion.yaml`
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 3.1.1 "fusion rules written"`
 
-- [ ] **3.1.2** Check the priority file.
+- [x] **3.1.2** Check the priority file.
   - Do: create `tools/fuse/check_rules.py` that loads `config/fusion.yaml` and fails if any field has no fallback.
   - Check: `python3 tools/fuse/check_rules.py` prints `rules OK`.
   - Done when: `rules OK`.
@@ -353,13 +353,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.2 — Fuse the records
 
-- [ ] **3.2.1** Build records from the cleaned data.
+- [x] **3.2.1** Build records from the cleaned data.
   - Do: create `tools/fuse/run.py`. It reads `data/clean/roads.geojson` and `buildings.geojson`, applies `config/fusion.yaml`, and writes one record per feature with a `src` tag on every field.
   - Check: `python3 tools/fuse/run.py --pilot && ls data/fused/`
   - Done when: `data/fused/` has `roads.json` and `buildings.json`.
   - Log: `tools/log.sh DONE 3.2.1 "records fused"`
 
-- [ ] **3.2.2** Test the fusion.
+- [x] **3.2.2** Test the fusion.
   - Do: create `tools/tests/test_fuse.py` with one test: a building with no height gets a height from the fallback and `src` = `PROC`.
   - Check: `python3 -m unittest tools/tests/test_fuse.py`
   - Done when: `OK`.
@@ -367,7 +367,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.3 — Fill the gaps
 
-- [ ] **3.3.1** Procedural heights.
+- [x] **3.3.1** Procedural heights.
   - Do: in `tools/fuse/run.py`, give buildings without a height a height from `levels × 3.2 m`, or a seeded random value (seed from the pack id) if there are no levels.
   - Check: `python3 tools/fuse/run.py --pilot --twice` prints `identical`.
   - Done when: it prints `identical`. (Two runs gave the same output.)
@@ -375,13 +375,13 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.4 — Compile the packs
 
-- [ ] **3.4.1** Compile the pilot packs.
+- [x] **3.4.1** Compile the pilot packs.
   - Do: create `tools/pack/compile.py`. It writes one DCP1 file per row in `config/pack_grid.csv` into `out/packs/pilot/`.
   - Check: `python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot`
   - Done when: `verify.py` prints `8 packs OK`.
   - Log: `tools/log.sh DONE 3.4.1 "8 pilot packs compiled"`
 
-- [ ] **3.4.2** Make the compiler skip unchanged packs.
+- [x] **3.4.2** Make the compiler skip unchanged packs.
   - Do: store a sha256 of each pack's inputs in `out/packs/pilot/manifest.json`. On the next run, skip packs whose inputs did not change.
   - Check: `python3 tools/pack/compile.py --pilot` run a second time prints `0 rebuilt`.
   - Done when: it prints `0 rebuilt`.
