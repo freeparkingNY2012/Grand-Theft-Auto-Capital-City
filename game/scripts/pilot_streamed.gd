@@ -16,6 +16,7 @@ const PackIndex := preload("res://world/streaming/pack_index.gd")
 const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
+const WaterMesh := preload("res://world/water/water_mesh.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
@@ -30,6 +31,8 @@ var _total_buildings := 0
 var _building_packs := 0
 var _frame_times_ms: Array = []
 var _problems: Array = []
+var _water_plane: MeshInstance3D
+const WATER_RELATIVE := "../data/clean/water.geojson"
 
 
 func _ready() -> void:
@@ -61,6 +64,7 @@ func _ready() -> void:
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
 	_add_water(west, east, south, north)
+	_add_water_polygons(origin.origin_mm)
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
@@ -127,6 +131,7 @@ func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: 
 ## the level plane only. Centred on the floating origin (the grid centre).
 func _add_water(west: int, east: int, south: int, north: int) -> void:
 	var water := MeshInstance3D.new()
+	_water_plane = water
 	water.name = "Water"
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(float(east - west) / 1000.0, float(north - south) / 1000.0)
@@ -138,6 +143,40 @@ func _add_water(west: int, east: int, south: int, north: int) -> void:
 	water.material_override = mat
 	add_child(water)
 	print("PASS: SEA LEVEL water plane y=0 size %.0f x %.0f m" % [plane.size.x, plane.size.y])
+
+
+## Water polygons (step 5.4.3): draw extract_water.py features over the
+## sea-level plane, replacing it where polygons exist. The file is
+## data/clean/water.geojson (runner extraction of the real pilot, or the
+## synthetic fixture from tools/synthetic/clean_geojson.py in CI). Absent
+## or empty -> the 5.4.1 plane stands alone and no PASS: WATER is printed.
+func _add_water_polygons(origin_mm: Array) -> void:
+	var path := ProjectSettings.globalize_path("res://").path_join(WATER_RELATIVE).simplify_path()
+	if not FileAccess.file_exists(path):
+		print("water: no %s, sea-level plane only" % WATER_RELATIVE)
+		return
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		print("water: cannot open %s, sea-level plane only" % path)
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		print("water: %s is not a JSON object, sea-level plane only" % path)
+		return
+	var features: Array = parsed.get("features", [])
+	var arrays := WaterMesh.build_arrays(features, origin_mm)
+	if arrays.is_empty():
+		print("water: %d features built nothing, sea-level plane only" % features.size())
+		return
+	var instance := MeshInstance3D.new()
+	instance.name = "WaterPolygons"
+	instance.mesh = WaterMesh.make_mesh(arrays)
+	instance.material_override = WaterMesh.make_material()
+	add_child(instance)
+	if _water_plane != null:
+		_water_plane.visible = false
+	print("PASS: WATER polygons=%d triangles=%d" % [features.size(), int(arrays["triangles"])])
 
 
 func _setup_camera_and_ground() -> void:

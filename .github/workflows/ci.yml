@@ -139,7 +139,12 @@ jobs:
           GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60 > /tmp/pilot_streamed.log 2>&1
           code=$?
           cat /tmp/pilot_streamed.log
-          if [ "$code" -ne 0 ] || ! grep -q "PASS: ROADS" /tmp/pilot_streamed.log || ! grep -q "PASS: BUILDINGS" /tmp/pilot_streamed.log; then
+          if [ "$code" -eq 0 ] && grep -q "PASS: WATER" /tmp/pilot_streamed.log && grep -q "PASS: SEA LEVEL" /tmp/pilot_streamed.log; then
+            GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60 >> /tmp/pilot_streamed.log 2>&1
+            code=$?
+          fi
+          cat /tmp/pilot_streamed.log
+          if [ "$code" -ne 0 ] || ! grep -q "PASS: ROADS" /tmp/pilot_streamed.log || ! grep -q "PASS: BUILDINGS" /tmp/pilot_streamed.log || ! grep -q "PASS: WATER" /tmp/pilot_streamed.log; then
             tail -40 /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
             exit 1
           fi

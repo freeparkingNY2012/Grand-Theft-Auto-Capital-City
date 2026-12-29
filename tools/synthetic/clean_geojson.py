@@ -153,6 +153,30 @@ def collection(mode: str, features: list) -> dict:
     }
 
 
+# Synthetic water (step 5.4.3): a river band along the south of the box
+# (Potomac-like) and a basin blob, both only outer rings, as
+# tools/data/extract_water.py writes them for ways/relations.
+WATER = [
+    {
+        "properties": {"natural": "water", "water": "river", "name": "Synthetic River (D-016)",
+                       "src": "PROC", "synthetic": True, "osm_id": 900101, "osm_type": "way"},
+        "ring": [
+            [-77.0530, 38.8845], [-77.0200, 38.8855], [-77.0000, 38.8870],
+            [-77.0000, 38.8895], [-77.0200, 38.8880], [-77.0530, 38.8870],
+            [-77.0530, 38.8845],
+        ],
+    },
+    {
+        "properties": {"natural": "water", "water": "pond", "name": "Synthetic Basin (D-016)",
+                       "src": "PROC", "synthetic": True, "osm_id": 900102, "osm_type": "way"},
+        "ring": [
+            [-77.0300, 38.8930], [-77.0260, 38.8930], [-77.0250, 38.8960],
+            [-77.0280, 38.8975], [-77.0310, 38.8960], [-77.0300, 38.8930],
+        ],
+    },
+]
+
+
 def build(mode: str) -> dict:
     if mode == "roads":
         features = [
@@ -162,6 +186,15 @@ def build(mode: str) -> dict:
                 "geometry": {"type": "LineString", "coordinates": [list(c) for c in road["coordinates"]]},
             }
             for road in ROADS
+        ]
+    elif mode == "water":
+        features = [
+            {
+                "type": "Feature",
+                "properties": dict(poly["properties"]),
+                "geometry": {"type": "Polygon", "coordinates": [[list(c) for c in poly["ring"]]]},
+            }
+            for poly in WATER
         ]
     else:
         features = [
@@ -182,7 +215,7 @@ def main(argv=None) -> int:
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    for mode in ("roads", "buildings"):
+    for mode in ("roads", "buildings", "water"):
         path = out / f"{mode}.geojson"
         with path.open("w", encoding="utf-8") as fh:
             json.dump(build(mode), fh, sort_keys=True)
