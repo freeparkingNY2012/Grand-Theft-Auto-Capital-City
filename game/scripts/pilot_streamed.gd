@@ -32,6 +32,7 @@ func _ready() -> void:
         origin_mm = _grid_centre_mm(packs)
 
     var roads: Array = []
+    var buildings: Array = []
     var packs_read := 0
     for info in packs:
         var pack_path := packs_dir.path_join(String(info["id"]) + ".dcp")
@@ -42,6 +43,8 @@ func _ready() -> void:
         packs_read += 1
         for road in result.get("road", []):
             roads.append(road)
+        for building in result.get("building", []):
+            buildings.append(building)
 
     lines.append("packs read: %d" % packs_read)
     lines.append("road records: %d" % roads.size())
@@ -50,8 +53,11 @@ func _ready() -> void:
 
     if problems.is_empty() and roads.is_empty():
         problems.append("no road records in any pack (synthetic packs have 3)")
+    if problems.is_empty() and buildings.is_empty():
+        problems.append("no building records in any pack (synthetic packs have 3)")
 
     var vertex_count := 0
+    var building_vertices := 0
     if problems.is_empty():
         print("building road ribbons on worker thread: %d roads" % roads.size())
         var holder: Array = []
@@ -64,7 +70,11 @@ func _ready() -> void:
         if vertex_count == 0:
             problems.append("road mesh has no vertices")
         else:
-            _add_ground(RoadMesh.local_bounds(roads, origin_mm))
+            var framed: Array = []
+            framed.append_array(roads)
+            framed.append_array(buildings)
+            var bounds := RoadMesh.local_bounds(framed, origin_mm)
+            _add_ground(bounds)
             var instance := MeshInstance3D.new()
             instance.name = "RoadRibbons"
             instance.mesh = RoadMesh.mesh_from_arrays(arrays)
@@ -73,7 +83,24 @@ func _ready() -> void:
             material.albedo_color = Color(0.62, 0.62, 0.64)
             instance.material_override = material
             $Roads.add_child(instance)
-            _frame_camera(RoadMesh.local_bounds(roads, origin_mm))
+            # Buildings (4.4.2): extrude footprints to height_mm, flat colour.
+            # Culling disabled because footprint winding varies by source.
+            var origin_v2 := Vector2(float(origin_mm[0]), float(origin_mm[1]))
+            var building_mesh: ArrayMesh = BuildingMesh.build_buildings(buildings, origin_v2)
+            if building_mesh.get_surface_count() == 0:
+                problems.append("building mesh has no surfaces")
+            else:
+                building_vertices = (building_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+                var buildings_instance := MeshInstance3D.new()
+                buildings_instance.name = "Buildings"
+                buildings_instance.mesh = building_mesh
+                var building_material := StandardMaterial3D.new()
+                building_material.albedo_color = Color(0.78, 0.66, 0.52)
+                building_material.roughness = 1.0
+                building_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+                buildings_instance.material_override = building_material
+                $Roads.add_child(buildings_instance)
+            _frame_camera(bounds)
 
     if problems.is_empty():
         print("PASS: ROADS BUILT BUILDINGS BUILT synthetic=%d packs=%d roads=%d vertices=%d buildings=%d building_vertices=%d" % [
