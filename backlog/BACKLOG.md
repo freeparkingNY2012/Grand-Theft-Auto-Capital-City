@@ -585,7 +585,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: `PASS` appears and the picture shows shaded ground, not a flat silhouette.
   - Log: `tools/log.sh DONE 5.3.3 "terrain material"`
 
-- [ ] **5.3.4** Put the ground under the streamed city.
+- [x] **5.3.4** Put the ground under the streamed city.
   - Do: extend `game/scenes/PilotStreamed.tscn` and `game/scripts/pilot_streamed.gd` so the terrain tiles near the camera load with the packs and the roads sit on the ground.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads_on_ground.png 60` prints `PASS: TERRAIN`.
   - Done when: `PASS: TERRAIN` appears in the output, on the runner if needed.
@@ -614,7 +614,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
 
 ### 5.5 — Look, publish, gate
 
-- [ ] **5.5.1** Publish the terrain preview.
+- [x] **5.5.1** Publish the terrain preview.
   - Do: add the terrain capture to `tools/preview_scenes.txt` if it is not already listed, then publish a preview release following `docs/RELEASES.md` (next `preview-NNNN` tag on main, never reused).
   - Check: MANUAL — the release exists on GitHub with the terrain PNG attached, or the log says `preview pending` with the exact blocker.
   - Done when: confirmed.

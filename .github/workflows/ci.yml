@@ -172,6 +172,17 @@ jobs:
           fi
           grep -E "PASS:|screenshot saved" /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::notice::pilot streamed: $line"; done
 
+      - name: PilotStreamed roads, buildings, and terrain (4.4.1/4.4.2/5.3.4)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads_on_ground.png 60 > /tmp/pilot_streamed.log 2>&1
+          code=$?
+          cat /tmp/pilot_streamed.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: ROADS" /tmp/pilot_streamed.log || ! grep -q "^PASS: BUILDINGS" /tmp/pilot_streamed.log || ! grep -q "^PASS: TERRAIN" /tmp/pilot_streamed.log; then
+            tail -40 /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS:|screenshot saved" /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::notice::pilot streamed: $line"; done
       - name: Water drawn from the polygons (5.4.3)
         run: |
           set +e
@@ -226,7 +237,7 @@ jobs:
             echo "no open pull request for $GITHUB_REF_NAME, nothing to post"
             exit 0
           fi
-          for shot in roads buildings water; do
+          for shot in roads buildings water roads_on_ground; do
             if [ -f "out/preview/$shot.png" ]; then
               python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$pr" --label "$shot.png (streamed city)" || true
             fi

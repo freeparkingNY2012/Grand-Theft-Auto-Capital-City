@@ -35,6 +35,8 @@ fov = 60.0
 [node name="Roads" type="Node3D" parent="."]
 script = ExtResource("2")
 
+[node name="Terrain" type="Node3D" parent="."]
+
 [node name="Buildings" type="Node3D" parent="."]
 
 [node name="Water" type="Node3D" parent="."]
