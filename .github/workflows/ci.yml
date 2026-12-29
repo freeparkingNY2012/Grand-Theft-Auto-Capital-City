@@ -43,6 +43,9 @@ jobs:
           if [ -n "$DUP" ]; then echo "duplicate step ids: $DUP"; exit 1; fi
           echo "no duplicate step ids"
 
+      - name: python tool tests
+        run: python3 -m unittest discover -s tools/tests -v
+
       - name: render every scene in tools/preview_scenes.txt
         run: GODOT=tools/bin/godot tools/capture_previews.sh out/preview
 

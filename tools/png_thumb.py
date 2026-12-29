@@ -27,7 +27,8 @@ import base64
 
 
 def _read_png(path):
-    data = open(path, 'rb').read()
+    with open(path, 'rb') as fh:
+        data = fh.read()
     if data[:8] != b'\x89PNG\r\n\x1a\n':
         raise SystemExit(f'{path}: not a PNG')
     pos = 8
@@ -99,7 +100,8 @@ def _write_png(path, w, h, ctype, rows):
            + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, ctype, 0, 0, 0))
            + chunk(b'IDAT', zlib.compress(raw, 9))
            + chunk(b'IEND', b''))
-    open(path, 'wb').write(out)
+    with open(path, 'wb') as fh:
+        fh.write(out)
     return out
 
 

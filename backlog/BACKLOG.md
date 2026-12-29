@@ -110,7 +110,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
 - [ ] **0.4.2b** Make the repo match what its docs already promise about `.github/`.
   - Why: `README.md` says `.github/` holds "CI (runs on every push to main), release workflow, issue templates"; `docs/WORKFLOW.md` and `docs/HONESTY.md` tell agents to file issues with "the blocker template" and the "decision template"; neither existed. Also, `tools/ready.sh` can only run on `main`, so `main` never ran the project's own check.
   - Do: add `.github/ISSUE_TEMPLATE/blocker.yml` and `.github/ISSUE_TEMPLATE/decision.yml` (the fields both docs ask for), create the `blocker` and `decision` labels they use, and add a `ready` job to `.github/workflows/ci.yml` that runs `GODOT=tools/bin/godot tools/ready.sh` on every push to `main` only.
-  - Check: `gh api repos/{owner}/{repo}/contents/.github/ISSUE_TEMPLATE/blocker.yml -q .name` prints `blocker.yml` after this is on `main`; until then, `python3 -c "import yaml,sys;[yaml.safe_load(open(p)) for p in sys.argv[1:]]" .github/ISSUE_TEMPLATE/*.yml` exits 0.
+  - Check: `grep -q '^name: blocker' .github/ISSUE_TEMPLATE/blocker.yml && grep -q '^name: decision' .github/ISSUE_TEMPLATE/decision.yml && grep -q 'name: tools/ready.sh' .github/workflows/ci.yml && echo 'templates and ready job present'` prints `templates and ready job present`. (Dependency-free on purpose: `pyyaml` is not installed in the sandbox, so the YAML is checked by eye once and by the greps every time.)
   - Done when: both templates parse and the `ready` job shows up as skipped on a non-`main` run and runs on `main`.
   - Log: `tools/log.sh DONE 0.4.2b "issue templates + ready job on main"`
 
