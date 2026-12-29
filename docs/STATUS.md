@@ -11,7 +11,7 @@
 
 - On commit `e72b76b`, `python3 -m unittest discover -s tools/tests -t .` ran 38 tests OK with one expected skip for unavailable `pyosmium`.
 - Synthetic fusion wrote 3 roads and 3 buildings; `tools/fuse/run.py --pilot --twice` printed `identical`.
-- Clean synthetic compile produced 8 packs; `tools/pack/verify.py out/packs/pilot` printed `verify: 8 packs OK`; the second compile printed `0 rebuilt` and `8 skipped`.
+- Clean synthetic compile produced 8 packs on the integrated 8-cell fixture grid; `tools/pack/verify.py out/packs/pilot` printed `verify: 8 packs OK`; the second compile printed `0 rebuilt` and `8 skipped`. This is not verification of the canonical 10-cell correction (blocker 5).
 - `tools/pack/preview.py out/preview/pilot_packs.png` wrote a PNG; it was opened and viewed. The image has empty cells `P_0_1`, `P_2_0`, `P_3_0`, and `P_3_1`.
 - The docs audit covered 18 Markdown files: 0 broken Markdown links and 0 unclassified missing paths; generated and planned paths are explicitly classified.
 - `GODOT=tools/bin/godot tools/ready.sh` on `e72b76b` ended `READY`, with the main-scene render skipped because Godot is absent. This is not a render verification.
@@ -23,6 +23,7 @@
 2. **Local Godot/render:** the ReaderTest and PackIndex scene checks stop at `tools/shot.sh: line 12: xvfb-run: command not found`; `tools/bin/godot` is absent. `tools/parity.sh` stops at `PARITY FAILED: no Godot 4.4 at tools/bin/godot`. The Python half of parity passes, but no Godot PASS or PARITY OK was observed.
 3. **Phase gates:** Phase 2 gate 2.7 has unticked prerequisites, including Godot checks. Phase 3 gate 3.6's exact grep printed `3`: unticked 3.1.1 and 3.1.2 (active PR #16 claims) and blocked 3.5.2.
 4. **3.5.2 preview:** the synthetic image contains empty cells, so the every-pack visual condition is not met; no new preview release was published.
+5. **Grid consistency:** canonical D-011 now specifies a 10-cell (5 × 2) pilot grid, while the integrated `config/pack_grid.csv` and backlog still describe 8 cells. PR #16 has the active 2.2.1 claim; no competing grid rewrite was made in this session. The synthetic 8-cell results above are fixture evidence only, not real-pilot or corrected-grid verification.
 
 ## Needed from the owner
 
