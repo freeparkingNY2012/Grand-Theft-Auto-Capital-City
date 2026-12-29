@@ -685,7 +685,7 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 ### 6.5 — Kerbs and sidewalks
 
-- [ ] **6.5.1** Sidewalk strip and kerb, from the tag or the class.
+- [x] **6.5.1** Sidewalk strip and kerb, from the tag or the class.
   - Do: extend the ribbon builder with a 0.15 m kerb and a 2 m footway behind it, skipped where `sidewalk=no` or outside the pilot box.
   - Check: `PASS: SIDEWALKS strips=` printed by the same test scene.
   - Done when: it prints the count.
@@ -693,7 +693,7 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 ### 6.6 — Bridges and tunnels
 
-- [ ] **6.6.1** `bridge=yes` gets a deck and railings; `tunnel=yes` sinks and gets portals.
+- [x] **6.6.1** `bridge=yes` gets a deck and railings; `tunnel=yes` sinks and gets portals.
   - Do: use `layer` for the deck height, keep the ground mesh out of the way, and never let a tunnel road be sampled onto the terrain.
   - Check: `PASS: BRIDGES bridges=` with a count above zero, plus `tunnels=`.
   - Done when: both print.

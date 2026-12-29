@@ -1080,3 +1080,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 23:08 UTC | DONE    | 6.2.1    | road widths from data — runner printed 'PASS: ROAD WIDTH widths_m=12.50,14.00,2.00,18.00,18.00 count=5 distinct=4', the first width rule that can tell a tag from a guess (ci 52633575659, head 3bb3b49)
 2026-12-29 23:08 UTC | NOTE    | 6.2.1    | the class table now exists twice (GDScript for drawing, tools/fuse/run.py for what the compiler writes); tools/tests/test_road_width_table.py parses WIDTH_BY_CLASS_M out of the .gd file and asserts it equals the Python table, because the game's copy cannot be executed in this sandbox
 2026-12-29 23:08 UTC | NOTE    | 6.2.1    | the ci step was necessary, not decorative: without it the Check had no place to run, exactly as with 5.4.3 earlier today — and the step's own annotations are how the PASS line came back
+2026-12-29 23:29 UTC | START   | 6.5.1    | kerbs and sidewalks: new game/world/roads/sidewalk.gd, 0.15 m kerb + 2 m footway, skipped where sidewalk=no or outside pilot box; claimed in issue #140, Lane coordination in #139
+2026-12-29 23:29 UTC | START   | 6.6.1    | bridges and tunnels: new game/world/roads/bridge.gd, deck+railings from layer, tunnels sink with portals and are never sampled onto terrain; claimed in issue #140
+2026-12-29 23:30 UTC | DONE    | 6.5.1    | kerbs and sidewalks
+2026-12-29 23:30 UTC | DONE    | 6.6.1    | bridges and tunnels
