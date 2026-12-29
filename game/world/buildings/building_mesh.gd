@@ -166,6 +166,37 @@ static func build_building_arrays(records: Array, origin_mm: Array) -> Dictionar
 	}
 
 
+## One material per colour slot: flat albedo, lit by the sun, and no culling so
+## a footprint wound either way still shows its walls.
+static func material(slot: int) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = COLOURS[slot % COLOURS.size()]
+	mat.roughness = 0.9
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mat
+
+
+## Make an ArrayMesh from build_building_arrays output: one surface per colour,
+## each with its own flat material. Main thread only.
+static func make_mesh(arrays: Dictionary) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	var groups: Dictionary = arrays.get("groups", {})
+	var slots: Array = groups.keys()
+	slots.sort()
+	for slot in slots:
+		var group: Dictionary = groups[slot]
+		if (group["vertices"] as PackedVector3Array).is_empty():
+			continue
+		var surface_arrays: Array = []
+		surface_arrays.resize(Mesh.ARRAY_MAX)
+		surface_arrays[Mesh.ARRAY_VERTEX] = group["vertices"]
+		surface_arrays[Mesh.ARRAY_NORMAL] = group["normals"]
+		surface_arrays[Mesh.ARRAY_INDEX] = group["indices"]
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_arrays)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, material(int(slot)))
+	return mesh
+
+
 ## Build one pack's buildings synchronously and return a node. For tests and for
 ## small packs; the streaming path uses request_buildings().
 static func build_mesh_sync(records: Array, origin_mm: Array) -> MeshInstance3D:
