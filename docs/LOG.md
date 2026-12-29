@@ -38,3 +38,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:37 UTC | START   | 1.2.1    | create config/sources.yaml with dc_osm entry (Geofabrik DC extract URL, ODbL 1.0, sha256 TBD until download)
 2026-12-29 19:37 UTC | DONE    | 1.2.1    | sources.yaml started: dc_osm grep passes this session (sha256 TBD until 1.2.2/1.2.3)
 2026-12-29 19:37 UTC | START   | 1.2.2    | download DC OSM extract from Geofabrik into data/raw/ exactly as written in step
+2026-12-29 19:37 UTC | BLOCKED | 1.2.2    | cannot download: curl (35) SSL_ERROR_SYSCALL to download.geofabrik.de:443 twice this session; check test -s fails; existing issue #4 (no duplicate) https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4

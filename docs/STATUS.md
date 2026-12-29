@@ -4,5 +4,5 @@
 - Last done step: 1.2.1 (sources.yaml started with dc_osm)
 - Next step: 1.2.2 (download the DC map extract) — see `backlog/BACKLOG.md`
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
-- Blockers: none on this branch; sibling agent branches/PRs overlap on 0.3.x/0.4.x and may conflict in LOG/STATUS/BACKLOG when merged
+- Blockers: 1.2.2 blocked in this sandbox — Geofabrik unreachable (curl 35, twice this session); issue #4. Steps 1.2.3/1.3.x depend on the PBF. Sibling branches/PRs also overlap on 0.3.x/0.4.x and may conflict when merged.
 - Latest preview release: Preview 0001 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001
