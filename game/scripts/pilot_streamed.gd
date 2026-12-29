@@ -175,16 +175,16 @@ func _poll_terrain() -> void:
 			continue
 		var info: Dictionary = _terrain_pending[task_id]
 		_terrain_pending.erase(task_id)
-		var arrays: Dictionary = info["box"].get("result", {})
-		if arrays.is_empty():
+		var result: Variant = info["box"].get("result")
+		if typeof(result) != TYPE_DICTIONARY or result.is_empty():
 			print("terrain: pack %s built nothing (empty heights)" % String(info["pack_id"]))
 			continue
 		var mesh := ArrayMesh.new()
 		var packed: Array = []
 		packed.resize(Mesh.ARRAY_MAX)
-		packed[Mesh.ARRAY_VERTEX] = arrays["vertices"]
-		packed[Mesh.ARRAY_NORMAL] = arrays["normals"]
-		packed[Mesh.ARRAY_COLOR] = arrays["colors"]
+		packed[Mesh.ARRAY_VERTEX] = result["vertices"]
+		packed[Mesh.ARRAY_NORMAL] = result["normals"]
+		packed[Mesh.ARRAY_COLOR] = result["colors"]
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, packed)
 		var instance := MeshInstance3D.new()
 		instance.name = "Terrain_" + String(info["pack_id"])
