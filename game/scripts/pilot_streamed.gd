@@ -16,6 +16,7 @@ const PackIndex := preload("res://world/streaming/pack_index.gd")
 const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
+const WaterPlane := preload("res://world/water/water_plane.gd")  # step 5.4.1
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
@@ -60,6 +61,20 @@ func _ready() -> void:
 
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
+
+	# Step 5.4.1: sea-level water plane over the whole pilot bounds. With
+	# no terrain yet (5.3.4) it lies just over the placeholder ground plane;
+	# the Potomac/Tidal Basin polygons arrive in 5.4.3.
+	var water_extents := WaterPlane.extent_m([west, south, east, north], origin.origin_mm)
+	var water_size: Vector2 = water_extents["size_m"]
+	var water_centre: Vector2 = water_extents["centre_m"]
+	var water := WaterPlane.make_water_plane([west, south, east, north], origin.origin_mm)
+	if water == null:
+		_problems.append("water plane bounds degenerate: %dx%d mm" % [east - west, north - south])
+	else:
+		add_child(water)
+		print("PASS: WATER_PLANE size_m=%.1fx%.1f centre_m=(%.1f, %.1f) y=%.2f" % [
+			water_size.x, water_size.y, water_centre.x, water_centre.y, WaterPlane.WATER_Y_M])
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
