@@ -70,7 +70,7 @@ jobs:
             --title "Preview ${NUM} — first preview render" \
             --notes "Preview ${NUM}, built from tag ${TAG} at commit ${GITHUB_SHA}.
 
-          What you are looking at: the PNGs attached were captured from the scenes listed in tools/preview_scenes.txt with tools/capture_previews.sh (Godot 4.4.1, software rendering in CI). preview-bundle.zip contains the project folder at this commit.
+          What you are looking at: the PNGs attached were captured from the scenes listed in tools/preview_scenes.txt with tools/capture_previews.sh (Godot 4.4.1, software rendering in CI). preview-bundle.zip contains the project folder at this commit. The PilotStreamed captures (roads.png, buildings.png) stream the labelled synthetic packs (D-016), not the pilot extract; the real compiled packs are drawn in pilot_packs.png on the data-report releases.
 
           Known problems: see the entries around this tag in docs/LOG.md. This preview is a pre-release, never a stable release." \
             out/preview/*.png preview-bundle.zip
