@@ -9,14 +9,22 @@ name: preview-release
 # attached to the release.
 #
 # Triggers:
-#   - push of a tag matching preview-*  -> render and publish the pre-release.
-#   - workflow_dispatch                 -> render and upload artifacts only,
-#                                          unless the "tag" input is filled in.
+#   - push of a tag matching preview-*      -> render and publish the pre-release.
+#   - push to an arena/** session branch    -> render and upload artifacts only
+#                                              (this is how the pipeline is tested
+#                                              without spending a tag).
+#   - workflow_dispatch                     -> render only, or publish the tag
+#                                              given in the "tag" input.
+#
+# Note: workflow_dispatch can only be started once the workflow exists on the
+# default branch, so the branch-push trigger is the way to test it earlier.
 
 on:
   push:
     tags:
       - 'preview-*'
+    branches:
+      - 'arena/**'
   workflow_dispatch:
     inputs:
       tag:
@@ -49,8 +57,12 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
         run: |
           T=""
-          if [ "$EVENT" = "workflow_dispatch" ]; then T="$INPUT_TAG"; else T="$REF_NAME"; fi
-          echo "resolved tag: '${T}'"
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            T="$INPUT_TAG"
+          elif [ "$GITHUB_REF_TYPE" = "tag" ] && [ "${REF_NAME#preview-}" != "$REF_NAME" ]; then
+            T="$REF_NAME"
+          fi
+          echo "ref=$GITHUB_REF type=$GITHUB_REF_TYPE resolved tag: '${T}'"
           echo "tag=$T" >> "$GITHUB_OUTPUT"
 
       - name: install Godot 4.4.1 and the display/GL libraries it needs
@@ -58,7 +70,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             xvfb libgl1 libgl1-mesa-dri libglu1-mesa mesa-utils \
-            libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libasound2t64
+            libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libasound2t64 || {
+            echo "full library list failed, retrying the minimum Godot needs"
+            sudo apt-get install -y --no-install-recommends xvfb libgl1 libgl1-mesa-dri
+          }
           tools/get_godot.sh
           tools/doctor.sh
           tools/bin/godot --version
