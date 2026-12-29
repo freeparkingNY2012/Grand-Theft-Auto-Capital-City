@@ -85,8 +85,9 @@ fix tests each axis against the threshold first and squares only remainders
 below 1e6, which cannot overflow. `distance_from_origin_mm` was already safe: it
 casts to float before multiplying.
 
-`origin_test.gd` had two wrong premises, both visible in CI run
-[52601910's successor](https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions) annotations:
+`origin_test.gd` had two wrong premises, both visible in the check-run
+annotations of `ci` run [52602450560](https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52602450560)
+(failure, `OriginTest`):
 
 1. It never primed the origin, so its first check ("the origin must not move at
    900 m") asked a fresh origin at `(0, 0)` about a camera 4,300 km away, and the
