@@ -21,6 +21,8 @@
 ## Pending, needs the platform
 
 - Sandbox host access to `release-assets.githubusercontent.com` (Godot download) and `xvfb-run`: both unreachable/missing here (issues #3, #11; `tools/get_godot.sh` this session: `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL`), so Godot renders run only on CI and come back as text/PASS lines. No owner action on GitHub can change this; recorded here so it is not lost.
+- Session `arena/149e29a8` (2026-12-29): `tools/get_godot.sh` exited 35 with `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`; `tools/doctor.sh` exited 2 with `MISS Godot 4.4.x` and `MISS xvfb-run`. Request: allow the Godot asset host and provide `xvfb-run` for local renders; CI remains the render evidence route.
+
 ## Session f69bd247 (2026-12-29) — what changed, what is blocked
 
 - Merged to main: PR #35 (merge commit c8536b6). CI green on its exact head 54c443e (`ci` and `data-pilot` success; `ready` job annotations read via api.github.com: OriginTest, KeepNearTest, PackIndexTest PASS; reader test PASS; parity OK). A later head 5057e11 and 27b8be1 also had `ci` and `data-pilot` success.
@@ -93,3 +95,7 @@ Nothing that the owner must do on GitHub: sessions own merges. Two platform asks
 - PR #5 was CONFLICTING vs `ab6b3a1` (PR #77, arena/8d5546ab) at the check after CI run 52616069752 went green on `6877005`. PR #77 ticked 5.3.2 on main via D-045 convergence: `terrain_mesh.gd` dropped there, `read_dtm` ported into `heightfield.gd`, TerrainTest phase 2 prints PASS: TERRAIN TILES; it also landed its own `compile.py`/`plot_dem.py` as NOTE-only (5.3.1/5.2.4 unticked, fixture-verified).
 - This merge takes main's copies of compile/plot/TerrainTest/heightfield; this branch's `terrain_mesh.gd` and `test_plot_dem.py` are dropped (main's plot CLI differs). What remains uniquely here: `terrain_material.gd`, rewired onto the phase-2 tile instance in TerrainTest (PASS: TERRAIN TILES now also requires the material albedo). The 5.3.3 tick therefore needs the new merged head's CI green before PR #5 can merge.
 - Next after PR #5: 5.4.3 (unclaimed per main STATUS at eed8560; re-check claims), then 5.3.4 / 5.4.1 if unclaimed.
+
+## Session note — 2026-12-29, `arena/0272ff8c` (merge main 74df4cb; PilotStreamed terrain/water not on main)
+
+- PR #5 left OPEN at the 73da9a0 check (CI run 52616830503 green, CONFLICTING vs `74df4cb`); merging main again rather than chasing windows. PR #79's PilotStreamed terrain/water commits (old numbering 5.4.3/5.4.4) were superseded/dropped in its own merges (90a74fb): `pilot_streamed.gd` on main has no terrain or water code, and 5.3.4/5.4.1/5.4.3 are all unticked. Next work step: claim 5.3.4 (ground under the streamed city) on this merged tree, after one PR #5 merge attempt on the new head.
