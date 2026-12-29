@@ -1,7 +1,7 @@
 - Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 was broken down in `backlog/BACKLOG.md` this session (5.1 to 5.5); 5.1.1 to 5.1.4 are done: the height tile format, the tile grid, the writer/reader and its test.
-- Last done steps: 5.1.4 (DTM1 round trip: 6 tests OK here). Also this session: 5.1.1-5.1.3 (terrain spec, 512 m grid -> 40 tiles, `tools/terrain/dtm.py`), 4.6.1 and 4.6 (streamed city published, PHASE 4 GATE), 3.5.2 and 3.6 (pack picture, PHASE 3 GATE).
-- Next step: 5.2.1 (add the elevation source to `config/sources.yaml`), then 5.2.2, which needs the runner because `download.geofabrik.de` and the USGS host are unreachable from the sandbox.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
+- Last done steps: 5.1.6 (heightfield chunk prototype PASS on CI run 52609754256 at `ced95fe`: vertices=289 triangles=512 draw_calls=1; PR #78) and 5.1.5 (terrain spike doc, wording aligned to DTM1/D-042); before that 5.1.4 (DTM1 round trip) and 5.1.1–5.1.3 (terrain spec, 512 m grid, `tools/terrain/dtm.py`).
+- Next step: 5.1.7 (record the terrain approach decision from the 5.1.5 recommendation + 5.1.6 numbers; D-042 already settled DTM1 storage), then 5.2.1 (add the elevation source to `config/sources.yaml`).
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #78 (`arena/b5a81c9e`) carries 5.1.5/5.1.6 onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
 
