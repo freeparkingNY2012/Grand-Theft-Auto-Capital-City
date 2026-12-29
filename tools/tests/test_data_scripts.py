@@ -24,24 +24,34 @@ def run(script, *args):
 
 class TestMissingInputGuards(unittest.TestCase):
     def test_extract_missing_pbf(self):
-        if (ROOT / "data/raw/district-of-columbia-latest.osm.pbf").exists():
-            self.skipTest("real PBF present; guard not applicable")
-        r = run("tools/data/extract_pilot.py", "roads")
+        with tempfile.TemporaryDirectory() as d:
+            missing = Path(d) / "missing.osm.pbf"
+            r = run("tools/data/extract_pilot.py", "roads", "--input", str(missing))
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn("no extract at", r.stderr)
 
     def test_coverage_missing_inputs(self):
-        if (ROOT / "data/clean/roads.geojson").exists():
-            self.skipTest("real GeoJSON present; guard not applicable")
-        r = run("tools/data/coverage.py")
+        with tempfile.TemporaryDirectory() as d:
+            missing = Path(d)
+            r = run(
+                "tools/data/coverage.py",
+                "--roads", str(missing / "roads.geojson"),
+                "--buildings", str(missing / "buildings.geojson"),
+                "--out", str(missing / "coverage.md"),
+            )
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn("build it first", r.stderr)
 
     def test_plot_missing_inputs(self):
-        if (ROOT / "data/clean/roads.geojson").exists():
-            self.skipTest("real GeoJSON present; guard not applicable")
-        r = run("tools/data/plot_pilot.py", "out/preview/pilot_map.png")
+        with tempfile.TemporaryDirectory() as d:
+            missing = Path(d)
+            r = run(
+                "tools/data/plot_pilot.py", str(missing / "map.png"),
+                "--roads", str(missing / "roads.geojson"),
+                "--buildings", str(missing / "buildings.geojson"),
+            )
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("no features", r.stderr)
 
 
 class TestExtractHelpers(unittest.TestCase):

@@ -111,18 +111,32 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
     for row in rows:
         pack_id = row["pack_id"]
         pack_path = out_dir / f"{pack_id}.dcp"
-        inputs_sha = sha256_bytes(
-            f"{row['row_sha256']}:{roads_sha}:{buildings_sha}:{'synthetic' if synthetic else 'data'}".encode("utf-8")
-        )
+        pack_roads = roads_by_pack.get(pack_id, [])
+        pack_buildings = buildings_by_pack.get(pack_id, [])
+        # Hash this pack's own records, not the two whole input files. A change
+        # in one cell must rebuild that cell, not every cell in the grid.
+        inputs_sha = sha256_bytes(json.dumps(
+            {
+                "grid": row,
+                "roads": pack_roads,
+                "buildings": pack_buildings,
+                "synthetic": synthetic,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8"))
         previous = manifest["packs"].get(pack_id) or {}
-        # a manifest written before bounds were added is not reusable
-        complete = bool(previous) and "bounds_mm" in previous
+        # Older manifests did not carry enough information to make a safe
+        # incremental decision. Rebuild those entries once.
+        complete = bool(previous) and "bounds_mm" in previous and "records" in previous
         if not force and complete and previous.get("inputs_sha256") == inputs_sha and pack_path.is_file():
             skipped += 1
+            # Skipped packs still contribute to the summary's record counts.
+            counts[pack_id] = previous["records"]
             continue
 
-        roads = as_dcp1_records(roads_by_pack.get(pack_id, []))
-        buildings = as_dcp1_records(buildings_by_pack.get(pack_id, []))
+        roads = as_dcp1_records(pack_roads)
+        buildings = as_dcp1_records(pack_buildings)
         header = dcp1.write_pack(
             pack_path,
             pack_id,

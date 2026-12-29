@@ -184,6 +184,18 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     for mode in ("roads", "buildings"):
         path = out / f"{mode}.geojson"
+        if path.exists():
+            try:
+                existing = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                print(f"refusing to overwrite unreadable {path}: {exc}", file=sys.stderr)
+                return 2
+            if not existing.get("synthetic"):
+                print(
+                    f"refusing to overwrite non-synthetic {path}; choose another --out directory",
+                    file=sys.stderr,
+                )
+                return 2
         with path.open("w", encoding="utf-8") as fh:
             json.dump(build(mode), fh, sort_keys=True)
             fh.write("\n")

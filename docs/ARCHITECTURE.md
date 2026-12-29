@@ -21,8 +21,8 @@ Sources (OSM, Census TIGER, county/city open data, elevation, aerial imagery)
 |---|---|---|
 | `game/world/streaming/` | world | pack index, loader, keep-near, floating origin |
 | `game/world/` | world | roads, buildings, terrain, vegetation |
-| `game/render/` | render | shaders, environment, quality tiers |
-| `game/play/` | gameplay | vehicles, traffic, UI, audio |
+| `game/render/` (planned) | render | shaders, environment, quality tiers |
+| `game/play/` (planned) | gameplay | vehicles, traffic, UI, audio |
 | `tools/data/`, `tools/fuse/`, `tools/pack/` | data pipeline | Python 3.12, stdlib + pinned libs |
 | `tools/*.sh` | tooling | doctor, screenshot, bench, release helpers |
 | `config/` | all | region, sources, fusion, quality tiers |

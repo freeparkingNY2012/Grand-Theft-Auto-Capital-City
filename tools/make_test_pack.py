@@ -11,9 +11,16 @@ Outputs:
   out/packs/test/expected.json  what both readers must report
 
 Usage: python3 tools/make_test_pack.py
+       python3 tools/make_test_pack.py --synthetic-clean [DIR]
+
+--synthetic-clean also writes the labelled D-016 GeoJSON inputs used by the
+fusion/compile pipeline. It defaults to data/clean/ and never overwrites a
+non-synthetic collection. Generated files remain git-ignored.
 """
 
+import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -106,7 +113,18 @@ RECORDS = {
 }
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--synthetic-clean",
+        nargs="?",
+        const=str(ROOT / "data" / "clean"),
+        default=None,
+        metavar="DIR",
+        help="also write labelled synthetic GeoJSON inputs (default: data/clean)",
+    )
+    args = parser.parse_args(argv)
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     pack_path = OUT_DIR / f"{PACK_ID}.dcp"
     header = dcp1.write_pack(pack_path, PACK_ID, RECORDS, BOUNDS)
@@ -146,6 +164,19 @@ def main() -> int:
     print(f"wrote {(OUT_DIR / 'expected.json').relative_to(ROOT)}")
     print(f"body sha256 {header['body_sha256']}")
     print(f"records {header['record_counts']}")
+    if args.synthetic_clean is not None:
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "tools" / "synthetic" / "clean_geojson.py"),
+                "--out",
+                args.synthetic_clean,
+            ],
+            cwd=ROOT,
+        )
+        if result.returncode:
+            return result.returncode
+        print("synthetic pipeline inputs written; D-016, not the pilot extract")
     return 0
 
 
