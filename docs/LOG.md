@@ -904,3 +904,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 21:26 UTC | START   | 5.3.1    | compile DTM1 tiles: local fixture test of tools/terrain/compile.py + runner step in data-pilot for the real 40-tile count
 2026-12-29 21:29 UTC | DONE    | 5.3.1    | terrain tiles compiled: 40 tiles written on runner run 52617346206 (head ad4ec67, terrain_tiles annotation: height range -5.3..31.5 m) = config/terrain_grid.csv count; fixture test here wrote 40 too
 2026-12-29 21:29 UTC | START   | 5.4.1    | sea-level water plane in PilotStreamed (main design): flat alpha plane at y=0 sized to pack grid, placeholder ground to y=-1; OSM polygons deferred to 5.4.2/5.4.3
+2026-12-29 21:34 UTC | DONE    | 5.4.1    | water plane at sea level in PilotStreamed (CI run 52618297303 head 6be00d0: annotation PASS: SEA LEVEL water plane y=0 size 4728 x 2102 m; picture not viewable from sandbox, CI evidence standing in per MANUAL check)
