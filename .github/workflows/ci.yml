@@ -43,6 +43,54 @@ jobs:
           GODOT: tools/bin/godot
         run: bash tools/ready.sh
 
+      - name: GDScript parses, checked by the engine (not gdparse)
+        run: |
+          # tools/ready.sh [4/6] parses every tracked .gd with gdtoolkit's
+          # gdparse. gdparse accepts a reserved word used as an identifier, so a
+          # file the engine refuses to parse passes it: on PR #150,
+          # game/world/roads/road_mesh.gd:488 declared
+          # `static func _class_bucket(..., class_name: String)` and ci went red
+          # on "Parse Error: Expected parameter name." while ready.sh printed a
+          # clean [4/6] (issue #154). The engine is the authority, so the gate
+          # runs the engine — and proves it can fail with a negative control.
+          set +e
+          : > /tmp/gdcheck.log
+          bad=0
+          for f in $(git ls-files 'game' | grep '\.gd$'); do
+            rel="${f#game/}"
+            out="$(tools/bin/godot --headless --check-only --path game --script "res://$rel" 2>&1)"
+            echo "=== res://$rel" >> /tmp/gdcheck.log
+            printf '%s\n' "$out" >> /tmp/gdcheck.log
+            if printf '%s\n' "$out" | grep -q "Parse Error"; then
+              bad=$((bad + 1))
+              printf '%s\n' "$out" | grep -E "Parse Error|at: " | head -3 \
+                | while IFS= read -r line; do echo "::error::gdcheck $rel: $line"; done
+            fi
+          done
+
+          # Negative control: the exact construct from issue #154. If the engine
+          # accepts it, this check cannot catch anything and the step must fail
+          # rather than report a clean sweep.
+          cp tools/tests/fixtures/reserved_word_param.gd.txt game/_gdcheck_negative.gd
+          tools/bin/godot --headless --check-only --path game --script res://_gdcheck_negative.gd > /tmp/gdcheck_negative.log 2>&1
+          neg=$?
+          rm -f game/_gdcheck_negative.gd
+          {
+            echo "=== negative control (copied from tools/tests/fixtures/reserved_word_param.gd.txt)"
+            cat /tmp/gdcheck_negative.log
+            echo "negative control exit=$neg"
+          } >> /tmp/gdcheck.log
+          cat /tmp/gdcheck.log
+          if ! grep -q "Expected parameter name" /tmp/gdcheck_negative.log; then
+            echo "::error::gdcheck: the negative control was not rejected (exit $neg), so this check cannot fail on a reserved word used as a parameter name"
+            exit 1
+          fi
+          if [ "$bad" -ne 0 ]; then
+            echo "::error::gdcheck: $bad tracked .gd file(s) do not parse under Godot"
+            exit 1
+          fi
+          echo "::notice::gdcheck: every tracked .gd parses under Godot 4.4.1; negative control rejected with 'Expected parameter name' (exit $neg)"
+
       - name: Fusion rules
         run: python3 tools/fuse/check_rules.py
 
