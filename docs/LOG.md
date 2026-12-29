@@ -741,3 +741,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:32 UTC | START   | 5.1.2    | Create tools/tests/test_terrain_heightmap.py to test heightmap determinism and river level
 2026-12-29 20:32 UTC | DONE    | 5.1.2    | heightmap test ok; python3 -m unittest tools/tests/test_terrain_heightmap.py ran 1 test, OK this session
 2026-12-29 20:31 UTC | NOTE    | 5.0      | merged origin/main 865f055 (PR55); LOG union; competing Phase 5 breakdowns PR68/PR69 also open (PR69 adds DTM1 impl) - first merge wins per repo pattern, others close superseded with evidence
+2026-12-29 20:35 UTC | START   | 5.1.1    | Write docs/tech/TERRAIN_SPIKE.md comparing chunked ArrayMesh vs Terrain3D
