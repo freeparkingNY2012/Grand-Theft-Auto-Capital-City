@@ -733,3 +733,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:40 UTC | START   | 5.1.2    | prototype one heightfield chunk: terrain_mesh.gd + TerrainChunkTest scene + ci.yml step; proof via CI annotation (D-039)
 2026-12-29 20:44 UTC | DONE    | 5.1.2    | terrain chunk prototype PASS on CI run 52609638013 (head c2e2536; annotation read back: verts=384 tris=128 grid=9x9; first attempt 52609375429 failed get_task_result parse error, fixed to road_mesh box+poll pattern)
 2026-12-29 20:44 UTC | START   | 5.1.3    | record terrain decision D-042 superseding D-009 from spike + prototype numbers
+2026-12-29 20:44 UTC | DECISION | 5.1.3    | D-042: terrain approach decided (supersedes D-009)

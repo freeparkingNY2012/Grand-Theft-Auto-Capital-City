@@ -502,7 +502,7 @@ Standing constraints for this phase:
   - Done when: CI proves the prototype builds and renders without errors.
   - Log: `tools/log.sh DONE 5.1.2 "terrain chunk prototype PASS on CI run <id>"`
 
-- [ ] **5.1.3** Decide the terrain approach.
+- [x] **5.1.3** Decide the terrain approach.
   - Do: record the decision in `docs/DECISIONS.md` as the next free D-number, superseding D-009, based on `docs/tech/TERRAIN_SPIKE.md` and the 5.1.2 prototype numbers.
   - Check: `grep -q "TERRAIN_SPIKE" docs/DECISIONS.md`
   - Done when: the grep finds the entry and it states which option won and why.
