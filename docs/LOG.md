@@ -529,11 +529,8 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:04 UTC | BLOCKED | 4.5.1    | reports/frames_sandbox.txt absent (verified here); Godot frames cannot run without binary/xvfb. Not ticked
 2026-12-29 20:04 UTC | BLOCKED | 4.6.1    | depends on 4.4.1/4.4.2 captures (none produced here). Not ticked
 2026-12-29 20:04 UTC | BLOCKED | 4.6      | PHASE 4 GATE depends on 4.4.1, 4.4.2, 4.5.1, 4.6.1
-<<<<<<< HEAD
 2026-12-29 20:10 UTC | START   | 4.4.1    | take over from BLOCKED: fix pilot_streamed.gd manifest path, add the PilotStreamed shot to ci.yml so the Check runs on the runner, then tick 4.4.1/4.4.2 from that run
-=======
 2026-12-29 20:07 UTC | START   | 3.5.2    | takeover after BLOCKED/preview-pending lines: extend data-pilot runner pipeline to fuse+compile the real extract and draw pilot_packs.png, look at it via PR-comment base64, publish data-report pre-release with it; tick only if preview prints empty cells: none
->>>>>>> origin/main
 2026-12-29 20:01 UTC | START   | 2.1.1    | write the DCP1 pack format spec document at docs/tech/DCP1.md (magic, version, JSON header with pack_id/bounds/counts/schema_version/body_sha256, and a columnar delta-coded zlib body)
 2026-12-29 20:03 UTC | DONE    | 2.1.1    | docs/tech/DCP1.md written (8740 B). Check 'test -s docs/tech/DCP1.md' passed this session; names magic DCP1, uint32 version, JSON header (pack_id/bounds/counts/schema_version/body_sha256) and delta-coded zlib body. ready.sh ends READY (render skipped: no Godot, D-017). Committed ff31559, pushed to arena branch.
 2026-12-29 20:05 UTC | START   | 2.1.2    | add the DCP1 field tables (road and building record types) to docs/tech/DCP1.md: name, type, unit, and src meaning per field
@@ -609,9 +606,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:09 UTC | BLOCKED | 2.5.1    | godot reader written to tools mirror; gdparse (gdtoolkit 4.8.0, pypi) reports no syntax errors, but the Check demands Godot-editor confirmation and tools/bin/godot cannot be downloaded (D-017, host unreachable); pending Godot run
 2026-12-29 20:09 UTC | BLOCKED | 2.5.2    | ReaderTest.tscn + reader_test.gd written; Check needs 'GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5' to show PASS; no Godot in sandbox (get_godot.sh fails: release-assets host unreachable, curl 35); not run
 2026-12-29 20:09 UTC | BLOCKED | 2.6.1    | tools/parity.sh written; run prints Python half OK (synthetic fixture, D-016, roads=2 buildings=1) then 'PARITY BLOCKED: no Godot at tools/bin/godot' exit 3; no PARITY OK claim without Godot output
-<<<<<<< HEAD
 2026-12-29 20:15 UTC | FIX     | 0.0      | ci.yml synthetic pipeline: with set +e, the grouped commands returned only the last status; reproduced { false; true; } -> status 0. Changed the five commands to an && chain. Extracted run block passes bash -n; failing chain now returns 1 and succeeding chain returns 0. No Godot render run in the sandbox
-=======
 2026-12-29 20:12 UTC | NOTE    | 3.5.2    | decision renumbered D-035 to D-036 on merge of main 012865d (PR #39 via PR #44 took D-035 for the preview-step note; main's kept); DONE 3.5.2 line above refers to the old number
 2026-12-29 20:13 UTC | NOTE    | 3.5.2    | decision renumbered D-036 to D-037 on merge of main 5e571aa (PR #36 took D-036 on main); earlier DECISION 3.5.2 lines saying D-035/D-036 refer to D-037; both LOG sides kept
->>>>>>> origin/main
