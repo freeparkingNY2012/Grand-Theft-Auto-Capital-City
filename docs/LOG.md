@@ -29,3 +29,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:26 UTC | DONE    | 0.5      | grep -c '\[ \] \*\*0\.[1-4]' backlog/BACKLOG.md printed 0 this session; STATUS.md updated to Phase 1
 2026-12-29 19:26 UTC | START   | 1.1.1    | read config/region.yaml and say which number is north
 2026-12-29 19:27 UTC | DONE    | 1.1.1    | grep -c bounds_wgs84 config/region.yaml printed 1 this session; north is 39.4210052 (Towson, MD), south 38.7851837
+2026-12-29 19:27 UTC | START   | 1.1.2    | write config/pilot.yaml exactly as the step specifies
