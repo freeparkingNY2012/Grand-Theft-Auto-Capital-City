@@ -3,6 +3,11 @@ extends Node
 ## packs, D-016), then measures 300 process frames and writes
 ## reports/frames_sandbox.txt with worst/average frame times.
 ## The proper bench is phase 14; this only catches gross regressions.
+## CI runs this at --resolution 640x360 (documented sandbox config): at the
+## project's 1280x720 the software renderer on the CI runner averaged
+## 83 ms/frame (run on commit 30c520d: worst 267 ms), which measures fill
+## rate, not frame logic. The 640x360 rough check is the regression signal
+## this step asks for; the numbers are always read with their config.
 
 const FRAMES := 300
 

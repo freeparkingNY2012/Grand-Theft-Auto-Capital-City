@@ -136,7 +136,7 @@ jobs:
         run: |
           set +e
           mkdir -p reports
-          xvfb-run -a -s "-screen 0 1280x720x24" tools/bin/godot --path game --rendering-method gl_compatibility --scene res://scenes/tests/BenchFrames.tscn > /tmp/bench.log 2>&1
+          xvfb-run -a -s "-screen 0 1280x720x24" tools/bin/godot --path game --resolution 640x360 --rendering-method gl_compatibility --scene res://scenes/tests/BenchFrames.tscn > /tmp/bench.log 2>&1
           code=$?
           set -e
           cat /tmp/bench.log
