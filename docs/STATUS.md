@@ -1,8 +1,8 @@
 # Status
 
-- Phase: 3 — The offline compiler. Phase 0, 1 and 2 gates are ticked (0.5, 1.5, 2.7).
-- Last done step: 1.5 (PHASE 1 GATE — `grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md` printed 0 this session), 1.2.2 (extract recorded from data-pilot run 52600902620 / `data-report-15`), 2.7 (DCP1 gate, merged from PR #21 and re-checked here).
-- Next step: 3.4.1 (compile the packs) on synthetic data per D-016, then 3.4.2, 3.5.1, 3.5.2, 3.6 gate.
+- Phase: 4 — Streaming and the first real city. Phase 0, 1, 2 and 3 gates ticked (0.5, 1.5, 2.7, 3.6).
+- Last done step: 3.6 (PHASE 3 GATE: `grep -c "\[ \] \*\*3\.[1-5]"` printed 0), 3.5.2 (per-cell counts from run 22: no empty cells), 1.5 (PHASE 1 GATE — `grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md` printed 0 this session), 1.2.2 (extract recorded from data-pilot run 52600902620 / `data-report-15`), 2.7 (DCP1 gate, merged from PR #21 and re-checked here).
+- Next step: 4.1.1 (pack index) — the scene exists; it needs a PASS on a runner before it is ticked. Then 4.2.1, 4.3.1, 4.4.x.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-15 (pilot map + extent table)
