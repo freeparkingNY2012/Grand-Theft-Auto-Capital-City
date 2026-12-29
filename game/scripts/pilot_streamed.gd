@@ -38,6 +38,7 @@ var _finishing := false
 var _bench := false
 var _bench_from := 60
 var _frame_times: Array = []
+var _process_times: Array = []
 var _last_frame_usec := 0
 var _frame := 0
 var _frames := 60
@@ -128,6 +129,7 @@ func _process(_delta: float) -> void:
 		var now := Time.get_ticks_usec()
 		if _last_frame_usec > 0:
 			_frame_times.append(float(now - _last_frame_usec) / 1000.0)
+			_process_times.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
 		_last_frame_usec = now
 	if _frame == _frames - 8:
 		_report_frame_times()
@@ -155,8 +157,15 @@ func _report_frame_times() -> void:
 	var sorted := _frame_times.duplicate()
 	sorted.sort()
 	var p95 := float(sorted[mini(int(float(measured) * 0.95), measured - 1)])
-	print("FRAMES| %d frames measured after frame %d: worst %.1f ms at measured frame %d, mean %.1f ms, p95 %.1f ms, frames over 50 ms: %d" % [
-		measured, _bench_from, worst, worst_at, total / float(measured), p95, over_50])
+	var process_worst := 0.0
+	var process_total := 0.0
+	for ms in _process_times:
+		process_worst = maxf(process_worst, float(ms))
+		process_total += float(ms)
+	var process_mean := process_total / float(maxi(_process_times.size(), 1))
+	print("FRAMES| %d frames measured after frame %d: worst %.1f ms at measured frame %d, mean %.1f ms, p95 %.1f ms, frames over 50 ms: %d; script+scene time per frame: worst %.1f ms, mean %.1f ms at %dx%d" % [
+		measured, _bench_from, worst, worst_at, total / float(measured), p95, over_50,
+		process_worst, process_mean, get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y])
 	if worst < 50.0:
 		print("PASS: FRAMES worst %.1f ms under 50 ms over %d measured frames" % [worst, measured])
 	else:
