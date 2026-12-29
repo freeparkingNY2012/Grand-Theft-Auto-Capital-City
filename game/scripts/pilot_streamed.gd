@@ -58,6 +58,12 @@ func _ready() -> void:
 			east = maxi(east, int(b[2])); north = maxi(north, int(b[3]))
 	var centre_mm := [(west + east) / 2, (south + north) / 2]
 
+	# 5.4.1: a flat, semi-transparent water surface at 0 m (sea level), sized
+	# to the loaded packs' extent, so the Potomac, Tidal Basin and harbour show
+	# where the ground falls below the water. OSM water polygons are
+	# deliberately deferred to 5.4.2; this is the flat plane only.
+	_add_water_plane(float(east - west) / 1000.0, float(north - south) / 1000.0)
+
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
 
@@ -136,6 +142,29 @@ func _setup_camera_and_ground() -> void:
 	mat.roughness = 0.95
 	ground.material_override = mat
 	add_child(ground)
+
+
+## 5.4.1: a flat, semi-transparent water surface at y = 0 m (sea level), sized
+## to the loaded packs' extent (width_m east-west, depth_m north-south). The
+## floating origin sits at the packs' centre, so centering the plane on the
+## local origin covers the pack footprint. Heights in this scene are metres
+## above NAVD88, so y = 0 is sea level and the plane shows where the ground
+## falls below it. OSM water polygons replace the plane where they exist (5.4.3).
+func _add_water_plane(width_m: float, depth_m: float) -> void:
+	var water := MeshInstance3D.new()
+	water.name = "WaterPlane"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(width_m, depth_m)
+	water.mesh = plane
+	water.position.y = 0.0
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.15, 0.38, 0.55, 0.55)
+	mat.roughness = 0.2
+	mat.metalness = 0.0
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.material_override = mat
+	add_child(water)
+	print("water plane: %.0f m x %.0f m at y=0 (sea level, 5.4.1)" % [width_m, depth_m])
 
 
 ## Step 4.5.1: record every frame delta so the CI frame check can read the
