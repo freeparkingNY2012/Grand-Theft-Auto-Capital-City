@@ -477,11 +477,114 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ---
 
-## PHASES 5–17 (not yet broken down)
+## PHASE 5 — Terrain and water
 
-These are written when the phase before them passes its gate. This avoids plans that go stale. The planned order is:
+Goal: real ground under the city in the pilot first — terrain heights in the packs, a chunked terrain mesh in the game, and water at the river level. Written now that the Phase 4 gate has passed (`docs/TECHNIQUES.md` puts the triplanar terrain look and the mesh-vs-Terrain3D spike in this phase; `docs/ARCHITECTURE.md` already lists elevation as a source and `game/world/terrain/` as the home). Heights follow the data rules used so far: a real DEM comes through the runner route (D-012, D-021 pattern, digest recorded in `config/sources.yaml`), and any synthetic height fixture is labelled `synthetic` in its DONE line and never ticks a step whose Done-when needs real elevation (D-016/D-028 pattern, renumbered as needed on main). Cell and pack sizes stay the Phase 2 grid (128 m tiles, 8×8 per pack).
 
-- 5 Terrain and water
+### 5.1 — Spike and format
+
+- [ ] **5.1.1** Terrain spike: chunked mesh vs Terrain3D.
+  - Do: build the smallest thing that answers the question on synthetic heights — a grid mesh from a heights array with Godot's own chunked meshing, and the Terrain3D route if it can be added without new download routes. Write `docs/tech/terrain_spike.md`: what each route cost (code, frames in a throwaway run, import steps) and which one Phase 5 builds. Record the choice as a new entry in `docs/DECISIONS.md` (D-009 says chunked meshes first, Terrain3D only after a spike — this step is that spike).
+  - Check: `test -s docs/tech/terrain_spike.md`
+  - Done when: the file exists, names the route Phase 5 builds and why, and the matching decision is in `docs/DECISIONS.md`.
+  - Log: `tools/log.sh DONE 5.1.1 "terrain spike: <route chosen>, docs/tech/terrain_spike.md"`
+
+- [ ] **5.1.2** Add terrain and water to the DCP1 spec.
+  - Do: in `docs/tech/DCP1.md` add section 4.3 `terrain` (per-pack heights grid: origin corner in pack millimetre coordinates, `step_m`, columns and rows, one column of heights in decimetres using the existing column kinds, `src` per column) and 4.4 `water` (the pack's `water_level_m` in the header JSON, and below-level handling: terrain cells under the level are riverbed). Say what version bump this is and what readers that only know roads/buildings do with the extra columns.
+  - Check: `grep -c "terrain" docs/tech/DCP1.md`
+  - Done when: it prints 5 or more, and the spec defines the heights column and `water_level_m`.
+  - Log: `tools/log.sh DONE 5.1.2 "DCP1 terrain/water sections written"`
+
+### 5.2 — Terrain data in the packs (offline)
+
+- [ ] **5.2.1** Record the elevation source.
+  - Do: add a `dem_pilot` entry to `config/sources.yaml` like `dc_osm` (URL, format, licence, what it covers). The download runs on the runner via `.github/workflows/data-pilot.yml`, never in the sandbox; extend `tools/data/check_source.py` and `reports/source_downloads.md` so the entry is backed by a row naming the runner run, its sha256 and size (the 1.2.2 pattern).
+  - Check: `python3 tools/data/check_source.py`
+  - Done when: it prints `source OK` and the `dem_pilot` entry is backed by a runner row.
+  - Log: `tools/log.sh DONE 5.2.1 "DEM source recorded from data-pilot run <id>: sha256 <first 12>…"`
+
+- [ ] **5.2.2** Extract the pilot heights.
+  - Do: create `tools/data/dem_pilot.py`. It reads the DEM recorded in 5.2.1 and writes `data/clean/heights.json`: a heights grid over `config/pilot.yaml` at a step that divides the 128 m tile (32 m), heights in metres, `src` = `DEM`. For sandbox tests it also has a fixture mode that writes the same shape from labelled synthetic heights (D-016) so the rest of the pipeline can run here; fixture output must say so in the file.
+  - Check: `python3 tools/data/dem_pilot.py --pilot && ls data/clean/`
+  - Done when: `data/clean/heights.json` exists (real DEM on the runner, or labelled synthetic fixture here).
+  - Log: `tools/log.sh DONE 5.2.2 "pilot heights: <n> x <m> grid, src <DEM|synthetic fixture>"`
+
+- [ ] **5.2.3** Pack the terrain heights.
+  - Do: in `tools/pack/compile.py` (with `tools/pack/terrain.py` if that is cleaner) write the 4.3 heights column into every pack from `data/clean/heights.json`, clipped to the pack grid, `src` carried through. With synthetic fixture heights the packs are labelled synthetic as before. `tools/pack/verify.py` fails a pack whose terrain column is missing or the wrong shape.
+  - Check: `python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot`
+  - Done when: `verify.py` prints `8 packs OK` and each pack carries its terrain column.
+  - Log: `tools/log.sh DONE 5.2.3 "terrain packed: 8 packs OK (<src>)"`
+
+- [ ] **5.2.4** Test the terrain writing.
+  - Do: create `tools/tests/test_terrain.py`: heights written to a pack read back equal, a second compile is byte-identical, and a pack with a dropped terrain column is refused by `verify`. Synthetic fixture heights only.
+  - Check: `python3 -m unittest tools/tests/test_terrain.py`
+  - Done when: `OK`.
+  - Log: `tools/log.sh DONE 5.2.4 "terrain round trip ok"`
+
+### 5.3 — Terrain mesh
+
+- [ ] **5.3.1** Build terrain meshes.
+  - Do: create `game/world/terrain/terrain_mesh.gd` following the route chosen in 5.1.1 (default, per D-009: Godot chunked mesh). It turns a pack's heights grid into a flat-shaded grid mesh, coloured in bands by height and slope (riverbed, grass, dirt, rock — the simple end of the `docs/TECHNIQUES.md` triplanar row; blended materials are a later refinement), built on a background thread (`WorkerThreadPool`) and added on the main thread, like `road_mesh.gd`. Local metre coordinates come from the floating-origin helpers, never raw UTM millimetres.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/terrain.png 60`
+  - Done when: the run completes without errors (in the sandbox this is CI evidence — no Godot here, D-027 pattern).
+  - Log: `tools/log.sh DONE 5.3.1 "terrain mesh built on thread"`
+
+- [ ] **5.3.2** Stream terrain with the packs.
+  - Do: wire `terrain_mesh.gd` into `game/scenes/PilotStreamed.tscn` beside the roads and buildings: a pack's terrain loads and unloads with the same keep-near rule (420/520 m) as its roads and buildings. The scene prints a `PASS: TERRAIN ...` line with pack and vertex counts, like the roads/buildings PASS lines.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/terrain.png 60`
+  - Done when: `PASS: TERRAIN` appears in the run output (CI evidence per D-027).
+  - Log: `tools/log.sh DONE 5.3.2 "terrain streamed PASS"`
+
+### 5.4 — Water
+
+Water v1 in this phase is a level plane plus below-level terrain tint, not OSM water polygons: if the preview reads wrong, polygon water records (the `water` record type `docs/ARCHITECTURE.md` already names) become their own later step, decided then.
+
+- [ ] **5.4.1** Water level config.
+  - Do: create `config/terrain.yaml` with `water_level_m` (metres for the pilot datum; the Potomac through the pilot box sits at that level) and the terrain grid step used in 5.2.2, and read the level from there in the compiler and the game instead of hard-coding it.
+  - Check: `test -s config/terrain.yaml && grep -q "water_level_m" config/terrain.yaml && echo water-config-ok`
+  - Done when: it prints `water-config-ok`.
+  - Log: `tools/log.sh DONE 5.4.1 "water level config written"`
+
+- [ ] **5.4.2** Draw the water.
+  - Do: create `game/world/terrain/water_mesh.gd`: one flat quad per loaded pack at `water_level_m`, blue and semi-transparent, built and added like the terrain mesh. Terrain cells below the level take the riverbed band from 5.3.1 so banks meet the plane. Wire it into `PilotStreamed.tscn`; the scene prints a `PASS: WATER ...` line with pack counts.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60`
+  - Done when: `PASS: WATER` appears and the run completes without errors (CI evidence per D-027).
+  - Log: `tools/log.sh DONE 5.4.2 "water PASS"`
+
+### 5.5 — Look, measure, publish
+
+- [ ] **5.5.1** List the terrain captures.
+  - Do: add the PilotStreamed terrain and water captures (`terrain.png`, `water.png`) to `tools/preview_scenes.txt` following the 4.6.1 pattern, and make `tools/capture_previews.sh` build the packs (with terrain) before capturing, the way it already builds the synthetic pilot packs.
+  - Check: `grep -q "PilotStreamed" tools/preview_scenes.txt && test -s tools/preview_scenes.txt && echo captures-listed`
+  - Done when: it prints `captures-listed`.
+  - Log: `tools/log.sh DONE 5.5.1 "terrain captures listed"`
+
+- [ ] **5.5.2** Frame check with terrain.
+  - Do: run the existing 300-frame measure on the terrain scene (the `--measure-frames` mode from 4.5.1) and write the result to `reports/frames_sandbox.txt`, worst frame included. Rough check only, as in 4.5.1.
+  - Check: `test -s reports/frames_sandbox.txt`
+  - Done when: the file exists from the terrain run and its worst frame is under 50 ms (read the file, do not assume).
+  - Log: `tools/log.sh DONE 5.5.2 "frame check with terrain written"`
+
+- [ ] **5.5.3** Publish the terrain preview.
+  - Do: after this phase's code is on `main`, tag the next unused `preview-NNNN` (check existing tags first, never reuse a number) and run the preview workflow; the release must carry `terrain.png` and `water.png` beside the earlier captures. Per `docs/RELEASES.md`: new tag only, never retag or move a release.
+  - Check: MANUAL — the release exists with `terrain.png` and `water.png` attached.
+  - Done when: confirmed.
+  - Log: `tools/log.sh DONE 5.5.3 "terrain preview released: <link>"`
+
+### 5.6 — Gate
+
+- [ ] **5.6** PHASE 5 GATE.
+  - Do: confirm 5.1.1 to 5.5.3 are ticked. Update `docs/STATUS.md` to Phase 6 (Roads in detail, to be written when we get there).
+  - Check: `grep -c "\[ \] \*\*5\.[1-5]" backlog/BACKLOG.md`
+  - Done when: it prints `0`.
+  - Log: `tools/log.sh DONE 5.6 "PHASE 5 GATE passed"`
+
+---
+
+## PHASES 6–17 (not yet broken down)
+
+These are written when the phase before them passes its gate. The planned order is:
+
 - 6 Roads in detail
 - 7 Buildings in detail (procedural facades)
 - 8 Vegetation and street furniture
