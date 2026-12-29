@@ -117,6 +117,10 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
         return None, f"missing fused input: {', '.join(missing)} (run tools/fuse/run.py --pilot)"
 
     synthetic = bool(roads_doc.get("synthetic") or buildings_doc.get("synthetic"))
+    # schema 2 (docs/tech/DCP2.md): how many road widths are a class guess rather
+    # than data. Printed by main() so 6.1.3's Check has a number to read.
+    road_width_proc = sum(1 for r in roads_doc.get("records", []) if r.get("src_width") == "PROC")
+    road_total = len(roads_doc.get("records", []))
     roads_sha = sha256_bytes((fused_dir / "roads.json").read_bytes())
     buildings_sha = sha256_bytes((fused_dir / "buildings.json").read_bytes())
 
@@ -194,6 +198,7 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
     report = {
         "packs": len(rows), "built": built, "rebuilt": rebuilt, "skipped": skipped,
         "synthetic": synthetic, "out_dir": str(out_dir), "counts": counts,
+        "road_width_proc": road_width_proc, "road_total": road_total,
     }
     return report, None
 
@@ -219,6 +224,8 @@ def main(argv=None) -> int:
     print(f"compile: {report['packs']} packs, {total_records.get('road', 0)} roads, "
           f"{total_records.get('building', 0)} buildings"
           + (" [synthetic data, D-016]" if report["synthetic"] else ""))
+    print(f"compile: road width from class: {report['road_width_proc']} of "
+          f"{report['road_total']} roads (PROC; the rest came from a width tag)")
     print(f"compile: {report['rebuilt']} rebuilt")
     print(f"compile: {report['built']} new, {report['skipped']} skipped, wrote {report['out_dir']}")
     return 0

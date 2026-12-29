@@ -111,6 +111,83 @@ class RoadTest(unittest.TestCase):
         self.assertEqual(fuse_run.parse_oneway("no"), 2)
         self.assertIsNone(fuse_run.parse_oneway("sometimes"))
 
+    def test_width_from_tag_lanes_or_class(self):
+        tag = road({"highway": "primary", "width": "12.5 m", "osm_id": 1, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(tag, RULES, CELLS)
+        self.assertEqual(record["width_mm"], 12500)
+        self.assertEqual(record["src_width"], "OSM")
+
+        lanes = road({"highway": "secondary", "lanes": "4", "osm_id": 2, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(lanes, RULES, CELLS)
+        self.assertEqual(record["width_mm"], 14000)
+        self.assertEqual(record["src_width"], "PROC")
+
+        footway = road({"highway": "footway", "osm_id": 3, "src": "PROC", "synthetic": True})
+        record, _ = fuse_run.fuse_road(footway, RULES, CELLS)
+        self.assertEqual(record["width_mm"], 2000)
+        self.assertEqual(record["src_width"], "PROC")
+
+    def test_width_parser_refuses_junk_and_clamps(self):
+        self.assertEqual(fuse_run.parse_width_mm("12"), 12000)
+        self.assertEqual(fuse_run.parse_width_mm("40'"), 12192)
+        self.assertIsNone(fuse_run.parse_width_mm("wide"))
+        self.assertIsNone(fuse_run.parse_width_mm("0"))
+        self.assertIsNone(fuse_run.parse_width_mm("900"))  # wider than a motorway
+        feature = road({"highway": "primary", "width": "900", "lanes": "2", "osm_id": 4, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(feature, RULES, CELLS)
+        self.assertEqual(record["src_width"], "PROC", "a refused tag must fall through, not be written")
+
+    def test_bridge_tunnel_layer(self):
+        feature = road({"highway": "primary", "bridge": "yes", "layer": "2",
+                        "osm_id": 5, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(feature, RULES, CELLS)
+        self.assertEqual(record["bridge"], 1)
+        self.assertEqual(record["layer"], 2)
+        self.assertEqual(record["tunnel"], 0)
+        self.assertEqual(record["src_bridge"], "OSM")
+        self.assertEqual(record["src_tunnel"], "UNKNOWN", "an absent tag is not a no")
+
+        viaduct = road({"highway": "primary", "bridge": "viaduct", "osm_id": 6, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(viaduct, RULES, CELLS)
+        self.assertEqual(record["bridge"], 2)
+
+        culvert = road({"highway": "primary", "tunnel": "culvert", "osm_id": 7, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(culvert, RULES, CELLS)
+        self.assertEqual(record["tunnel"], 2)
+
+        explicit_no = road({"highway": "primary", "bridge": "no", "osm_id": 8, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(explicit_no, RULES, CELLS)
+        self.assertEqual(record["bridge"], 0)
+        self.assertEqual(record["src_bridge"], "OSM", "a tagged 'no' is data, not silence")
+
+    def test_surface_and_sidewalk(self):
+        asphalt = road({"highway": "tertiary", "osm_id": 9, "src": "PROC", "synthetic": True})
+        record, _ = fuse_run.fuse_road(asphalt, RULES, CELLS)
+        self.assertEqual(record["surface"], "asphalt")
+        self.assertEqual(record["src_surface"], "PROC")
+        self.assertEqual(record["sidewalk"], 2)
+        self.assertEqual(record["src_sidewalk"], "PROC")
+
+        motorway = road({"highway": "motorway", "osm_id": 10, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(motorway, RULES, CELLS)
+        self.assertEqual(record["sidewalk"], 0)
+        self.assertEqual(record["src_sidewalk"], "UNKNOWN", "no footway is invented on a motorway")
+
+        tagged = road({"highway": "primary", "surface": "Gravel", "sidewalk": "left",
+                       "osm_id": 11, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(tagged, RULES, CELLS)
+        self.assertEqual(record["surface"], "gravel")
+        self.assertEqual(record["src_surface"], "OSM")
+        self.assertEqual(record["sidewalk"], 3)
+
+    def test_sidewalk_parser(self):
+        self.assertEqual(fuse_run.parse_sidewalk({"sidewalk": "both"}), 2)
+        self.assertEqual(fuse_run.parse_sidewalk({"sidewalk": "no"}), 1)
+        self.assertEqual(fuse_run.parse_sidewalk({"sidewalk:left": "yes", "sidewalk:right": "no"}), 3)
+        self.assertEqual(fuse_run.parse_sidewalk({"sidewalk:right": "yes"}), 4)
+        self.assertEqual(fuse_run.parse_sidewalk({"sidewalk:left": "yes", "sidewalk:right": "yes"}), 2)
+        self.assertIsNone(fuse_run.parse_sidewalk({}))
+
     def test_points_are_utm_millimetres(self):
         feature = road({"highway": "residential", "osm_id": 5, "src": "OSM"})
         record, _ = fuse_run.fuse_road(feature, RULES, CELLS)
