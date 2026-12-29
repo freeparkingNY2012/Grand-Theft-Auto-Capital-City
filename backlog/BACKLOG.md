@@ -375,7 +375,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.4 — Compile the packs
 
-- [ ] **3.4.1** Compile the pilot packs.
+- [x] **3.4.1** Compile the pilot packs.
   - Do: create `tools/pack/compile.py`. It writes one DCP1 file per row in `config/pack_grid.csv` into `out/packs/pilot/`.
   - Check: `python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot`
   - Done when: `verify.py` prints `8 packs OK`.

@@ -203,3 +203,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:00 UTC | START   | 3.3.1    | verify procedural heights in fuse/run.py (levels*3.2, seeded by pack id+feature id) and --twice identical on synthetic data
 2026-12-29 20:00 UTC | DONE    | 3.3.1    | procedural heights, deterministic on SYNTHETIC data (D-016): run.py --pilot --twice prints identical; cross-process sha256 of fused files match this session
 2026-12-29 20:00 UTC | START   | 3.4.1    | create tools/pack/compile.py (one DCP1 per pack_grid row into out/packs/pilot) and tools/pack/verify.py; run on synthetic fused data
+2026-12-29 20:00 UTC | DONE    | 3.4.1    | 8 pilot packs compiled on SYNTHETIC data (D-016): compile+verify prints 8 packs OK this session
