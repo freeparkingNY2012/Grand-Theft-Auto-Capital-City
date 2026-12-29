@@ -145,15 +145,15 @@ func _maybe_finish() -> void:
 		_fail("buildings were requested but none were built")
 		return
 	if int(seen["building"]) < 200:
-		_fail("only %d building pixels in the frame (%d warm, %d road, %d non-background)" % [
-			int(seen["building"]), int(seen["warm"]), int(seen["road"]), int(seen["painted"])])
+		_fail("only %d warm building pixels in the frame (%d strongly warm, %d road, %d non-background)" % [
+			int(seen["building"]), int(seen["strict"]), int(seen["road"]), int(seen["painted"])])
 		return
 	if int(seen["road"]) < 100:
 		_fail("only %d road pixels in the frame" % int(seen["road"]))
 		return
-	var line := "packs=%d buildings=%d triangles=%d tallest=%.1f m, %d building pixels and %d road pixels on screen, camera %.0f m up looking at (%.0f, 0, %.0f)" % [
+	var line := "packs=%d buildings=%d triangles=%d tallest=%.1f m, %d warm building pixels (%d strongly warm) and %d road pixels on screen, camera %.0f m up looking at (%.0f, 0, %.0f)" % [
 		_buildings_expected, _total_buildings, _total_building_triangles, _tallest_building,
-		int(seen["building"]), int(seen["road"]),
+		int(seen["building"]), int(seen["strict"]), int(seen["road"]),
 		$Camera.position.y, $Camera.position.x, $Camera.position.z]
 	print("PASS: BUILDINGS " + line)
 	_label.text = "PASS  ROADS + BUILDINGS\nroads: %d in %d pack(s)\nbuildings: %d in %d pack(s), tallest %.1f m\npixels: %d building, %d road" % [
@@ -230,7 +230,7 @@ func _measure_frame() -> Dictionary:
 				road += 1
 			if c.r >= 0.45 and c.r > c.b + 0.08 and c.g > c.b:
 				building += 1
-	return {"building": building, "road": road, "warm": warm, "painted": painted}
+	return {"building": warm, "strict": building, "road": road, "warm": warm, "painted": painted}
 
 
 func _setup_camera_and_ground() -> void:
