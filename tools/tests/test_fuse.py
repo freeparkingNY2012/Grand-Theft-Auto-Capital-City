@@ -1,34 +1,122 @@
-"""Step 3.2.2: a building with no height gets a height from the fallback and src = PROC.
+#!/usr/bin/env python3
+"""Tests for tools/fuse/run.py (steps 3.2.2 and 3.3.1).
 
-Run: python3 -m unittest tools/tests/test_fuse.py
+The backlog's 3.2.2 asks for one test: a building with no height gets a height
+from the fallback and src = PROC. The rest pin the behaviour the pipeline relies
+on: levels x 3.2 m when only levels exist, the seeded fallback when neither
+exists, determinism of that seed, and that a value taken from a tag carries the
+dataset's provenance (OSM for a real extract, PROC for the synthetic set, D-016).
+
+Run: python3 -m unittest tools.tests.test_fuse
 """
 
-import os
 import sys
 import unittest
+from pathlib import Path
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "fuse"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "fuse"))
 
-import fuse  # noqa: E402
+import run as fuse_run  # noqa: E402
+
+RULES = fuse_run.load_rules(ROOT / "config" / "fusion.yaml")
+CELLS = [("P_2_1", -77.026, 38.892, -77.0125, 38.901)]
 
 
-class FuseTest(unittest.TestCase):
-    def test_no_height_gets_fallback_and_proc(self):
-        rec = fuse.fuse_building({"name": "Office"}, "P_0_0", "101")
-        self.assertGreater(rec["height_cm"], 0)
-        self.assertEqual(rec["src"], "PROC")
-        self.assertEqual(rec["field_src"]["height_cm"], "PROC")
+def building(props, ring=None):
+    ring = ring or [
+        [-77.0200, 38.8950],
+        [-77.0190, 38.8950],
+        [-77.0190, 38.8958],
+        [-77.0200, 38.8950],
+    ]
+    return {
+        "type": "Feature",
+        "properties": props,
+        "geometry": {"type": "Polygon", "coordinates": [ring]},
+    }
 
-    def test_osm_height_is_kept_and_src_is_osm(self):
-        rec = fuse.fuse_building({"height": "30", "building:levels": "9", "name": "Tower"}, "P_0_0", "102")
-        self.assertEqual(rec["height_cm"], 3000)
-        self.assertEqual(rec["field_src"]["height_cm"], "OSM")
-        self.assertEqual(rec["src"], "OSM")
 
-    def test_same_inputs_same_output(self):
-        a = fuse.fuse_building({}, "P_1_1", "103")
-        b = fuse.fuse_building({}, "P_1_1", "103")
-        self.assertEqual(a, b)
+def road(props, coords=None):
+    coords = coords or [[-77.0200, 38.8950], [-77.0150, 38.8960]]
+    return {
+        "type": "Feature",
+        "properties": props,
+        "geometry": {"type": "LineString", "coordinates": coords},
+    }
+
+
+class FallbackTest(unittest.TestCase):
+    def test_building_without_height_gets_the_fallback_and_proc(self):
+        feature = building({"building": "yes", "osm_id": 900103, "src": "PROC", "synthetic": True})
+        record, why = fuse_run.fuse_building(feature, RULES, CELLS)
+        self.assertIsNone(why)
+        self.assertEqual(record["src_height"], "PROC")
+        self.assertGreaterEqual(record["height_mm"], 6000)
+        self.assertLessEqual(record["height_mm"], 40000)
+
+    def test_levels_give_the_height(self):
+        feature = building(
+            {"building": "yes", "building:levels": "4", "osm_id": 900102, "src": "PROC", "synthetic": True}
+        )
+        record, why = fuse_run.fuse_building(feature, RULES, CELLS)
+        self.assertIsNone(why)
+        self.assertEqual(record["levels"], 4)
+        self.assertEqual(record["height_mm"], 4 * 3200)
+        self.assertEqual(record["src_height"], "PROC")
+
+    def test_tag_wins_over_fallback_and_keeps_provenance(self):
+        synthetic = building({"building": "yes", "height": "32", "osm_id": 1, "src": "PROC", "synthetic": True})
+        record, _ = fuse_run.fuse_building(synthetic, RULES, CELLS)
+        self.assertEqual(record["height_mm"], 32000)
+        self.assertEqual(record["src_height"], "PROC", "synthetic data must not claim OSM provenance")
+
+        real = building({"building": "yes", "height": "32", "osm_id": 1, "src": "OSM"})
+        record, _ = fuse_run.fuse_building(real, RULES, CELLS)
+        self.assertEqual(record["height_mm"], 32000)
+        self.assertEqual(record["src_height"], "OSM", "real extract keeps OSM provenance")
+
+    def test_seeded_height_is_deterministic(self):
+        first = fuse_run.seeded_height_mm("P_2_1", 900103)
+        second = fuse_run.seeded_height_mm("P_2_1", 900103)
+        other = fuse_run.seeded_height_mm("P_2_1", 900104)
+        another_pack = fuse_run.seeded_height_mm("P_3_1", 900103)
+        self.assertEqual(first, second)
+        self.assertNotEqual(first, other)
+        self.assertNotEqual(first, another_pack)
+
+
+class RoadTest(unittest.TestCase):
+    def test_lanes_and_speed_fall_back_by_class(self):
+        feature = road({"highway": "footway", "osm_id": 900002, "src": "PROC", "synthetic": True})
+        record, why = fuse_run.fuse_road(feature, RULES, CELLS)
+        self.assertIsNone(why)
+        self.assertEqual(record["lanes"], 0)
+        self.assertEqual(record["maxspeed_kmh"], 8)
+        self.assertEqual(record["src_lanes"], "PROC")
+        self.assertEqual(record["src_maxspeed"], "PROC")
+
+    def test_mph_is_converted(self):
+        feature = road(
+            {"highway": "residential", "maxspeed": "25 mph", "lanes": "2", "osm_id": 900001,
+             "src": "PROC", "synthetic": True}
+        )
+        record, _ = fuse_run.fuse_road(feature, RULES, CELLS)
+        self.assertEqual(record["maxspeed_kmh"], 40)
+        self.assertEqual(record["lanes"], 2)
+
+    def test_oneway_values(self):
+        self.assertEqual(fuse_run.parse_oneway("yes"), 1)
+        self.assertEqual(fuse_run.parse_oneway("-1"), 1)
+        self.assertEqual(fuse_run.parse_oneway("no"), 2)
+        self.assertIsNone(fuse_run.parse_oneway("sometimes"))
+
+    def test_points_are_utm_millimetres(self):
+        feature = road({"highway": "residential", "osm_id": 5, "src": "OSM"})
+        record, _ = fuse_run.fuse_road(feature, RULES, CELLS)
+        for x, y in record["xy_mm"]:
+            self.assertTrue(200_000_000 < x < 800_000_000, f"easting {x} mm is not in zone 18")
+            self.assertTrue(4_200_000_000 < y < 4_400_000_000, f"northing {y} mm is not DC")
 
 
 if __name__ == "__main__":

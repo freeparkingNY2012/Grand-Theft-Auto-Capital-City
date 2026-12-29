@@ -1,173 +1,98 @@
 #!/usr/bin/env python3
-"""Split the pilot box into 1 km pack cells and write config/pack_grid.csv.
+"""Cut the pilot box into its packs and write config/pack_grid.csv.
 
-Usage: python3 tools/pack/grid.py
-Reads config/pilot.yaml (via tools/check_pilot.py's parser, so both the PyYAML
-and the built-in fallback paths are the same code), converts the box corners to
-UTM 18N metres (EPSG:32618, the CRS of config/region.yaml), and cuts the UTM
-bounding box into 1000 m square cells. Cells at the east and north edges are
-clipped to the box, so no cell extends past it.
+The pilot box (`config/pilot.yaml`) is cut into COLS x ROWS cells, per
+D-011: eight packs for downtown DC, 4 across and 2 up. Cells are equal in
+degrees, which is what the CSV stores; the metre sizes printed below are for
+the log only.
 
-Output: config/pack_grid.csv with columns pack_id,west,south,east,north (metres,
-UTM 18N). Pack ids are P_<col>_<row>, counted from the south-west corner.
-Prints the number of cells and exits 0.
+Output columns: pack_id,west,south,east,north
+Pack ids: P_<col>_<row>, col 0 = west edge, row 0 = south edge.
+
+Usage: python3 tools/pack/grid.py [--cols 4] [--rows 2] [--out config/pack_grid.csv]
 """
 
-from __future__ import annotations
-
-import csv
+import argparse
 import math
-import os
+import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+ROOT = Path(__file__).resolve().parents[2]
+PILOT = ROOT / "config" / "pilot.yaml"
 
-from check_pilot import load_pilot  # noqa: E402
-
-CELL_M = 1000.0
-ZONE = 18
-OUT = os.path.join(ROOT, "config", "pack_grid.csv")
+M_PER_DEG_LAT = 110574.0
+M_PER_DEG_LON_AT_EQUATOR = 111320.0
 
 
-def latlon_to_utm18n(lat: float, lon: float) -> tuple[float, float]:
-    """WGS84 lat/lon (degrees) to UTM zone 18N easting/northing (metres).
+def read_bounds(path: Path):
+    """Return (west, east, south, north) from config/pilot.yaml."""
+    text = path.read_text(encoding="utf-8")
+    try:
+        import yaml  # type: ignore
 
-    Standard transverse Mercator series (Snyder, USGS PP 1395). Accurate to well
-    under a metre inside a few km of the central meridian, which is all the pilot
-    needs.
-    """
-    a = 6378137.0
-    f = 1 / 298.257223563
-    k0 = 0.9996
-    e2 = f * (2 - f)
-    ep2 = e2 / (1 - e2)
-    lon0 = math.radians(ZONE * 6 - 183)
-    phi = math.radians(lat)
-    lam = math.radians(lon)
-
-    n = a / math.sqrt(1 - e2 * math.sin(phi) ** 2)
-    t = math.tan(phi) ** 2
-    c = ep2 * math.cos(phi) ** 2
-    aa = (lam - lon0) * math.cos(phi)
-    m = a * (
-        (1 - e2 / 4 - 3 * e2**2 / 64 - 5 * e2**3 / 256) * phi
-        - (3 * e2 / 8 + 3 * e2**2 / 32 + 45 * e2**3 / 1024) * math.sin(2 * phi)
-        + (15 * e2**2 / 256 + 45 * e2**3 / 1024) * math.sin(4 * phi)
-        - (35 * e2**3 / 3072) * math.sin(6 * phi)
-    )
-    easting = k0 * n * (
-        aa
-        + (1 - t + c) * aa**3 / 6
-        + (5 - 18 * t + t**2 + 72 * c - 58 * ep2) * aa**5 / 120
-    ) + 500000.0
-    northing = k0 * (
-        m
-        + n
-        * math.tan(phi)
-        * (
-            aa**2 / 2
-            + (5 - t + 9 * c + 4 * c**2) * aa**4 / 24
-            + (61 - 58 * t + t**2 + 600 * c - 330 * ep2) * aa**6 / 720
-        )
-    )
-    return easting, northing
+        bord = (yaml.safe_load(text) or {}).get("bounds_wgs84") or {}
+        return tuple(float(bord[k]) for k in ("west", "east", "south", "north"))
+    except ImportError:
+        pass
+    # Stdlib fallback: the four numbers under the bounds_wgs84 key.
+    block = re.search(r"^bounds_wgs84:\s*$(.*?)(?=^\S|\Z)", text, re.M | re.S)
+    if not block:
+        raise SystemExit(f"no bounds_wgs84 block in {path}")
+    values = {}
+    for key, number in re.findall(r"^\s+([a-z]+):\s*(-?\d+(?:\.\d+)?)", block.group(1), re.M):
+        values[key] = float(number)
+    missing = [k for k in ("west", "east", "south", "north") if k not in values]
+    if missing:
+        raise SystemExit(f"bounds_wgs84 in {path} is missing: {', '.join(missing)}")
+    return values["west"], values["east"], values["south"], values["north"]
 
 
-def _clip(subject: list[tuple[float, float]], clip: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    """Sutherland-Hodgman: clip polygon `subject` by convex, counter-clockwise `clip`."""
-    out = subject
-    for i in range(len(clip)):
-        ax, ay = clip[i]
-        bx, by = clip[(i + 1) % len(clip)]
-
-        def inside(p: tuple[float, float]) -> bool:
-            return (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax) >= 0
-
-        def cross(p: tuple[float, float], q: tuple[float, float]) -> tuple[float, float]:
-            x1, y1 = p
-            x2, y2 = q
-            dx1, dy1 = x2 - x1, y2 - y1
-            dx2, dy2 = bx - ax, by - ay
-            denom = dx1 * dy2 - dy1 * dx2
-            t = ((ax - x1) * dy2 - (ay - y1) * dx2) / denom
-            return (x1 + t * dx1, y1 + t * dy1)
-
-        inp, out = out, []
-        if not inp:
-            break
-        prev = inp[-1]
-        for cur in inp:
-            if inside(cur):
-                if not inside(prev):
-                    out.append(cross(prev, cur))
-                out.append(cur)
-            elif inside(prev):
-                out.append(cross(prev, cur))
-            prev = cur
-    return out
-
-
-def _area(poly: list[tuple[float, float]]) -> float:
-    return 0.5 * sum(
-        poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1]
-        for i in range(len(poly))
-    )
-
-
-def build_cells(west: float, south: float, east: float, north: float) -> list[dict]:
-    """Return the 1 km cells that overlap the box, in UTM metres.
-
-    The box is a quadrilateral in UTM (the UTM grid is rotated against lat/lon
-    lines by the grid convergence, about 1.3 degrees at this longitude). Cells
-    are cut on the UTM grid over the quadrilateral's bounding box; a cell is kept
-    only if it overlaps the quadrilateral. Each kept cell is written as its
-    axis-aligned rectangle.
-    """
-    sw = latlon_to_utm18n(south, west)
-    se = latlon_to_utm18n(south, east)
-    ne = latlon_to_utm18n(north, east)
-    nw = latlon_to_utm18n(north, west)
-    quad = [sw, se, ne, nw]
-    if _area(quad) < 0:  # clipper needs counter-clockwise
-        quad.reverse()
-
-    xs = [x for x, _ in quad]
-    ys = [y for _, y in quad]
-    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
-    cols = math.ceil((x1 - x0) / CELL_M)
-    rows = math.ceil((y1 - y0) / CELL_M)
+def build_grid(bounds, cols: int, rows: int):
+    west, east, south, north = bounds
+    if not (west < east and south < north):
+        raise SystemExit(f"pilot box is not a box: {bounds}")
+    dlon = (east - west) / cols
+    dlat = (north - south) / rows
     cells = []
-    for col in range(cols):
-        for row in range(rows):
-            cx0, cy0 = x0 + col * CELL_M, y0 + row * CELL_M
-            cell = [(cx0, cy0), (cx0 + CELL_M, cy0), (cx0 + CELL_M, cy0 + CELL_M), (cx0, cy0 + CELL_M)]
-            overlap = _clip(cell, quad)
-            if len(overlap) < 3 or abs(_area(overlap)) < 1.0:  # under 1 m^2 counts as touching only
-                continue
-            cells.append(
-                {
-                    "pack_id": f"P_{col}_{row}",
-                    "west": cx0,
-                    "south": cy0,
-                    "east": cx0 + CELL_M,
-                    "north": cy0 + CELL_M,
-                }
-            )
+    for row in range(rows):
+        for col in range(cols):
+            c_west = west + col * dlon
+            c_east = c_west + dlon
+            c_south = south + row * dlat
+            c_north = c_south + dlat
+            cells.append((f"P_{col}_{row}", c_west, c_south, c_east, c_north))
     return cells
 
 
-def main() -> int:
-    pilot, parser = load_pilot()
-    b = pilot["bounds_wgs84"]
-    cells = build_cells(float(b["west"]), float(b["south"]), float(b["east"]), float(b["north"]))
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["pack_id", "west", "south", "east", "north"])
-        for c in cells:
-            w.writerow([c["pack_id"], f"{c['west']:.2f}", f"{c['south']:.2f}", f"{c['east']:.2f}", f"{c['north']:.2f}"])
-    print(f"pack_grid: parser={parser} cells={len(cells)} -> {os.path.relpath(OUT, ROOT)}")
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--cols", type=int, default=4, help="cells across (default 4, see D-011)")
+    ap.add_argument("--rows", type=int, default=2, help="cells up (default 2, see D-011)")
+    ap.add_argument("--out", default=str(ROOT / "config" / "pack_grid.csv"))
+    ap.add_argument("--pilot", default=str(PILOT))
+    args = ap.parse_args(argv)
+
+    bounds = read_bounds(Path(args.pilot))
+    cells = build_grid(bounds, args.cols, args.rows)
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    lines = ["pack_id,west,south,east,north"]
+    for pack_id, w, s, e, n in cells:
+        lines.append(f"{pack_id},{w:.6f},{s:.6f},{e:.6f},{n:.6f}")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    west, east, south, north = bounds
+    lat_mid = (south + north) / 2.0
+    width_m = (east - west) * M_PER_DEG_LON_AT_EQUATOR * math.cos(math.radians(lat_mid))
+    height_m = (north - south) * M_PER_DEG_LAT
+    print(
+        f"pilot box {width_m / 1000:.2f} km x {height_m / 1000:.2f} km -> "
+        f"{args.cols} x {args.rows} = {len(cells)} packs, "
+        f"cell {width_m / args.cols:.0f} m x {height_m / args.rows:.0f} m"
+    )
+    print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
     return 0
 
 

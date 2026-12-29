@@ -1,55 +1,41 @@
 #!/usr/bin/env bash
-# Step 2.6.1: the Python and Godot DCP1 readers agree on one test pack.
-# Usage: tools/parity.sh   (needs GODOT, default tools/bin/godot)
-# Writes out/packs/test/P_test.dcp1 with Python, reads it with Python and with
-# the Godot test scene, and compares record counts and the body sha256.
-# Prints PARITY OK only when both agree. Anything else exits non-zero.
+# Checks that the Python and the Godot DCP1 readers agree on one pack (2.6.1).
+# Prints PARITY OK when they do. Needs Godot 4.4 at $GODOT (default tools/bin/godot).
 set -euo pipefail
-GODOT="${GODOT:-tools/bin/godot}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-PACK="$ROOT/out/packs/test/P_test.dcp1"
-mkdir -p "$(dirname "$PACK")"
+export GODOT="${GODOT:-tools/bin/godot}"
 
-PY_LINE="$(python3 - "$PACK" <<'PY'
+echo "[1/3] build the fixture pack with the Python writer"
+python3 tools/make_test_pack.py
+
+echo "[2/3] python reader"
+python3 - <<'PY'
+import json
 import sys
+from pathlib import Path
+
 sys.path.insert(0, "tools/pack")
 import dcp1
-recs = {
-    "road": [
-        {"id": 1, "name": "Constitution Ave", "highway": "primary", "lanes": 4, "oneway": 1,
-         "maxspeed_kmh": 40, "src": "osm", "points": [(323000.0, 4307000.0), (323100.5, 4307010.25)]},
-        {"id": 2, "name": "", "highway": "residential", "lanes": 0, "oneway": 0,
-         "maxspeed_kmh": 0, "src": "proc", "points": [(323300.0, 4307030.0)]},
-    ],
-    "building": [
-        {"id": 42, "name": "Capitol", "building": "yes", "height_cm": 6000000, "levels": 3,
-         "src": "osm", "points": [(325700.0, 4306400.0), (325800.0, 4306400.0), (325800.0, 4306500.0)]},
-    ],
-}
-dcp1.write_pack(sys.argv[1], "P_test", recs)
-import zlib, struct, json, hashlib
-data = open(sys.argv[1], "rb").read()
-hlen = struct.unpack_from("<I", data, 6)[0]
-hdr = json.loads(data[10:10 + hlen])
-print(f"PY counts road={hdr['counts']['road']} building={hdr['counts']['building']} sha={hdr['body_sha256']}")
+
+pack = Path("out/packs/test/P_2_1.dcp")
+expected = json.loads(Path("out/packs/test/expected.json").read_text())
+got = dcp1.read_pack(pack)
+assert got["header"]["body_sha256"] == expected["body_sha256"], "python: body sha256 differs"
+for rtype, want in expected["record_counts"].items():
+    have = len(got.get(rtype, []))
+    assert have == want, f"python: {rtype} {have} != {want}"
+print("python reader agrees with expected.json")
 PY
-)"
-echo "$PY_LINE"
 
-GD_OUT="$("$GODOT" --headless --path game --scene res://scenes/tests/ReaderTest.tscn -- --pack="$PACK" 2>&1 || true)"
-GD_LINE="$(printf '%s\n' "$GD_OUT" | grep '^READER_TEST' || true)"
-echo "${GD_LINE:-GODOT no READER_TEST line}"
-printf '%s\n' "$GD_OUT" | grep -E '^(PASS|FAIL)' || true
-
-PY_COUNTS="$(echo "$PY_LINE" | sed -E 's/^PY counts (.*) sha=.*/\1/')"
-PY_SHA="$(echo "$PY_LINE" | sed -E 's/.*sha=//')"
-GD_COUNTS="$(echo "$GD_LINE" | sed -E 's/^READER_TEST counts (.*) sha=.*/\1/')"
-GD_SHA="$(echo "$GD_LINE" | sed -E 's/.*sha=//')"
-
-if [ -n "$GD_LINE" ] && [ "$PY_COUNTS" = "$GD_COUNTS" ] && [ "$PY_SHA" = "$GD_SHA" ]; then
-  echo "PARITY OK"
-else
-  echo "PARITY FAILED: python [$PY_COUNTS $PY_SHA] godot [${GD_COUNTS:-none} ${GD_SHA:-none}]" >&2
+echo "[3/3] godot reader"
+if ! "$GODOT" --version 2>/dev/null | grep -q '^4\.4'; then
+  echo "PARITY FAILED: no Godot 4.4 at $GODOT (set GODOT=/path/to/godot)" >&2
   exit 1
 fi
+"$GODOT" --headless --path game --script res://tests/dcp1_parity.gd -- \
+  --pack="$ROOT/out/packs/test/P_2_1.dcp" \
+  --expected="$ROOT/out/packs/test/expected.json" | tee /tmp/dcp1_parity.log
+
+grep -q "PARITY OK" /tmp/dcp1_parity.log || { echo "PARITY FAILED: godot reader disagreed" >&2; exit 1; }
+echo "PARITY OK"
