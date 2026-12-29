@@ -36,3 +36,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:27 UTC | DECISION | 1.1.4    | D-011 written: pilot 4 km x 2 km (8 packs), not one pack; box measured 4.679 km x 1.99 km this session; grep -q D-011 docs/DECISIONS.md passes
 2026-12-29 19:27 UTC | START   | 1.2.1    | write config/sources.yaml with the dc_osm entry
 2026-12-29 19:27 UTC | DONE    | 1.2.1    | grep -q dc_osm config/sources.yaml passes this session; entry has the Geofabrik URL, licence ODbL 1.0, sha256: TBD
+2026-12-29 19:27 UTC | BLOCKED | 1.2.2    | cannot download the extract in this sandbox: curl (35) SSL_ERROR_SYSCALL to download.geofabrik.de, HTTP 000 (probed twice this session). Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4 . Taking 1.3.1 and 1.3.4 next; the download+extract will run in .github/workflows/data-pilot.yml (GitHub runner has open network)
+2026-12-29 19:27 UTC | START   | 1.3.1    | install osmium from PyPI (allowed host) and import it
