@@ -1,8 +1,8 @@
 # Status
 
 - Phase: 2 — The pack format (DCP1). Phase 1 gate (1.5) passed this session (gate grep prints 0).
-- Last done step: 3.1.2 (rules OK, both parsers, this session)
-- Next step: 3.2.1 (fuse records, synthetic data D-016) — see backlog. Godot steps 2.5.1/2.5.2/2.6.1 ticking from CI annotations (D-017).
+- Last done step: 3.2.1 (records fused on SYNTHETIC data, D-016; 40 roads / 60 buildings)
+- Next step: 3.2.2 (fusion test) — see backlog. Godot steps ticking from CI annotations (D-017).
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main, green on `ready`)
 - Blockers: local 1.2.2 download unreachable in sandbox (runner route D-012/D-021/D-023; gate 1.5 already passed on main). Renderer/Godot steps need CI annotations (D-017). Exact list below is being refreshed as steps complete.
