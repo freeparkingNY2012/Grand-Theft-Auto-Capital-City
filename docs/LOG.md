@@ -37,3 +37,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:29 UTC | START   | 1.2.1    | write config/sources.yaml with the dc_osm entry (Geofabrik URL, ODbL 1.0, sha256 TBD)
 2026-12-29 19:29 UTC | DONE    | 1.2.1    | config/sources.yaml written with the dc_osm entry (Geofabrik URL, ODbL 1.0, sha256: TBD); grep -q dc_osm finds it (run this session)
 2026-12-29 19:29 UTC | START   | 1.2.2    | download the DC extract; Geofabrik is blocked in this sandbox, so try the GitHub-hosted copy found by code search
+2026-12-29 19:29 UTC | BLOCKED | 1.2.2    | Geofabrik unreachable here (curl 35 SSL_ERROR_SYSCALL); the only GitHub copy (kameronlee/heat-aware-pedestrian-routing) is a Git LFS pointer and media.githubusercontent.com is unreachable. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4#issuecomment-8197301361
+2026-12-29 19:30 UTC | NOTE    | 1.2.2    | correction: the BLOCKED line above pasted a wrong comment id for issue 4; the real evidence comment is https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4#issuecomment-8197337100
