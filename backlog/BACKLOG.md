@@ -68,13 +68,13 @@ Goal: the repo, the tools, and the first preview are working on `main`.
 
 ### 0.3 — Working rules in place
 
-- [ ] **0.3.1** Read the rules.
+- [x] **0.3.1** Read the rules.
   - Do: read `docs/START_HERE.md`, `docs/WORKFLOW.md`, `docs/COMMUNICATION.md`, `docs/RELEASES.md`, in that order.
   - Check: MANUAL — you can say, in one sentence each, what the three rules in START_HERE are.
   - Done when: the agent writes a one-line `NOTE` that it has read them.
   - Log: `tools/log.sh NOTE 0.3.1 "rules read"`
 
-- [ ] **0.3.2** Make the log and status files real.
+- [x] **0.3.2** Make the log and status files real.
   - Do: open `docs/LOG.md` and `docs/STATUS.md`. Check that `docs/STATUS.md` shows Phase 0 and the next step.
   - Check: `test -s docs/LOG.md && grep -q "Phase: 0" docs/STATUS.md`
   - Done when: the command exits 0.
