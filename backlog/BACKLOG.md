@@ -331,7 +331,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.6 — Parity
 
-- [ ] **2.6.1** Compare the two readers.
+- [x] **2.6.1** Compare the two readers.
   - Do: write one test pack with Python. Read it with Python and with the Godot test scene. Compare record counts and the sha256 of the body.
   - Check: `tools/parity.sh` prints `PARITY OK`. (Write this script in this step.)
   - Done when: it prints `PARITY OK`.
