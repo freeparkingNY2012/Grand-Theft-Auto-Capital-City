@@ -181,3 +181,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:57 UTC | START   | 2.3.1    | write tools/pack/dcp1.py write_pack per docs/tech/DCP1.md, stdlib only
 2026-12-29 19:57 UTC | DONE    | 2.3.1    | dcp1 imports printed by exact check command this session; smoke write_pack file starts with DCP1 magic
 2026-12-29 19:57 UTC | START   | 2.3.2    | create tools/tests/test_dcp1_writer.py: two fake roads, first 4 bytes are DCP1
+2026-12-29 19:57 UTC | DONE    | 2.3.2    | python3 -m unittest tools/tests/test_dcp1_writer.py -> Ran 1 test OK this session
