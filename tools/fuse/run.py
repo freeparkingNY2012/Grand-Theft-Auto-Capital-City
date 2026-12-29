@@ -18,7 +18,8 @@ Fusion: the five fields in config/fusion.yaml are resolved by source
 priority (first source with a value wins; here the clean data carries OSM
 values, so OSM wins where present). `road_class` maps to the output field
 `highway`. With no source value, the field's fallback applies: currently
-only `height` produces a value (levels x 3.2 m — see _procedural_height);
+only `height` produces a value (levels x 3.2 m, or a seeded random
+height from the pack id when there are no levels — see _procedural_height);
 other absent fields stay absent. Carried fields that fusion.yaml does not
 govern (building kind, oneway, maxspeed) keep the extractor's src tag.
 
@@ -30,6 +31,7 @@ Exit 2 with a needs-data message when the clean GeoJSON files are absent.
 import argparse
 import csv
 import json
+import random
 import re
 import sys
 from pathlib import Path
@@ -105,11 +107,17 @@ def _resolve(rules, field, candidates):
 
 
 def _procedural_height(record, pack_id):
-    """Step 3.3.1 extends this: no levels yet -> no value (returns None)."""
+    """Procedural building height (step 3.3.1), deterministic.
+
+    With levels: levels x 3.2 m. Without levels: a seeded random height in
+    [3.0, 15.0] m, seeded from "<pack_id>:<building id>" so the same building
+    in the same pack always gets the same height across runs/machines.
+    """
     levels = record.get("levels")
-    if levels is None:
-        return None
-    return round(int(levels) * LEVEL_HEIGHT_M, 2)
+    if levels is not None:
+        return round(int(levels) * LEVEL_HEIGHT_M, 2)
+    seed = f"{pack_id or 'P_0_0'}:{record.get('id', 0)}"
+    return round(random.Random(seed).uniform(3.0, 15.0), 2)
 
 
 def fuse_road(feature, rules):
