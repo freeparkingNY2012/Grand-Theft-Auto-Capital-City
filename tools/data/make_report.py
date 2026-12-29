@@ -131,6 +131,13 @@ def main() -> int:
         lines += ["", "Extract fingerprint:", "", "```",
                   sha_path.read_text(encoding="utf-8", errors="replace").strip(), "```"]
 
+    # Step 5.2.2: the clipped DEM's line and digest come back as text too, so the
+    # sha256 can be written into config/sources.yaml from this body alone.
+    dem_log = logs / "dem.log"
+    if dem_log.is_file():
+        lines += ["", "DEM clip (tools/terrain/extract_dem.py, step 5.2.2):", "", "```",
+                  tail(dem_log, 12), "```"]
+
     # The extent table is the answer to NOTE 1.4.3 (dark wedges on the map); it is
     # printed on every run, not only when the step fails.
     cells_log = logs / "cells.log"
