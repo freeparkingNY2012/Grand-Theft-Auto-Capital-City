@@ -30,3 +30,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:29 UTC | START   | 1.1.2    | write config/pilot.yaml with the exact content the step lists
 2026-12-29 19:29 UTC | DONE    | 1.1.2    | config/pilot.yaml written with the exact step content; test -s config/pilot.yaml exits 0 (run this session)
 2026-12-29 19:29 UTC | START   | 1.1.3    | write tools/check_pilot.py (no PyYAML in the sandbox, so a strict small parser) and run it
+2026-12-29 19:29 UTC | DONE    | 1.1.3    | python3 tools/check_pilot.py prints 'pilot box OK', exit 0; box measured 4.68 km x 2.00 km, all 4 landmarks inside (run this session). PyYAML is not installed here, so the script parses the file itself with a strict parser instead of hardcoding the numbers

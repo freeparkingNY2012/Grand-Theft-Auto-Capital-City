@@ -159,7 +159,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 1.1.2 "pilot.yaml written"`
 
-- [ ] **1.1.3** Check that the pilot box holds its landmarks.
+- [x] **1.1.3** Check that the pilot box holds its landmarks.
   - Do: create `tools/check_pilot.py` (a small script that reads `config/pilot.yaml` and checks every `must_contain` point is inside the box). Use Python's built-in `yaml` only if installed; otherwise, write the four numbers into the script directly and say so in the log.
   - Check: `python3 tools/check_pilot.py` prints `pilot box OK` and exits 0.
   - Done when: it prints `pilot box OK`.
