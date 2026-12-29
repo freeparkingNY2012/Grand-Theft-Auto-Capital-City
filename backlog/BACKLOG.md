@@ -441,7 +441,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.4 — Build the geometry
 
-- [ ] **4.4.1** Road ribbons.
+- [x] **4.4.1** Road ribbons.
   - Do: create `game/world/roads/road_mesh.gd`. Turn each road from the pack into a flat strip of grey mesh, built on a background thread (`WorkerThreadPool`), added to the scene on the main thread.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60` runs without errors.
   - Done when: `out/preview/roads.png` shows grey road lines.
