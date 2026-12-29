@@ -34,3 +34,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:29 UTC | START   | 1.1.4    | record D-011 (pilot is the 4 km x 2 km box, not one pack) and check the measured size
 2026-12-29 19:29 UTC | DECISION | 1.1.4    | D-011 pilot size: the Mall box is 4.68 km x 2.00 km (measured by tools/check_pilot.py this session), so several 1 km packs are needed; D-005 had no pack-count line to replace
 2026-12-29 19:29 UTC | DONE    | 1.1.4    | grep -q D-011 docs/DECISIONS.md finds it (run this session); entry records the measured 4.68 km x 2.00 km size
+2026-12-29 19:29 UTC | START   | 1.2.1    | write config/sources.yaml with the dc_osm entry (Geofabrik URL, ODbL 1.0, sha256 TBD)
