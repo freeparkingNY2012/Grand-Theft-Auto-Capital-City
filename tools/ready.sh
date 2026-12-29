@@ -22,14 +22,20 @@ DUP="$(grep -oE '^\s*- \[[ x]\] \*\*[0-9.]+\*\*' backlog/BACKLOG.md | sort | uni
 test -z "$DUP" || { echo "NOT READY: duplicate step ids: $DUP"; exit 1; }
 
 echo "[4/5] main scene renders"
+RENDER_SKIPPED=0
 if [ -x "$GODOT" ] || command -v "$GODOT" >/dev/null 2>&1; then
   tools/shot.sh game/scenes/Main.tscn out/preview/ready_check.png 10 >/dev/null
   test -s out/preview/ready_check.png || { echo "NOT READY: main scene did not render"; exit 1; }
 else
   echo "    skipped: no Godot at $GODOT (set GODOT=/path/to/godot)"
+  RENDER_SKIPPED=1
 fi
 
 echo "[5/5] working tree is what you think it is"
 git status --short
 
-echo "READY"
+if [ "$RENDER_SKIPPED" = 1 ]; then
+  echo "READY (render check skipped, not verified this run)"
+else
+  echo "READY"
+fi

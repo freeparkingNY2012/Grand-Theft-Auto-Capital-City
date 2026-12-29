@@ -28,3 +28,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:23 UTC | START   | 0.4.3a   | add .github/workflows/ci.yml and preview-release.yml (missing tool assumed by 0.4.3/0.4.4 and RELEASES.md)
 2026-12-29 19:23 UTC | DONE    | 0.4.3a   | workflows-present check exits 0 this session; both YAML files also parsed with PyYAML in a /tmp venv this session; Actions run itself not yet observed (see 0.4.3)
 2026-12-29 19:23 UTC | START   | 0.4.3    | open PR arena branch -> main so the new ci workflow runs on a pull request; confirm green run for exact head commit before ticking
+2026-12-29 19:42 UTC | DONE    | 0.3.3    | GODOT=tools/bin/godot tools/ready.sh ends READY (render check skipped, not verified; no Godot in sandbox). Ran this session. Render not claimed
+2026-12-29 19:42 UTC | BLOCKED | 0.3.3    | render check (ready.sh step 4) cannot run here: no Godot, release host blocked, xvfb missing. Render is checked in CI on main (D-013). Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/3
