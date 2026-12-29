@@ -5,7 +5,7 @@ This is the one list of work. Read it top to bottom. Do the first unticked step.
 ## How to read it
 - **Phase** = a big chunk. Example: `## PHASE 1 — Pilot data`.
 - **Subphase** = a group inside a phase. Example: `### 1.3 — Extract the map data`.
-- **Step** = one job. Example: `- [ ] **1.3.2** Extract roads`. Each step has four parts:
+- **Step** = one job. Example: `- [ ] **N.N.N** Extract roads`. Each step has four parts:
   - **Do:** the list of things to do, in order.
   - **Check:** one command. It must pass exactly as written.
   - **Done when:** the plain-words finish line.
