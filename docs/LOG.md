@@ -19,3 +19,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | DECISION | 0.4.1    | remote created: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (verified via gh repo view this session; not created by agent)
 2026-12-29 19:22 UTC | START   | 0.4.2    | verify origin/main exists with git ls-remote (already pushed before this session; session pushes only its own branch)
 2026-12-29 19:22 UTC | DONE    | 0.4.2    | git ls-remote origin main prints 83b7f59a5c019b3475b7496bd5e0aefb77cd1d0f (run this session; main was already pushed before this session, session did not push main)
+2026-12-29 19:23 UTC | START   | 0.4.3a   | add .github/workflows/ci.yml and preview-release.yml (missing tool assumed by 0.4.3/0.4.4 and RELEASES.md)
