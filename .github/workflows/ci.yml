@@ -151,10 +151,72 @@ jobs:
           code=$?
           cat /tmp/pilot_streamed.log
           if [ "$code" -ne 0 ] || ! grep -q "PASS: ROADS" /tmp/pilot_streamed.log || ! grep -q "PASS: BUILDINGS" /tmp/pilot_streamed.log; then
-            tail -40 /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
+            # Head, not tail (D-053): a script that fails to load floods
+            # the tail with one repeated symptom line and hides its cause.
+            { echo "### pilot_streamed.log, first 60 lines"; echo '```'; head -60 /tmp/pilot_streamed.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            grep -E "SCRIPT ERROR|Parse Error|road_mesh:|road_junctions:|road_markings:|pilot_streamed:" /tmp/pilot_streamed.log | head -8 | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
+            if ! grep -qE "SCRIPT ERROR|Parse Error" /tmp/pilot_streamed.log; then
+              head -8 /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::error::pilot streamed: $line"; done
+            fi
             exit 1
           fi
           grep -E "PASS:|screenshot saved" /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::notice::pilot streamed: $line"; done
+
+      - name: Report the PilotStreamed log to the pull request (4.4.1)
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # Same read-back as the water step (D-053): the sandbox cannot
+          # read job logs, and a tail-only annotation hides the cause.
+          if [ ! -f /tmp/pilot_streamed.log ]; then echo "no pilot_streamed.log this run"; exit 0; fi
+          {
+            echo "## pilot_streamed.log from this run (first PilotStreamed step)"
+            echo ""
+            echo "The sandbox cannot read job logs (docs/SANDBOX.md); text here is readable through api.github.com."
+            echo ""
+            echo '```'
+            grep -vE "^$" /tmp/pilot_streamed.log | head -120
+            echo '```'
+          } > pilot_comment.md
+          head -c 60000 pilot_comment.md > pilot_comment_trimmed.md
+          gh pr comment "$PR" --body-file pilot_comment_trimmed.md
+
+      - name: GDScript compile check, roads scripts (diagnostic)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # godot --check-only compiles a script without running it and
+          # prints file:line for parse errors; shot.sh strips the "at:"
+          # location lines, so this step is how a parse error gets named.
+          # set +e: a failing check must not kill the loop (or the step)
+          # before the remaining scripts report. Output goes to a PR
+          # comment because annotations cap at ten per level and the
+          # PilotStreamed step may already have spent them.
+          set +e
+          : > /tmp/gdcheck_all.log
+          for f in res://world/roads/road_mesh.gd res://world/roads/road_junctions.gd res://world/roads/road_markings.gd res://scripts/pilot_streamed.gd res://scripts/tests/roads_test.gd; do
+            echo "=== $f" >> /tmp/gdcheck_all.log
+            tools/bin/godot --headless --check-only --path game --script "$f" >> /tmp/gdcheck_all.log 2>&1
+            echo "exit=$?" >> /tmp/gdcheck_all.log
+          done
+          cat /tmp/gdcheck_all.log
+          grep -E "SCRIPT ERROR|Parse Error|at:" /tmp/gdcheck_all.log | head -12 | while IFS= read -r line; do echo "::error::gdcheck: $line"; done
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            {
+              echo "## GDScript compile check (godot --check-only), roads scripts"
+              echo ""
+              echo '```'
+              cat /tmp/gdcheck_all.log
+              echo '```'
+            } > gdcheck_comment.md
+            head -c 60000 gdcheck_comment.md > gdcheck_comment_trimmed.md
+            gh pr comment "$PR" --body-file gdcheck_comment_trimmed.md
+          fi
+          exit 0
 
       - name: PilotStreamed roads, buildings, and terrain (4.4.1/4.4.2/5.3.4)
         run: |
@@ -179,6 +241,42 @@ jobs:
             exit 1
           fi
           grep -E "^PASS: ROAD WIDTH|screenshot saved" /tmp/roads_test.log | while IFS= read -r line; do echo "::notice::roads width: $line"; done
+
+      - name: Road junctions (6.3.1/6.3.2)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_junctions.png 10 > /tmp/roads_junctions.log 2>&1
+          code=$?
+          cat /tmp/roads_junctions.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: JUNCTIONS junctions=" /tmp/roads_junctions.log || ! grep -q "overlaps=0 gaps=0" /tmp/roads_junctions.log; then
+            head -40 /tmp/roads_junctions.log | while IFS= read -r line; do echo "::error::roads junctions: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: JUNCTIONS|screenshot saved" /tmp/roads_junctions.log | while IFS= read -r line; do echo "::notice::roads junctions: $line"; done
+
+      - name: Road markings (6.4.1)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_markings.png 10 > /tmp/roads_markings.log 2>&1
+          code=$?
+          cat /tmp/roads_markings.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: MARKINGS dashes=" /tmp/roads_markings.log; then
+            head -40 /tmp/roads_markings.log | while IFS= read -r line; do echo "::error::roads markings: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: MARKINGS|screenshot saved" /tmp/roads_markings.log | while IFS= read -r line; do echo "::notice::roads markings: $line"; done
+
+      - name: Road materials (6.7.1)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_material.png 10 > /tmp/roads_material.log 2>&1
+          code=$?
+          cat /tmp/roads_material.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: ROAD MATERIAL classes=" /tmp/roads_material.log; then
+            head -40 /tmp/roads_material.log | while IFS= read -r line; do echo "::error::roads material: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: ROAD MATERIAL|screenshot saved" /tmp/roads_material.log | while IFS= read -r line; do echo "::notice::roads material: $line"; done
 
       - name: PilotStreamed water polygons (5.4.3)
         run: |
@@ -316,7 +414,7 @@ jobs:
             echo "no open pull request for $GITHUB_REF_NAME, nothing to post"
             exit 0
           fi
-          for shot in roads buildings roads_on_ground terrain_tile; do
+          for shot in roads buildings roads_on_ground terrain_tile roads_width roads_junctions roads_markings; do
             if [ -f "out/preview/$shot.png" ]; then
               python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$pr" --label "$shot.png (ci run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT)"
             fi
