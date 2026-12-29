@@ -1,5 +1,5 @@
 - Phase: 5 — Terrain and water. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked on `main`; the Phase 5 breakdown was written this session on the PR #13 branch (step 5.0).
-- Last done step: 5.1.2 (terrain decision D-042 recorded in `docs/DECISIONS.md`; Check exit 0). Before that: 5.1.1 (terrain spike), 5.0 (Phase 5 breakdown).
+- Last done step: 5.2.1 (`dc_dem` source added to `config/sources.yaml`; Check exit 0). Before that: 5.1.2 (decision D-042), 5.1.1 (spike), 5.0 (breakdown).
 - Next step: 5.2.1 (add the elevation source to `config/sources.yaml`) — see `backlog/BACKLOG.md`
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.

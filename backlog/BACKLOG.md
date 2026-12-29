@@ -497,7 +497,7 @@ Goal: the pilot packs carry elevation, the game builds terrain under the roads a
 
 ### 5.2 — Elevation data
 
-- [ ] **5.2.1** Add the elevation source.
+- [x] **5.2.1** Add the elevation source.
   - Do: add one entry to `config/sources.yaml` in the same shape as `dc_osm` (what, url, file, format, licence, attribution, `sha256: TBD`), for a public DEM tile that covers the pilot box in `config/pilot.yaml`. Note in the entry that the download runs on the runner (`.github/workflows/data-pilot.yml`), like `dc_osm`.
   - Check: `grep -qi dem config/sources.yaml`
   - Done when: the entry exists with licence and attribution filled in.

@@ -11,3 +11,12 @@ sources:
     attribution: "© OpenStreetMap contributors"
     sha256: d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6  # measured by .github/workflows/data-pilot.yml, run 52598055001 (data-report-5), 21155355 bytes, 2026-12-29, corroborated by dc_osm_sha256 check annotation on data-pilot run 52600679247 (data-report-13) read back 2026-12-29; Geofabrik refreshes this file, so a new download gets a new digest
     note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.
+  dc_dem:
+    what: Elevation tiles covering the pilot box (AWS Terrain Tiles, terrarium PNG, zoom 15; clipped to config/pilot.yaml by tools/data/dem_pilot.py)
+    url: https://s3.amazonaws.com/elevation-tiles-prod/terrarium/15/{x}/{y}.png
+    file: data/raw/terrain_tiles/15/{x}/{y}.png
+    format: terrarium-png (Web Mercator; elevation metres = red*256 + green + blue/256 - 32768)
+    licence: per underlying source (SRTM/3DEP/GMTED2010 tiles; U.S. Government work tiles are public domain) - see https://registry.opendata.aws/terrain-tiles/
+    attribution: "Elevation data courtesy of the U.S. Geological Survey (SRTM/3DEP via AWS Terrain Tiles)"
+    sha256: TBD
+    note: The S3 host is unreachable from the Arena sandbox, so the tile download runs on the GitHub runner (.github/workflows/data-pilot.yml), like dc_osm. One entry covers every zoom-15 tile the pilot box touches; dem_pilot.py lists any it is missing.
