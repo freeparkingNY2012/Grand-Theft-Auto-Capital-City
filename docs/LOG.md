@@ -561,6 +561,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:04 UTC | BLOCKED | 4.5.1    | reports/frames_sandbox.txt absent (verified here); Godot frames cannot run without binary/xvfb. Not ticked
 2026-12-29 20:04 UTC | BLOCKED | 4.6.1    | depends on 4.4.1/4.4.2 captures (none produced here). Not ticked
 2026-12-29 20:04 UTC | BLOCKED | 4.6      | PHASE 4 GATE depends on 4.4.1, 4.4.2, 4.5.1, 4.6.1
+2026-12-29 20:05 UTC | FIX     | 0.0      | docs/ARCHITECTURE.md: game/render/ and game/play/ marked planned, not yet created (found by path check of docs/ and backlog/; all other path mentions resolve or are planned steps or git-ignored tools/bin/godot)
 2026-12-29 20:05 UTC | START   | 2.1.2    | add the DCP1 field tables (road and building record types) to docs/tech/DCP1.md: name, type, unit, and src meaning per field
 2026-12-29 20:06 UTC | NOTE    | 2.1.2    | merge origin/main (PR #9/#23/#30/#31/#40): main's canonical docs/tech/DCP1.md (section 4 field tables; grep -c "| " prints 50), STATUS, backlog ticks and tools/pack/* kept; this branch's 2.1.1/2.1.2 doc text superseded and dropped (D-030/D-033 precedent); LOG union both sides
 2026-12-29 20:08 UTC | DECISION | 0.5      | D-035: synced to main canonical copies (PR #10 superseded by PR #21/#9/#23/#30/#31/#40); my D-023/024/025 dropped (numbers taken on main), LOG union kept, test_plot_writes_real_png carried forward
