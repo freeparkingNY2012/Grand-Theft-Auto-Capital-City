@@ -16,10 +16,12 @@ const PackIndex := preload("res://world/streaming/pack_index.gd")
 const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
+const WaterMesh := preload("res://world/water/water_mesh.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
 const FRAMES_RELATIVE := "../reports/frames_sandbox.txt"
+const WATER_RELATIVE := "../data/clean/water.geojson"  # step 5.4.2 runner output
 
 var _label: Label
 var _expected := 0
@@ -66,6 +68,12 @@ func _ready() -> void:
 
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
+
+	# 5.4.3: draw the water from the 5.4.2 polygons on top of the 5.4.1 plane.
+	# The polygons replace the flat plane where they exist; the plane stays as
+	# the fallback elsewhere. water.geojson is a runner output (5.4.2), so when
+	# it is absent the polygons are skipped without failing the scene.
+	_add_water_polygons(origin.origin_mm)
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
@@ -165,6 +173,23 @@ func _add_water_plane(width_m: float, depth_m: float) -> void:
 	water.material_override = mat
 	add_child(water)
 	print("water plane: %.0f m x %.0f m at y=0 (sea level, 5.4.1)" % [width_m, depth_m])
+
+
+## 5.4.3: load the 5.4.2 water polygons and add their mesh over the 5.4.1
+## plane. The polygons are drawn at y = 0 (sea level, the height the data
+## gives); where a polygon exists it replaces the flat plane. water.geojson is
+## a runner output, so a missing file is skipped (with a note) rather than a
+## failure - the scene still builds its roads and buildings.
+func _add_water_polygons(origin_mm: Array) -> void:
+	var path := ProjectSettings.globalize_path("res://").path_join(WATER_RELATIVE).simplify_path()
+	if not FileAccess.file_exists(path):
+		print("water: no %s this run (5.4.2 runner output); flat plane only (5.4.1)" % WATER_RELATIVE)
+		return
+	var instance := WaterMesh.build_mesh(path, origin_mm)
+	if instance == null:
+		return
+	add_child(instance)
+	print("PASS: WATER polygons drawn from %s (5.4.3)" % WATER_RELATIVE)
 
 
 ## Step 4.5.1: record every frame delta so the CI frame check can read the
