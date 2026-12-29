@@ -29,3 +29,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:35 UTC | DONE    | 0.4.4    | preview 0001: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 — gh release view this session: prerelease true, assets main.png 96981 B + preview-bundle.zip 38470 B, both uploaded; tag/release created by a parallel session, this session verified rather than recreated
 2026-12-29 19:36 UTC | START   | 0.5      | run the phase 0 gate check; if it prints 0, tick 0.5 and set STATUS.md to Phase 1
 2026-12-29 19:36 UTC | DONE    | 0.5      | PHASE 0 GATE passed: grep -c '\[ \] \*\*0\.[1-4]' backlog/BACKLOG.md printed 0 this session; STATUS.md set to Phase 1
+2026-12-29 19:36 UTC | DONE    | 1.1.1    | region read: grep -c bounds_wgs84 config/region.yaml printed 1 this session; four numbers west -77.3932590, east -76.5296757, north 39.4210052 (Towson, MD), south 38.7851837
