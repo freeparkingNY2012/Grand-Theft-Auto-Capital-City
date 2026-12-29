@@ -1087,3 +1087,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 23:34 UTC | FIX     | 6.7.1    | PilotStreamed gate failed on 2266277 (run 52637601247): tail-40 read-back hid the cause; fixing read-back to head lines + removing suspect constructs (slice/lambda/static-var)
 2026-12-29 23:36 UTC | FIX     | 6.3.1    | gate run 52637997268 pilot log head: Parse Error Expected parameter name loading road_mesh.gd (typed lambda in road_junctions.gd preload chain; gdparse passed it, D-052 limit again) - replaced lambda with named static comparator
 2026-12-29 23:41 UTC | FIX     | 6.7.1    | gdcheck named road_mesh.gd:488 Expected parameter name - parameter was literally named class_name, a GDScript keyword (gdtoolkit accepts it); renamed highway_class
+2026-12-29 23:45 UTC | DONE    | 6.3.1    | junction polygons - PASS: JUNCTIONS junctions=2 on ci run 52638963909 head 150593a (road_junctions.gd, cross+T layout, stubs excluded)
+2026-12-29 23:45 UTC | DONE    | 6.3.2    | ribbons trimmed at junctions - overlaps=0 gaps=0 measured from trimmed centrelines, same run/head; capture decoded (PR #150 evidence)
+2026-12-29 23:45 UTC | DONE    | 6.4.1    | road markings - PASS: MARKINGS dashes=320 centre_roads=10 centre_segments=20 (exact hand-derived counts), same run/head
+2026-12-29 23:45 UTC | DONE    | 6.7.1    | road materials - PASS: ROAD MATERIAL classes=6, same run/head; tint separation not visible in capture (near-black), counts/asserts carry it
