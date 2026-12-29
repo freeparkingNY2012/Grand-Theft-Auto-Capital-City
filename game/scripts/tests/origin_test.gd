@@ -25,6 +25,7 @@ func _ready() -> void:
 	origin.shifts = 0
 	var worst_error := 0
 	var biggest_local := 0
+	var biggest_camera_local := 0
 	var shifts_seen := 0
 	var max_shift := 0
 
@@ -46,23 +47,26 @@ func _ready() -> void:
 		var back := origin.to_world(local)
 		var error: int = abs(int(back[0]) - int(point[0])) + abs(int(back[1]) - int(point[1]))
 		worst_error = max(worst_error, error)
-		# what has to stay small is the local coordinate of something *at* the
-		# camera; a fixed point 10 km behind is legitimately 10 km local
-		var local_camera := origin.to_local(camera)
-		biggest_local = max(biggest_local, abs(int(local_camera[0])), abs(int(local_camera[1])))
+		biggest_local = max(biggest_local, abs(int(local[0])), abs(int(local[1])))
+		biggest_camera_local = max(biggest_camera_local, origin.distance_from_origin_mm(camera))
 
 	var travelled := STEPS * STEP_MM
 	lines.append("walked %d m in %d steps" % [travelled, STEPS])
 	lines.append("origin shifts: %d, biggest single shift %d m" % [shifts_seen, max_shift / 1000])
 	lines.append("worst position error: %d mm" % worst_error)
-	lines.append("biggest local coordinate at the camera: %d m" % (biggest_local / 1000))
+	lines.append("biggest camera local coordinate: %d mm" % biggest_camera_local)
+	lines.append("biggest start-point local coordinate: %d m (point left behind, informational)" % (biggest_local / 1000))
 
 	if shifts_seen == 0:
 		problems.append("the origin never moved over a %d m walk" % travelled)
 	if worst_error > 1:
 		problems.append("position error %d mm is above the 1 mm limit" % worst_error)
-	if biggest_local > FloatingOrigin.THRESHOLD_MM + STEP_MM:
-		problems.append("the camera's local coordinate reached %d mm, larger than the threshold plus one step" % biggest_local)
+	# The camera is what must stay near the origin. The fixed start point
+	# necessarily ends up far from the origin after a 10 km walk away from
+	# it (its local coordinate grows with the distance walked), so its
+	# local magnitude is informational only, not an assertion.
+	if biggest_camera_local > FloatingOrigin.THRESHOLD_MM:
+		problems.append("a camera local coordinate of %d mm is larger than the threshold" % biggest_camera_local)
 	if origin.shifts != shifts_seen:
 		problems.append("the shift counter says %d, the walk saw %d" % [origin.shifts, shifts_seen])
 
