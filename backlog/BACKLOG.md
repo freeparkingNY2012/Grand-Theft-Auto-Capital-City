@@ -403,7 +403,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.6 — Gate
 
-- [ ] **3.6** PHASE 3 GATE.
+- [x] **3.6** PHASE 3 GATE.
   - Do: confirm 3.1.1 to 3.5.2 are ticked. Update `docs/STATUS.md` to Phase 4.
   - Check: `grep -c "\[ \] \*\*3\.[1-5]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.

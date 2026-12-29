@@ -1,8 +1,8 @@
 # Status
 
-- Phase: 2 — The pack format (DCP1). Phase 1 gate (1.5) passed this session.
-- Last done step: 1.5 (PHASE 1 GATE passed: grep for unticked 1.1-1.4 steps prints 0 this session; 1.2.2 ticked via the D-017 runner route, run 52602332023)
-- Next step: 2.1.1 (write the format document) — see `backlog/BACKLOG.md`
+- Phase: 4 — Streaming and the first real city. Phase 3 gate (3.6) passed this session.
+- Last done step: 3.6 (PHASE 3 GATE passed: grep for unticked 3.1–3.5 steps prints 0 this session; Phase 3 ran on SYNTHETIC data per D-016)
+- Next step: 4.1.1 (pack index) — see `backlog/BACKLOG.md`
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main, green on `ready`)
 - Blockers: render check only (see below). The Phase 1 data download (1.2.2) is resolved via the runner route (D-012/D-017).
