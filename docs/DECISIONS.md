@@ -31,3 +31,7 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 **D-014 — Do not write new CI workflows; the existing ones (`ci`, `preview-release`, `data-pilot`) come in with the PR.** Renumbered from session-local D-013. Reason: workflows already exist (step 0.4.3a and the data-pilot workflow).
 
 **D-015 — Phase 0 can close as `pending merge`; Phase 1 can start on the session branch.** Renumbered from session-local D-014. Reason: parallel sessions would otherwise idle behind merges they cannot perform.
+
+**D-016 — Synthetic test data is allowed for pipeline checks and must be labelled synthetic, never presented as the pilot extract.** Reason: the pilot extract cannot be fetched in the sandbox (issue #4), but fusion/compile/pack code can be exercised on `tools/synthetic/clean_geojson.py` + `tools/make_test_pack.py` output; steps ticked on synthetic data say so in their DONE line, and steps whose Done-when is about real pilot counts stay unticked.
+
+**D-017 — Retry the 1.2.2 download as a runner CI step; record its sha256 only from a value read back from a real run.** Reason: the sandbox cannot reach Geofabrik (curl 35, issue #4); the existing `data-pilot` workflow download step now also emits the digest as a `dc_osm_sha256` check annotation readable via the API, and `config/sources.yaml` is updated only from that read-back value.
