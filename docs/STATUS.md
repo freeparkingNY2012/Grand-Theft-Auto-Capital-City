@@ -26,3 +26,35 @@
 ## Session cd4a25e8 note (4.4.1, PR #42)
 
 - Main (`c8536b6`, PR #35/#37) landed its own PilotStreamed/road_mesh copies, but its `pilot_streamed.gd` calls `PackIndex.pack_ids()` and `PackIndex.pack_path()`, which do not exist in main's `pack_index.gd` (only `packs`, `ids_at`, `ids_near`, `distance_to_pack_mm`, `load_manifest`), and its scene was not exercised by CI. PR #42 therefore keeps this session's CI-proven versions of `road_mesh.gd`, `pilot_streamed.gd`, `PilotStreamed.tscn` (CI run 52603433858 on `00c360c`: `PASS: ROADS packs=2 roads=2 vertices=12`), plus main's new `building_mesh.gd` for step 4.4.2. The roads.png picture itself was not viewed by this session (release-asset host unreachable here); PASS/screenshot-saved lines are the CI evidence.
+
+## Session f69bd247 (2026-12-29) — what changed, what is blocked
+
+- Merged to main: PR #35 (merge commit c8536b6). CI green on its exact head 54c443e (`ci` and `data-pilot` success; `ready` job annotations read via api.github.com: OriginTest, KeepNearTest, PackIndexTest PASS; reader test PASS; parity OK). A later head 5057e11 and 27b8be1 also had `ci` and `data-pilot` success.
+- Step 1.2.2 evidence: data-pilot run 52601416915 on commit 3364bc5 (`data-report-20`): sha256 `d20944f7…508d6`, 21155355 bytes (D-033). The byte line is still only on this branch's workflow edit, merged in c8536b6.
+- Issues closed with evidence: #2 (workflows exist), #6 (PR flow works), #12 (`ready.sh` accepts `arena/*`). Comments left on #3, #11 (render still not local; CI annotations show Godot tests PASS) and #19.
+- Link/path check over `docs/` and `backlog/`: 0 broken markdown links. 23 backtick paths do not exist: generated (`out/`, `data/`, `reports/`, `tools/bin/`), planned (`game/render/`, `game/play/`), or created by CI (`out/packs/test/P_2_1.dcp`). Nothing fixed because nothing was broken.
+
+## Blocked steps (exact reason, not ticked)
+
+- **3.5.2** look at the real pilot pack preview and publish: needs pack files built from the real pilot data. Only the runner has that data, and `data-pilot.yml` does not compile packs. Log: `BLOCKED 3.5.2`.
+- **4.4.1, 4.4.2** roads and buildings render: the Check is a Godot render, and no local Godot exists (curl 35). CI renders the scene but the PNG is not readable from here. Log: `BLOCKED 4.4.1`, `BLOCKED 4.4.2`.
+- **4.5.1** frame check file: needs a Godot run of 300 frames; no Godot here. Log: `BLOCKED 4.5.1`.
+- **4.6.1** publish the streamed city: needs 4.4.x first, then a preview tag (owner-only per D-014/D-015). Log: `BLOCKED 4.6.1`.
+- Gates 3.6, 4.6: open until the steps above are ticked.
+
+## Pending, needs the platform
+
+- Godot 4.4.1 binary in this sandbox: `release-assets.githubusercontent.com:443` fails SSL (curl 35). Needed for local renders. Issues #3, #11. Recorded in `docs/SANDBOX.md` (main).
+
+## Session note — 2026-12-29, `arena/ac761902` (log and blocker record)
+
+- This session: 0.3.2, 0.3.3, 0.4.1, 0.4.4 re-checked; 1.2.2 closed through the runner (D-021, run 52598055001); 1.5 gate ticked; 2.x and 3.x work here duplicated main's canonical files, so this branch's copies were dropped and its LOG lines kept (see the NOTE lines in `docs/LOG.md`). PRs #22, #30, #41 and #45 merged; each CI run was read on its exact head.
+- Pending, needs the platform (not the owner): Godot 4.4.1 cannot be downloaded in the sandbox (`release-assets.githubusercontent.com` and `objects.githubusercontent.com` refuse TLS). Any render, Godot test scene or parity run must come from CI on `main`.
+- Open, not fixed: the layout bug in the first synthetic preview (content in the top-left of the canvas) was in a file this branch dropped; main's `tools/pack/preview.py` has not been checked for the same issue.
+- On the record, no change made: the grid method. Main's 2.2.1 grid is 8 cells (lon/lat-aligned 4 by 2). A UTM-aligned 1 km grid that keeps every cell touching the box gives 15 cells (measured here: box area 9.36 km², clipped overlaps sum to the box area).
+
+## Session note — 2026-12-29, `arena/d84f2f50` (sync to 259ff39; 4.5.1 frame check)
+
+- Synced to `main` `259ff39` (PRs #36/#47/#48): main's DECISIONS/STATUS/BACKLOG/code kept canonical, LOG union-merged (both sides' lines kept); this branch's D-035 renumbered **D-037** because main took D-035/D-036 meanwhile. PR #10 remains open; merge attempted only with CI green on an exact head that contains current main, else logged and work continues.
+- 4.5.1 in progress here: `BenchFrames` measures 300 steady frames of `PilotStreamed` (synthetic packs, D-016) after the build reports PASS, in CI at the documented `--resolution 640x360` sandbox config. Ticked only from the CI `frame_check` annotation on the exact head (worst measured frame < 50 ms).
+- Blockers: no Godot/xvfb-run in this sandbox (all renders via CI annotations, D-017/D-027); 3.5.2 still open (real pilot packs from the runner; `preview-0003` exists but its picture was not viewed here); 4.4.2 previous claims' branches are gone from the remote — next after 4.5.1, with a fresh START claim.
