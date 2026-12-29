@@ -173,11 +173,11 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the grep finds it.
   - Log: `tools/log.sh DONE 1.2.1 "sources.yaml started"`
 
-- [ ] **1.2.2** Download the DC map extract.
-  - Do: create folder `data/raw/`. Download the URL from 1.2.1 into it with `curl -L -o data/raw/district-of-columbia-latest.osm.pbf <URL>`.
-  - Check: `test -s data/raw/district-of-columbia-latest.osm.pbf`
-  - Done when: the file exists. It is about 21 MB.
-  - Log: `tools/log.sh DONE 1.2.2 "dc extract downloaded"`
+- [ ] **1.2.2** Obtain the DC map extract (amended by D-021, 2026-12-29).
+  - Do: download the URL from 1.2.1 and record what the download measured: the sha256 and size go into `config/sources.yaml`, and a row with the run that measured them goes into `reports/source_downloads.md`. The Arena sandbox cannot reach `download.geofabrik.de` (HTTP 000, issue #4, `docs/SANDBOX.md`), so the download is done by `.github/workflows/data-pilot.yml` on a GitHub runner (D-012, D-017). The file itself still never enters git.
+  - Check: `python3 tools/data/check_source.py`
+  - Done when: it prints `source OK`, which requires the digest in `config/sources.yaml` to appear in `reports/source_downloads.md` with the run that measured it — a copied number with no run behind it fails.
+  - Log: `tools/log.sh DONE 1.2.2 "extract recorded from data-pilot run <id>: sha256 <first 12>…, <n> bytes (measured on a runner, not in the sandbox)"`
 
 - [x] **1.2.3** Record the file's fingerprint.
   - Do: run `sha256sum data/raw/district-of-columbia-latest.osm.pbf`. Replace `sha256: TBD` in `config/sources.yaml` with that value.

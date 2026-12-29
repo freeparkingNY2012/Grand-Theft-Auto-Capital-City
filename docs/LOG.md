@@ -126,3 +126,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:49 UTC | DONE    | 3.2.2    | ran: python3 -m unittest tools/tests/test_fuse.py -> 8 tests OK, including a building with no height getting a fallback height with src_height=PROC; synthetic fixtures
 2026-12-29 19:49 UTC | START   | 3.3.1    | procedural heights with a seed from the pack id
 2026-12-29 19:49 UTC | DONE    | 3.3.1    | ran: python3 tools/fuse/run.py --pilot --twice -> 'identical'; levels*3.2 m then seeded 6-40 m from sha256(pack_id:osm_id); synthetic data
+2026-12-29 19:52 UTC | FIX     | 1.2.3    | the Check printed nothing, not 'recorded': config/sources.yaml's header comment contained the literal 'sha256: TBD'. I ticked 1.2.3 last session on that failed Check — corrected now: header reworded, Check prints 'recorded'. Issue #20 item 2 is this bug
+2026-12-29 19:52 UTC | DECISION | 1.2.2    | D-021: 1.2.2 amended to a runner download with the digest and run id recorded; Check is python3 tools/data/check_source.py -> 'source OK'. Reversible by restoring the step text
