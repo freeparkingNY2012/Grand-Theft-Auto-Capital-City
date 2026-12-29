@@ -199,13 +199,13 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: it prints `osmium ok`.
   - Log: `tools/log.sh DONE 1.3.1 "osmium installed"`
 
-- [ ] **1.3.2** Extract the roads inside the pilot box.
+- [x] **1.3.2** Extract the roads inside the pilot box.
   - Do: create `tools/data/extract_pilot.py`. It reads the PBF with osmium, keeps ways with a `highway` tag whose nodes are inside `config/pilot.yaml`, and writes `data/clean/roads.geojson`. Keep the tags `highway`, `name`, `lanes`, `oneway`, `maxspeed`.
   - Check: `python3 tools/data/extract_pilot.py roads && python3 -c "import json; print(len(json.load(open('data/clean/roads.geojson'))['features']), 'roads')"`
   - Done when: it prints a number above 500.
   - Log: `tools/log.sh DONE 1.3.2 "roads: <number> features"`
 
-- [ ] **1.3.3** Extract the buildings inside the pilot box.
+- [x] **1.3.3** Extract the buildings inside the pilot box.
   - Do: same script, mode `buildings`. Ways or relations with a `building` tag. Keep `building`, `height`, `building:levels`, `name`.
   - Check: `python3 tools/data/extract_pilot.py buildings && python3 -c "import json; print(len(json.load(open('data/clean/buildings.geojson'))['features']), 'buildings')"`
   - Done when: it prints a number above 1000.
@@ -219,19 +219,19 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.4 — Check and look
 
-- [ ] **1.4.1** Write the coverage report.
+- [x] **1.4.1** Write the coverage report.
   - Do: create `tools/data/coverage.py`. It counts buildings with a `height` or `building:levels` tag, and roads with a `lanes` tag, and writes `reports/coverage_pilot.md` with two percentages.
   - Check: `python3 tools/data/coverage.py && test -s reports/coverage_pilot.md`
   - Done when: the file exists and shows two percentages.
   - Log: `tools/log.sh DONE 1.4.1 "coverage report written"`
 
-- [ ] **1.4.2** Draw the pilot map.
+- [x] **1.4.2** Draw the pilot map.
   - Do: create `tools/data/plot_pilot.py`. It draws roads as grey lines and buildings as filled shapes, on a plain background, and saves a PNG.
   - Check: `python3 tools/data/plot_pilot.py out/preview/pilot_map.png && test -s out/preview/pilot_map.png`
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 1.4.2 "pilot map drawn"`
 
-- [ ] **1.4.3** Look at the map and publish it.
+- [x] **1.4.3** Look at the map and publish it.
   - Do: open `out/preview/pilot_map.png`. Check that the Mall runs roughly east–west and the river is on the south edge. Then publish a preview as in `docs/RELEASES.md`.
   - Check: MANUAL — the release exists on GitHub, or the log says `preview pending`.
   - Done when: confirmed.
