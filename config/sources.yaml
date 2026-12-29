@@ -1,0 +1,7 @@
+# Data sources. See docs/ARCHITECTURE.md and docs/ASSETS.md. ODbL attribution
+# (OpenStreetMap contributors) is required on any public use.
+sources:
+  - id: dc_osm
+    url: https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+    licence: ODbL 1.0
+    sha256: TBD
