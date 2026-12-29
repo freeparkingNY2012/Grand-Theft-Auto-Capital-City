@@ -22,3 +22,22 @@
 
 - This session wrote 2.1.1 and 2.1.2 (`docs/tech/DCP1.md`) on its own branch. Before the PR (#37) could merge, main merged PR #9/#23/#30/#31/#40 which carry the canonical `docs/tech/DCP1.md` (section 4 road/building field tables; `grep -c "| " docs/tech/DCP1.md` prints 50) plus `tools/pack/*`, `game/world/streaming/*` and ticks for all of 2.1.1–2.7.
 - Resolution: main's copies are kept canonical (same precedent as D-030/D-033); both sides' LOG lines are kept. This branch's DCP1.md text is not carried over.
+
+## Session f69bd247 (2026-12-29) — what changed, what is blocked
+
+- Merged to main: PR #35 (merge commit c8536b6). CI green on its exact head 54c443e (`ci` and `data-pilot` success; `ready` job annotations read via api.github.com: OriginTest, KeepNearTest, PackIndexTest PASS; reader test PASS; parity OK). A later head 5057e11 and 27b8be1 also had `ci` and `data-pilot` success.
+- Step 1.2.2 evidence: data-pilot run 52601416915 on commit 3364bc5 (`data-report-20`): sha256 `d20944f7…508d6`, 21155355 bytes (D-033). The byte line is still only on this branch's workflow edit, merged in c8536b6.
+- Issues closed with evidence: #2 (workflows exist), #6 (PR flow works), #12 (`ready.sh` accepts `arena/*`). Comments left on #3, #11 (render still not local; CI annotations show Godot tests PASS) and #19.
+- Link/path check over `docs/` and `backlog/`: 0 broken markdown links. 23 backtick paths do not exist: generated (`out/`, `data/`, `reports/`, `tools/bin/`), planned (`game/render/`, `game/play/`), or created by CI (`out/packs/test/P_2_1.dcp`). Nothing fixed because nothing was broken.
+
+## Blocked steps (exact reason, not ticked)
+
+- **3.5.2** look at the real pilot pack preview and publish: needs pack files built from the real pilot data. Only the runner has that data, and `data-pilot.yml` does not compile packs. Log: `BLOCKED 3.5.2`.
+- **4.4.1, 4.4.2** roads and buildings render: the Check is a Godot render, and no local Godot exists (curl 35). CI renders the scene but the PNG is not readable from here. Log: `BLOCKED 4.4.1`, `BLOCKED 4.4.2`.
+- **4.5.1** frame check file: needs a Godot run of 300 frames; no Godot here. Log: `BLOCKED 4.5.1`.
+- **4.6.1** publish the streamed city: needs 4.4.x first, then a preview tag (owner-only per D-014/D-015). Log: `BLOCKED 4.6.1`.
+- Gates 3.6, 4.6: open until the steps above are ticked.
+
+## Pending, needs the platform
+
+- Godot 4.4.1 binary in this sandbox: `release-assets.githubusercontent.com:443` fails SSL (curl 35). Needed for local renders. Issues #3, #11. Recorded in `docs/SANDBOX.md` (main).

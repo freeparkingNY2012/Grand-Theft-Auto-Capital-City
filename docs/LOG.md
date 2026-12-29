@@ -494,3 +494,12 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:03 UTC | DONE    | 2.1.1    | docs/tech/DCP1.md written (8740 B). Check 'test -s docs/tech/DCP1.md' passed this session; names magic DCP1, uint32 version, JSON header (pack_id/bounds/counts/schema_version/body_sha256) and delta-coded zlib body. ready.sh ends READY (render skipped: no Godot, D-017). Committed ff31559, pushed to arena branch.
 2026-12-29 20:05 UTC | START   | 2.1.2    | add the DCP1 field tables (road and building record types) to docs/tech/DCP1.md: name, type, unit, and src meaning per field
 2026-12-29 20:06 UTC | NOTE    | 2.1.2    | merge origin/main (PR #9/#23/#30/#31/#40): main's canonical docs/tech/DCP1.md (section 4 field tables; grep -c "| " prints 50), STATUS, backlog ticks and tools/pack/* kept; this branch's 2.1.1/2.1.2 doc text superseded and dropped (D-030/D-033 precedent); LOG union both sides
+2026-12-29 20:08 UTC | NOTE    | 6        | link/path check over docs/ and backlog/ on origin/main c8536b6: 0 broken markdown links; 23 backtick paths missing, all generated, planned, or CI-created; nothing to fix
+2026-12-29 20:08 UTC | NOTE    | 2        | closed: .github/workflows has ci.yml, data-pilot.yml, preview-release.yml (read this session)
+2026-12-29 20:08 UTC | NOTE    | 6        | closed issue 6 (PR flow works; PR 35 merged c8536b6)
+2026-12-29 20:08 UTC | NOTE    | 12       | closed: ready.sh accepts arena/* (read this session)
+2026-12-29 20:08 UTC | BLOCKED | 3.5.2    | needs real pilot packs; data-pilot.yml does not compile packs; not ticked
+2026-12-29 20:08 UTC | BLOCKED | 4.4.1    | Check is a Godot render; no local Godot (curl 35 to release-assets.githubusercontent.com:443); CI renders but PNG not readable here; not ticked
+2026-12-29 20:08 UTC | BLOCKED | 4.4.2    | same as 4.4.1 (Godot render)
+2026-12-29 20:08 UTC | BLOCKED | 4.5.1    | needs a 300-frame Godot run; no Godot here; not ticked
+2026-12-29 20:08 UTC | BLOCKED | 4.6.1    | needs 4.4.x and a preview tag (owner-only per D-014/D-015); not ticked
