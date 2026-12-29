@@ -44,6 +44,9 @@ jobs:
           GODOT=tools/bin/godot tools/shot.sh game/scenes/Main.tscn out/preview/main.png 10
           test -s out/preview/main.png
 
+      - name: fusion rules
+        run: python3 tools/fuse/check_rules.py
+
       - name: dcp1 python tests
         run: python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
 

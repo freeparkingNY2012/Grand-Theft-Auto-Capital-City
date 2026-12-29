@@ -50,3 +50,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:34 UTC | DONE    | 2.6.1    | ran on the ci runner: tools/parity.sh printed PARITY OK (python reader agrees with expected.json, godot reader printed GODOT READER: PARITY OK); negative control with a corrupted expected.json was rejected in the same run
 2026-12-29 19:34 UTC | START   | 2.7      | checking the phase 2 gate
 2026-12-29 19:34 UTC | DONE    | 2.7      | ran: grep -c '[ ] \*\*2.[1-6]' backlog/BACKLOG.md -> 0; PHASE 2 GATE passed (the godot half of the evidence came from ci run 52597286174 because this sandbox has no Godot)
+2026-12-29 19:35 UTC | START   | 3.1.1    | writing config/fusion.yaml priority rules
+2026-12-29 19:35 UTC | DONE    | 3.1.1    | ran: test -s config/fusion.yaml -> exit 0; five fields (height, levels, lanes, name, road_class) each with an ordered source list and a PROC fallback
+2026-12-29 19:35 UTC | DONE    | 3.1.2    | ran: python3 tools/fuse/check_rules.py -> 'rules OK' exit 0; also ran it with PyYAML blocked (stdlib parser, same output) and against a broken copy (no fallback, PROC in an order, empty order) which lists all three problems
