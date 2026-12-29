@@ -60,11 +60,11 @@ func _ready() -> void:
 			west = mini(west, int(b[0])); south = mini(south, int(b[1]))
 			east = maxi(east, int(b[2])); north = maxi(north, int(b[3]))
 	var centre_mm := [(west + east) / 2, (south + north) / 2]
-	_add_water_plane((east - west) / 1000.0, (north - south) / 1000.0)
 
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
 	_origin_mm = origin.origin_mm
+	_add_water_plane(west, east, south, north, origin.origin_mm)
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
@@ -144,6 +144,30 @@ func _setup_camera_and_ground() -> void:
 	add_child(ground)
 
 
+## Step 5.4.1: a flat, semi-transparent sea-level (0 m) water plane over the
+## loaded pilot packs, so the low ground (Potomac, Tidal Basin, harbour) reads
+## as water. The bounds are the union of the pack bounds in EPSG:32618 mm;
+## x = east, z = -north, as in road_mesh.gd. The plane sits 2 cm above 0 m so
+## it does not z-fight the ground plane. OSM water polygons are step 5.4.2.
+func _add_water_plane(west: int, east: int, south: int, north: int, origin_mm: Array) -> void:
+	var size_x := float(east - west) / 1000.0
+	var size_z := float(north - south) / 1000.0
+	var centre_x := (float((west + east) / 2) - float(origin_mm[0])) / 1000.0
+	var centre_z := -((float((south + north) / 2) - float(origin_mm[1])) / 1000.0)
+	var water := MeshInstance3D.new()
+	water.name = "SeaLevelWater"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(size_x, size_z)
+	water.mesh = plane
+	water.position = Vector3(centre_x, 0.02, centre_z)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.10, 0.30, 0.55, 0.55)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.2
+	water.material_override = mat
+	add_child(water)
+
+
 ## Step 4.5.1: record every frame delta so the CI frame check can read the
 ## worst frame out of reports/frames_sandbox.txt.
 func _process(delta: float) -> void:
@@ -172,12 +196,10 @@ func _fail(message: String) -> void:
 ## one heightfield mesh per tile under the packs. Placement: build_arrays
 ## centres each chunk on its origin, so the instance sits at the tile
 ## centre (bounds_mm) minus the floating origin, north as -Z. The flat
-## ground plane from _setup_camera_and_ground stays as the fallback where
-## no tile covers. Road ribbons are still built flat at y=0 (no draping
-## onto terrain heights yet); tile heights are absolute metres.
-## No tiles at all is a NOTE, not a failure (preview captures on a clean
-## checkout have the plane only); a tile that fails to read or build fails
-## loudly as FAIL: TERRAIN.
+## ground plane stays as fallback where no tile covers. Road ribbons are
+## still built flat at y=0 (no draping onto terrain heights yet); tile
+## heights are absolute metres. No tiles at all is a NOTE, not a failure;
+## a tile that fails to read or build fails loudly as FAIL: TERRAIN.
 func _load_terrain() -> void:
 	var terrain_dir := ProjectSettings.globalize_path("res://").path_join(TERRAIN_RELATIVE).simplify_path()
 	var names: Array = []
@@ -237,26 +259,3 @@ func _fail_terrain(message: String) -> void:
 	_label.text = "FAIL  TERRAIN\n" + message
 	_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
 	get_tree().quit(2)
-
-
-## Step 5.4.1: flat semi-transparent water at sea level (y=0, drawn 0.05 m
-## above the flat ground plane to avoid z-fighting it), sized to the whole
-## manifest extent and centred on the floating origin. Where terrain tiles
-## rise above it the ground wins; where a tile dips below (or no tile
-## covers), water shows. OSM water polygons are drawn in step 5.4.3
-## (extraction landed in 5.4.2); this plane is the placeholder that marks
-## sea level until then.
-func _add_water_plane(width_m: float, height_m: float) -> void:
-	var water := MeshInstance3D.new()
-	water.name = "WaterPlane"
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(width_m, height_m)
-	water.mesh = plane
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.10, 0.30, 0.60, 0.75)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.4
-	water.material_override = mat
-	water.position = Vector3(0.0, 0.05, 0.0)
-	add_child(water)
-	print("water: sea-level plane %.0fx%.0f m at y=0.05 (step 5.4.1; polygons in 5.4.3)" % [width_m, height_m])
