@@ -65,3 +65,12 @@ func request_tile(samples_dm: Array, spacing_m: float, box: Dictionary) -> int:
 ## Wrap build_tile() output in an ArrayMesh. Main thread only.
 static func make_mesh(arrays: Dictionary) -> ArrayMesh:
 	return Heightfield.make_mesh(arrays)
+
+
+## First terrain material (step 5.3.3): one flat colour shaded by the
+## vertex normals the builder already computes. No textures yet.
+static func terrain_material() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.42, 0.48, 0.36)
+	mat.roughness = 1.0
+	return mat
