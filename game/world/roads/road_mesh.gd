@@ -6,9 +6,10 @@ extends Node3D
 ## a flat strip of quads: at every point the strip direction is the normalised
 ## average of its neighbouring segments, the two edge vertices sit half the
 ## road width either side of the point, and consecutive points form quads.
-## Width: lanes * 3.5 m, clamped to [3, 18] m; a record with no usable lanes
-## value is drawn 2 lanes wide (7 m). Records with fewer than 2 points, and
-## zero-length segments, are skipped.
+## Width (step 6.2.1, road_width_m): the record's width_mm when > 0, else
+## lanes * 3.5 m when lanes > 0, else the lane count for the road class
+## (CLASS_LANES, default 2) * 3.5 m; clamped to [3, 18] m either way.
+## Records with fewer than 2 points, and zero-length segments, are skipped.
 ##
 ## Coordinates are converted from absolute millimetres to metres relative to
 ## an origin (see floating_origin.gd): east becomes +X, north becomes -Z, so
@@ -35,9 +36,33 @@ const LANE_WIDTH_M := 3.5
 const MIN_WIDTH_M := 3.0
 const MAX_WIDTH_M := 18.0
 const DEFAULT_LANES := 2
+## Lane counts per road class (mirrors LANES_BY_CLASS in tools/fuse/run.py),
+## used only when a record carries neither width_mm nor lanes.
+const CLASS_LANES := {
+	"motorway": 4, "trunk": 4, "primary": 3, "secondary": 2, "tertiary": 2,
+	"residential": 2, "unclassified": 2, "service": 1, "living_street": 1,
+	"motorway_link": 4, "trunk_link": 4, "primary_link": 3,
+	"secondary_link": 2, "tertiary_link": 2,
+	"footway": 0, "pedestrian": 0, "cycleway": 0, "path": 0,
+}
 const LIFT_M := 0.15  # strip height above the ground plane, avoids z-fighting
 
 var _pending: Dictionary = {}  # task_id -> {"pack_id", "box"}
+
+
+## Ribbon width in metres for one pack record (step 6.2.1). Pure data:
+## width_mm (the OSM `width` tag, or the PROC class derivation from 6.1.3)
+## wins over lanes, lanes win over the class fallback; every rung is
+## clamped to [MIN_WIDTH_M, MAX_WIDTH_M] so a bad tag cannot draw a
+## hairline or a motorway out of a footway. No scene-tree access.
+static func road_width_m(record: Dictionary) -> float:
+	var width_mm := int(record.get("width_mm", 0))
+	if width_mm > 0:
+		return clampf(float(width_mm) / 1000.0, MIN_WIDTH_M, MAX_WIDTH_M)
+	var lanes := int(record.get("lanes", 0))
+	if lanes <= 0:
+		lanes = int(CLASS_LANES.get(str(record.get("highway", "")), DEFAULT_LANES))
+	return clampf(float(lanes) * LANE_WIDTH_M, MIN_WIDTH_M, MAX_WIDTH_M)
 
 
 ## Queue one pack's roads for building on a worker thread. Returns the
@@ -130,10 +155,7 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		if xy.size() < 2:
 			skipped += 1
 			continue
-		var lanes := int(record.get("lanes", 0))
-		if lanes <= 0:
-			lanes = DEFAULT_LANES
-		var half_width := clampf(float(lanes) * LANE_WIDTH_M, MIN_WIDTH_M, MAX_WIDTH_M) * 0.5
+		var half_width := road_width_m(record) * 0.5
 
 		var points: Array = []
 		for pair in xy:

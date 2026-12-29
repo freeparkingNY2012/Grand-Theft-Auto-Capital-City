@@ -144,6 +144,18 @@ jobs:
           fi
           grep -E "^PASS: TERRAIN|screenshot saved" /tmp/terrain_material.log | while IFS= read -r line; do echo "::notice::terrain material: $line"; done
 
+      - name: Road widths from data (6.2.1)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_width.png 10 > /tmp/roads_width.log 2>&1
+          code=$?
+          cat /tmp/roads_width.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: ROAD WIDTH" /tmp/roads_width.log; then
+            tail -40 /tmp/roads_width.log | while IFS= read -r line; do echo "::error::road widths: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: ROAD WIDTH|screenshot saved" /tmp/roads_width.log | while IFS= read -r line; do echo "::notice::road widths: $line"; done
+
       - name: PilotStreamed scene builds roads and buildings (4.4.1/4.4.2)
         run: |
           set +e
