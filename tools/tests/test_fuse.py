@@ -119,5 +119,62 @@ class RoadTest(unittest.TestCase):
             self.assertTrue(4_200_000_000 < y < 4_400_000_000, f"northing {y} mm is not DC")
 
 
+class Schema2RoadTest(unittest.TestCase):
+    """Schema 2 road fields (step 6.1.3, DCP2 section 3): OSM values pass
+    through with the dataset's provenance, missing ones fall back to class
+    derivations tagged PROC, and untagged flags stay UNKNOWN."""
+
+    def fuse(self, props):
+        record, why = fuse_run.fuse_road(road(props), RULES, CELLS)
+        self.assertIsNone(why)
+        return record
+
+    def test_osm_width_mm_and_bridge_present_flags(self):
+        record = self.fuse({"highway": "residential", "width": "12.5",
+                            "bridge": "yes", "tunnel": "culvert",
+                            "src": "OSM", "osm_id": 9101})
+        self.assertEqual(record["width_mm"], 12500)
+        self.assertEqual(record["src_width"], "OSM")
+        self.assertEqual((record["bridge"], record["src_bridge"]), (1, "OSM"))
+        self.assertEqual((record["tunnel"], record["src_tunnel"]), (2, "OSM"))
+
+    def test_class_width_surface_and_sidewalk_are_proc(self):
+        record = self.fuse({"highway": "residential", "lanes": "2",
+                            "src": "OSM", "osm_id": 9102})
+        self.assertEqual((record["width_mm"], record["src_width"]), (6000, "PROC"))
+        self.assertEqual((record["surface"], record["src_surface"]), ("asphalt", "PROC"))
+        self.assertEqual((record["sidewalk"], record["src_sidewalk"]), (2, "PROC"))
+
+    def test_no_proc_sidewalk_outside_the_named_classes(self):
+        record = self.fuse({"highway": "motorway", "src": "OSM", "osm_id": 9103})
+        self.assertEqual((record["sidewalk"], record["src_sidewalk"]), (0, "UNKNOWN"))
+        self.assertEqual((record["layer"], record["src_layer"]), (0, "UNKNOWN"))
+        self.assertEqual((record["bridge"], record["src_bridge"]), (0, "UNKNOWN"))
+
+    def test_absurd_width_falls_through_to_proc(self):
+        record = self.fuse({"highway": "secondary", "lanes": "2",
+                            "width": "wide", "src": "OSM", "osm_id": 9104})
+        self.assertEqual((record["width_mm"], record["src_width"]), (7000, "PROC"))
+
+    def test_sidewalk_sides_collapse_to_one_code(self):
+        record = self.fuse({"highway": "primary", "sidewalk:left": "yes",
+                            "sidewalk:right": "no", "src": "OSM", "osm_id": 9105})
+        self.assertEqual((record["sidewalk"], record["src_sidewalk"]), (3, "OSM"))
+        record = self.fuse({"highway": "primary", "sidewalk": "no",
+                            "src": "OSM", "osm_id": 9106})
+        self.assertEqual((record["sidewalk"], record["src_sidewalk"]), (1, "OSM"))
+
+    def test_explicit_no_bridge_keeps_osm_provenance(self):
+        record = self.fuse({"highway": "primary", "bridge": "no",
+                            "src": "OSM", "osm_id": 9107})
+        self.assertEqual((record["bridge"], record["src_bridge"]), (0, "OSM"))
+
+    def test_osm_surface_and_layer_pass_through(self):
+        record = self.fuse({"highway": "residential", "surface": "gravel",
+                            "layer": "-1", "src": "OSM", "osm_id": 9108})
+        self.assertEqual((record["surface"], record["src_surface"]), ("gravel", "OSM"))
+        self.assertEqual((record["layer"], record["src_layer"]), (-1, "OSM"))
+
+
 if __name__ == "__main__":
     unittest.main()

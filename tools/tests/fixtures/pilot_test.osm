@@ -24,6 +24,10 @@
     <tag k="highway" v="residential"/>
     <tag k="name" v="Pilot Street"/>
     <tag k="lanes" v="2"/>
+    <tag k="bridge" v="yes"/>
+    <tag k="layer" v="1"/>
+    <tag k="sidewalk:left" v="yes"/>
+    <tag k="sidewalk:right" v="no"/>
   </way>
   <way id="1002">
     <nd ref="20"/><nd ref="21"/>

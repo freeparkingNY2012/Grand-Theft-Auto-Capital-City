@@ -53,6 +53,14 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(self.roads[0]["geometry"]["type"], "LineString")
         self.assertEqual(self.road_stats["ways_outside"], 1)
 
+    def test_schema2_road_tags_are_extracted(self):
+        # Step 6.1.3: bridge/layer/sidewalk:* ride along with the road tags.
+        props = self.roads[0]["properties"]
+        self.assertEqual(props["bridge"], "yes")
+        self.assertEqual(props["layer"], "1")
+        self.assertEqual(props["sidewalk:left"], "yes")
+        self.assertEqual(props["sidewalk:right"], "no")
+
     def test_way_buildings_keep_their_height_tags(self):
         by_id = {f["properties"]["osm_id"]: f for f in self.buildings}
         self.assertEqual(by_id[2001]["properties"]["height"], "12")

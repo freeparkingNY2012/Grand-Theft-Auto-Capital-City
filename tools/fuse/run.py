@@ -63,6 +63,29 @@ MAXSPEED_BY_CLASS = {
 }
 ONEWAY_BY_CLASS = {"motorway": 1, "trunk": 1}
 
+# Schema 2 road fields (docs/tech/DCP2.md, step 6.1.3): class-derived PROC
+# defaults, tagged PROC like the lane/maxspeed fallbacks above.
+LANE_WIDTH_MM_BY_CLASS = {
+    "motorway": 3600, "trunk": 3600, "primary": 3500, "secondary": 3500,
+    "tertiary": 3250, "residential": 3000, "unclassified": 3000,
+    "service": 2750, "living_street": 2750,
+    "motorway_link": 3600, "trunk_link": 3600, "primary_link": 3500,
+    "secondary_link": 3500, "tertiary_link": 3250,
+}
+PATH_WIDTH_MM_BY_CLASS = {
+    "footway": 2000, "pedestrian": 3000, "cycleway": 2500, "path": 2000,
+}
+SURFACE_BY_CLASS = {
+    "motorway": "asphalt", "trunk": "asphalt", "primary": "asphalt",
+    "secondary": "asphalt", "tertiary": "asphalt", "unclassified": "asphalt",
+    "residential": "asphalt", "service": "asphalt", "living_street": "asphalt",
+    "motorway_link": "asphalt", "trunk_link": "asphalt", "primary_link": "asphalt",
+    "secondary_link": "asphalt", "tertiary_link": "asphalt",
+    "track": "gravel", "path": "gravel",
+    "pedestrian": "paved", "footway": "paved", "cycleway": "asphalt",
+}
+SIDEWALK_PROC_CLASSES = ("residential", "tertiary", "secondary")
+
 LEVELHEIGHT_MM = 3200  # 3.2 m per level, from the D-011/D-016 fallback rules
 
 
@@ -197,6 +220,79 @@ def source_value(props: dict, field: str, order):
     return None, None
 
 
+def _proc_width_mm(road_class, lanes):
+    """Width derived from class + lane count (DCP2 section 3), or 0 when
+    the class carries no width rule (src then stays UNKNOWN)."""
+    if lanes:
+        per_lane = LANE_WIDTH_MM_BY_CLASS.get(road_class, 3250)
+        return max(3000, min(lanes * per_lane, 40000))
+    return PATH_WIDTH_MM_BY_CLASS.get(road_class, 0)
+
+
+def _parse_bridge_tunnel(value, special):
+    """bridge/tunnel tag -> (code, from_osm): special value (viaduct/
+    culvert) is 2, yes 1, explicit no 0 with OSM provenance, anything
+    else (absent/unrecognised) 0 UNKNOWN."""
+    if value is None:
+        return 0, False
+    text = str(value).strip().lower()
+    if text == special:
+        return 2, True
+    if text in ("yes", "true"):
+        return 1, True
+    if text in ("no", "false"):
+        return 0, True
+    return 0, False
+
+
+def _sidewalk_code(props):
+    """Collapse sidewalk[/:left/:right] to one code (DCP2 section 3):
+    2 both sides, 3 left only, 4 right only, 1 explicitly none.
+    Returns (code, from_osm); untagged -> (0, False) for the PROC rule."""
+    left = right = None
+
+    def present(text):
+        return text in ("yes", "true", "both", "left", "right")
+
+    def absent(text):
+        return text in ("no", "false")
+
+    main = props.get("sidewalk")
+    if main is not None:
+        text = str(main).strip().lower()
+        if text in ("both", "yes", "true"):
+            left = right = True
+        elif text == "left":
+            left, right = True, False
+        elif text == "right":
+            left, right = False, True
+        elif absent(text):
+            left = right = False
+    for side in ("left", "right"):
+        value = props.get(f"sidewalk:{side}")
+        if value is None:
+            continue
+        text = str(value).strip().lower()
+        if present(text):
+            value_present = True
+        elif absent(text):
+            value_present = False
+        else:
+            continue
+        if side == "left":
+            left = value_present
+        else:
+            right = value_present
+    if left is None and right is None:
+        return 0, False
+    if left and right:
+        return 2, True
+    if left:
+        return 3, True
+    if right:
+        return 4, True
+    return 1, True
+
 def fuse_road(feature, rules, cells):
     props = feature.get("properties") or {}
     data_src = str(props.get("src") or "PROC")
@@ -245,6 +341,47 @@ def fuse_road(feature, rules, cells):
     else:
         src_speed = data_src
 
+    # Schema 2 fields (DCP2 section 3): OSM value where the source supplied
+    # one, PROC derivation from the class where it did not, else UNKNOWN.
+    width_mm = parse_length_mm(props.get("width"))
+    if width_mm is not None and 0 < width_mm <= 200_000:
+        src_width = data_src
+    else:
+        width_mm = _proc_width_mm(road_class, lanes)
+        src_width = "PROC" if width_mm else "UNKNOWN"
+
+    bridge, bridge_osm = _parse_bridge_tunnel(props.get("bridge"), "viaduct")
+    src_bridge = data_src if bridge_osm else "UNKNOWN"
+    tunnel, tunnel_osm = _parse_bridge_tunnel(props.get("tunnel"), "culvert")
+    src_tunnel = data_src if tunnel_osm else "UNKNOWN"
+
+    layer = parse_int(props.get("layer"))
+    src_layer = data_src if layer is not None else "UNKNOWN"
+    if layer is None:
+        layer = 0
+
+    surface = props.get("surface")
+    if surface is not None and str(surface).strip():
+        surface = str(surface).strip()
+        src_surface = data_src
+    elif road_class in SURFACE_BY_CLASS:
+        surface = SURFACE_BY_CLASS[road_class]
+        src_surface = "PROC"
+    else:
+        surface = ""
+        src_surface = "UNKNOWN"
+
+    sidewalk, sidewalk_osm = _sidewalk_code(props)
+    if sidewalk_osm:
+        src_sidewalk = data_src
+    elif road_class in SIDEWALK_PROC_CLASSES:
+        # The extract only ever sees the pilot box, which is exactly the
+        # DCP2 scope for a PROC sidewalk (value 2 only, never a bare side).
+        sidewalk = 2
+        src_sidewalk = "PROC"
+    else:
+        src_sidewalk = "UNKNOWN"
+
     return {
         "osm_id": int(props.get("osm_id") or 0),
         "pack_id": pack_id,
@@ -261,6 +398,18 @@ def fuse_road(feature, rules, cells):
         "src_lanes": src_lanes,
         "src_oneway": src_oneway,
         "src_maxspeed": src_speed,
+        "width_mm": width_mm,
+        "bridge": bridge,
+        "tunnel": tunnel,
+        "layer": layer,
+        "surface": surface,
+        "sidewalk": sidewalk,
+        "src_width": src_width,
+        "src_bridge": src_bridge,
+        "src_tunnel": src_tunnel,
+        "src_layer": src_layer,
+        "src_surface": src_surface,
+        "src_sidewalk": src_sidewalk,
     }, None
 
 

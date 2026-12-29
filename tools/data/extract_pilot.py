@@ -30,7 +30,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from check_pilot import load_pilot  # noqa: E402  (same directory layout as tools/)
 
-ROAD_KEYS = ("highway", "name", "lanes", "oneway", "maxspeed")
+ROAD_KEYS = (
+    "highway", "name", "lanes", "oneway", "maxspeed",
+    # schema 2 road fields (docs/tech/DCP2.md, step 6.1.3)
+    "bridge", "tunnel", "layer", "surface", "width",
+    "sidewalk", "sidewalk:left", "sidewalk:right",
+)
 BUILDING_KEYS = ("building", "height", "building:levels", "name")
 
 DEFAULT_INPUT = ROOT / "data/raw/district-of-columbia-latest.osm.pbf"
