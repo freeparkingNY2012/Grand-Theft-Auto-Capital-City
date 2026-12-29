@@ -13,7 +13,8 @@ Built by a team of agents with one owner. GitHub is the only coordination channe
 6. `docs/VISION.md`: what we are making and what we are not.
 7. `docs/TECHNIQUES.md`: the rendering and optimisation techniques, with the proof each one needs.
 8. `docs/ARCHITECTURE.md` and `docs/DECISIONS.md`: how the pieces fit, and why.
-9. `docs/RENDER_CHECK.md`: how to see a rendered frame from a session with no GPU and no display (the render happens in CI; the frame comes back through the check-run API).
+9. `docs/SANDBOX.md`: what a sandbox session can reach, and how renders and data come back as text.
+10. `docs/RENDER_CHECK.md`: the detail of the render half: how a frame gets out of CI and into a session with no GPU.
 
 ## Run it
 ```
