@@ -1,0 +1,134 @@
+name: data-pilot
+
+# Phase 1 needs the DC OpenStreetMap extract. The Arena sandbox cannot reach
+# download.geofabrik.de (HTTP 000, issue #4), so the download, the extraction and
+# the plot run here, on a runner with open network.
+#
+# What it produces: a pre-release tagged data-report-<run number> carrying
+# pilot_map.png, coverage_pilot.md and sha256.txt, with the counts and the
+# extract fingerprint in the body. The body matters: release-assets hosts are
+# unreachable from the sandbox, but the release body is readable through
+# api.github.com, so the numbers are what an agent can verify.
+#
+# What it never does: commit data. data/ stays git-ignored (docs/WORKFLOW.md).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/data/**"
+      - "config/pilot.yaml"
+      - ".github/workflows/data-pilot.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/data/**"
+      - "config/pilot.yaml"
+      - ".github/workflows/data-pilot.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the map reader
+        run: python3 -m pip install --disable-pip-version-check osmium
+
+      - name: Download the DC extract
+        run: |
+          mkdir -p data/raw
+          curl -fsSL --retry 3 -o data/raw/district-of-columbia-latest.osm.pbf \
+            https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+          ls -l data/raw
+          sha256sum data/raw/district-of-columbia-latest.osm.pbf | tee sha256.txt
+
+      - name: Check the pilot box holds its landmarks
+        run: python3 tools/check_pilot.py
+
+      - name: Extract roads and buildings
+        run: |
+          python3 tools/data/extract_pilot.py roads
+          python3 tools/data/extract_pilot.py buildings
+
+      - name: Coverage report
+        run: python3 tools/data/coverage.py
+
+      - name: Draw the pilot map
+        run: python3 tools/data/plot_pilot.py out/preview/pilot_map.png
+
+      - name: Write the release body
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+
+          roads = json.load(open("data/clean/roads.geojson"))["features"]
+          buildings = json.load(open("data/clean/buildings.geojson"))["features"]
+          sha = pathlib.Path("sha256.txt").read_text().split()[0]
+          size = pathlib.Path("data/raw/district-of-columbia-latest.osm.pbf").stat().st_size
+
+          def pct(a, b):
+              return f"{100.0 * a / b:.1f}%" if b else "n/a"
+
+          def has(f, keys):
+              p = f.get("properties") or {}
+              return any(str(p.get(k, "")).strip() not in ("", "None") for k in keys)
+
+          with_height = sum(1 for f in buildings if has(f, ("height", "building:levels")))
+          with_lanes = sum(1 for f in roads if has(f, ("lanes",)))
+          lines = [
+              "Data report — pilot box (downtown DC).",
+              "",
+              "Numbers, printed by tools/data/extract_pilot.py and tools/data/coverage.py on this run:",
+              "",
+              f"- roads: {len(roads)} features",
+              f"- buildings: {len(buildings)} features",
+              f"- buildings with a height or building:levels tag: {with_height} of {len(buildings)} ({pct(with_height, len(buildings))})",
+              f"- roads with a lanes tag: {with_lanes} of {len(roads)} ({pct(with_lanes, len(roads))})",
+              f"- extract: {size} bytes, sha256 {sha}",
+              "",
+              "What you are looking at: pilot_map.png, drawn by tools/data/plot_pilot.py from",
+              "data/clean/roads.geojson and data/clean/buildings.geojson. Buildings are filled",
+              "light grey, roads are grey lines, the dark frame is the pilot box from",
+              "config/pilot.yaml (west -77.0530, east -76.9990, south 38.8830, north 38.9010).",
+              "coverage_pilot.md is the same report as a file.",
+              "",
+              "Known problems: holes in multipolygon buildings are not subtracted yet (the ring",
+              "chaining keeps outer rings only); geometry is not clipped to the box, so a feature",
+              "that crosses the edge is drawn to its true end; coordinates are WGS84 lon/lat and",
+              "are reprojected to EPSG:32618 later, in the pack pipeline.",
+              "",
+              "This is a data report, not a game build. Nothing here is playable.",
+          ]
+          pathlib.Path("body.md").write_text("\n".join(lines) + "\n")
+          PY
+          cat body.md
+
+      - name: Publish the data report as a pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="data-report-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" \
+            --prerelease \
+            --title "Data report ${GITHUB_RUN_NUMBER} — pilot box (downtown DC)" \
+            --notes-file body.md \
+            out/preview/pilot_map.png reports/coverage_pilot.md sha256.txt
+          echo "published $TAG"
+
+      - name: Keep the captures as artifacts too
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-report-${{ github.run_number }}
+          path: |
+            out/preview/pilot_map.png
+            reports/coverage_pilot.md
+            sha256.txt

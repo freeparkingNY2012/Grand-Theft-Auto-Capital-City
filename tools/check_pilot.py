@@ -58,7 +58,8 @@ def _parse_without_yaml(text: str) -> dict:
 
 def load_pilot(path: str = PILOT) -> tuple[dict, str]:
     """Return (pilot data, name of the parser that was used)."""
-    text = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
     try:
         return _parse_with_yaml(text), "pyyaml"
     except ImportError:

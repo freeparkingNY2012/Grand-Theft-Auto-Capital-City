@@ -41,3 +41,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:27 UTC | DONE    | 1.3.1    | python3 -c 'import osmium; print(osmium ok)' printed 'osmium ok' this session; plain --user was refused by PEP 668, so used --user --break-system-packages (a .venv copy also imports, pyyaml for 1.1.3 is in .venv)
 2026-12-29 19:28 UTC | START   | 1.3.4    | confirm data/ stays out of git
 2026-12-29 19:28 UTC | DONE    | 1.3.4    | git check-ignore data/clean/roads.geojson printed 'data/clean/roads.geojson' this session
+2026-12-29 19:29 UTC | START   | 1.3.2    | write tools/data/extract_pilot.py and test it on a hand-written OSM fixture; the DC extract itself can only be read on a runner (1.2.2 BLOCKED)
