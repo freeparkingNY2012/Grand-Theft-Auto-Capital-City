@@ -249,5 +249,33 @@ class TestDemSample(unittest.TestCase):
         self.assertEqual(dem.sample(-77.05 + 0.75 * 0.001, 38.91 - 0.5 * 0.001), 10.0)
 
 
+
+class TestElevationRecords(unittest.TestCase):
+    def _doc(self, source):
+        bounds = [324290888, 4306716825, 325483847, 4307741600]
+        grid = elevation.build_pack_grid(bounds, elevation_grid.height_mm)
+        grid["pack_id"] = "P_2_1"
+        grid["source"] = source
+        return grid
+
+    def test_synthetic_records(self):
+        doc = self._doc("synthetic")
+        records, header_grid = elevation.elevation_records(doc)
+        self.assertEqual(len(records), doc["nx"] * doc["ny"])
+        self.assertEqual(records[0]["osm_id"], 0)
+        self.assertEqual(records[0]["xy"], [(doc["bounds_mm"][0], doc["bounds_mm"][1])])
+        self.assertEqual(records[0]["elev_mm"], doc["heights_mm"][0][0])
+        self.assertTrue(all(r["src_elev"] == "PROC" for r in records))
+        self.assertEqual(header_grid, {"spacing_mm": 128000, "nx": doc["nx"], "ny": doc["ny"]})
+
+    def test_dem_records(self):
+        records, _ = elevation.elevation_records(self._doc("dem"))
+        self.assertTrue(all(r["src_elev"] == "DEM" for r in records))
+
+    def test_unknown_source_rejected(self):
+        with self.assertRaises(ValueError):
+            elevation.elevation_records(self._doc("mystery"))
+
+
 if __name__ == "__main__":
     unittest.main()

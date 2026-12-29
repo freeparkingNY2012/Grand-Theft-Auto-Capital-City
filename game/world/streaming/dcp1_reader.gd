@@ -2,7 +2,7 @@ extends RefCounted
 ## DCP1 pack reader. Mirrors tools/pack/dcp1.py and follows docs/tech/DCP1.md.
 ##
 ## One static function, read_pack(path), returns:
-##   { "header": <Dictionary>, "road": [record, ...], "building": [record, ...] }
+##   { "header": <Dictionary>, "road": [record, ...], "building": [record, ...], "elevation": [record, ...] }
 ## A record is a Dictionary: osm_id, xy (Array of [x_mm, y_mm] int pairs), and
 ## the named fields. ints are 64-bit GDScript ints, so UTM northing in
 ## millimetres (about 4.3e9) is safe; Vector2i is not, because it is 32-bit.
@@ -16,7 +16,7 @@ extends RefCounted
 
 const MAGIC := "DCP1"
 const VERSION := 1
-const SCHEMA := 1
+const SCHEMA := 2
 
 const SRC_ENUM := ["OSM", "TIGER", "COUNTY", "DEM", "AERIAL", "PROC"]
 
@@ -33,9 +33,13 @@ const FIELDS := {
 		["height_mm", "i"], ["levels", "i"], ["name", "str"],
 		["src_height", "e"], ["src_levels", "e"], ["src_name", "e"],
 	],
+	"elevation": [
+		["osm_id", "i"], ["n_points", "i"], ["x_mm", "id"], ["y_mm", "id"],
+		["elev_mm", "i"], ["src_elev", "e"],
+	],
 }
 
-const RECORD_ORDER := ["road", "building"]
+const RECORD_ORDER := ["road", "building", "elevation"]
 
 
 ## Read one pack from an absolute or res:// path. Returns {} and pushes an

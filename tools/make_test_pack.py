@@ -103,6 +103,26 @@ RECORDS = {
             "src_name": "PROC",
         },
     ],
+    "elevation": [
+        {
+            "osm_id": 0,
+            "xy": [(321230000, 4301230000)],
+            "elev_mm": 15250,
+            "src_elev": "DEM",
+        },
+        {
+            "osm_id": 1,
+            "xy": [(321358000, 4301230000)],
+            "elev_mm": 15400,
+            "src_elev": "DEM",
+        },
+        {
+            "osm_id": 2,
+            "xy": [(321230000, 4301355000)],
+            "elev_mm": -320,
+            "src_elev": "PROC",
+        },
+    ],
 }
 
 
@@ -112,7 +132,7 @@ def main() -> int:
     header = dcp1.write_pack(pack_path, PACK_ID, RECORDS, BOUNDS)
 
     samples = []
-    for rtype in ("road", "building"):
+    for rtype in ("road", "building", "elevation"):
         for index, record in enumerate(RECORDS[rtype]):
             fields = {}
             for key, value in record.items():

@@ -7,6 +7,8 @@ Also checks that writing the same records twice gives byte-identical files
 Run: python3 -m unittest tools/tests/test_dcp1_roundtrip.py
 """
 
+import json
+import struct
 import sys
 import tempfile
 import unittest
@@ -78,7 +80,12 @@ def sample_records():
             "src_name": "PROC",
         },
     ]
-    return {"road": roads, "building": buildings}
+    elevation = [
+        {"osm_id": 0, "xy": [(321230000, 4301230000)], "elev_mm": 12000, "src_elev": "DEM"},
+        {"osm_id": 1, "xy": [(321230000, 4301355000)], "elev_mm": -450, "src_elev": "PROC"},
+        {"osm_id": 2, "xy": [(321358000, 4301230000)], "elev_mm": 12500, "src_elev": "DEM"},
+    ]
+    return {"road": roads, "building": buildings, "elevation": elevation}
 
 
 class RoundTripTest(unittest.TestCase):
@@ -90,8 +97,8 @@ class RoundTripTest(unittest.TestCase):
             back = dcp1.read_pack(path)
 
         self.assertEqual(back["header"]["pack_id"], "P_2_1")
-        self.assertEqual(back["header"]["record_counts"], {"road": 2, "building": 2})
-        for rtype in ("road", "building"):
+        self.assertEqual(back["header"]["record_counts"], {"road": 2, "building": 2, "elevation": 3})
+        for rtype in ("road", "building", "elevation"):
             self.assertEqual(len(back[rtype]), len(records[rtype]), rtype)
             for written, read in zip(records[rtype], back[rtype]):
                 for key, value in written.items():
@@ -126,6 +133,24 @@ class RoundTripTest(unittest.TestCase):
             raw = bytearray(path.read_bytes())
             raw[-1] ^= 0xFF  # corrupt the last body byte
             path.write_bytes(bytes(raw))
+            with self.assertRaises(ValueError):
+                dcp1.read_pack(path)
+
+    def test_schema_mismatch_is_refused(self):
+        # A pack written under the previous schema must be refused, not
+        # misread (docs/tech/DCP1.md section 6).
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "P_2_1.dcp"
+            dcp1.write_pack(path, "P_2_1", sample_records(), BOUNDS)
+            raw = path.read_bytes()
+            header_length = struct.unpack("<I", raw[6:10])[0]
+            header = json.loads(raw[10 : 10 + header_length].decode("utf-8"))
+            header["schema"] = dcp1.SCHEMA - 1
+            new_header = json.dumps(
+                header, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            ).encode("utf-8")
+            body = raw[10 + header_length :]
+            path.write_bytes(raw[:6] + struct.pack("<I", len(new_header)) + new_header + body)
             with self.assertRaises(ValueError):
                 dcp1.read_pack(path)
 

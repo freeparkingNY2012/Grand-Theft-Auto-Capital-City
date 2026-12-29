@@ -311,11 +311,16 @@ def _axis(lo: int, hi: int) -> list[int]:
     return xs
 
 
+def grid_axes(bounds_mm):
+    """Sample coordinates (xs, ys) for a pack's elevation grid."""
+    west, south, east, north = bounds_mm
+    return _axis(west, east), _axis(south, north)
+
+
 def build_pack_grid(bounds_mm, height_at) -> dict:
     """heights_mm rows south->north for one pack; height_at(x_mm, y_mm)->mm."""
     west, south, east, north = bounds_mm
-    xs = _axis(west, east)
-    ys = _axis(south, north)
+    xs, ys = grid_axes(bounds_mm)
     rows = [[int(height_at(x, y)) for x in xs] for y in ys]
     return {
         "bounds_mm": [west, south, east, north],
@@ -324,6 +329,43 @@ def build_pack_grid(bounds_mm, height_at) -> dict:
         "ny": len(ys),
         "heights_mm": rows,
     }
+
+
+def elevation_records(doc):
+    """One pack's elevation JSON -> (DCP1 elevation records, header grid).
+
+    Records are row-major from the south-west corner (osm_id = sample
+    index); src_elev is PROC for the synthetic grid, DEM for real data.
+    """
+    source = doc.get("source")
+    if source == "synthetic":
+        src = "PROC"
+    elif source == "dem":
+        src = "DEM"
+    else:
+        raise ValueError(
+            f"elevation grid {doc.get('pack_id')}: unknown source {source!r} "
+            "(want 'synthetic' or 'dem'; regenerate with tools/data/elevation.py)"
+        )
+    xs, ys = grid_axes(doc["bounds_mm"])
+    if len(xs) != doc["nx"] or len(ys) != doc["ny"]:
+        raise ValueError(
+            f"elevation grid {doc.get('pack_id')}: bounds_mm {doc['bounds_mm']} do not "
+            f"match nx/ny {doc['nx']}x{doc['ny']} (regenerate with tools/data/elevation.py)"
+        )
+    records = []
+    index = 0
+    for r, y in enumerate(ys):
+        for c, x in enumerate(xs):
+            records.append({
+                "osm_id": index,
+                "xy": [(x, y)],
+                "elev_mm": int(doc["heights_mm"][r][c]),
+                "src_elev": src,
+            })
+            index += 1
+    header_grid = {"spacing_mm": SPACING_MM, "nx": doc["nx"], "ny": doc["ny"]}
+    return records, header_grid
 
 
 def main() -> int:
@@ -361,6 +403,7 @@ def main() -> int:
 
     for pack_id, bounds in packs:
         grid = build_pack_grid(bounds, height_at)
+        grid["source"] = "synthetic" if args.synthetic else "dem"
         if not args.synthetic:
             flat = [h for row in grid["heights_mm"] for h in row]
             if min(flat) < -500_000 or max(flat) > 9_000_000:

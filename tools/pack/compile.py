@@ -2,11 +2,12 @@
 """Compile the fused records into DCP1 packs, one file per grid row (3.4.1, 3.4.2).
 
 Input:  data/fused/roads.json and data/fused/buildings.json (tools/fuse/run.py)
+        data/fused/elevation/<pack_id>.json (tools/data/elevation.py)
         config/pack_grid.csv (tools/pack/grid.py)
 Output: out/packs/pilot/P_<col>_<row>.dcp and out/packs/pilot/manifest.json
 
 Incremental (3.4.2): the manifest stores a sha256 of each pack's inputs - the
-two fused files plus that grid row. A pack whose inputs have not changed and
+two fused files, that pack's elevation grid, the grid row and the DCP1 schema. A pack whose inputs have not changed and
 whose file is still there is skipped, and the run prints "0 rebuilt".
 
 The fused records say whether they came from the labelled synthetic set
@@ -29,9 +30,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "pack"))
 sys.path.insert(0, str(ROOT / "tools" / "fuse"))
+sys.path.insert(0, str(ROOT / "tools" / "data"))
 
 import dcp1  # noqa: E402
 import utm  # noqa: E402
+import elevation as elevation_mod  # noqa: E402
 
 FUSED_DIR = ROOT / "data" / "fused"
 GRID = ROOT / "config" / "pack_grid.csv"
@@ -120,6 +123,19 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
     roads_sha = sha256_bytes((fused_dir / "roads.json").read_bytes())
     buildings_sha = sha256_bytes((fused_dir / "buildings.json").read_bytes())
 
+    elevation_dir = fused_dir / "elevation"
+    missing_elevation = [
+        str(elevation_dir / f"{row['pack_id']}.json")
+        for row in rows
+        if not (elevation_dir / f"{row['pack_id']}.json").is_file()
+    ]
+    if missing_elevation:
+        return None, (
+            "missing elevation input: " + ", ".join(missing_elevation)
+            + " (run tools/data/elevation.py --synthetic for the D-016 set, "
+            "or tools/data/elevation.py for real data)"
+        )
+
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "manifest.json"
     manifest = {"packs": {}}
@@ -142,10 +158,15 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
     for row in rows:
         pack_id = row["pack_id"]
         pack_path = out_dir / f"{pack_id}.dcp"
+        elevation_path = elevation_dir / f"{pack_id}.json"
+        elevation_sha = sha256_bytes(elevation_path.read_bytes())
         inputs_sha = sha256_bytes(
-            f"{row['row_sha256']}:{roads_sha}:{buildings_sha}:{'synthetic' if synthetic else 'data'}:{BOUNDS_VERSION}".encode("utf-8")
+            f"{row['row_sha256']}:{roads_sha}:{buildings_sha}:{elevation_sha}:{'synthetic' if synthetic else 'data'}:{BOUNDS_VERSION}:{dcp1.SCHEMA}".encode("utf-8")
         )
-        previous = manifest["packs"].get(pack_id) or {}
+        previous_packs = manifest.get("packs")
+        if not isinstance(previous_packs, dict):
+            previous_packs = {}  # tolerate pre-dict manifests: rebuild all
+        previous = previous_packs.get(pack_id) or {}
         # a manifest written before bounds were added is not reusable
         complete = bool(previous) and "bounds_mm" in previous
         if not force and complete and previous.get("inputs_sha256") == inputs_sha and pack_path.is_file():
@@ -154,12 +175,17 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
 
         roads = as_dcp1_records(roads_by_pack.get(pack_id, []))
         buildings = as_dcp1_records(buildings_by_pack.get(pack_id, []))
+        elevation_doc = load_fused(elevation_path)
+        elevation_records, elevation_grid = elevation_mod.elevation_records(elevation_doc)
+        extra_header = {"elevation_grid": elevation_grid}
+        if synthetic:
+            extra_header["synthetic"] = True
         header = dcp1.write_pack(
             pack_path,
             pack_id,
-            {"road": roads, "building": buildings},
+            {"road": roads, "building": buildings, "elevation": elevation_records},
             {"west": row["west"], "east": row["east"], "south": row["south"], "north": row["north"]},
-            extra_header={"synthetic": True} if synthetic else None,
+            extra_header=extra_header,
         )
         if previous:
             rebuilt += 1
@@ -217,7 +243,7 @@ def main(argv=None) -> int:
         for kind, value in count.items():
             total_records[kind] = total_records.get(kind, 0) + value
     print(f"compile: {report['packs']} packs, {total_records.get('road', 0)} roads, "
-          f"{total_records.get('building', 0)} buildings"
+          f"{total_records.get('building', 0)} buildings, {total_records.get('elevation', 0)} elevation samples"
           + (" [synthetic data, D-016]" if report["synthetic"] else ""))
     print(f"compile: {report['rebuilt']} rebuilt")
     print(f"compile: {report['built']} new, {report['skipped']} skipped, wrote {report['out_dir']}")

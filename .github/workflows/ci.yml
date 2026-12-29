@@ -92,6 +92,7 @@ jobs:
           {
             python3 tools/synthetic/clean_geojson.py &&
             python3 tools/fuse/run.py --pilot --twice &&
+            python3 tools/data/elevation.py --synthetic &&
             python3 tools/pack/compile.py --pilot &&
             python3 tools/pack/verify.py out/packs/pilot &&
             python3 tools/pack/preview.py out/preview/pilot_packs.png

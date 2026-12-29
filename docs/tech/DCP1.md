@@ -1,6 +1,6 @@
 # DCP1 — Downtown City Pack, version 1
 
-One pack holds one square piece of the city: its roads and its buildings, with the source of every field kept. A pack is a single file, about one kilometre on a side, streamed by the game and written by `tools/pack/compile.py`.
+One pack holds one square piece of the city: its roads, its buildings and its elevation samples, with the source of every field kept. A pack is a single file, about one kilometre on a side, streamed by the game and written by `tools/pack/compile.py`.
 
 This document is the contract. The Python writer (`tools/pack/dcp1.py`), the Python reader (same file), and the Godot reader (`game/world/streaming/dcp1_reader.gd`) all follow it, and `tools/parity.sh` checks that the two readers agree byte for byte.
 
@@ -29,14 +29,15 @@ Required keys. Extra keys are allowed and ignored by readers.
 |---|---|---|
 | `format` | string | always `"DCP1"` |
 | `version` | int | container version, `1` |
-| `schema` | int | record schema version, `1`; a field list change bumps this |
+| `schema` | int | record schema version, `2` (elevation records added in schema 2, step 5.1.4); a field list change bumps this |
 | `pack_id` | string | from `config/pack_grid.csv`, e.g. `P_2_1` |
 | `bounds_wgs84` | object | `west`, `east`, `south`, `north` as floats in EPSG:4326 degrees |
 | `crs_data` | string | `"EPSG:4326"`, the CRS of `bounds_wgs84` |
 | `crs_local` | string | `"EPSG:32618"` (UTM 18N), the CRS of stored coordinates |
 | `xy_unit` | string | `"mm"`; coordinates are integers in millimetres |
-| `record_order` | array of string | the record types present, in body order: `["road","building"]` |
-| `record_counts` | object | number of records per type, e.g. `{"road": 812, "building": 2140}` |
+| `record_order` | array of string | the record types present, in body order: `["road","building","elevation"]` |
+| `record_counts` | object | number of records per type, e.g. `{"road": 812, "building": 2140, "elevation": 121}` |
+| `elevation_grid` | object (optional) | present when elevation records exist (schema 2): `spacing_mm`, `nx`, `ny` of the sample grid |
 | `src_enum` | array of string | the source tags, in index order: `["OSM","TIGER","COUNTY","DEM","AERIAL","PROC"]` |
 | `body_length` | int | body bytes after compression |
 | `body_plain_length` | int | body bytes before compression; the Godot reader needs it because `PackedByteArray.decompress` requires the output size |
@@ -111,6 +112,19 @@ Coordinates are millimetres in EPSG:32618, absolute (not pack-relative), so a pa
 | `src_levels` | `e` | — | source of `levels` |
 | `src_name` | `e` | — | source of `name` |
 
+### 4.3 `elevation`
+
+One record per grid sample (schema 2, step 5.1.4). The grid geometry (`spacing_mm`, `nx`, `ny`) is in the header's optional `elevation_grid` object; samples are stored in row-major order from the south-west corner, west to east within each row.
+
+| field | kind | unit | `src` tag meaning |
+|---|---|---|---|
+| `osm_id` | `i` | none (sample index, row-major) | not a `src`-tracked field |
+| `n_points` | `i` | count | always 1 |
+| `x_mm` | `id` | mm, EPSG:32618 easting | `DEM` for real samples, `PROC` for synthetic (D-016) |
+| `y_mm` | `id` | mm, EPSG:32618 northing | same `src` as `x_mm` |
+| `elev_mm` | `i` | mm above NAVD88 (may be negative) | `DEM` from dc_dem, `PROC` from the synthetic grid |
+| `src_elev` | `e` | — | source of `elev_mm` |
+
 ## 5. Determinism
 
 Same inputs and same pack id must give byte-identical files. This requires:
@@ -126,7 +140,7 @@ Same inputs and same pack id must give byte-identical files. This requires:
 ## 6. What this format does not do
 
 - No compression other than zlib (see D-008: zstd only if measured to be needed).
-- No elevation, water or trees yet; those record types arrive with their phases and bump `schema`.
+- No water or trees yet; those record types arrive with their phases and bump `schema`. Elevation arrived in schema 2 (step 5.1.4).
 - No spatial index inside a pack; a pack is small enough to read whole.
 - No version negotiation beyond `schema`; a mismatched `schema` is an error, not a best effort.
 
