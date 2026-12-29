@@ -85,6 +85,19 @@ jobs:
           ls -l out/preview
           for f in out/preview/*.png; do test -s "$f"; done
 
+      - name: describe the renders in text
+        # The agent sandbox cannot download artifacts or release assets (both
+        # redirect to a host it cannot reach), so the picture is also written out
+        # as text: statistics plus a coarse ASCII luminance map.
+        run: |
+          python3 tools/png_stats.py out/preview/*.png | tee out/preview/render_description.txt
+          {
+            echo "## Render description"
+            echo '```'
+            cat out/preview/render_description.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: bundle the project
         run: |
           zip -q -r out/preview/preview-bundle.zip game config -x 'game/.godot/*' 'game/.import/*'
@@ -103,6 +116,22 @@ jobs:
           name: preview-pngs
           path: out/preview/
           if-no-files-found: error
+
+      - name: attach the render description to the commit
+        # Evidence tied to the exact commit that was rendered. Read it with:
+        #   gh api repos/<owner>/<repo>/commits/<sha>/comments --jq '.[].body'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "Render description for \`${GITHUB_SHA:0:7}\` (\`$GITHUB_REF_NAME\`), produced by the preview-release workflow."
+            echo "Captured PNGs are artifacts of run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID unless a preview tag published them."
+            echo '```'
+            cat out/preview/render_description.txt
+            echo '```'
+          } > out/preview/comment.md
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" -f body="$(cat out/preview/comment.md)" > /dev/null
+          echo "commit comment posted"
 
       - name: publish the pre-release
         if: steps.tag.outputs.tag != ''
