@@ -334,3 +334,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:57 UTC | DONE    | 2.3.2    | python3 -m unittest tools/tests/test_dcp1_writer.py -> Ran 1 test, OK this session (first 4 bytes are DCP1)
 2026-12-29 19:57 UTC | DONE    | 2.4.1    | added read_pack() to tools/pack/dcp1.py; its Check is the writer-test command -> Ran 1 test, OK this session. The reader itself was exercised here by the 2.4.2 round-trip (4 tests) and by tools/make_test_pack.py (read back 3 roads, 2 buildings)
 2026-12-29 19:57 UTC | DONE    | 2.4.2    | python3 -m unittest tools/tests/test_dcp1_roundtrip.py -> Ran 4 tests, OK this session (every value, bounds, identical bytes on two writes, corrupted body rejected)
+2026-12-29 19:58 UTC | START   | 2.5.1    | Godot reader adopted onto the main line; its MANUAL Check needs the engine, so it is taken from the ci run on this head (D-017, D-026)
+2026-12-29 19:58 UTC | DECISION | 2.5.1    | D-026 written: the DCP1 Godot checks are added as steps of the existing ci.yml, and ci.yml now also runs on arena/** pushes

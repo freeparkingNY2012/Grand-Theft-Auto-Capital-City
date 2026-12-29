@@ -29,3 +29,9 @@
 
 - Merged 1.2.2 Check prints `runner-download-verified`; `python3 tools/data/check_source.py` prints `source OK` (digest `d20944f7…508d6`, run 52598055001 row).
 - Gate greps on the merged tree: Phase 0/1/2 print 0; Phase 3 prints 1 (3.5.2); Phase 4 prints 5.
+
+## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
+
+- This session worked the Phase 2 steps (2.1.1 to 2.7) on its own branch, adopting the DCP1 files PR #21/#26 held; all their Checks were run here (Python) or on `ci` run 52601836202 at head `41052f2` (`PARITY OK`, `GODOT READER: PARITY OK`, `reader test: PASS`, negative control rejected a corrupted expectation).
+- While that branch was open, PR #9 merged the same files to `main` (`d49e594`). A `git diff` of the twelve Phase 2 paths showed identical content and only file-mode differences, so `main`'s copies are kept and this branch adds only what `main` does not have: the reader scene in `tools/preview_scenes.txt` and the DCP1 fixture build in `tools/capture_previews.sh` (D-030, D-031).
+- That means each pack preview built from a `preview-NNNN` tag now carries `reader_test.png` next to `main.png`; the picture itself has not been opened in the sandbox (workflow artifacts are unreachable, `docs/SANDBOX.md`).
