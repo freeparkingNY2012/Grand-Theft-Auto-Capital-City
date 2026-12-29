@@ -44,3 +44,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:42 UTC | START   | 0.5      | Phase 0 gate: count unticked 0.1-0.4 steps
 2026-12-29 19:42 UTC | DONE    | 0.5      | PHASE 0 GATE passed (grep -c unticked 0.[1-4] prints 0 this session)
 2026-12-29 19:42 UTC | START   | 1.1.1    | read config/region.yaml bounds_wgs84
+2026-12-29 19:42 UTC | DONE    | 1.1.1    | region read (north=39.4210052 Towson; grep -c bounds_wgs84 = 1 this session)
