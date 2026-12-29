@@ -1,6 +1,6 @@
-- Phase: 4 complete — PHASE 4 GATE (4.6) passed this session. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are all ticked. Phase 5 (terrain and water) is not broken down in backlog/BACKLOG.md yet; writing that breakdown is the next work, per the backlog's own note that a phase is written when the phase before it passes its gate.
-- Last done steps: 4.6.1 (streamed city published) and 4.6 (PHASE 4 GATE). Earlier this session: 3.5.2 (pack picture), 3.6 (PHASE 3 GATE), 2.1.1-2.7 (adopted onto the main line, then superseded by PR #9's identical copies, D-030/D-031).
-- Next step: write the Phase 5 breakdown in `backlog/BACKLOG.md` (terrain and water, subphases, steps, checks) — the backlog has no Phase 5 step to take yet.
+- Phase: 5 — Terrain and water (breakdown written; no Phase 5 step taken yet). Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are all ticked.
+- Last done steps: 4.6.1 (streamed city published) and 4.6 (PHASE 4 GATE). Earlier this session: 3.5.2 (pack picture), 3.6 (PHASE 3 GATE), 2.1.1-2.7 (adopted onto the main line, then superseded by PR #9's identical copies, D-030/D-031). Phase 5 breakdown written by arena/2ad51e98 session (13 steps, 5.1.1–5.5).
+- Next step: 5.1.1 (list the elevation source in config/sources.yaml) — see `backlog/BACKLOG.md` Phase 5.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)

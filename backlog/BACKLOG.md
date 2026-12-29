@@ -477,11 +477,104 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ---
 
-## PHASES 5–17 (not yet broken down)
+## PHASE 5 — Terrain and water
+
+Goal: the pilot sits on real ground. Elevation for the downtown DC box is downloaded on a runner (the sandbox cannot reach data hosts, D-012), resampled to the pack grid, built as chunked terrain meshes in Godot, and the river/water polygons from the same OSM extract become flat water surfaces. Terrain heights travel as a per-pack sidecar from the compiler; water becomes a DCP1 record type (schema bump).
+
+### 5.1 — Sources and elevation data
+
+- [ ] **5.1.1** List the elevation source.
+  - Do: add a `usgs_3dep` entry to `config/sources.yaml` (DC-area 3DEP elevation tiles, licence public domain, `sha256: TBD`), with a comment that the download runs on the runner via `.github/workflows/data-pilot.yml` the way the OSM extract does.
+  - Check: `grep -q "usgs_3dep" config/sources.yaml`
+  - Done when: the grep finds it.
+  - Log: `tools/log.sh DONE 5.1.1 "elevation source listed"`
+
+- [ ] **5.1.2** Write the elevation fetcher.
+  - Do: create `tools/data/fetch_elevation.py`. It downloads the 3DEP tile(s) covering `config/pilot.yaml` into `data/raw/`, prints the sha256, and exits 2 with a clear `needs data` message when the download host is unreachable (the sandbox case). Add `tools/tests/test_fetch_elevation.py` covering the guard (no network in the test).
+  - Check: `python3 -m unittest tools/tests/test_fetch_elevation.py`
+  - Done when: it says `OK`. The download itself is runner work (D-012/D-039); log the run id in the DONE line when a runner download has actually happened, otherwise log `NOTE` and leave the download for the runner step that uses it.
+  - Log: `tools/log.sh DONE 5.1.2 "elevation fetcher written"`
+
+- [ ] **5.1.3** Resample elevation to the pack grid.
+  - Do: create `tools/data/elevation_grid.py`. It reads the downloaded elevation (GeoTIFF on the runner; `tools/tests/fixtures/synthetic_dem.geojson` in tests, labelled synthetic, D-016) and writes `data/clean/elevation.json`: heights on a regular grid over the pilot box, one value per 32 m cell, WGS84 lon/lat corners plus heights in metres. Add `tools/tests/test_elevation_grid.py`.
+  - Check: `python3 -m unittest tools/tests/test_elevation_grid.py`
+  - Done when: it says `OK`.
+  - Log: `tools/log.sh DONE 5.1.3 "elevation grid written"`
+
+### 5.2 — Terrain spike and mesh
+
+- [ ] **5.2.1** Terrain spike decision.
+  - Do: write `docs/tech/terrain_spike.md` comparing Godot's own chunked `ArrayMesh` terrain (built from pack sidecar heights) against the Terrain3D addon, on: fit with the existing pack/streaming code, addon/version risk, and editor workflow. Record the choice in `docs/DECISIONS.md` as the next free D-number, superseding D-009 if Terrain3D wins.
+  - Check: `test -s docs/tech/terrain_spike.md && grep -q "terrain_spike" docs/DECISIONS.md || grep -qi "Terrain3D" docs/DECISIONS.md`
+  - Done when: the spike note exists and the decision is recorded.
+  - Log: `tools/log.sh DECISION 5.2.1 "terrain spike decided"`
+
+- [ ] **5.2.2** Write the terrain chunk builder.
+  - Do: create `game/world/terrain/terrain_mesh.gd`. A static function builds one `ArrayMesh` chunk from a height grid (positions in metres, heights applied), with flat colour per chunk for now. No scene state touched, so it can run on a WorkerThreadPool task like `road_mesh.gd`.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain.png 5` shows `PASS` (runs in the sandbox or on the runner, D-039; the DONE line says where).
+  - Done when: `PASS` appears.
+  - Log: `tools/log.sh DONE 5.2.2 "terrain mesh written"`
+
+- [ ] **5.2.3** Make a terrain test scene.
+  - Do: create `game/scenes/tests/TerrainTest.tscn` with a script that builds a terrain chunk from the synthetic height fixture and prints `PASS` if the vertex and height values are right.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain.png 5` shows `PASS`.
+  - Done when: `PASS` appears.
+  - Log: `tools/log.sh DONE 5.2.3 "terrain test PASS"`
+
+### 5.3 — Water
+
+- [ ] **5.3.1** Extract water polygons.
+  - Do: create `tools/data/extract_water.py`. It reads the same PBF as `extract_pilot.py`, keeps ways/relations tagged `natural=water` or `waterway` inside `config/pilot.yaml`, and writes `data/clean/water.geojson` with the same needs-data guard. Add `tools/tests/test_extract_water.py` on the synthetic OSM fixture.
+  - Check: `python3 -m unittest tools/tests/test_extract_water.py`
+  - Done when: it says `OK`.
+  - Log: `tools/log.sh DONE 5.3.1 "water extraction written"`
+
+- [ ] **5.3.2** Add the water record type to DCP1.
+  - Do: bump the DCP1 `schema` number, add a `water` record type (footprint points, `src` fields) to `docs/tech/DCP1.md` and to `FIELDS` in `tools/pack/dcp1.py`, keeping reader/writer/tests green. Record the schema bump in `docs/DECISIONS.md` as the next free D-number.
+  - Check: `python3 -m unittest discover -s tools/tests`
+  - Done when: it says `OK` including the DCP1 round-trip tests.
+  - Log: `tools/log.sh DONE 5.3.2 "DCP1 water record type (schema bump)"`
+
+- [ ] **5.3.3** Write the water mesh builder.
+  - Do: create `game/world/terrain/water_mesh.gd`. Static builders turn water footprint records into flat `ArrayMesh` surfaces at the given water height (metres), translucent blue material colours set by the caller.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/WaterTest.tscn out/preview/water.png 5` shows `PASS` (sandbox or runner, D-039).
+  - Done when: `PASS` appears; also create that test scene in this step.
+  - Log: `tools/log.sh DONE 5.3.3 "water mesh written"`
+
+### 5.4 — Pack integration and look
+
+- [ ] **5.4.1** Compile elevation and water into the packs.
+  - Do: extend `tools/pack/compile.py` so each pack gets a sidecar `elevation_<pack_id>.json` (heights for its cells from `data/clean/elevation.json`, synthetic when the input is synthetic) and water records from `data/fused/water.json` if present (fuse water in `tools/fuse/run.py` first if needed). Store each sidecar's sha256 in `manifest.json`; unchanged sidecars are skipped like packs (3.4.2). `verify.py` checks sidecars it finds.
+  - Check: `python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot`
+  - Done when: `verify.py` prints `8 packs OK` and a second compile prints `0 rebuilt`. Say synthetic in the DONE line when the input elevation/water is the synthetic fixture (D-016).
+  - Log: `tools/log.sh DONE 5.4.1 "terrain+water compiled (synthetic if labelled)"`
+
+- [ ] **5.4.2** Show terrain and water in the streamed scene.
+  - Do: extend `game/scripts/pilot_streamed.gd` to load each pack's elevation sidecar and build terrain chunks under the roads/buildings, and any water records as flat surfaces. Keep the printout honest: counts of terrain chunks and water surfaces built.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/terrain_city.png 60` runs without errors (sandbox or runner, D-039).
+  - Done when: the capture shows ground under the city, not a void.
+  - Log: `tools/log.sh DONE 5.4.2 "terrain and water in streamed scene"`
+
+- [ ] **5.4.3** Publish the terrain preview.
+  - Do: add the PilotStreamed terrain capture (`terrain_city.png`) to `tools/preview_scenes.txt` if not already there, tag `preview-NNNN` (next free number), and let the `preview-release` workflow publish it. Label synthetic loudly in the release notes if the elevation/water input was synthetic.
+  - Check: MANUAL — the pre-release exists with the PNG attached, or the log says `preview pending` with the reason.
+  - Done when: confirmed.
+  - Log: `tools/log.sh DONE 5.4.3 "terrain preview released: <link>"`
+
+### 5.5 — Gate
+
+- [ ] **5.5** PHASE 5 GATE.
+  - Do: confirm 5.1.1 to 5.4.3 are ticked. Update `docs/STATUS.md` to Phase 6.
+  - Check: `grep -c "\[ \] \*\*5\.[1-4]" backlog/BACKLOG.md` prints `0`.
+  - Done when: it prints `0`.
+  - Log: `tools/log.sh DONE 5.5 "PHASE 5 GATE passed"`
+
+---
+
+## PHASES 6–17 (not yet broken down)
 
 These are written when the phase before them passes its gate. This avoids plans that go stale. The planned order is:
 
-- 5 Terrain and water
 - 6 Roads in detail
 - 7 Buildings in detail (procedural facades)
 - 8 Vegetation and street furniture
