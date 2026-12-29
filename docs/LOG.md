@@ -162,3 +162,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:53 UTC | DONE    | 3.4.2    | incremental compile on SYNTHETIC data, not the pilot extract (second run prints '0 rebuilt, 8 skipped' here; manifest input_sha256 per pack)
 2026-12-29 19:53 UTC | NOTE    | 1.2.2    | runner retry D-017: data-pilot run 52600679247 (data-report-13) success; dc_osm_sha256 annotation read back = d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6, matches sources.yaml. Local file still absent in sandbox; 1.2.2 stays unticked (its Check is the local file)
 2026-12-29 19:54 UTC | START   | 3.5.1    | write tools/pack/preview.py; draw synthetic pilot packs coloured by src; view PNG
+2026-12-29 19:54 UTC | DONE    | 3.5.1    | pack picture drawn on SYNTHETIC packs, not the pilot extract (preview.py wrote pilot_packs.png 6.0K here; PNG viewed this session: orange PROC road lines + 3 orange building shapes on white)
+2026-12-29 19:54 UTC | BLOCKED | 3.5.2    | packs are synthetic (3 roads/3 buildings total; most of 8 packs empty in pilot_packs.png viewed this session) - 'every pack has something' false for real data; publish pending real pilot packs from 1.2.2 download
+2026-12-29 19:54 UTC | BLOCKED | 3.6      | PHASE 3 GATE depends on 3.5.2 (above)
