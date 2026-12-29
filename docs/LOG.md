@@ -213,3 +213,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:00 UTC | START   | 2.5.1    | transplant game/world/streaming/dcp1_reader.gd; local Godot check attempted once, tick only from CI run on exact files per D-017
 2026-12-29 20:00 UTC | START   | 2.5.2    | transplant ReaderTest scene+script and tools/make_test_pack.py fixture; local Python half verified, Godot PASS only from CI run per D-017
 2026-12-29 20:00 UTC | START   | 2.6.1    | transplant tools/parity.sh + game/tests/dcp1_parity.gd; extend existing ci.yml (no new workflow) with parity/reader steps so Godot checks run on CI per D-017; tick only after green run
+2026-12-29 20:01 UTC | DECISION | 2.6.1    | D-025: clean transplant of PR21-family Phase 2 files onto current main; ci.yml extended (no new workflow); Godot steps ticked only from CI run (D-017)

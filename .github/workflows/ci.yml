@@ -1,16 +1,22 @@
 name: ci
 
-# Runs on every push to main and every pull request to main.
-# This is the workflow step 0.4.3 ("Confirm CI is green on main") assumes.
-# It installs the same tools tools/doctor.sh checks for, downloads Godot
-# with the project's own script, then runs the same ready check every
-# agent runs before pushing (tools/ready.sh renders the main scene).
+# Runs on every push to main, every pull request to main, and every arena/*
+# session branch (D-013, D-025). It installs the same tools tools/doctor.sh
+# checks for, downloads Godot with the project's own script, runs the same
+# ready check every agent runs before pushing (tools/ready.sh renders the
+# main scene), then runs the Phase 2 DCP1 checks: the Python/Godot parity
+# check (2.6.1) and the ReaderTest scene (2.5.2), which cannot run in the
+# sandbox (D-017). Proof lines are repeated as ::notice:: so they are
+# readable through api.github.com check-run annotations (docs/SANDBOX.md).
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'arena/**'
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,3 +40,45 @@ jobs:
         env:
           GODOT: tools/bin/godot
         run: bash tools/ready.sh
+
+      - name: DCP1 parity (Python and Godot readers agree, 2.6.1)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/parity.sh > /tmp/parity.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/parity.log
+          if [ "$code" -ne 0 ] || ! grep -q "PARITY OK" /tmp/parity.log; then
+            tail -40 /tmp/parity.log | while IFS= read -r line; do echo "::error::parity: $line"; done
+            exit 1
+          fi
+          grep -E "PARITY OK|python reader agrees" /tmp/parity.log | while IFS= read -r line; do echo "::notice::parity: $line"; done
+
+      - name: DCP1 parity negative control (corrupted expectation must fail)
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          d = json.loads(pathlib.Path("out/packs/test/expected.json").read_text())
+          d["body_sha256"] = "0" * 64
+          pathlib.Path("/tmp/bad_expected.json").write_text(json.dumps(d, indent=2, sort_keys=True) + "\n")
+          PY
+          if tools/bin/godot --headless --path game --script res://tests/dcp1_parity.gd -- \
+               --pack="$PWD/out/packs/test/P_2_1.dcp" --expected=/tmp/bad_expected.json; then
+            echo "::error::the godot reader accepted a wrong body_sha256, so the parity check is not live"
+            exit 1
+          fi
+          echo "negative control ok: the godot reader rejected the corrupted expectation"
+
+      - name: Reader test scene prints PASS (2.5.2)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 > /tmp/reader_test.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/reader_test.log
+          if [ "$code" -ne 0 ] || ! grep -q "PASS" /tmp/reader_test.log; then
+            tail -40 /tmp/reader_test.log | while IFS= read -r line; do echo "::error::reader test: $line"; done
+            exit 1
+          fi
+          grep -E "PASS:" /tmp/reader_test.log | while IFS= read -r line; do echo "::notice::reader test: $line"; done
+          echo "::notice::reader test: screenshot saved to out/preview/reader.png (artifact host unreachable from sandbox, D-012)"
