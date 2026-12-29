@@ -1,16 +1,17 @@
+# Current session update — 5.3.4 (retained alongside main)
 - Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 is done for 5.1.1–5.1.7, 5.2.1–5.2.3, 5.3.1, 5.3.2, 5.3.4 and 5.4.2. Open: 5.2.4, 5.3.3, 5.4.1, 5.4.3, 5.5.1 and the 5.5 gate.
 - Last done step: 5.3.4, ground under the streamed city. Exact implementation head `d466c7156435a19c713320d4c37544bd5d7ce3a8` passed CI runs 52617731209 and 52617739433; the runner printed `PASS: TERRAIN tiles=26 vertices=28314 road_samples=12`, `PASS: ROADS packs=2 roads=2 vertices=12`, and `PASS: BUILDINGS packs=2 buildings=2`. The capture used the labelled synthetic DTM1 grid in `out/terrain/test/pilot`; real pilot DTM tiles were not exercised in this session. The PNG was decoded from the PR comment and inspected.
 - Next free step in the latest open-branch claim scan: 5.4.1 (sea-level water plane; its current claims are BLOCKED). 5.2.4 and 5.4.3 still have active START claims, and 5.3.3 has an active START claim.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #108 carries the 5.3.4 implementation and this status update. PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 
+## Main status at merge b5dc99e (retained)
 # Status
 
-- Phase: 4 — Streaming and the first real city. Phase 0, 1, 2 and 3 gates are ticked (0.5, 1.5, 2.7, 3.6).
-- Last done step: 4.3.1 (runner PASS after the fix below), 4.2.1 and 4.1.1 (runner PASS), 4.4.1 (runner PASS on `main`'s `ci` step), 3.6 (phase 3 gate), 1.5 (phase 1 gate), 1.2.2 (D-021).
-- In progress: 4.4.2 — the geometry is on `main`; this branch adds the `buildings.png` capture and a way to look at it (`tools/data/post_png.py`).
-- Next step: 4.5.1 (frame time), then 4.6.1 and the phase 4 gate.
-- Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
+- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 runs 5.1 to 5.5; ticked on `main`: 5.1.1-5.1.7 (DTM1 spec, grid, writer/reader, round trip, terrain approach notes, heightfield chunk prototype, D-043), 5.2.1-5.2.3 (DEM source, DEM downloaded and clipped on the runner, DEM reader) and 5.4.2 (water polygons extracted).
+- Last done steps on `main`: 5.4.2 (`tools/data/extract_water.py` + 6 tests; runner run 73 / data-report-73: PASS water, 89 features — PR #89), 5.2.3 (`tools/terrain/dem.py`, 12 tests OK), 5.2.2 (DEM digest on the runner: run 52613191976 / data-report-54, 579x195 = 112905 samples at `post_m=9.13`, heights -5.64..31.63 m, D-044) and 5.1.3-5.1.7. Earlier: 5.1.1-5.2.1, the Phase 5 breakdown, 4.6.1 and 4.6, 3.5.2 and 3.6.
+- Next step: 5.2.4 (draw and count the pilot elevation; claimed on PR #79), then 5.3.1 and 5.3.2 (claimed on PR #77), 5.3.3, 5.3.4, 5.4.1, 5.4.3 (draw water from polygons; unblocked by 5.4.2), 5.5.1 and gate 5.5. Godot and DEM-tile Checks come from a runner (D-027/D-039).
+- Blockers (exact): see "Blockers" below. No Godot and no display in the sandbox; CI logs, artifacts and release assets are unreadable from here; `download.geofabrik.de` and the NASA Earthdata host are outside the sandbox allowlist.
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0006 (prerelease, not created by this session).
 
 ## Blockers (exact, this session)
 
@@ -19,9 +20,11 @@
 3. **The data host is unreachable.** `download.geofabrik.de` returns 000; step 1.2.2 is closed on the runner's measurement (D-021).
 
 ## Pending, needs the platform
+- Pending, needs the platform (5.3.1): run `python3 tools/terrain/compile.py --pilot` on the data runner after `data/clean/pilot_dem.json` exists; the sandbox cannot fetch the run artifact (blob host not on allowlist).
 
-- Sandbox host access to `release-assets.githubusercontent.com` (Godot download) and `xvfb-run`: both unreachable/missing here (issues #3, #11; `tools/get_godot.sh` this session: `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL`), so Godot renders run only on CI and come back as text/PASS lines. No owner action on GitHub can change this; recorded here so it is not lost.
-- Session `arena/149e29a8` (2026-12-29): `tools/get_godot.sh` exited 35 with `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`; `tools/doctor.sh` exited 2 with `MISS Godot 4.4.x` and `MISS xvfb-run`. Request: allow the Godot asset host and provide `xvfb-run` for local renders; CI remains the render evidence route.
+
+- Godot 4.4.1 binary in this sandbox: `release-assets.githubusercontent.com:443` fails SSL (curl 35). Needed for local renders. Issues #3, #11. Recorded in `docs/SANDBOX.md` (main).
+- Pending, needs the platform: the GitHub Actions API returned HTTP 403 (rate limit, user 275679738) from about 20:45 UTC on 2026-12-29. PR #16 (`arena/f0ca2010`, LOG-only diff vs main) cannot be merged until its CI run for head `31327a1` can be read. Request: lift the rate limit for the Actions runs endpoint, or re-run `gh run list --branch arena/f0ca2010-grand-theft-auto-capital-city`.
 
 ## Session f69bd247 (2026-12-29) — what changed, what is blocked
 
@@ -36,11 +39,6 @@
 - **4.5.1** frame check file: needs a Godot run of 300 frames; no Godot here.
 - **4.6.1** publish the streamed city: needs 4.4.2 first, then a preview tag on main.
 - Gate 4.6: open until 4.4.2–4.6.1 are ticked. (3.5.2 and 4.4.1, previously listed here, are done: 3.5.2 on real runner packs in PR #43, 4.4.1 in PR #42; gate 3.6 passed.)
-
-## Pending, needs the platform
-
-- Godot 4.4.1 binary in this sandbox: `release-assets.githubusercontent.com:443` fails SSL (curl 35). Needed for local renders. Issues #3, #11. Recorded in `docs/SANDBOX.md` (main).
-- Pending, needs the platform: the GitHub Actions API returned HTTP 403 (rate limit, user 275679738) from about 20:45 UTC on 2026-12-29. PR #16 (`arena/f0ca2010`, LOG-only diff vs main) cannot be merged until its CI run for head `31327a1` can be read. Request: lift the rate limit for the Actions runs endpoint, or re-run `gh run list --branch arena/f0ca2010-grand-theft-auto-capital-city`.
 
 ## Session note — 2026-12-29, `arena/ac761902` (log and blocker record)
 
