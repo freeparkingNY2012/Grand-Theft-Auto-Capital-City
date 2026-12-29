@@ -1,2 +1,4 @@
 # <scene under game/> <output name>
 scenes/Main.tscn main
+scenes/PilotStreamed.tscn pilot_roads
+scenes/PilotStreamed.tscn pilot_buildings
