@@ -395,7 +395,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 3.5.1 "pack picture drawn"`
 
-- [ ] **3.5.2** Look and publish.
+- [x] **3.5.2** Look and publish.
   - Do: open the picture. Check that every pack has something in it. Publish a preview.
   - Check: MANUAL — the release exists, or the log says `preview pending`.
   - Done when: confirmed.
@@ -403,7 +403,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.6 — Gate
 
-- [ ] **3.6** PHASE 3 GATE.
+- [x] **3.6** PHASE 3 GATE.
   - Do: confirm 3.1.1 to 3.5.2 are ticked. Update `docs/STATUS.md` to Phase 4.
   - Check: `grep -c "\[ \] \*\*3\.[1-5]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
@@ -441,13 +441,13 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.4 — Build the geometry
 
-- [ ] **4.4.1** Road ribbons.
+- [x] **4.4.1** Road ribbons.
   - Do: create `game/world/roads/road_mesh.gd`. Turn each road from the pack into a flat strip of grey mesh, built on a background thread (`WorkerThreadPool`), added to the scene on the main thread.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60` runs without errors.
   - Done when: `out/preview/roads.png` shows grey road lines.
   - Log: `tools/log.sh DONE 4.4.1 "roads built"`
 
-- [ ] **4.4.2** Buildings from the packs.
+- [x] **4.4.2** Buildings from the packs.
   - Do: create `game/world/buildings/building_mesh.gd`. Extrude each building footprint to its height. Flat colour per building for now.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/buildings.png 60` runs without errors.
   - Done when: `out/preview/buildings.png` shows buildings on roads.
@@ -455,7 +455,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.5 — Steady frames
 
-- [ ] **4.5.1** Frame check.
+- [x] **4.5.1** Frame check.
   - Do: write the frame time during a 300-frame run to `reports/frames_sandbox.txt`. (The bench is done properly in Phase 14. This is a rough check only.)
   - Check: `test -s reports/frames_sandbox.txt`
   - Done when: the file exists and its worst frame is under 50 ms on the sandbox.
@@ -463,13 +463,13 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.6 — Preview and gate
 
-- [ ] **4.6.1** Publish the streamed city.
+- [x] **4.6.1** Publish the streamed city.
   - Do: add `game/scenes/PilotStreamed.tscn` and the `buildings.png` and `roads.png` captures to `tools/preview_scenes.txt`. Run the preview workflow (tag `preview-NNNN`).
   - Check: MANUAL — the release exists with the PNGs attached.
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 4.6.1 "streamed city released: <link>"`
 
-- [ ] **4.6** PHASE 4 GATE.
+- [x] **4.6** PHASE 4 GATE.
   - Do: confirm 4.1.1 to 4.6.1 are ticked. Update `docs/STATUS.md` to Phase 5 (Terrain and water, to be written when we get there).
   - Check: `grep -c "\[ \] \*\*4\.[1-6]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.

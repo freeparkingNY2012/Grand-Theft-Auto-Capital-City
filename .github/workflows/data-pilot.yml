@@ -5,7 +5,9 @@ name: data-pilot
 # the plot run here, on a runner with open network.
 #
 # What it produces: a pre-release tagged data-report-<run number> carrying
-# pilot_map.png, coverage_pilot.md and sha256.txt when they exist. The body is
+# pilot_map.png, pilot_packs.png (the compiled packs drawn by
+# tools/pack/preview.py, step 3.5.2), coverage_pilot.md, the pack manifest
+# and sha256.txt when they exist. The body is
 # written by tools/data/make_report.py and carries the counts, the extract
 # fingerprint, and the output of any step that failed. That body matters:
 # release assets, job logs and artifacts are all served from hosts the sandbox
@@ -54,6 +56,7 @@ jobs:
             https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
           ls -l data/raw
           sha256sum data/raw/district-of-columbia-latest.osm.pbf | tee sha256.txt
+          echo "bytes $(stat -c %s data/raw/district-of-columbia-latest.osm.pbf) data/raw/district-of-columbia-latest.osm.pbf" | tee -a sha256.txt
           SHA="$(cut -d' ' -f1 sha256.txt)"
           echo "::notice title=dc_osm_sha256::$SHA"
           echo "dc_osm sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
@@ -77,6 +80,10 @@ jobs:
           run_one plot python3 tools/data/plot_pilot.py out/preview/pilot_map.png
           run_one largest python3 tools/data/largest.py --json reports/largest_features.json
           run_one cells python3 tools/data/cell_counts.py --md reports/cell_counts.md
+          run_one fuse python3 tools/fuse/run.py --pilot
+          run_one compile python3 tools/pack/compile.py --pilot
+          run_one verify python3 tools/pack/verify.py out/packs/pilot
+          run_one pack_preview python3 tools/pack/preview.py out/preview/pilot_packs.png
           cat logs/summary.txt
 
       - name: Compose the release body
@@ -90,7 +97,7 @@ jobs:
         run: |
           TAG="data-report-${GITHUB_RUN_NUMBER}"
           ASSETS=""
-          for f in out/preview/pilot_map.png reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt; do
+          for f in out/preview/pilot_map.png out/preview/pilot_packs.png out/packs/pilot/manifest.json reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt; do
             [ -f "$f" ] && ASSETS="$ASSETS $f"
           done
           if [ -f body.md ]; then NOTES="--notes-file body.md"; else NOTES="--notes no body was composed for this run"; fi
@@ -110,6 +117,8 @@ jobs:
           if-no-files-found: warn
           path: |
             out/preview/pilot_map.png
+            out/preview/pilot_packs.png
+            out/packs/pilot/manifest.json
             reports/coverage_pilot.md
             sha256.txt
             logs/
@@ -177,6 +186,39 @@ jobs:
           print(f"{len(parts)} parts")
           PY
           for f in part*.md; do gh pr comment "$PR" --body-file "$f"; done
+
+      - name: Post a copy of the pack picture as text, in chunks
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -f out/preview/pilot_packs.png ]; then
+            echo "no pack picture this run, nothing to post"
+            exit 0
+          fi
+          base64 -w0 out/preview/pilot_packs.png > packs.b64
+          wc -c packs.b64
+          python3 - <<'PY'
+          import pathlib
+          data = pathlib.Path("packs.b64").read_text().strip()
+          chunk = 58000
+          parts = [data[i:i + chunk] for i in range(0, len(data), chunk)]
+          for i, part in enumerate(parts, 1):
+              body = "\n".join([
+                  f"## pilot_packs.png, part {i} of {len(parts)}",
+                  "",
+                  "The sandbox cannot download release assets or artifacts, so the pack picture comes back as text.",
+                  "Join the parts in order, base64-decode to a .png. Full size is on the data-report release.",
+                  "",
+                  "```base64",
+                  part,
+                  "```",
+              ])
+              pathlib.Path(f"packpart{i}.md").write_text(body)
+          print(f"{len(parts)} parts")
+          PY
+          for f in packpart*.md; do gh pr comment "$PR" --body-file "$f"; done
 
       - name: Fail the job if a pipeline step failed
         if: always()
