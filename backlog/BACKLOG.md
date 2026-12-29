@@ -114,7 +114,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: a `ci` run is green, its `preview-pngs` artifact is attached, and the frame decoded out of its annotations is a picture of the scene.
   - Log: `tools/log.sh DONE 0.4.2a "ci green: <run url>; frame opened"`
 
-- [ ] **0.4.2b** Make the repo match what its docs already promise about `.github/`.
+- [x] **0.4.2b** Make the repo match what its docs already promise about `.github/`.
   - Why: `README.md` says `.github/` holds issue templates; `docs/WORKFLOW.md` and `docs/HONESTY.md` tell agents to file a blocker or a decision "with the template"; neither template and neither label existed.
   - Do: add `.github/ISSUE_TEMPLATE/blocker.yml` and `.github/ISSUE_TEMPLATE/decision.yml` with the fields both docs ask for, and create the `blocker` and `decision` labels they use. (The `ready` job this step used to add already exists from 0.4.3a.)
   - Check: `grep -q '^name: blocker' .github/ISSUE_TEMPLATE/blocker.yml && grep -q '^name: decision' .github/ISSUE_TEMPLATE/decision.yml && echo 'templates present'` prints `templates present`. (Dependency-free on purpose: `pyyaml` is not installed in the sandbox system Python.)
