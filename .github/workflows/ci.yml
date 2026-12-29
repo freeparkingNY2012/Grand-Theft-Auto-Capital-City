@@ -259,6 +259,10 @@ jobs:
           code=$?
           cat /tmp/bench.log
           set -e
+          # Annotations cap at 10 per level, so the log is also written to the
+          # step summary and posted to the pull request — the same pattern as
+          # the 5.4.3 water step.
+          { echo "### bench.log (step 6.7.2)"; echo ""; echo '```'; head -60 /tmp/bench.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           case "$code" in
             2)
               # No Godot/xvfb on this runner; nothing to record. Not a failure.
@@ -266,17 +270,34 @@ jobs:
               exit 0
               ;;
             1)
-              tail -40 /tmp/bench.log | while IFS= read -r line; do echo "::error::frame budget: $line"; done
+              grep -E "PASS: FRAME|bench: FAIL" /tmp/bench.log | head -8 | while IFS= read -r line; do echo "::error::frame budget: $line"; done
               exit 1
               ;;
           esac
           grep -E "^bench: PASS|^bench: baseline|^bench: delta|^bench: .*BUDGET|^bench: record" /tmp/bench.log | while IFS= read -r line; do echo "::notice::frame budget: $line"; done
-          # The number that decides the step, posted to the step summary so it
-          # is readable without downloading the run.
-          { echo "### Frame budget 6.7.2 (software-rendered, not a real frame rate)"; echo ""; echo "```"; grep -E "^bench:" /tmp/bench.log; echo "```"; } >> "$GITHUB_STEP_SUMMARY"
+          grep -E "^bench:" /tmp/bench.log | head -12 >> "$GITHUB_STEP_SUMMARY" || true
           if grep -q "OVER BUDGET" /tmp/bench.log; then
             echo "::warning::frame budget: p95 over the 16.7 ms budget — recorded, step stays unticked (BLOCKED)"
           fi
+
+      - name: Report the bench log to the pull request (6.7.2)
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -f /tmp/bench.log ]; then echo "no bench.log this run"; exit 0; fi
+          {
+            echo "## bench.log from this run (step 6.7.2)"
+            echo ""
+            echo "The sandbox cannot read job logs (docs/SANDBOX.md); text here is readable through api.github.com."
+            echo ""
+            echo '```'
+            grep -vE "^$" /tmp/bench.log | head -120
+            echo '```'
+          } > bench_comment.md
+          head -c 60000 bench_comment.md > bench_comment_trimmed.md
+          gh pr comment "$PR" --body-file bench_comment_trimmed.md
 
       - name: Post the streamed pictures as text, in chunks
         if: always()

@@ -25,16 +25,14 @@ const BUDGET_P95_MS := 16.7
 const CAP_MS := 50.0
 
 var _times: Array = []
-var _started := false
+var _finished := false
 
 
 func _process(delta: float) -> void:
-	if not _started:
-		_started = true
-		return
 	_times.append(delta * 1000.0)
-	if _times.size() < FRAMES:
+	if _times.size() < FRAMES or _finished:
 		return
+	_finished = true
 	_finish()
 
 
