@@ -458,3 +458,10 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:04 UTC | DECISION | 0.0      | D-032 clash: PR #23 took main's D-032 (runner-retry sha256 annotation) while PR #31 was reconciling; this branch's reconciliation decision renumbers to D-033, main's D-032 kept
 2026-12-29 20:02 UTC | DECISION | 1.2.2    | D-017 renumbered to D-032 on merge with main (main D-017 kept); annotation code kept, sha read-back stands
 2026-12-29 20:02 UTC | NOTE    | 3.6      | merged origin/main 9d51a82 (PR #32) into session branch: LOG union both sides; STATUS/DECISIONS/code conflicts took main canonical copies (Phase 2 gate + 3.1-3.5.1 already ticked there); unique survivors: data-pilot sha annotation lines + sources corroboration comment
+2026-12-29 20:04 UTC | NOTE    | 4.4.1    | PR #23 merged (b8e2e75; CI run 52602656545 success on exact head 123439b); branch fast-forwarded to merged main; continuing with 4.4 files
+2026-12-29 20:04 UTC | START   | 4.4.1    | write road_mesh.gd + PilotStreamed scene (WorkerThreadPool build); run Check (expect xvfb BLOCKED)
+2026-12-29 20:04 UTC | BLOCKED | 4.4.1    | files written (road_mesh.gd, PilotStreamed.tscn/.gd; gdparse OK here) but Check cannot run in sandbox: 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1, no Godot binary. roads.png not produced; not ticked
+2026-12-29 20:04 UTC | BLOCKED | 4.4.2    | building_mesh.gd written in same commit (gdparse OK); Check same exact failure here: xvfb-run command not found exit 1; buildings.png not produced; not ticked
+2026-12-29 20:04 UTC | BLOCKED | 4.5.1    | reports/frames_sandbox.txt absent (verified here); Godot frames cannot run without binary/xvfb. Not ticked
+2026-12-29 20:04 UTC | BLOCKED | 4.6.1    | depends on 4.4.1/4.4.2 captures (none produced here). Not ticked
+2026-12-29 20:04 UTC | BLOCKED | 4.6      | PHASE 4 GATE depends on 4.4.1, 4.4.2, 4.5.1, 4.6.1
