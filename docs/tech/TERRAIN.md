@@ -61,7 +61,7 @@ Same samples and same tile id must give byte-identical files. That needs the hea
 ## 5. In-memory shape
 
 - Python (`tools/terrain/dtm.py`): `read_tile(path)` returns `{"header": dict, "samples": [[int, ...], ...]}` with `samples[row][col]`, row 0 south. `write_tile(path, tile_id, samples, bounds_wgs84, bounds_mm, post_m, source)` takes the same shape and returns the header it wrote.
-- GDScript (`game/world/terrain/terrain_mesh.gd`, step 5.3.1): the same header and the same `samples[row][col]` order. Heights become vertex `y` in metres (`sample / 10.0`); `x` and `z` come from `bounds_mm` and `post_m`, so the tile can be placed without its neighbours.
+- GDScript (`game/world/terrain/heightfield.gd`, the canonical terrain script on main (D-045 convergence; step 5.3.1 in BACKLOG.md still names `terrain_mesh.gd`)): the same header and the same `samples[row][col]` order. Heights become vertex `y` in metres (`sample / 10.0`); `x` and `z` come from `bounds_mm` and `post_m`, so the tile can be placed without its neighbours.
 
 ## 6. What this format does not do
 
