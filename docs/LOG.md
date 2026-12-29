@@ -197,3 +197,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:57 UTC | BLOCKED | 0.3.3    | tools/get_godot.sh: curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443; doctor also reports MISS xvfb-run; issue #11
 2026-12-29 19:57 UTC | NOTE    | 2.1.1    | PR #26 overlaps Phase 2; merge-base with current main exits 1 and GitHub reports CONFLICTING; PR comment records evidence. Gate 1.5 grep prints 0; corrected stale STATUS blockers.
 2026-12-29 19:59 UTC | START   | 2.1.1    | transplant DCP1 spec from PR21-family files (identical hash 5582dc9 across #21/#26/#27/#28) onto current main; run backlog Check this session
+2026-12-29 19:59 UTC | DONE    | 2.1.1    | test -s docs/tech/DCP1.md exits 0 this session; file names magic/header/body (grep shown); identical hash across PR21-family branches
