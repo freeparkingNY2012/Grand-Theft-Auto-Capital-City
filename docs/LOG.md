@@ -731,3 +731,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:37 UTC | NOTE    | 5.0      | merge origin/main 8ab5a4c (PR74): 5.1.1 ticked there (spike doc in tree this session); LOG union kept; STATUS next step now 5.1.2
 2026-12-29 20:40 UTC | NOTE    | 5.1.1    | PR #70 merged (merge commit per gh; CI run 52608847610 success on exact head 2ca3ea3 first); branch fast-forwarded to merged main; Phase 5 execution is on main's breakdown (5.1.1 spike ticked there)
 2026-12-29 20:40 UTC | START   | 5.1.2    | prototype one heightfield chunk: terrain_mesh.gd + TerrainChunkTest scene + ci.yml step; proof via CI annotation (D-039)
+2026-12-29 20:44 UTC | DONE    | 5.1.2    | terrain chunk prototype PASS on CI run 52609638013 (head c2e2536; annotation read back: verts=384 tris=128 grid=9x9; first attempt 52609375429 failed get_task_result parse error, fixed to road_mesh box+poll pattern)

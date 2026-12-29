@@ -1,6 +1,6 @@
 - Phase: 5 — Terrain and water (breakdown written this session; no 5.x step ticked yet). Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) gates are all ticked on main.
 - Last done steps: 5.1.1 (terrain spike doc ticked on main via PR #74, `docs/tech/TERRAIN_SPIKE.md` present in this tree) and 5.0 (Phase 5 breakdown on main via PR #67, canonical; this branch PR #72 parallel breakdown superseded) and 4.6 (PHASE 4 GATE). Earlier: 4.6.1, 3.5.2, 2.1.1-2.7 (see session notes below).
-- Next step: 5.1.2 (prototype one heightfield chunk in CI) — see backlog Phase 5 on main.
+- Next step: 5.1.3 (decide terrain approach) — see backlog Phase 5 on main.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0005 (this session, from main `347c30b`: main.png, reader_test.png, pilot_packs.png, roads.png, buildings.png, preview-bundle.zip)
