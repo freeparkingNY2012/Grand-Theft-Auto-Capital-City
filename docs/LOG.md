@@ -48,3 +48,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:27 UTC | DONE    | 1.1.3    | pilot box holds landmarks: ran python3 tools/check_pilot.py this session, printed 'pilot box OK (4 landmarks inside...)' exit 0; parser is stdlib regex fallback because PyYAML is not installed here (script uses yaml when available); supplementary negative test detected a moved point outside
 2026-12-29 19:27 UTC | START   | 1.1.4    | write decision D-011 pilot size (4x2 km, 8 packs) in docs/DECISIONS.md and supersede D-005 one-pack line
 2026-12-29 19:27 UTC | DECISION | 1.1.4    | D-011 pilot size: 4 km by 2 km around the Mall (8 packs of 1 km), not one pack, because Lincoln Memorial and Capitol are 4 km apart; grep -q D-011 docs/DECISIONS.md exited 0 this session
+2026-12-29 19:27 UTC | START   | 1.2.1    | create config/sources.yaml with dc_osm entry (Geofabrik DC extract URL, ODbL 1.0, sha256 TBD)
