@@ -14,3 +14,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:31 UTC | BLOCKED | 0.4.3    | no CI workflow exists: no .github/workflows dir, so there is no ci run to be green
 2026-12-29 19:31 UTC | BLOCKED | 0.4.4    | nothing renderable: tools/bin/godot missing (download host blocked) and out/preview empty (workspace cleared); cannot produce PNG to attach to a preview release
 2026-12-29 19:33 UTC | START   | 1.1.1    | read region file bounds_wgs84
+2026-12-29 19:33 UTC | DONE    | 1.1.1    | region read: grep -c bounds_wgs84 config/region.yaml prints 1; north number is 39.4210052 (northernmost point of Towson, MD)
