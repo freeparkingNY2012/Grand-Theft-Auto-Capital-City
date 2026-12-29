@@ -23,3 +23,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:23 UTC | DONE    | 0.4.3a   | workflows-present check exits 0 this session; both YAML files also parsed with PyYAML in a /tmp venv this session; Actions run itself not yet observed (see 0.4.3)
 2026-12-29 19:23 UTC | START   | 0.4.3    | open PR arena branch -> main so the new ci workflow runs on a pull request; confirm green run for exact head commit before ticking
 2026-12-29 19:32 UTC | START   | 1.1.1    | read config/region.yaml, find the four bounds_wgs84 numbers, say which is north
+2026-12-29 19:33 UTC | NOTE    | 1.1.1    | claimed out of order: 0.4.4 and 0.5 are still unticked on main and come first; 1.1.1 work done, will be finished after 0.4.4 and 0.5
