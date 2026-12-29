@@ -142,3 +142,12 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:51 UTC | BLOCKED | 2.5.2    | ReaderTest.tscn + synthetic out/packs/test/P_0_0.dcp1 written (441B, python-verified roundtrip); sandbox shot.sh fails xvfb-run command not found - no PASS evidence here, tick only on CI/Godot run of exact head
 2026-12-29 19:51 UTC | START   | 2.6.1    | parity needs Godot reader evidence from 2.5.2
 2026-12-29 19:51 UTC | BLOCKED | 2.6.1    | parity.sh not written: depends on 2.5.2 Godot PASS evidence which sandbox cannot produce (no Godot/xvfb); python side roundtrip OK this session, Godot side unverified
+2026-12-29 19:51 UTC | DONE    | 3.5.1    | python3 tools/pack/preview.py out/preview/pilot_packs.png && test -s passed this session on SYNTHETIC packs (D-016); PNG viewed via file viewer this session: 4x2 bordered cell grid, each cell one horizontal road line + three square buildings coloured green/orange by src tag; every pack has 4 records
+2026-12-29 19:51 UTC | BLOCKED | 3.5.2    | preview pending: picture viewed and every synthetic pack has records, but publishing a preview release needs CI/PR merge (D-014) and synthetic packs are not pilot data (D-016); not ticked
+2026-12-29 19:51 UTC | BLOCKED | 2.7      | PHASE 2 GATE cannot pass: 2.5.1/2.5.2/2.6.1 unticked awaiting Godot/CI evidence on exact head; python parts ticked
+2026-12-29 19:51 UTC | BLOCKED | 3.6      | PHASE 3 GATE cannot pass: 3.5.2 unticked (preview pending merge/CI); 3.1-3.4 ticked on synthetic data D-016 only
+2026-12-29 19:51 UTC | BLOCKED | 4.4.1    | depends on 2.5.1 Godot DCP1 reader evidence + CI render; sandbox cannot run Godot (xvfb-run missing); not started beyond reader stub, not ticked
+2026-12-29 19:51 UTC | BLOCKED | 4.4.2    | depends on 4.4.1/2.5.1 evidence + CI render; sandbox cannot run Godot; not ticked
+2026-12-29 19:51 UTC | BLOCKED | 4.5.1    | frame check needs a Godot run (CI); sandbox has no Godot/xvfb; not ticked
+2026-12-29 19:51 UTC | BLOCKED | 4.6.1    | publish streamed city needs PR merged + CI renders (D-014); preview pending; not ticked
+2026-12-29 19:51 UTC | BLOCKED | 4.6      | PHASE 4 GATE cannot pass: 4.1.1-4.6.1 unticked awaiting CI/Godot evidence; GDScript written unverified in sandbox
