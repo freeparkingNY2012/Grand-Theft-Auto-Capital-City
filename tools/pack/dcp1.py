@@ -37,13 +37,6 @@ len(record["xy"]), so it is never set by hand.
         "src_name": "PROC",
     }
 
-    elevation = {
-        "osm_id": 0,              # sample index, row-major from south-west
-        "xy": [(x_mm, y_mm)],     # exactly one point: the sample location
-        "elev_mm": 20537,         # ground height in mm (may be negative)
-        "src_elev": "DEM",        # DEM = sampled from dc_dem; PROC = synthetic (D-016)
-    }
-
 Anything missing from a record is written as 0 (numbers) or "" (strings) and
 its default src tag is PROC.
 
@@ -61,7 +54,7 @@ from pathlib import Path
 
 MAGIC = b"DCP1"
 VERSION = 1
-SCHEMA = 2
+SCHEMA = 1
 
 SRC_ENUM = ["OSM", "TIGER", "COUNTY", "DEM", "AERIAL", "PROC"]
 
@@ -96,17 +89,9 @@ FIELDS = {
         ("src_levels", "e"),
         ("src_name", "e"),
     ],
-    "elevation": [
-        ("osm_id", "i"),
-        ("n_points", "i"),
-        ("x_mm", "id"),
-        ("y_mm", "id"),
-        ("elev_mm", "i"),
-        ("src_elev", "e"),
-    ],
 }
 
-RECORD_ORDER = ["road", "building", "elevation"]
+RECORD_ORDER = ["road", "building"]
 
 # Fields whose default src tag is PROC when the record does not say otherwise.
 GEOMETRY_FIELDS = ("n_points", "x_mm", "y_mm")

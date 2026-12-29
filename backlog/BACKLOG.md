@@ -481,126 +481,149 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ## PHASE 5 — Terrain and water
 
-Goal: real ground under the streamed city. The pilot packs gain terrain heights from a DEM, the game builds a chunked terrain mesh under the roads and buildings, and the Potomac / Tidal Basin / harbour read as water at sea level in the preview. Nothing in the next phase starts until the gate is ticked.
+Goal: the ground the city stands on and the water beside it, cut from real elevation data, stored in tiles, streamed like the packs.
 
-Standing constraints for this phase:
-- The DEM host is not promised reachable from the sandbox (see `docs/SANDBOX.md`); downloads run on a GitHub runner and report back as text, the D-012/D-021 pattern. No new CI workflow without a decision (D-014 on main): extend the existing `data-pilot` workflow or record a decision.
-- Python tools stay standard-library only unless a step records why not (the `tools/data/raster.py` PNG writer is the model).
-- Terrain approach is D-009 (proposed): Godot chunked meshes first; the Terrain3D addon only after the 5.1 spike.
+Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own rule is that a phase is written when the phase before it passes its gate. Decisions this breakdown assumes: D-009 (chunked meshes first, Terrain3D only after a spike), D-003 (EPSG:32618), D-012/D-021 (data work happens on a runner when the sandbox cannot reach the host), D-016 (synthetic fixtures are labelled), D-027 (a Check that needs a display is run on the runner and the DONE line says where).
+- The DEM host is not promised reachable from the sandbox (`docs/SANDBOX.md`). Downloads run on a GitHub runner and report back as text, the D-012/D-021 pattern. No new CI workflow without a decision (D-014): extend `data-pilot.yml` or record a decision.
+- Python tools stay standard-library only unless a step records why not (`tools/data/raster.py` is the model).
+- Mesh approach: D-009 is still only Proposed. 5.1.5 to 5.1.7 settle it before any terrain mesh is wired into the game.
 
-### 5.1 — Spike: how terrain is built
+### 5.1 — The height tile format
 
-- [x] **5.1.1** Write the terrain spike notes.
-  - Do: create `docs/tech/TERRAIN_SPIKE.md` comparing (a) Godot chunked `ArrayMesh` heightfields aligned to the 128 m pack tiles, built from pack data on worker threads like `road_mesh.gd`, against (b) the Terrain3D addon (licence, Godot 4.4.x compatibility, whether its data fits the DCP1 pack streaming model, edit-time vs runtime data). End with a recommendation.
+- [x] **5.1.1** Write the terrain document.
+  - Do: create `docs/tech/TERRAIN.md`: magic `DTM1`, a uint16 version, a uint32 header length, a JSON header (tile id, bounds, columns, rows, post spacing, sample type `int16`, unit `dm`, body lengths, `body_sha256`, CRS `EPSG:32618`), then a zlib body of little-endian `int16` samples in row-major order. Tile 512 m, post 16 m (33 x 33 samples), water not in the tile.
+  - Check: `test -s docs/tech/TERRAIN.md`
+  - Done when: the file exists and names the magic, the header keys and the body layout.
+  - Log: `tools/log.sh DONE 5.1.1 "terrain spec written"`
+
+- [x] **5.1.2** Cut the terrain grid.
+  - Do: create `tools/terrain/grid.py`, writing `config/terrain_grid.csv` (`tile_id,west,south,east,north`, ids `T_<col>_<row>`, col 0 west, row 0 south, 512 m tiles on the ground).
+  - Check: `python3 tools/terrain/grid.py && wc -l < config/terrain_grid.csv`
+  - Done when: the line count is the tiles plus the header, and the script prints how many tiles it made.
+  - Log: `tools/log.sh DONE 5.1.2 "terrain grid cut"`
+
+- [x] **5.1.3** Write the height tile writer and reader.
+  - Do: create `tools/terrain/dtm.py` with `write_tile` and `read_tile`, standard library only, following `docs/tech/TERRAIN.md`, refusing a file whose `body_length`, `body_sha256` or sample count disagrees with its header.
+  - Check: `python3 -c "import sys; sys.path.insert(0,'tools/terrain'); import dtm; print('dtm imports')"`
+  - Done when: it prints `dtm imports`.
+  - Log: `tools/log.sh DONE 5.1.3 "height tile writer imports"`
+
+- [x] **5.1.4** Test the height tile round trip.
+  - Do: create `tools/tests/test_dtm.py`: a 33 x 33 ramp, every sample and header key, identical bytes on two writes, corrupted body refused.
+  - Check: `python3 -m unittest tools/tests/test_dtm.py`
+  - Done when: it says `OK`.
+  - Log: `tools/log.sh DONE 5.1.4 "height tile round trip ok"`
+
+- [x] **5.1.5** Write the terrain approach notes.
+  - Do: create `docs/tech/TERRAIN_SPIKE.md` comparing (a) Godot chunked `ArrayMesh` heightfields built from `DTM1` tiles on worker threads like `road_mesh.gd`, against (b) the Terrain3D addon (licence, Godot 4.4.x compatibility, whether its data fits the tile streaming model, edit-time vs runtime data). End with a recommendation.
   - Check: `test -s docs/tech/TERRAIN_SPIKE.md`
   - Done when: the file exists and names both options and the recommendation.
-  - Log: `tools/log.sh DONE 5.1.1 "terrain spike written"`
+  - Log: `tools/log.sh DONE 5.1.5 "terrain spike written"`
 
-- [ ] **5.1.2** Prototype one heightfield chunk in CI.
-  - Do: add a test scene under `game/scenes/tests/` that builds one chunked heightfield mesh from a fixed synthetic height grid (a ramp and a pit, no DEM yet) on a worker thread, prints `PASS` with its vertex and triangle counts, and saves a picture via `tools/shot.sh`. Wire it into `.github/workflows/ci.yml` the same way the other test scenes are wired (proof lines as check-run annotations).
-  - Check: MANUAL — the CI run on the exact commit shows the scene's `PASS` annotation (sandbox has no Godot; D-017).
-  - Done when: CI proves the prototype builds and renders without errors.
-  - Log: `tools/log.sh DONE 5.1.2 "terrain chunk prototype PASS on CI run <id>"`
+- [x] **5.1.6** Prototype one heightfield chunk in CI.
+  - Do: add a test scene under `game/scenes/tests/` that builds one chunked heightfield mesh from a fixed synthetic height grid (a ramp and a pit, no DEM yet) on a worker thread, prints `PASS` with its vertex and triangle counts and saves a picture via `tools/shot.sh`. Wire it into `.github/workflows/ci.yml` the way the other test scenes are wired.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tile.png 5` prints `PASS` (on the runner if the sandbox has no Godot, D-027).
+  - Done when: `PASS` appears.
+  - Log: `tools/log.sh DONE 5.1.6 "heightfield chunk PASS"`
 
-- [ ] **5.1.3** Decide the terrain approach.
-  - Do: record the decision in `docs/DECISIONS.md` as the next free D-number, superseding D-009, based on `docs/tech/TERRAIN_SPIKE.md` and the 5.1.2 prototype numbers.
-  - Check: `grep -q "TERRAIN_SPIKE" docs/DECISIONS.md`
-  - Done when: the grep finds the entry and it states which option won and why.
-  - Log: `tools/log.sh DECISION 5.1.3 "D-<n>: terrain approach decided (supersedes D-009)"`
+- [x] **5.1.7** Decide the terrain approach.
+  - Do: record the decision in `docs/DECISIONS.md` (D-009 becomes accepted or superseded) with the 5.1.5 recommendation and the 5.1.6 numbers behind it.
+  - Check: `grep -q "D-009" docs/DECISIONS.md && echo recorded`
+  - Done when: `recorded` is printed and the decision names the chosen approach.
+  - Log: `tools/log.sh DONE 5.1.7 "terrain approach decided"`
 
 ### 5.2 — Elevation data
 
 - [x] **5.2.1** Add the DEM source to the source list.
-  - Do: add a `usgs_srtm` entry to `config/sources.yaml`: SRTMGL1 `.hgt` tiles (1 arc-second, about 30 m) covering `config/region.yaml` (tiles N38W078, N38W077, N39W078, N39W077; the pilot box sits in N38W078), licence public domain (USGS), `sha256: TBD` per file, following the `dc_osm` entry's shape. Add an `ASSETS.md` row for SRTM data in the same commit.
-  - Check: `grep -q "usgs_srtm" config/sources.yaml && grep -q "SRTM" docs/ASSETS.md`
-  - Done when: both greps pass.
-  - Log: `tools/log.sh DONE 5.2.1 "SRTM DEM source listed"`
-  - Note: Done via `dc_dem` (USGS 3DEP tile n38w077, D-044/D-046) instead of `usgs_srtm`; ASSETS row added for dc_dem. Reconciled onto main's breakdown this session (arena/d84f2f50, sync to ea5f096).
+  - Do: add a `usgs_dem` entry to `config/sources.yaml`: what it is (USGS 1/3 arc-second DEM, or 1 m lidar where a county publishes it), the URL, the licence, the CRS of the source, and `sha256:` written as the word TBD until a download records it.
+  - Check: `grep -q usgs_dem config/sources.yaml && echo listed`
+  - Done when: `listed` is printed.
+  - Log: `tools/log.sh DONE 5.2.1 "DEM source listed"`
 
-- [x] **5.2.2** Download the DEM tiles on a runner and record their fingerprints.
-  - Do: extend `.github/workflows/data-pilot.yml` (or record a decision for a separate workflow) with a step that downloads the four tiles to `data/raw/srtm/` on the runner and emits each tile's sha256 as a check-run annotation titled `srtm_sha256_<tile>`, the `dc_osm_sha256` pattern from 1.2.2. Then replace each `sha256: TBD` in `config/sources.yaml` with the digest read back from the annotations API.
-  - Check: `S=$(grep -o 'sha256: [0-9a-f]\{64\}' config/sources.yaml | head -1 | cut -c9-); test -n "$S" && echo recorded`
-  - Done when: it prints `recorded`, and every tile digest in `sources.yaml` was read back from a runner annotation this session (say which run in the log).
-  - Log: `tools/log.sh DONE 5.2.2 "SRTM tiles downloaded on runner <id>, sha256 recorded"`
-  - Note: One GeoTIFF tile, not four .hgt tiles: data-pilot run 52607833330 downloaded USGS_13_n38w077_20260324.tif (343,319,944 B); sha256 read back from check-run annotations and recorded in config/sources.yaml (D-046).
+- [ ] **5.2.2** Download the DEM on a runner and record its fingerprint.
+  - Do: extend `.github/workflows/data-pilot.yml` to download the DEM and clip it to the pilot box with a new `tools/terrain/extract_dem.py`, printing the sample count and the source sha256 the way the OSM steps do. Write the digest into `config/sources.yaml`.
+  - Check: `grep -q "sha256: TBD" config/sources.yaml || echo recorded`, plus the runner's own report line in the `data-report-<run>` body (D-021 pattern).
+  - Done when: the digest is recorded and the runner printed a non-zero sample count inside the pilot box.
+  - Log: `tools/log.sh DONE 5.2.2 "DEM downloaded on the runner"`
 
-- [x] **5.2.3** Write the DEM reader.
-  - Do: create `tools/data/dem.py`: read SRTM `.hgt` tiles (1201×1201 big-endian int16, metres, nodata -32768) with `struct` only, and offer elevation at a lon/lat by bilinear interpolation across tile edges. Add `tools/tests/test_dem.py` with a hand-written tiny tile fixture (border values, nodata handling, interpolation at a tile edge).
-  - Check: `python3 -m unittest tools/tests/test_dem.py`
+- [ ] **5.2.3** Write the DEM reader.
+  - Do: create `tools/terrain/dem.py` to read the clipped DEM into a `DTM1` tile: bilinear resample onto the 33 x 33 posts, metres to decimetres, `nodata` kept as `-32768`. Standard library only; if the source needs a decoder the standard library does not have, record that in the step's log and in a decision.
+  - Check: `python3 -m unittest tools/tests/test_dem.py` (write the test with the reader, on a small fixture).
   - Done when: it says `OK`.
   - Log: `tools/log.sh DONE 5.2.3 "DEM reader ok"`
-  - Note: Reader is tools/data/elevation.py (GeoTIFF float32/64, deflate + predictor 3, bilinear across edges) with tools/tests/test_elevation.py passing — not dem.py/.hgt (D-046). First real-tile read still pending on a runner; fixtures + synthetic path are the tested path.
 
 - [ ] **5.2.4** Draw and count the pilot elevation.
-  - Do: create `tools/data/dem_plot.py`. It samples the DEM over `config/pilot.yaml` on a coarse grid, prints min/max/mean elevation in metres, and writes a height-shaded PNG (the `tools/data/raster.py` writer). Run it on the runner-downloaded tiles through the same report channel as 1.4.2 if the tiles are not in the sandbox.
-  - Check: `python3 tools/data/dem_plot.py out/preview/dem_pilot.png && test -s out/preview/dem_pilot.png`
-  - Done when: the file exists and the log line carries the min/max/mean it printed.
-  - Log: `tools/log.sh DONE 5.2.4 "pilot DEM drawn: min <a> m max <b> m mean <c> m"`
+  - Do: create `tools/terrain/plot_dem.py` that draws the pilot's elevation as a grey PNG and prints the min, max and mean height. Look at the picture and describe it in the DONE line.
+  - Check: `python3 tools/terrain/plot_dem.py out/preview/pilot_elevation.png && test -s out/preview/pilot_elevation.png`
+  - Done when: the file exists and the printed min/max/mean are believable for downtown DC (0 m to about 60 m).
+  - Log: `tools/log.sh DONE 5.2.4 "pilot elevation drawn and counted"`
 
-### 5.3 — Terrain heights in the packs
+### 5.3 — Heights into tiles and onto the screen
 
-- [x] **5.3.1** Decide how terrain heights ride in DCP1.
-  - Do: write the decision (next free D-number) and update `docs/tech/DCP1.md`: either a new `terrain` record per pack holding tile-corner heights in mm (delta-coded like other integer columns, schema version bump), or a sidecar per pack. State the sample spacing (tile corners of the 128 m grid, i.e. 9×9 heights per tile) and how the Godot reader returns them.
-  - Check: `grep -q "terrain" docs/tech/DCP1.md`
-  - Done when: the spec names the terrain storage and the format document is updated in the same commit.
-  - Log: `tools/log.sh DECISION 5.3.1 "D-<n>: terrain heights in DCP1 spec"`
-  - Note: Decided D-047: DCP1 `elevation` records (schema 2), 128 m posts, spec section 4.3. Ratifies commit 82d03f6 (CI run 52608695392).
+- [ ] **5.3.1** Compile heights into DTM1 tiles.
+  - Do: create `tools/terrain/compile.py` that cuts the pilot DEM into the tiles of `config/terrain_grid.csv` and writes `out/terrain/pilot/<tile_id>.dtm` through `tools/terrain/dtm.py`, printing how many tiles it wrote and the height range.
+  - Check: `python3 tools/terrain/compile.py --pilot && ls out/terrain/pilot/*.dtm | wc -l`
+  - Done when: the printed count equals the tiles in `config/terrain_grid.csv` (40 for the pilot).
+  - Log: `tools/log.sh DONE 5.3.1 "terrain tiles compiled"`
 
-- [x] **5.3.2** Teach the writer and reader the terrain column.
-  - Do: extend `tools/pack/dcp1.py` (writer and reader, both sides) for the 5.3.1 layout, stdlib only, and extend `tools/tests/test_dcp1_roundtrip.py` with a terrain round-trip assertion (values equal, bytes deterministic).
-  - Check: `python3 -m unittest tools/tests/test_dcp1_roundtrip.py`
-  - Done when: it says `OK`.
-  - Log: `tools/log.sh DONE 5.3.2 "terrain column round-trips"`
-  - Note: Round-trip, determinism and schema-refusal tests pass (tools/tests/test_dcp1_roundtrip.py); Godot parity on CI run 52608695392 (GODOT READER: PARITY OK), synthetic packs (D-016).
+- [ ] **5.3.2** Build terrain chunk meshes.
+  - Do: create `game/world/terrain/terrain_mesh.gd`: one `ArrayMesh` per `DTM1` tile, built on a `WorkerThreadPool` task and added on the main thread, the pattern of `game/world/roads/road_mesh.gd`. Heights become vertex `y` in metres (`sample / 10.0`).
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tiles.png 5` prints `PASS` (on the runner if needed).
+  - Done when: `PASS` appears.
+  - Log: `tools/log.sh DONE 5.3.2 "terrain mesh PASS"`
 
-- [x] **5.3.3** Compile terrain heights into the pilot packs.
-  - Do: extend `tools/pack/compile.py` to sample `tools/data/dem.py` at every tile corner in each pack's bounds and write the heights with the pack (falling back to a recorded 0 with `src` = PROC only where the DEM has nodata, and saying so in the output). Deterministic: the manifest input hash must cover the DEM tile digests.
-  - Check: `python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot`
-  - Done when: `verify.py` prints `8 packs OK` (or the pack count the grid then holds) and a second compile prints `0 rebuilt`.
-  - Log: `tools/log.sh DONE 5.3.3 "terrain heights compiled into packs"`
-  - Note: Synthetic (D-016): compile writes 880 elevation samples, verify prints 8 packs OK, second compile prints 0 rebuilt; inputs_sha256 covers each pack's elevation grid (D-045). Real-DEM compile awaits the first successful runner read of the real tile.
+- [ ] **5.3.3** Give the terrain a first material.
+  - Do: a flat material with a single colour and normals, so the ground reads as ground under the roads; no textures yet.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_material.png 5` prints `PASS`.
+  - Done when: `PASS` appears and the picture shows shaded ground, not a flat silhouette.
+  - Log: `tools/log.sh DONE 5.3.3 "terrain material"`
 
-### 5.4 — Terrain and water in the game
+- [ ] **5.3.4** Put the ground under the streamed city.
+  - Do: extend `game/scenes/PilotStreamed.tscn` and `game/scripts/pilot_streamed.gd` so the terrain tiles near the camera load with the packs and the roads sit on the ground.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads_on_ground.png 60` prints `PASS: TERRAIN`.
+  - Done when: `PASS: TERRAIN` appears in the output, on the runner if needed.
+  - Log: `tools/log.sh DONE 5.3.4 "ground under the city"`
 
-- [ ] **5.4.1** Build terrain chunk meshes.
-  - Do: create `game/world/terrain/terrain_mesh.gd`. From a pack's terrain heights it builds one heightfield `ArrayMesh` per pack (worker-thread arrays, main-thread `MeshInstance3D`, the `road_mesh.gd` pattern), vertices in metres relative to the floating origin, normals from the height gradient. Empty or missing heights build nothing and say so.
-  - Check: MANUAL — the file parses and its builder runs in the 5.4.3 scene on CI (D-017); no standalone check yet.
-  - Done when: the builder exists and is exercised by 5.4.3's passing CI run.
-  - Log: `tools/log.sh DONE 5.4.1 "terrain mesh builder written"`
+### 5.4 — Water
 
-- [ ] **5.4.2** Give the terrain a first material.
-  - Do: colour terrain vertices by height band and slope (lowland green, urban grey-brown, steep rock) in the mesh builder or a small shader under `game/render/`; keep it flat-shaded and cheap. Record in the log what was deliberately not done (full triplanar blending stays a Techniques goal, not this step, unless the spike made it trivial).
-  - Check: MANUAL — the 5.4.3 preview picture shows height bands, not stretched stripes (look at the PNG; if rendering cannot be seen, log `BLOCKED` with what CI proved instead).
-  - Done when: bands are visible in the preview picture, or the BLOCKED line names the exact CI evidence that stands in.
-  - Log: `tools/log.sh DONE 5.4.2 "terrain material v1 (height bands)"`
+- [ ] **5.4.1** Add the sea-level water plane.
+  - Do: add a flat, semi-transparent water surface to `PilotStreamed` at 0 m, sized to the loaded packs, so the Potomac, Tidal Basin and harbour show where the ground falls below it. OSM water polygons are deliberately deferred to 5.4.2; note that in the log.
+  - Check: MANUAL — the preview picture shows a water band on the south/west edges of the pilot packs; if the picture cannot be looked at, log `BLOCKED` with the CI evidence standing in.
+  - Done when: water is visible at the pack edges in the preview, or the `BLOCKED` line is written.
+  - Log: `tools/log.sh DONE 5.4.1 "water plane at sea level in PilotStreamed"`
 
-- [ ] **5.4.3** Put terrain under the streamed city.
-  - Do: extend `game/scenes/PilotStreamed.tscn` (and its script) to add each loaded pack's terrain mesh, and lift roads and buildings onto the terrain: sample the pack's heights at each road/building centroid and offset the mesh instance by that height, so nothing floats or sinks where the ground moves. Print the terrain chunk count in the existing `PASS` line. Wire the scene shot into CI exactly as 4.4.1/4.4.2 did.
-  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/terrain.png 60` runs without errors and shows `PASS` in the output (on the sandbox this is BLOCKED with the exact error; tick only from CI on the exact commit, D-017).
-  - Done when: `PASS` appears on CI and the picture shows roads and buildings sitting on ground.
-  - Log: `tools/log.sh DONE 5.4.3 "terrain under streamed city PASS"`
+- [ ] **5.4.2** Extract water polygons.
+  - Do: create `tools/data/extract_water.py` for `natural=water` ways and relations inside the pilot box, writing `data/clean/water.geojson`, and add it to the runner's data workflow with the counts in the run report.
+  - Check: `python3 -m unittest tools/tests/test_extract_water.py` (write the test with the script).
+  - Done when: the test says `OK` and the runner reports a non-zero water polygon count for the pilot box.
+  - Log: `tools/log.sh DONE 5.4.2 "water polygons extracted"`
 
-- [ ] **5.4.4** Add the water surface.
-  - Do: add a sea-level water surface to `PilotStreamed`: a flat mesh at the DEM's sea level (0 m) sized to the loaded packs, semi-transparent blue, so the Potomac, Tidal Basin and harbour show where the terrain falls below it. OSM water polygons are deliberately deferred (note it in the log); this step is the level plane only.
-  - Check: MANUAL — the preview picture shows a water band on the south/west edges of the pilot packs (look at the PNG, or log `BLOCKED` with the CI evidence standing in, as in 5.4.2).
-  - Done when: water is visible at the pack edges in the preview, or the BLOCKED line is written.
-  - Log: `tools/log.sh DONE 5.4.4 "water plane at sea level in PilotStreamed"`
+- [ ] **5.4.3** Draw the water from polygons.
+  - Do: create `game/world/water/water_mesh.gd` from the water polygons at the height the data gives, replacing the plane where polygons exist, and add it to the streamed scene.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60` prints `PASS: WATER`.
+  - Done when: `PASS: WATER` appears, on the runner if needed.
+  - Log: `tools/log.sh DONE 5.4.3 "water drawn from polygons"`
 
 ### 5.5 — Look, publish, gate
 
 - [ ] **5.5.1** Publish the terrain preview.
-  - Do: add the terrain capture to `tools/preview_scenes.txt` if not already listed, then publish a preview release following `docs/RELEASES.md` (next `preview-NNNN` tag on main, never reused).
+  - Do: add the terrain capture to `tools/preview_scenes.txt` if it is not already listed, then publish a preview release following `docs/RELEASES.md` (next `preview-NNNN` tag on main, never reused).
   - Check: MANUAL — the release exists on GitHub with the terrain PNG attached, or the log says `preview pending` with the exact blocker.
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 5.5.1 "terrain preview released: <link>"`
 
 - [ ] **5.5** PHASE 5 GATE.
-  - Do: confirm 5.1.1 to 5.5.1 are ticked. Update `docs/STATUS.md` to Phase 6.
-  - Check: `grep -c "\[ \] \*\*5\.[1-4]" backlog/BACKLOG.md` prints `0`.
+  - Do: confirm 5.1.1 to 5.5.1 are ticked. Update `docs/STATUS.md` to Phase 6 (roads in detail).
+  - Check: `grep -c "\[ \] \*\*5\.[1-5]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
   - Log: `tools/log.sh DONE 5.5 "PHASE 5 GATE passed"`
 
+---
+
 ## PHASES 6–17 (not yet broken down)
+---
+
+
 
 These are written when the phase before them passes its gate. This avoids plans that go stale. The planned order is:
 

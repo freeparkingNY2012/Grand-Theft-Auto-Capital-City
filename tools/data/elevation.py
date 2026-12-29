@@ -4,7 +4,7 @@
 Modes:
   --synthetic   heights from tools/synthetic/elevation_grid.py (D-016).
                 Runs offline, stdlib only; this is the checked path.
-  (default)     heights from the dc_dem GeoTIFF (config/sources.yaml,
+  (default)     heights from the usgs_dem GeoTIFF (config/sources.yaml,
                 data/raw/USGS_13_n38w077.tif; override with --dem).
                 The TIFF reader below is a minimal pinned reader
                 (single-band float, strips, compression none/LZW/
@@ -481,7 +481,7 @@ def main() -> int:
         dem_path = Path(args.dem)
         if not dem_path.is_file():
             ap.error(
-                f"DEM not found at {dem_path}: real-mode sampling needs the dc_dem file "
+                f"DEM not found at {dem_path}: real-mode sampling needs the usgs_dem file "
                 "downloaded by .github/workflows/data-pilot.yml (backlog 5.2.2); "
                 "use --synthetic for the offline D-016 path"
             )

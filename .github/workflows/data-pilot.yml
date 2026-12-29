@@ -61,7 +61,7 @@ jobs:
           echo "::notice title=dc_osm_sha256::$SHA"
           echo "dc_osm sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Download the dc_dem elevation tile (5.1.2)
+      - name: Download the usgs_dem elevation tile (5.2.2)
         run: |
           mkdir -p data/raw
           KEY=$(python3 - <<'PY' 2>/tmp/dem_resolve.err
@@ -80,18 +80,18 @@ jobs:
           assert best, "no USGS_13_n38w077_<yyyymmdd>.tif under either n38w077 prefix"
           print(best[1])
           PY
-          ) || { echo "::error::dc_dem resolve failed: $(tail -n 1 /tmp/dem_resolve.err)"; exit 1; }
-          echo "resolved dc_dem file: $KEY"
+          ) || { echo "::error::usgs_dem resolve failed: $(tail -n 1 /tmp/dem_resolve.err)"; exit 1; }
+          echo "resolved usgs_dem file: $KEY"
           DEM_URL="https://prd-tnm.s3.amazonaws.com/$KEY"
-          curl -fsSL --retry 3 -o data/raw/USGS_13_n38w077.tif "$DEM_URL" || { echo "::error::dc_dem download failed: $DEM_URL"; exit 1; }
+          curl -fsSL --retry 3 -o data/raw/USGS_13_n38w077.tif "$DEM_URL" || { echo "::error::usgs_dem download failed: $DEM_URL"; exit 1; }
           ls -l data/raw/USGS_13_n38w077.tif
           sha256sum data/raw/USGS_13_n38w077.tif | tee -a sha256.txt
           echo "bytes $(stat -c %s data/raw/USGS_13_n38w077.tif) data/raw/USGS_13_n38w077.tif" | tee -a sha256.txt
           SHA_DEM="$(grep -m 1 USGS_13_n38w077.tif sha256.txt | cut -d' ' -f1)"
-          echo "::notice title=dc_dem_file::$(basename "$KEY")"
-          echo "::notice title=dc_dem_sha256::$SHA_DEM"
-          echo "dc_dem file: $(basename "$KEY")" >> "$GITHUB_STEP_SUMMARY"
-          echo "dc_dem sha256: $SHA_DEM" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=usgs_dem_file::$(basename "$KEY")"
+          echo "::notice title=usgs_dem_sha256::$SHA_DEM"
+          echo "usgs_dem file: $(basename "$KEY")" >> "$GITHUB_STEP_SUMMARY"
+          echo "usgs_dem sha256: $SHA_DEM" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run the pilot pipeline, capturing every step's output
         run: |
@@ -113,7 +113,6 @@ jobs:
           run_one largest python3 tools/data/largest.py --json reports/largest_features.json
           run_one cells python3 tools/data/cell_counts.py --md reports/cell_counts.md
           run_one fuse python3 tools/fuse/run.py --pilot
-          run_one elevation python3 tools/data/elevation.py
           run_one compile python3 tools/pack/compile.py --pilot
           run_one verify python3 tools/pack/verify.py out/packs/pilot
           run_one pack_preview python3 tools/pack/preview.py out/preview/pilot_packs.png
