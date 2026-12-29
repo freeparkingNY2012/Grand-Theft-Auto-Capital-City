@@ -483,7 +483,7 @@ Goal: the pilot packs carry elevation, the game builds terrain under the roads a
 
 ### 5.1 — Spike and decision
 
-- [ ] **5.1.1** Terrain spike.
+- [x] **5.1.1** Terrain spike.
   - Do: write `docs/tech/TERRAIN.md`. Compare Godot's own chunked mesh (a heightfield grid per pack, built like the road and building meshes) with the Terrain3D addon: fit with DCP1 packs and the floating origin, licence, headless/CI build risk, and what each costs to maintain. End with one recommendation.
   - Check: `test -s docs/tech/TERRAIN.md && grep -q Terrain3D docs/tech/TERRAIN.md && grep -qi chunk docs/tech/TERRAIN.md`
   - Done when: the file exists, names both options and ends with a recommendation.
