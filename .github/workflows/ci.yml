@@ -86,9 +86,17 @@ jobs:
             name="$(basename "$f")"
             report="$(tr '\n' '|' < "/tmp/$name.stats" | cut -c1-900)"
             echo "::notice title=frame report $name::$report"
-            python3 tools/png_thumb.py "$f" "/tmp/$name.thumb.png" --width 320 --max-b64 20000 \
+            # one annotation message is cut at 4096 chars and a step may raise
+            # ten annotations, so the frame is split into at most eight parts
+            python3 tools/png_thumb.py "$f" "/tmp/$name.thumb.png" --width 320 --max-b64 30000 \
               > "/tmp/$name.b64" 2> /dev/null
-            echo "::warning title=frame $name base64 PNG::$(cat "/tmp/$name.b64")"
+            total=$(( ( $(wc -c < "/tmp/$name.b64") + 3799 ) / 3800 ))
+            echo "::notice title=frame $name parts::${total} parts of 3800 base64 chars, decode in order"
+            i=0
+            fold -w 3800 "/tmp/$name.b64" | while read -r part; do
+              i=$(( i + 1 ))
+              echo "::warning title=frame $name b64 $i/$total::$part"
+            done
           done
 
       - name: put each frame in the job summary as base64
