@@ -185,3 +185,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:58 UTC | START   | 2.4.1    | add read_pack(path) to tools/pack/dcp1.py returning the same records written
 2026-12-29 19:58 UTC | DONE    | 2.4.1    | python3 -m unittest tools/tests/test_dcp1_writer.py OK this session; read_pack round-trip smoke equal=True (run this session)
 2026-12-29 19:58 UTC | START   | 2.4.2    | create tools/tests/test_dcp1_roundtrip.py: equality, deterministic bytes, corruption rejected
+2026-12-29 19:58 UTC | DONE    | 2.4.2    | round trip ok, deterministic: unittest Ran 3 tests OK this session (equal values, identical bytes, corruption rejected)
