@@ -7,3 +7,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:02 UTC | NOTE    | 0.3.1    | godot now lives in tools/bin via tools/get_godot.sh; outside godot-bin removed; claim rule added; agent prompt saved
 2026-12-29 19:08 UTC | NOTE    | 0.3.1    | honesty and reporting rules added (docs/HONESTY.md); agent prompt updated
 2026-12-29 19:21 UTC | FIX     | 0.3.1    | tools/*.sh were committed as 100644 so every documented command failed with Permission denied; set the exec bit
+2026-12-29 19:21 UTC | NOTE    | 0.3.1    | session runs on arena/65490f38-grand-theft-auto-capital-city (sandbox forbids branch switching); commits are pushed there for merge to main
+2026-12-29 19:21 UTC | START   | 0.3.1    | reading docs/START_HERE, WORKFLOW, COMMUNICATION, RELEASES in that order
