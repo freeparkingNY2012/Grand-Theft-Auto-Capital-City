@@ -1,6 +1,6 @@
 - Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 was broken down in `backlog/BACKLOG.md` (5.1 to 5.5); 5.1.1 to 5.1.7, 5.2.1 to 5.2.3 and 5.4.2 are done (DTM1 height tile spec + grid + writer/reader + round trip, terrain approach notes, heightfield chunk prototype, terrain approach decision D-043, DEM source listed, DEM downloaded on the runner and its digest recorded, DEM reader DEMR1 -> DTM1 in decimetres).
 - Last done steps: 5.4.2 (water polygons extracted: fixture test OK; runner data-pilot run 73 / data-report-73: PASS water, 89 features) and 5.2.3 (DEM reader tools/terrain/dem.py + 12 tests OK, main via PR #96), 5.2.2 (DEM digest on runner, PR #86) and 5.1.3-5.1.7 (terrain decision). Earlier: 5.1.1-5.2.1, the Phase 5 breakdown, 4.6.1 and 4.6, 3.5.2 and 3.6.
-- Next step: 5.4.3 (water from polygons); 5.3.3/5.3.4/5.5.1 on PRs #91/#108/#109 — see backlog Phase 5.
+- Next step: 5.3.3 (PR #91), 5.3.4 (PR #108), 5.5.1 (PR #109) then gate 5.5 — see backlog Phase 5.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 
 # Status

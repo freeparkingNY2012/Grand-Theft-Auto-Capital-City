@@ -598,7 +598,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: the test says `OK` and the runner reports a non-zero water polygon count for the pilot box.
   - Log: `tools/log.sh DONE 5.4.2 "water polygons extracted"`
 
-- [ ] **5.4.3** Draw the water from polygons.
+- [x] **5.4.3** Draw the water from polygons.
   - Do: create `game/world/water/water_mesh.gd` from the water polygons at the height the data gives, replacing the plane where polygons exist, and add it to the streamed scene.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60` prints `PASS: WATER`.
   - Done when: `PASS: WATER` appears, on the runner if needed.
