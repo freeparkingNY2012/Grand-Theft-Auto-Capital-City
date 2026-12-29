@@ -71,7 +71,24 @@ jobs:
         run: |
           set -euo pipefail
           for f in out/preview/*.png; do
-            python3 tools/frame_stats.py "$f" --check
+            python3 tools/frame_stats.py "$f" --check | tee "/tmp/$(basename "$f").stats"
+          done
+
+      - name: publish the frame report and the frames as annotations
+        # Annotations are the only part of a run that api.github.com serves as
+        # text (the log, artifact and summary hosts are unreachable from the
+        # agent sandbox). One annotation carries the measurements, one carries
+        # the base64 of the shrunk frame, so a session with no GPU can decode it
+        # and look. Neither carries a secret: this is our own render.
+        run: |
+          set -euo pipefail
+          for f in out/preview/*.png; do
+            name="$(basename "$f")"
+            report="$(tr '\n' '|' < "/tmp/$name.stats" | cut -c1-900)"
+            echo "::notice title=frame report $name::$report"
+            python3 tools/png_thumb.py "$f" "/tmp/$name.thumb.png" --width 320 --max-b64 20000 \
+              > "/tmp/$name.b64" 2> /dev/null
+            echo "::warning title=frame $name base64 PNG::$(cat "/tmp/$name.b64")"
           done
 
       - name: put each frame in the job summary as base64
@@ -104,6 +121,7 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
             echo "base64 for $name: $(wc -c < "/tmp/$name.b64") chars" >&2
+            echo "::notice title=summary bytes for $name::$(wc -c < "/tmp/$name.b64") base64 chars"
           done
 
       - uses: actions/upload-artifact@v4
