@@ -132,6 +132,21 @@ jobs:
           fi
           grep -E "^PASS|roads built" /tmp/roads.log | while IFS= read -r line; do echo "::notice::PilotStreamed: $line"; done
 
+      - name: Frame check 4.5.1 (300 frames of PilotStreamed, synthetic packs)
+        run: |
+          set +e
+          mkdir -p reports
+          xvfb-run -a -s "-screen 0 1280x720x24" tools/bin/godot --path game --rendering-method gl_compatibility --scene res://scenes/tests/BenchFrames.tscn > /tmp/bench.log 2>&1
+          code=$?
+          set -e
+          cat /tmp/bench.log
+          if [ "$code" -ne 0 ] || ! grep -q "^FRAMES " /tmp/bench.log || [ ! -s reports/frames_sandbox.txt ]; then
+            tail -40 /tmp/bench.log | while IFS= read -r line; do echo "::error::frame_check: $line"; done
+            exit 1
+          fi
+          grep -E "^FRAMES " /tmp/bench.log | while IFS= read -r line; do echo "::notice::frame_check: $line"; done
+          cat reports/frames_sandbox.txt
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
