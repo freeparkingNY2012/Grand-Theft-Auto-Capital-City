@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   ready:
@@ -117,6 +118,34 @@ jobs:
               exit 1
             fi
             grep -E "^PASS" "/tmp/$scene.log" | while IFS= read -r line; do echo "::notice::$scene: $line"; done
+          done
+
+      - name: Streamed city 4.4 (road ribbons and extruded buildings)
+        run: |
+          set +e
+          for shot in roads buildings; do
+            frames=20
+            if [ "$shot" = "roads" ]; then frames=60; fi
+            GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn "out/preview/$shot.png" "$frames" > "/tmp/streamed_$shot.log" 2>&1
+            echo "--- $shot ---"
+            cat "/tmp/streamed_$shot.log"
+            if ! grep -q "^PASS" "/tmp/streamed_$shot.log"; then
+              tail -30 "/tmp/streamed_$shot.log" | while IFS= read -r line; do echo "::error::streamed $shot: $line"; done
+              exit 1
+            fi
+            grep -E "^PASS" "/tmp/streamed_$shot.log" | while IFS= read -r line; do echo "::notice::streamed $shot: $line"; done
+          done
+
+      - name: Post the streamed pictures as text, in chunks
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          for shot in roads buildings; do
+            if [ -f "out/preview/$shot.png" ]; then
+              python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$PR" --label "$shot.png (streamed city, phase 4.4)" || true
+            fi
           done
 
       - name: Upload screenshots
