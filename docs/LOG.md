@@ -34,3 +34,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:36 UTC | START   | 1.1.3    | create tools/check_pilot.py checking every must_contain point lies inside pilot bounds; PyYAML not installed system-wide so script falls back to numbers from config/pilot.yaml
 2026-12-29 19:36 UTC | DONE    | 1.1.3    | python3 tools/check_pilot.py prints pilot box OK (run this session; stdlib fallback numbers used, PyYAML only in /tmp venv cross-check)
 2026-12-29 19:36 UTC | START   | 1.1.4    | write D-011 pilot size decision in DECISIONS.md, replacing the D-005 line
+2026-12-29 19:37 UTC | DECISION | 1.1.4    | D-011 pilot size (4x2 km, 8 packs) written in DECISIONS.md; grep finds D-011 this session
