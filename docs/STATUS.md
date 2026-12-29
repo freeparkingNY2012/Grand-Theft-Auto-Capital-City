@@ -9,12 +9,12 @@
 
 ## Verified this session
 
-- On commit `e72b76b`, `python3 -m unittest discover -s tools/tests -t .` ran 38 tests OK with one expected skip for unavailable `pyosmium`.
+- During this session, `python3 -m unittest discover -s tools/tests -t .` ran 38 tests OK with one expected skip for unavailable `pyosmium`; the latest run was on commit `0d80435`.
 - Synthetic fusion wrote 3 roads and 3 buildings; `tools/fuse/run.py --pilot --twice` printed `identical`.
 - Clean synthetic compile produced 8 packs on the integrated 8-cell fixture grid; `tools/pack/verify.py out/packs/pilot` printed `verify: 8 packs OK`; the second compile printed `0 rebuilt` and `8 skipped`. This is not verification of the canonical 10-cell correction (blocker 5).
 - `tools/pack/preview.py out/preview/pilot_packs.png` wrote a PNG; it was opened and viewed. The image has empty cells `P_0_1`, `P_2_0`, `P_3_0`, and `P_3_1`.
 - The docs audit covered 18 Markdown files: 0 broken Markdown links and 0 unclassified missing paths; generated and planned paths are explicitly classified.
-- `GODOT=tools/bin/godot tools/ready.sh` on `e72b76b` ended `READY`, with the main-scene render skipped because Godot is absent. This is not a render verification.
+- `GODOT=tools/bin/godot tools/ready.sh` ended `READY` on the verified session commits, with the main-scene render skipped because Godot is absent. This is not a render verification.
 - Canonical `origin/main` records the runner-verified 1.2.2/1.5 result (D-021); it was not independently rerun in this sandbox session.
 
 ## Blockers (exact)
