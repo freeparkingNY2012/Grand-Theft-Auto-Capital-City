@@ -1,0 +1,13 @@
+# Source list. One entry per downloaded file. sha256 is filled in after the download
+# (step 1.2.3); "sha256: TBD" means not recorded yet. Never commit the file itself:
+# data/ is git-ignored (docs/WORKFLOW.md, .gitignore).
+sources:
+  dc_osm:
+    what: District of Columbia OpenStreetMap extract (whole DC, clipped to config/pilot.yaml by tools/data/extract_pilot.py)
+    url: https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+    file: data/raw/district-of-columbia-latest.osm.pbf
+    format: osm.pbf
+    licence: ODbL 1.0
+    attribution: "© OpenStreetMap contributors"
+    sha256: TBD
+    note: Geofabrik is unreachable from the Arena sandbox (HTTP 000, see docs/LOG.md and issue #4); the download is run by .github/workflows/data-pilot.yml on a GitHub runner instead.
