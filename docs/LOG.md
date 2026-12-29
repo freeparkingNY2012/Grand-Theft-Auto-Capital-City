@@ -16,3 +16,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:22 UTC | START   | 0.4.1    | owner step: repository already exists on GitHub; verifying URL via gh and git remote before recording it
 2026-12-29 19:23 UTC | DECISION | 0.4.1    | remote created: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City
 2026-12-29 19:23 UTC | START   | 0.4.2    | push main to GitHub per BACKLOG; checking session branch constraints first
+2026-12-29 19:23 UTC | BLOCKED | 0.4.2    | Arena session must push only its arena/* branch, not main; main updates via PR merge (recommended). Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/6 . Steps 0.4.3, 0.4.4, 0.5 depend on this
