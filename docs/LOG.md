@@ -177,3 +177,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:56 UTC | DONE    | 2.1.2    | grep -c '| ' docs/tech/DCP1.md prints 38 (>10, run this session); road/building tables with offsets geometry columns
 2026-12-29 19:56 UTC | START   | 2.2.1    | write tools/pack/grid.py splitting pilot box into 1 km cells (expect 4x2=8), write config/pack_grid.csv
 2026-12-29 19:57 UTC | DONE    | 2.2.1    | python3 tools/pack/grid.py && wc -l prints 9 this session (8 packs P_0_0..P_3_1)
+2026-12-29 19:57 UTC | NOTE    | 1.2.2    | annotation read-back SUCCESS: run 52601487840 check-run 162768243444 notice digest d20944f7d3f527820ebfa27dc4f0d4b7add78487d4bdc2d29698c0efb8a508d6 matches config/sources.yaml exactly (head bf5bc79, read this session)
+2026-12-29 19:57 UTC | START   | 2.3.1    | write tools/pack/dcp1.py write_pack per docs/tech/DCP1.md, stdlib only
