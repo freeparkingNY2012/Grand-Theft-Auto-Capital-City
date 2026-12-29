@@ -131,11 +131,6 @@ def main() -> int:
         lines += ["", "Extract fingerprint:", "", "```",
                   sha_path.read_text(encoding="utf-8", errors="replace").strip(), "```"]
 
-    preview_log = logs / "packs_preview.log"
-    if preview_log.is_file():
-        lines += ["", "Pack picture (tools/pack/preview.py):", "",
-                  "```", tail(preview_log, 20), "```"]
-
     lines += packs_section(pathlib.Path(args.manifest))
 
     pack_preview_log = logs / "pack_preview.log"
