@@ -198,3 +198,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:57 UTC | NOTE    | 2.1.1    | PR #26 overlaps Phase 2; merge-base with current main exits 1 and GitHub reports CONFLICTING; PR comment records evidence. Gate 1.5 grep prints 0; corrected stale STATUS blockers.
 2026-12-29 19:59 UTC | START   | 2.1.1    | transplant DCP1 spec from PR21-family files (identical hash 5582dc9 across #21/#26/#27/#28) onto current main; run backlog Check this session
 2026-12-29 19:59 UTC | DONE    | 2.1.1    | test -s docs/tech/DCP1.md exits 0 this session; file names magic/header/body (grep shown); identical hash across PR21-family branches
+2026-12-29 19:59 UTC | START   | 2.1.2    | field table in docs/tech/DCP1.md sections 4.1-4.2 (road/building, name/type/unit/src); run backlog Check this session
