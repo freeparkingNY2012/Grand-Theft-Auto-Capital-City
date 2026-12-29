@@ -200,3 +200,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:00 UTC | DONE    | 3.2.1    | records fused on SYNTHETIC data (D-016, tools/make_test_pack.py): run.py --pilot exit 0, data/fused has roads.json+buildings.json (40/60) this session
 2026-12-29 20:00 UTC | START   | 3.2.2    | create tools/tests/test_fuse.py: building without height gets PROC fallback height
 2026-12-29 20:00 UTC | DONE    | 3.2.2    | fusion test ok: unittest Ran 3 tests OK this session (no-height building gets PROC fallback height)
+2026-12-29 20:00 UTC | START   | 3.3.1    | verify procedural heights in fuse/run.py (levels*3.2, seeded by pack id+feature id) and --twice identical on synthetic data
