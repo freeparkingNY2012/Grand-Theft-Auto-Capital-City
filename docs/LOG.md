@@ -739,3 +739,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:44 UTC | START   | 5.2.2    | extend data-pilot.yml with SRTM tile download + srtm_sha256 annotations; dispatch on runner; record digests read back
 2026-12-29 20:46 UTC | START   | 5.2.3    | write tools/data/dem.py SRTM reader + tests (generated tile fixtures)
 2026-12-29 20:47 UTC | DONE    | 5.2.3    | DEM reader ok (5 tests OK here: bilinear, cross-tile edge, nodata fallback, outside=None; generated-tile fixtures)
+2026-12-29 20:47 UTC | START   | 5.2.4    | write tools/data/dem_plot.py (sample pilot DEM, stats + shaded PNG); synthetic test here, real tiles BLOCKED on API rate limit
