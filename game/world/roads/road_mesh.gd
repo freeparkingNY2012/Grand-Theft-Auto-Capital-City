@@ -32,6 +32,7 @@ extends Node3D
 signal build_finished(pack_id: String, mesh_instance: MeshInstance3D, stats: Dictionary)
 
 const Heightfield := preload("res://world/terrain/heightfield.gd")
+const RoadJunctions := preload("res://world/roads/road_junctions.gd")
 
 const LANE_WIDTH_M := 3.5
 const LANE_MIN_WIDTH_M := 3.0   # the lanes rule's floor, kept from 4.4.1
@@ -135,7 +136,10 @@ static func build_mesh_sync(records: Array, origin_mm: Array, terrain: Dictionar
 ## Turn one pack's road records into vertex/index arrays. Pure maths; safe to
 ## run on a worker thread. Returns {"vertices", "normals", "indices",
 ## "road_count", "skipped", "vertex_count", "terrain_samples",
-## "terrain_misses"}. With no terrain dictionary the original flat LIFT_M
+## "terrain_misses", "junction_count", "junction_fill_count",
+## "junction_overlaps", "junction_gaps", "junction_overlap_m2",
+## "junction_gap_m2", "junctions", "points_by_road", "half_widths"}.
+## With no terrain dictionary the original flat LIFT_M
 ## behaviour is retained; PilotStreamed supplies loaded DTM tiles to sample
 ## both edges of every ribbon vertex.
 static func build_road_arrays(records: Array, origin_mm: Array, terrain: Dictionary = {}) -> Dictionary:
@@ -149,18 +153,30 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 	var origin_x := int(origin_mm[0])
 	var origin_y := int(origin_mm[1])
 
-	for record in records:
-		var xy: Array = record.get("xy", [])
-		if xy.size() < 2:
+	# First pass: centrelines in metres (east, north) relative to the
+	# origin, aligned by record index, plus each road's half width. The
+	# junction pass needs every endpoint before any ribbon is built.
+	var points_by_road: Array = []
+	var half_widths: Array = []
+	for pre_record in records:
+		var pre_points: Array = []
+		var pre_xy: Array = pre_record.get("xy", [])
+		if pre_xy.size() >= 2:
+			for pre_pair in pre_xy:
+				var pre_east_m := float(int(pre_pair[0]) - origin_x) / 1000.0
+				var pre_north_m := float(int(pre_pair[1]) - origin_y) / 1000.0
+				pre_points.append(Vector2(pre_east_m, pre_north_m))
+		points_by_road.append(pre_points)
+		half_widths.append(width_m_for(pre_record) * 0.5)
+	var junctions: Array = RoadJunctions.find_junctions(points_by_road, half_widths)
+
+	for road_index in records.size():
+		var record: Dictionary = records[road_index]
+		var points: Array = points_by_road[road_index]
+		if points.size() < 2:
 			skipped += 1
 			continue
-		var half_width := width_m_for(record) * 0.5
-
-		var points: Array = []
-		for pair in xy:
-			var east_m := float(int(pair[0]) - origin_x) / 1000.0
-			var north_m := float(int(pair[1]) - origin_y) / 1000.0
-			points.append(Vector2(east_m, north_m))
+		var half_width := float(half_widths[road_index])
 
 		var first_vertex := vertices.size()
 		var kept := 0
@@ -220,6 +236,15 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		"vertex_count": vertices.size(),
 		"terrain_samples": terrain_samples,
 		"terrain_misses": terrain_misses,
+		"junction_count": junctions.size(),
+		"junction_fill_count": int(fill["junction_count"]),
+		"junction_overlaps": int(measures["overlaps"]),
+		"junction_gaps": int(measures["gaps"]),
+		"junction_overlap_m2": float(measures["overlap_m2"]),
+		"junction_gap_m2": float(measures["gap_m2"]),
+		"junctions": junctions,
+		"points_by_road": points_by_road,
+		"half_widths": half_widths,
 	}
 
 
