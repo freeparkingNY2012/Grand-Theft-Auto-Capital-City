@@ -92,7 +92,7 @@ static func read_dtm(path: String) -> Dictionary:
 		return {}
 	var raw := file.get_buffer(file.get_length())
 	file.close()
-	if raw.size() < 10 or raw.get_string_from_utf8(0, 4) != "DTM1":
+	if raw.size() < 10 or raw.slice(0, 4).get_string_from_utf8() != "DTM1":
 		push_error("DTM1: %s is not a DTM1 file (bad magic)" % path)
 		return {}
 	var version := raw.decode_u16(4)
@@ -100,7 +100,7 @@ static func read_dtm(path: String) -> Dictionary:
 	if version != 1 or 10 + header_length > raw.size():
 		push_error("DTM1: %s unsupported version %d or truncated header" % [path, version])
 		return {}
-	var header: Dictionary = JSON.parse_string(raw.get_string_from_utf8(10, header_length))
+	var header: Dictionary = JSON.parse_string(raw.slice(10, 10 + header_length).get_string_from_utf8())
 	if header.is_empty() or str(header.get("format", "")) != "DTM1":
 		push_error("DTM1: %s header did not parse" % path)
 		return {}
