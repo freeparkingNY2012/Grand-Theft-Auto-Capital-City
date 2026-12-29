@@ -141,3 +141,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | BLOCKED | 2.5.1    | MANUAL editor check cannot run in sandbox: no Godot binary (tools/bin/godot absent, download host unreachable). gdparse (gdtoolkit) exit 0 here and static read_pack present at line 43; editor 'no red text' NOT verified. File adopted from arena/65490f38
 2026-12-29 19:52 UTC | START   | 2.5.2    | adopted ReaderTest scene; run exact Check (expect sandbox BLOCKED)
 2026-12-29 19:52 UTC | BLOCKED | 2.5.2    | Check run exactly here: GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 -> 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1; tools/bin/godot absent too. PASS not seen; scene+script adopted from arena/65490f38, not ticked
+2026-12-29 19:52 UTC | START   | 2.6.1    | adopted parity.sh + fixture builder; run it (expect Godot-half BLOCKED)
