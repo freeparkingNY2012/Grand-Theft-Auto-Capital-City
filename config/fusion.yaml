@@ -1,0 +1,31 @@
+# Fusion rules: for each field, the sources in order of trust, and the
+# procedural fallback used when none of the sources has a value.
+# A source is "osm:<tag>" (read from the OSM feature) or "derived:<expr>"
+# (computed from another field). The fallback is always procedural.
+
+height:
+  sources:
+    - osm:height
+    - derived:levels_times_3.2
+  fallback: seeded_random_by_pack_id
+
+levels:
+  sources:
+    - osm:building:levels
+    - derived:height_div_3.2
+  fallback: 3
+
+lanes:
+  sources:
+    - osm:lanes
+  fallback: 1
+
+name:
+  sources:
+    - osm:name
+  fallback: ""
+
+road_class:
+  sources:
+    - osm:highway
+  fallback: residential
