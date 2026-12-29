@@ -27,3 +27,5 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 **D-013 — Renders happen in CI; the sandbox does not render.** Accepted (issue #3). The `ci` and `preview-release` workflows are canonical and arrive with the merge of `origin/main`; do not author duplicates. When Godot is missing in the sandbox, `ready.sh` skips the render sub-check and exits READY — log lines must then say the render check was skipped and is not verified, and no render may be claimed.
 
 **D-014 — Phase 0 can close as `pending merge`; Phase 1 can start on the session branch.** Accepted. Reason: parallel sessions would otherwise idle behind merges they cannot perform. Steps 0.4.3 and 0.4.4 are marked `pending merge` at the Phase 0 gate rather than verified on `main` in-session.
+
+**D-015 — `.gitignore` data pattern anchored to the repo root (`/data/`).** Accepted. Reason: the unanchored `data/` pattern also ignored `tools/data/*.py` (verified with `git check-ignore` this session), which would have kept the Phase 1 data scripts out of git. Root `data/` stays ignored, so step 1.3.4 still passes.

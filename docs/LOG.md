@@ -55,3 +55,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:44 UTC | NOTE    | 1.4.1    | stub tools/data/coverage.py written; run this session: python3 tools/data/coverage.py exited 2 needs data (no clean geojson); no report written; step NOT ticked
 2026-12-29 19:44 UTC | NOTE    | 1.4.2    | stub tools/data/plot_pilot.py written; run this session: python3 tools/data/plot_pilot.py out/preview/pilot_map.png exited 2 needs data; no picture drawn; step NOT ticked
 2026-12-29 19:44 UTC | NOTE    | 1.3.2    | stub tests: python3 -m unittest tools/tests/test_data_stubs.py ran 3 tests OK this session (extract/coverage/plot stubs all refuse with needs data)
+2026-12-29 19:44 UTC | DECISION | 1.3.4    | D-015 gitignore /data/ anchored to root - unanchored data/ also ignored tools/data/*.py (git check-ignore verified this session); root data/ still ignored
+2026-12-29 19:44 UTC | START   | 1.3.4    | confirm data/ ignored by git via Check exactly as written (unblocked: needs no download)
+2026-12-29 19:44 UTC | DONE    | 1.3.4    | data ignored by git - git check-ignore data/clean/roads.geojson printed the path this session (pattern /data/ per D-015); tools/data/*.py verified NOT ignored

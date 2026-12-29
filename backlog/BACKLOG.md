@@ -211,7 +211,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: it prints a number above 1000.
   - Log: `tools/log.sh DONE 1.3.3 "buildings: <number> features"`
 
-- [ ] **1.3.4** Make the data folder safe to lose.
+- [x] **1.3.4** Make the data folder safe to lose.
   - Do: confirm `data/` is in `.gitignore`.
   - Check: `git check-ignore data/clean/roads.geojson`
   - Done when: the path prints.
