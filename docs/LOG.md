@@ -29,3 +29,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:29 UTC | DONE    | 1.1.1    | config/region.yaml read: north is 39.4210052 (Towson MD), south 38.7851837, west -77.3932590, east -76.5296757, EPSG:32618; grep -c bounds_wgs84 prints 1 (run this session)
 2026-12-29 19:29 UTC | START   | 1.1.2    | write config/pilot.yaml with the exact content the step lists
 2026-12-29 19:29 UTC | DONE    | 1.1.2    | config/pilot.yaml written with the exact step content; test -s config/pilot.yaml exits 0 (run this session)
+2026-12-29 19:29 UTC | START   | 1.1.3    | write tools/check_pilot.py (no PyYAML in the sandbox, so a strict small parser) and run it
