@@ -244,6 +244,40 @@ jobs:
               print(f"::warning::frames: worst frame {worst:.3f} ms is not under 50 ms (4.5.1 Done-when open)")
           PY
 
+      - name: Frame budget 6.7.2 (p95 vs docs/PERFORMANCE.md)
+        run: |
+          # The exact Check command from the backlog (300 frames, software
+          # rendering — no GPU on the runner), run through tools/bench.sh,
+          # which records the numbers in out/bench/ and compares them against
+          # the tracked baseline in reports/bench.txt.
+          #
+          # Deliberately a measurement gate, not a red/green one: a p95 over
+          # the budget is a recorded finding (the step stays unticked, BLOCKED
+          # with the measured value — the same shape as the 4.5.1 frame step).
+          set +e
+          GODOT=tools/bin/godot tools/bench.sh > /tmp/bench.log 2>&1
+          code=$?
+          cat /tmp/bench.log
+          set -e
+          case "$code" in
+            2)
+              # No Godot/xvfb on this runner; nothing to record. Not a failure.
+              echo "::warning::frame budget: no Godot on this runner, Check skipped"
+              exit 0
+              ;;
+            1)
+              tail -40 /tmp/bench.log | while IFS= read -r line; do echo "::error::frame budget: $line"; done
+              exit 1
+              ;;
+          esac
+          grep -E "^bench: PASS|^bench: baseline|^bench: delta|^bench: .*BUDGET|^bench: record" /tmp/bench.log | while IFS= read -r line; do echo "::notice::frame budget: $line"; done
+          # The number that decides the step, posted to the step summary so it
+          # is readable without downloading the run.
+          { echo "### Frame budget 6.7.2 (software-rendered, not a real frame rate)"; echo ""; echo "```"; grep -E "^bench:" /tmp/bench.log; echo "```"; } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q "OVER BUDGET" /tmp/bench.log; then
+            echo "::warning::frame budget: p95 over the 16.7 ms budget — recorded, step stays unticked (BLOCKED)"
+          fi
+
       - name: Post the streamed pictures as text, in chunks
         if: always()
         env:
