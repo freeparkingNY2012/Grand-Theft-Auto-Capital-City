@@ -59,8 +59,8 @@ def draw_elevation(values, nodata_values, out_path):
 
 
 def tif_values(grid):
-    """DemReader -> (values north->south for drawing, nodata set)."""
-    return list(reversed(grid.values)), {grid.nodata_m}
+    """load_dem result -> (values north->south for drawing, nodata set)."""
+    return list(reversed(grid["samples"])), {float(grid["header"].get("nodata", -9999.0))}
 
 
 def tile_values(tiles_dir):
@@ -104,7 +104,7 @@ def main(argv=None) -> int:
         values, nodata = tile_values(args.tiles)
         unit = "dm"
     else:
-        grid = dem.read_demr1(args.tif or DEFAULT_TIF)
+        grid = dem.load_dem(args.tif or DEFAULT_TIF)
         values, nodata = tif_values(grid)
         unit = "m"
     lo, hi, mean, count = draw_elevation(values, nodata, args.out)

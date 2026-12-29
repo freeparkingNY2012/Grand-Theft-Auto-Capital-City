@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "tools" / "terrain"))
 sys.path.insert(0, str(ROOT / "tools" / "fuse"))
 
 import dem  # noqa: E402
+import utm  # noqa: E402
 
 GRID_CSV = ROOT / "config" / "terrain_grid.csv"
 DEFAULT_TIF = ROOT / "data" / "clean" / "pilot_dem.json"  # DEMR1 from extract_dem.py (5.2.2)
@@ -58,10 +59,14 @@ def compile_tiles(grid, tiles, out_dir, columns=33, rows=33, source="usgs_dem"):
     written = 0
     for tile_id, west, south, east, north in tiles:
         bounds = {"west": west, "south": south, "east": east, "north": north}
-        post_m = tile_post_m(west, south, east, north, columns)
-        _header, samples = dem.write_dtm_tile_obj(grid, out / f"{tile_id}.dtm", tile_id,
-                                                  bounds, post_m, columns, rows, source)
-        valid = [v for row in samples for v in row if v != dem.NODATA_DM]
+        post_m = dem.tile_post_m(bounds, columns, rows)
+        corners = [utm.to_utm18n_mm(lon, lat) for lon in (west, east) for lat in (south, north)]
+        bounds_mm = {"west": min(c[0] for c in corners), "east": max(c[0] for c in corners),
+                     "south": min(c[1] for c in corners), "north": max(c[1] for c in corners)}
+        dem.write_dem_tile(out / f"{tile_id}.dtm", grid, tile_id, bounds, bounds_mm,
+                           post_m=post_m, source=source, columns=columns, rows=rows)
+        samples = dem.tile_samples(grid, bounds, columns, rows)
+        valid = [v for row in samples for v in row if v != -32768]
         if valid:
             lo = min(valid) if lo is None else min(lo, min(valid))
             hi = max(valid) if hi is None else max(hi, max(valid))
@@ -81,7 +86,7 @@ def main(argv=None) -> int:
     if not tif.exists():
         print(f"compile: DEM not found at {tif} (step 5.2.2 produces it on a runner)")
         return 2
-    grid = dem.read_demr1(tif)
+    grid = dem.load_dem(tif)
     tiles = read_grid(args.grid)
     count, lo, hi = compile_tiles(grid, tiles, args.out_dir)
     lo_m = f"{lo / 10.0:.1f}" if lo is not None else "none"
