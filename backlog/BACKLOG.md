@@ -526,7 +526,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: `PASS` appears.
   - Log: `tools/log.sh DONE 5.1.6 "heightfield chunk PASS"`
 
-- [ ] **5.1.7** Decide the terrain approach.
+- [x] **5.1.7** Decide the terrain approach.
   - Do: record the decision in `docs/DECISIONS.md` (D-009 becomes accepted or superseded) with the 5.1.5 recommendation and the 5.1.6 numbers behind it.
   - Check: `grep -q "D-009" docs/DECISIONS.md && echo recorded`
   - Done when: `recorded` is printed and the decision names the chosen approach.
