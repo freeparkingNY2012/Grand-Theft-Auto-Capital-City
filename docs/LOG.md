@@ -121,3 +121,9 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:49 UTC | DONE    | 3.2.2    | ran: python3 -m unittest tools/tests/test_fuse.py -> 8 tests OK, including a building with no height getting a fallback height with src_height=PROC; synthetic fixtures
 2026-12-29 19:49 UTC | START   | 3.3.1    | procedural heights with a seed from the pack id
 2026-12-29 19:49 UTC | DONE    | 3.3.1    | ran: python3 tools/fuse/run.py --pilot --twice -> 'identical'; levels*3.2 m then seeded 6-40 m from sha256(pack_id:osm_id); synthetic data
+2026-12-29 20:00 UTC | START   | 4.1.1    | pack index over out/packs/pilot/manifest.json, checked on the runner
+2026-12-29 20:00 UTC | DONE    | 4.1.1    | on the runner, run 162768969193 commit 1431ed4: 'PASS: PACK INDEX packs: 8; ids_at(centre): 2; ids_near(centre, 420 m): 4; ids_near(10 km away): 0'; synthetic packs (D-016)
+2026-12-29 20:00 UTC | START   | 4.2.1    | keep-near streaming with 420/520 m hysteresis, checked on the runner
+2026-12-29 20:00 UTC | DONE    | 4.2.1    | on the runner, run 162768969193 commit 1431ed4: 'PASS: KEEP NEAR 470 m out: kept P_0_0=true; 530 m out: unloaded 1; walk: 4 loads, 3 drops'
+2026-12-29 20:00 UTC | START   | 4.3.1    | floating origin at 1000 m, checked on the runner
+2026-12-29 20:00 UTC | DONE    | 4.3.1    | on the runner, run 162768969193 commit 1431ed4: 'PASS: FLOATING ORIGIN walked 10000 m in 40 steps; origin shifts: 13; worst position error: 0 mm; biggest local coordinate at the camera: 500 m'
