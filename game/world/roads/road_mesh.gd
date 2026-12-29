@@ -12,6 +12,12 @@ extends Node3D
 ## The 4.4.1 rule was lanes * 3.5 m alone, so every road was a guess. Records
 ## with fewer than 2 points, and zero-length segments, are skipped.
 ##
+## Junctions, steps 6.3.1/6.3.2 (road_junctions.gd): endpoints within 1 m
+## cluster into one convex fill polygon per junction, appended to the same
+## arrays as the ribbons (same lift). Ribbons are cut back to the fill
+## edge before they are built, and the overlap/gap measures in the stats
+## are recomputed from the trimmed centrelines.
+##
 ## Coordinates are converted from absolute millimetres to metres relative to
 ## an origin (see floating_origin.gd): east becomes +X, north becomes -Z, so
 ## looking down with up=north puts the map the right way up. The subtraction
@@ -138,7 +144,9 @@ static func build_mesh_sync(records: Array, origin_mm: Array, terrain: Dictionar
 ## "road_count", "skipped", "vertex_count", "terrain_samples",
 ## "terrain_misses", "junction_count", "junction_fill_count",
 ## "junction_overlaps", "junction_gaps", "junction_overlap_m2",
-## "junction_gap_m2", "junctions", "points_by_road", "half_widths"}.
+## "junction_gap_m2", "junctions", "points_by_road",
+## "trimmed_points_by_road", "fully_trimmed_skipped", "half_widths"}.
+## Ribbons are built from the trimmed centrelines (6.3.2).
 ## With no terrain dictionary the original flat LIFT_M
 ## behaviour is retained; PilotStreamed supplies loaded DTM tiles to sample
 ## both edges of every ribbon vertex.
@@ -170,9 +178,40 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		half_widths.append(width_m_for(pre_record) * 0.5)
 	var junctions: Array = RoadJunctions.find_junctions(points_by_road, half_widths)
 
+	# 6.3.2: cut each centreline back to its junction polygons. A road in
+	# two junctions trims from both ends; a road swallowed by them trims
+	# to nothing and is counted skipped below, never drawn over a fill.
+	var trims_by_road := {}
+	for junction in junctions:
+		var jj: Dictionary = junction
+		var jarms: Array = jj["arms"]
+		for jarm in jarms:
+			var jm: Dictionary = jarm
+			var ridx := int(jm["road_index"])
+			if not trims_by_road.has(ridx):
+				trims_by_road[ridx] = [0.0, 0.0]
+			var trim_pair: Array = trims_by_road[ridx]
+			if bool(jm["at_start"]):
+				trim_pair[0] = float(jm["trim_t"])
+			else:
+				trim_pair[1] = float(jm["trim_t"])
+			trims_by_road[ridx] = trim_pair
+	var trimmed_points_by_road: Array = []
+	var fully_trimmed := 0
+	for trim_index in points_by_road.size():
+		var trim_points: Array = points_by_road[trim_index]
+		var trim_pair2: Array = trims_by_road.get(trim_index, [0.0, 0.0])
+		if trim_points.size() >= 2 and (float(trim_pair2[0]) > 0.0 or float(trim_pair2[1]) > 0.0):
+			var trimmed: Array = RoadJunctions.trim_polyline(trim_points, float(trim_pair2[0]), float(trim_pair2[1]))
+			if trimmed.size() < 2:
+				fully_trimmed += 1
+			trimmed_points_by_road.append(trimmed)
+		else:
+			trimmed_points_by_road.append(trim_points)
+
 	for road_index in records.size():
 		var record: Dictionary = records[road_index]
-		var points: Array = points_by_road[road_index]
+		var points: Array = trimmed_points_by_road[road_index]
 		if points.size() < 2:
 			skipped += 1
 			continue
@@ -227,6 +266,20 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 			indices.append_array(PackedInt32Array([i, i + 1, i + 2, i + 1, i + 3, i + 2]))
 		built += 1
 
+	# Junction fills (6.3.1): one convex fan per junction, appended to the
+	# ribbon arrays so fills and ribbons share lift and material. The
+	# measures recompute, from the trimmed centrelines, what overlaps a
+	# fill and what gaps past its edge (6.3.2).
+	var fill := RoadJunctions.build_fill_arrays(junctions, terrain, LIFT_M)
+	var fill_base := vertices.size()
+	vertices.append_array(fill["vertices"])
+	normals.append_array(fill["normals"])
+	for fill_index in fill["indices"]:
+		indices.append(int(fill_index) + fill_base)
+	terrain_samples += int(fill["terrain_samples"])
+	terrain_misses += int(fill["terrain_misses"])
+	var measures := RoadJunctions.count_overlaps_gaps(junctions, points_by_road, trimmed_points_by_road, half_widths)
+
 	return {
 		"vertices": vertices,
 		"normals": normals,
@@ -244,6 +297,8 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		"junction_gap_m2": float(measures["gap_m2"]),
 		"junctions": junctions,
 		"points_by_road": points_by_road,
+		"trimmed_points_by_road": trimmed_points_by_road,
+		"fully_trimmed_skipped": fully_trimmed,
 		"half_widths": half_widths,
 	}
 
