@@ -59,3 +59,13 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:43 UTC | START   | 1.3.1    | install osmium via pip --user
 2026-12-29 19:43 UTC | DONE    | 1.3.1    | osmium installed (pip install --user --break-system-packages osmium 4.4.0; PEP 668 required the override flag; check prints 'osmium ok' this session)
 2026-12-29 19:44 UTC | START   | 1.3.4    | confirm data/ ignored by git
+2026-12-29 19:44 UTC | DONE    | 1.3.4    | data ignored by git (git check-ignore prints data/clean/roads.geojson this session)
+2026-12-29 19:44 UTC | NOTE    | 1.3.2    | tools/data/extract_pilot.py written (full osmium logic + needs-data guard exit 2 verified this session); step NOT ticked pending 1.2.2
+2026-12-29 19:44 UTC | NOTE    | 1.4.1    | tools/data/coverage.py written (needs-data guard exit 2 + synthetic-data test passes); step NOT ticked pending data
+2026-12-29 19:44 UTC | NOTE    | 1.4.2    | tools/data/plot_pilot.py written (stdlib PNG; needs-data guard exit 2 + synthetic PNG signature test passes); step NOT ticked pending data
+2026-12-29 19:44 UTC | BLOCKED | 1.3.2    | needs data: data/raw/district-of-columbia-latest.osm.pbf missing (guard exit 2 this session); blocked on 1.2.2 curl 35. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
+2026-12-29 19:44 UTC | BLOCKED | 1.3.3    | same needs-data guard exit 2 this session; blocked on 1.2.2. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
+2026-12-29 19:44 UTC | BLOCKED | 1.4.1    | needs data: data/clean/roads.geojson, data/clean/buildings.geojson missing (guard exit 2 this session); blocked on 1.3.2/1.3.3. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
+2026-12-29 19:44 UTC | BLOCKED | 1.4.2    | needs data: data/clean/roads.geojson, data/clean/buildings.geojson missing (guard exit 2 this session); blocked on 1.3.2/1.3.3. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
+2026-12-29 19:44 UTC | BLOCKED | 1.4.3    | depends on 1.4.2 pilot map (no PNG exists); cannot look/publish. Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
+2026-12-29 19:44 UTC | BLOCKED | 1.5      | PHASE 1 GATE depends on 1.2.2,1.2.3,1.3.2,1.3.3,1.4.1,1.4.2,1.4.3 (all BLOCKED on download). Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
