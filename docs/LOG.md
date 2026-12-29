@@ -212,3 +212,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:01 UTC | BLOCKED | 3.5.2    | preview pending: picture viewed this session (all 8 cells have content) but publication needs preview-NNNN tag on main by the merging PR; synthetic picture not tagged from arena branch
 2026-12-29 20:01 UTC | START   | 4.1.1    | create game/world/streaming/pack_index.gd reading out/packs/pilot/manifest.json returning pack ids near a point; test scene PackIndexTest; verify in CI (no Godot locally)
 2026-12-29 20:01 UTC | BLOCKED | 4.1.1    | local exact check fails (no Godot/xvfb-run in sandbox, same class of error as 2.5.2); pack_index.gd + PackIndexTest written, tick only from CI PASS annotation on exact head
+2026-12-29 20:01 UTC | START   | 1.4.2    | D-024: strengthen plot_pilot test to write a real PNG from synthetic geojson (coverage/extract tests already exist on main; run all three)
