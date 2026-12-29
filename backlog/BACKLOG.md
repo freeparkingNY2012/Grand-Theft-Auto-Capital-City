@@ -514,7 +514,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: it says `OK`.
   - Log: `tools/log.sh DONE 5.1.4 "height tile round trip ok"`
 
-- [ ] **5.1.5** Write the terrain approach notes.
+- [x] **5.1.5** Write the terrain approach notes.
   - Do: create `docs/tech/TERRAIN_SPIKE.md` comparing (a) Godot chunked `ArrayMesh` heightfields built from `DTM1` tiles on worker threads like `road_mesh.gd`, against (b) the Terrain3D addon (licence, Godot 4.4.x compatibility, whether its data fits the tile streaming model, edit-time vs runtime data). End with a recommendation.
   - Check: `test -s docs/tech/TERRAIN_SPIKE.md`
   - Done when: the file exists and names both options and the recommendation.
