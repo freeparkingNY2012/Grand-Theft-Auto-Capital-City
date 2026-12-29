@@ -522,7 +522,7 @@ Standing constraints for this phase:
   - Done when: it prints `recorded`, and every tile digest in `sources.yaml` was read back from a runner annotation this session (say which run in the log).
   - Log: `tools/log.sh DONE 5.2.2 "SRTM tiles downloaded on runner <id>, sha256 recorded"`
 
-- [ ] **5.2.3** Write the DEM reader.
+- [x] **5.2.3** Write the DEM reader.
   - Do: create `tools/data/dem.py`: read SRTM `.hgt` tiles (1201×1201 big-endian int16, metres, nodata -32768) with `struct` only, and offer elevation at a lon/lat by bilinear interpolation across tile edges. Add `tools/tests/test_dem.py` with a hand-written tiny tile fixture (border values, nodata handling, interpolation at a tile edge).
   - Check: `python3 -m unittest tools/tests/test_dem.py`
   - Done when: it says `OK`.
