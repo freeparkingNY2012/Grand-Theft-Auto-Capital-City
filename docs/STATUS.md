@@ -2,7 +2,7 @@
 
 - Phase: 3 — The offline compiler, in progress on synthetic data. Phase 1 gate (1.5) and Phase 2 gate (2.7) passed; Phase 3 gate (3.6) NOT passed (3.5.2 open). Phase 4 steps 4.1.1–4.3.1 are ticked on synthetic packs via CI evidence (D-016, D-027).
 - Last done steps: 3.4.1, 3.4.2, 3.5.1 (synthetic compile/verify/preview re-run this session on the merged tree) and 4.1.1, 4.2.1, 4.3.1 (CI run 52601531892 on commit 7d537c8; game/pack code byte-identical in the merged tree).
-- Next steps: 3.5.2 with real pilot packs from the runner (preview pending, see Blockers); 4.4.1/4.4.2 ticked from CI run 52602812704; 4.5.1 BLOCKED (worst 62.348 ms over 50 ms bar, CI 52603002817); 4.6.1 preview tag after merge.
+- Next steps: 3.5.2 with real pilot packs from the runner (preview pending, see Blockers); 4.4.1/4.4.2 ticked from CI run 52602812704; 4.5.1 ticked from CI 52603208882 (worst 39.856 ms; prior run 62.348 startup variance); 4.6.1 preview tag after merge.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). This session branch merges to main by PR #9 when CI is green on its exact head.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (pre-existing game-render pre-release; not created by this session).

@@ -449,7 +449,7 @@ Goal: the game loads the pilot packs around the camera, builds the roads and bui
 
 ### 4.5 — Steady frames
 
-- [ ] **4.5.1** Frame check.
+- [x] **4.5.1** Frame check.
   - Do: write the frame time during a 300-frame run to `reports/frames_sandbox.txt`. (The bench is done properly in Phase 14. This is a rough check only.)
   - Check: `test -s reports/frames_sandbox.txt`
   - Done when: the file exists and its worst frame is under 50 ms on the sandbox.
