@@ -30,3 +30,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:26 UTC | START   | 1.1.1    | read config/region.yaml and say which number is north
 2026-12-29 19:27 UTC | DONE    | 1.1.1    | grep -c bounds_wgs84 config/region.yaml printed 1 this session; north is 39.4210052 (Towson, MD), south 38.7851837
 2026-12-29 19:27 UTC | START   | 1.1.2    | write config/pilot.yaml exactly as the step specifies
+2026-12-29 19:27 UTC | DONE    | 1.1.2    | test -s config/pilot.yaml exits 0; file matches the step's text (west -77.0530 east -76.9990 south 38.8830 north 38.9010)
+2026-12-29 19:27 UTC | DONE    | 1.1.3    | python3 tools/check_pilot.py printed 'pilot box OK' exit 0 this session (parser=built-in fallback, pyyaml absent; also ran under .venv python3 = parser=pyyaml); negative test with union_station lat 38.7000 reported OUTSIDE
