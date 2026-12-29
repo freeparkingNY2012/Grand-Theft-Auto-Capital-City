@@ -176,3 +176,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:56 UTC | START   | 2.1.2    | add road/building field tables to docs/tech/DCP1.md (name, kind, unit, src meaning); remote checked, D-025 governs PR #21 overlap
 2026-12-29 19:56 UTC | DONE    | 2.1.2    | grep -c '| ' docs/tech/DCP1.md prints 38 (>10, run this session); road/building tables with offsets geometry columns
 2026-12-29 19:56 UTC | START   | 2.2.1    | write tools/pack/grid.py splitting pilot box into 1 km cells (expect 4x2=8), write config/pack_grid.csv
+2026-12-29 19:57 UTC | DONE    | 2.2.1    | python3 tools/pack/grid.py && wc -l prints 9 this session (8 packs P_0_0..P_3_1)
