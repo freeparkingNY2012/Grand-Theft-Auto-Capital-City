@@ -163,7 +163,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: it prints `pilot box OK`.
   - Log: `tools/log.sh DONE 1.1.3 "pilot box holds landmarks"`
 
-- [ ] **1.1.4** Phase-1 pilot size decision.
+- [x] **1.1.4** Phase-1 pilot size decision.
   - Do: write a `decision` note to `docs/DECISIONS.md` as D-011: "Pilot is 4 km by 2 km around the Mall (8 packs of 1 km), not one pack. Reason: the Lincoln Memorial and the Capitol are 4 km apart." Replace the D-005 line about one pack.
   - Check: `grep -q "D-011" docs/DECISIONS.md`
   - Done when: the grep finds it.

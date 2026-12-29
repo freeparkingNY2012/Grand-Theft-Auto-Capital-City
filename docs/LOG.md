@@ -19,3 +19,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:33 UTC | DONE    | 1.1.2    | pilot.yaml written: test -s config/pilot.yaml passes (337 bytes, 12 lines, exact spec content)
 2026-12-29 19:34 UTC | START   | 1.1.3    | create tools/check_pilot.py and verify landmarks inside box
 2026-12-29 19:36 UTC | DONE    | 1.1.3    | pilot box holds landmarks: python3 tools/check_pilot.py prints 'pilot box OK' exit 0; PyYAML not installed (pip PEP 668-managed) so used built-in parser reading the four numbers from the file
+2026-12-29 19:37 UTC | START   | 1.1.4    | write D-011 pilot size decision, replace D-005
+2026-12-29 19:37 UTC | DECISION | 1.1.4    | D-011 pilot size: pilot is 4 km by 2 km around the Mall (8 packs of 1 km), not one pack; D-005 line replaced
