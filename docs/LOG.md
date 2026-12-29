@@ -639,3 +639,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:12 UTC | NOTE    | 3.5.2    | decision renumbered D-035 to D-036 on merge of main 012865d (PR #39 via PR #44 took D-035 for the preview-step note; main's kept); DONE 3.5.2 line above refers to the old number
 2026-12-29 20:13 UTC | NOTE    | 3.5.2    | decision renumbered D-036 to D-037 on merge of main 5e571aa (PR #36 took D-036 on main); earlier DECISION 3.5.2 lines saying D-035/D-036 refer to D-037; both LOG sides kept
 2026-12-29 20:15 UTC | NOTE    | 4.6.1    | merged main 897a833 (3.5.2+gate 3.6 ticked there on runner real packs): backlog ticks kept union incl my 4.4.2/4.5.1; STATUS main text + PR27 next-step note; LOG union; DECISIONS extras renumbered
+2026-12-29 20:17 UTC | START   | 4.6.1    | capture_previews builds synthetic pilot packs before PilotStreamed captures (60 frames); tag preview-0004 on main after merge
