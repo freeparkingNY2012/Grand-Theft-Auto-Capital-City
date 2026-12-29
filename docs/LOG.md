@@ -1061,3 +1061,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 22:46 UTC | NOTE    | 5.4.3    | water.png also captured by tools/capture_previews.sh from now on, so the next preview release shows the water surface as well as the roads, buildings and terrain
 2026-12-29 22:46 UTC | NOTE    | 5.5      | gate 5.5's literal Check counts its own gate line (grep -c prints 1, not 0); the restated Check is grep -c '\[ \] \*\*5\.[1-4]' → 0, recorded in docs/STATUS.md for the gate step to fix in the backlog
 2026-12-29 22:46 UTC | DECISION | 053      | the water Check needed a compiler, not a parser: rad() is not a Godot 4 global; a failing ci step now posts its log to the PR
+2026-12-29 22:49 UTC | START   | 5.5      | pass the Phase 5 gate: verify 5.1.1-5.5.1 ticked, restate the gate Check (the literal one counts its own line), move STATUS to Phase 6, then write the Phase 6 breakdown
