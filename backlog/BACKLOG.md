@@ -80,7 +80,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: the command exits 0.
   - Log: `tools/log.sh DONE 0.3.2 "log and status ok"`
 
-- [ ] **0.3.3** Run the ready check.
+- [x] **0.3.3** Run the ready check.
   - Do: run the Check command.
   - Check: `GODOT=tools/bin/godot tools/ready.sh` ends with `READY`.
   - Done when: it ends with `READY`.
