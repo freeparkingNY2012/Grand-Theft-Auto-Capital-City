@@ -1,111 +1,228 @@
 #!/usr/bin/env python3
-"""Compile fused records into packs (steps 3.4.1, 3.4.2).
+"""Compile the fused records into DCP1 packs, one file per grid row (3.4.1, 3.4.2).
+
+Input:  data/fused/roads.json and data/fused/buildings.json (tools/fuse/run.py)
+        config/pack_grid.csv (tools/pack/grid.py)
+Output: out/packs/pilot/P_<col>_<row>.dcp and out/packs/pilot/manifest.json
+
+Incremental (3.4.2): the manifest stores a sha256 of each pack's inputs - the
+two fused files plus that grid row. A pack whose inputs have not changed and
+whose file is still there is skipped, and the run prints "0 rebuilt".
+
+The fused records say whether they came from the labelled synthetic set
+(D-016); if so the pack header carries `"synthetic": true`, so a pack can never
+pass itself off as the pilot extract.
 
 Usage:
-  python3 tools/pack/compile.py --pilot
-Reads data/fused/roads.json + buildings.json and config/pack_grid.csv,
-assigns each record to a pack by centroid, writes one SYNTHETIC TEST pack
-(JSON, format tag "SYNTHETIC-TEST" - this is not DCP1, see D-016) per grid
-row into out/packs/pilot/, plus manifest.json holding a sha256 of each
-pack's input records. Packs whose input hash is unchanged are skipped;
-the run prints "<n> rebuilt".
+    python3 tools/pack/compile.py --pilot
+    python3 tools/pack/compile.py --pilot --force     # rebuild everything
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FUSED = ROOT / "data" / "fused"
-OUT = ROOT / "out" / "packs" / "pilot"
+sys.path.insert(0, str(ROOT / "tools" / "pack"))
+sys.path.insert(0, str(ROOT / "tools" / "fuse"))
+
+import dcp1  # noqa: E402
+import utm  # noqa: E402
+
+FUSED_DIR = ROOT / "data" / "fused"
 GRID = ROOT / "config" / "pack_grid.csv"
+OUT_DIR = ROOT / "out" / "packs" / "pilot"
+
+# Bumped when the manifest's derived fields (bounds_mm, centre_mm) change
+# meaning: the token is part of each pack's inputs_sha256, so a manifest
+# written under an older meaning is rebuilt instead of being reused.
+BOUNDS_VERSION = "bounds-bbox4-1"
 
 
-def centroid(geometry) -> tuple[float, float]:
-    coords: list = []
+def bounds_mm_for(row):
+    """EPSG:32618 millimetre bounding box of a pack [west, south, east, north].
 
-    def walk(node):
-        if isinstance(node, (list, tuple)) and node and isinstance(node[0], (int, float)):
-            coords.append(node)
-        elif isinstance(node, (list, tuple)):
-            for part in node:
-                walk(part)
+    All four corners are projected, not just SW and NE. A degree cell's
+    corners do not project to an axis-aligned rectangle (northing at a given
+    latitude varies with longitude by metres over one pack), so a SW/NE-only
+    box leaves gaps of tens of metres between neighbouring packs in
+    millimetre space -- the grid centre fell 89 mm outside every pack and
+    PackIndexTest failed on CI run 52601464237. The four-corner bounding box
+    overlaps its neighbours slightly instead of gapping, which is what an
+    index and a near-distance query need.
+    """
+    corners = [
+        utm.to_utm18n_mm(row["west"], row["south"]),
+        utm.to_utm18n_mm(row["east"], row["south"]),
+        utm.to_utm18n_mm(row["west"], row["north"]),
+        utm.to_utm18n_mm(row["east"], row["north"]),
+    ]
+    return [
+        min(x for x, _ in corners),
+        min(y for _, y in corners),
+        max(x for x, _ in corners),
+        max(y for _, y in corners),
+    ]
 
-    walk((geometry or {}).get("coordinates"))
-    if not coords:
-        return (0.0, 0.0)
-    return (sum(c[0] for c in coords) / len(coords),
-            sum(c[1] for c in coords) / len(coords))
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
-def pack_for(lon: float, lat: float, grid: list[dict]) -> str | None:
-    for row in grid:
-        if row["west"] <= lon <= row["east"] and row["south"] <= lat <= row["north"]:
-            return row["pack_id"]
-    return None
+def read_grid(path: Path):
+    rows = []
+    lines = path.read_text(encoding="utf-8").strip().splitlines()
+    for line in lines[1:]:
+        pack_id, west, south, east, north = line.split(",")
+        rows.append({
+            "pack_id": pack_id,
+            "west": float(west),
+            "south": float(south),
+            "east": float(east),
+            "north": float(north),
+            "row_sha256": sha256_bytes(line.encode("utf-8")),
+        })
+    return rows
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pilot", action="store_true", help="compile the pilot packs")
-    args = parser.parse_args()
-    if not GRID.is_file():
-        print(f"compile: no {GRID}; run python3 tools/pack/grid.py first", file=sys.stderr)
-        return 2
-    grid = []
-    with open(GRID, newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            grid.append({k: (float(v) if k != "pack_id" else v) for k, v in row.items()})
-    records: dict[str, list] = {row["pack_id"]: [] for row in grid}
-    bounds = {row["pack_id"]: row for row in grid}
-    for name, kind in (("roads.json", "road"), ("buildings.json", "building")):
-        path = FUSED / name
-        if not path.is_file():
-            print(f"compile: no {path}; run python3 tools/fuse/run.py --pilot first",
-                  file=sys.stderr)
-            return 2
-        for rec in json.loads(path.read_text(encoding="utf-8")):
-            lon, lat = centroid(rec.get("geometry"))
-            pack_id = pack_for(lon, lat, grid)
-            if pack_id is not None:
-                records[pack_id].append({"kind": kind, **rec})
-    OUT.mkdir(parents=True, exist_ok=True)
-    manifest_path = OUT / "manifest.json"
-    old = {}
+def load_fused(path: Path):
+    if not path.is_file():
+        return None
+    with path.open(encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def as_dcp1_records(records):
+    """Fused records use xy_mm; the DCP1 writer wants xy tuples of ints."""
+    out = []
+    for record in records:
+        converted = dict(record)
+        converted["xy"] = [(int(x), int(y)) for x, y in record.get("xy_mm") or []]
+        for key in ("xy_mm", "pack_id", "centroid", "synthetic"):
+            converted.pop(key, None)
+        out.append(converted)
+    return out
+
+
+def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool = False):
+    rows = read_grid(grid_path)
+    roads_doc = load_fused(fused_dir / "roads.json")
+    buildings_doc = load_fused(fused_dir / "buildings.json")
+    if roads_doc is None or buildings_doc is None:
+        missing = [str(p) for p in (fused_dir / "roads.json", fused_dir / "buildings.json") if not p.is_file()]
+        return None, f"missing fused input: {', '.join(missing)} (run tools/fuse/run.py --pilot)"
+
+    synthetic = bool(roads_doc.get("synthetic") or buildings_doc.get("synthetic"))
+    roads_sha = sha256_bytes((fused_dir / "roads.json").read_bytes())
+    buildings_sha = sha256_bytes((fused_dir / "buildings.json").read_bytes())
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = out_dir / "manifest.json"
+    manifest = {"packs": {}}
     if manifest_path.is_file():
-        old = json.loads(manifest_path.read_text(encoding="utf-8"))
-    manifest, rebuilt = {}, 0
-    for pack_id in sorted(records):
-        payload = records[pack_id]
-        digest = hashlib.sha256(
-            json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
-        # Entry carries bounds too so the Godot pack index (step 4.1.1) can
-        # answer "packs near a point" from the manifest alone.
-        manifest[pack_id] = {
-            "sha256": digest,
-            "bounds": {k: bounds[pack_id][k] for k in ("west", "south", "east", "north")},
-        }
-        pack_path = OUT / f"{pack_id}.json"
-        old_entry = old.get(pack_id)
-        old_digest = old_entry.get("sha256") if isinstance(old_entry, dict) else old_entry
-        if old_digest == digest and pack_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            manifest = {"packs": {}}
+    manifest.setdefault("packs", {})
+
+    roads_by_pack: dict = {}
+    for record in roads_doc.get("records", []):
+        roads_by_pack.setdefault(record.get("pack_id"), []).append(record)
+    buildings_by_pack: dict = {}
+    for record in buildings_doc.get("records", []):
+        buildings_by_pack.setdefault(record.get("pack_id"), []).append(record)
+
+    built = rebuilt = skipped = 0
+    counts = {}
+    for row in rows:
+        pack_id = row["pack_id"]
+        pack_path = out_dir / f"{pack_id}.dcp"
+        inputs_sha = sha256_bytes(
+            f"{row['row_sha256']}:{roads_sha}:{buildings_sha}:{'synthetic' if synthetic else 'data'}:{BOUNDS_VERSION}".encode("utf-8")
+        )
+        previous = manifest["packs"].get(pack_id) or {}
+        # a manifest written before bounds were added is not reusable
+        complete = bool(previous) and "bounds_mm" in previous
+        if not force and complete and previous.get("inputs_sha256") == inputs_sha and pack_path.is_file():
+            skipped += 1
             continue
-        doc = {"format": "SYNTHETIC-TEST", "pack_id": pack_id,
-               "bounds": {k: bounds[pack_id][k] for k in ("west", "south", "east", "north")},
-               "records": payload}
-        pack_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n",
-                             encoding="utf-8")
-        rebuilt += 1
-    manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n",
-                             encoding="utf-8")
-    print(f"{rebuilt} rebuilt")
+
+        roads = as_dcp1_records(roads_by_pack.get(pack_id, []))
+        buildings = as_dcp1_records(buildings_by_pack.get(pack_id, []))
+        header = dcp1.write_pack(
+            pack_path,
+            pack_id,
+            {"road": roads, "building": buildings},
+            {"west": row["west"], "east": row["east"], "south": row["south"], "north": row["north"]},
+            extra_header={"synthetic": True} if synthetic else None,
+        )
+        if previous:
+            rebuilt += 1
+        else:
+            built += 1
+        counts[pack_id] = header["record_counts"]
+        bounds_mm = bounds_mm_for(row)
+        manifest["packs"][pack_id] = {
+            "inputs_sha256": inputs_sha,
+            "pack_sha256": sha256_bytes(pack_path.read_bytes()),
+            "bytes": pack_path.stat().st_size,
+            "records": header["record_counts"],
+            # the pack index reads these; bounds in degrees for the record, the
+            # same bounds in millimetres for distance queries in the game
+            "bounds_wgs84": {key: row[key] for key in ("west", "south", "east", "north")},
+            "bounds_mm": bounds_mm,
+            "centre_mm": [(bounds_mm[0] + bounds_mm[2]) // 2, (bounds_mm[1] + bounds_mm[3]) // 2],
+        }
+
+    manifest.update({
+        "generated_by": "tools/pack/compile.py",
+        "bounds_note": ("bounds_mm is the enclosing UTM rectangle of the cell's four "
+                        "corners, so neighbours overlap by a few metres at the edges; "
+                        "bounds_wgs84 is exact"),
+        "synthetic": synthetic,
+        "grid": grid_path.name,
+        "inputs": {"roads.json": roads_sha, "buildings.json": buildings_sha},
+        "pack_count": len(rows),
+    })
+    manifest_path.write_text(json.dumps(manifest, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+
+    report = {
+        "packs": len(rows), "built": built, "rebuilt": rebuilt, "skipped": skipped,
+        "synthetic": synthetic, "out_dir": str(out_dir), "counts": counts,
+    }
+    return report, None
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--pilot", action="store_true", help="use the pilot paths")
+    ap.add_argument("--grid", default=str(GRID))
+    ap.add_argument("--fused-dir", default=str(FUSED_DIR))
+    ap.add_argument("--out-dir", default=str(OUT_DIR))
+    ap.add_argument("--force", action="store_true", help="rebuild packs whose inputs did not change")
+    args = ap.parse_args(argv)
+
+    report, error = compile_packs(Path(args.grid), Path(args.fused_dir), Path(args.out_dir), args.force)
+    if error:
+        print(f"compile: {error}", file=sys.stderr)
+        return 2
+
+    total_records = {"road": 0, "building": 0}
+    for count in report["counts"].values():
+        for kind, value in count.items():
+            total_records[kind] = total_records.get(kind, 0) + value
+    print(f"compile: {report['packs']} packs, {total_records.get('road', 0)} roads, "
+          f"{total_records.get('building', 0)} buildings"
+          + (" [synthetic data, D-016]" if report["synthetic"] else ""))
+    print(f"compile: {report['rebuilt']} rebuilt")
+    print(f"compile: {report['built']} new, {report['skipped']} skipped, wrote {report['out_dir']}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

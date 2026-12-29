@@ -1,20 +1,52 @@
-# Fusion priority rules (step 3.1.1). For each field: sources in order of
-# trust, then the procedural fallback used when no source has the field.
-# src tags: OSM (OpenStreetMap), COUNTY (county/city open data),
-# TIGER (Census TIGER), DEM (elevation), AERIAL (imagery), PROC (procedural).
+# Priority rules for fusing cleaned map data into DCP1 records (step 3.1.1).
+#
+# For each field: the sources in order of trust, then the procedural fallback
+# used when none of them has the field. The winning source is written into that
+# field's src tag in the pack (docs/tech/DCP1.md), so the game can tell data
+# from filler.
+#
+# Order means: the first source that has the value wins. PROC is never listed in
+# an order: it is the fallback, not a source.
+# tools/fuse/check_rules.py validates this file.
+
+version: 1
+known_sources: [OSM, TIGER, COUNTY, DEM, AERIAL, PROC]
+
 fields:
   height:
-    sources: [OSM, COUNTY, TIGER, PROC]
+    order: [COUNTY, OSM, DEM]
     fallback: PROC
+    fallback_rule: "levels * 3.2 m when levels came from data; otherwise a seeded value of 6-40 m, seed from the pack id and the feature id"
+    note: "OSM building:height wins over DEM because a survey of the building beats a terrain model"
+
   levels:
-    sources: [OSM, COUNTY, PROC]
+    order: [OSM, COUNTY]
     fallback: PROC
+    fallback_rule: "round(height / 3.2 m) when height came from data; otherwise a seeded integer of 2-12"
+    note: "filled after height, because height is the better signal when only one of the two exists"
+
   lanes:
-    sources: [OSM, COUNTY, PROC]
+    order: [OSM]
     fallback: PROC
+    fallback_rule: "road class default: motorway 4, trunk 4, primary 3, secondary 2, tertiary 2, residential 2, service 1, footway 0"
+
   name:
-    sources: [OSM, COUNTY, TIGER, PROC]
+    order: [OSM, COUNTY]
     fallback: PROC
+    fallback_rule: "empty string; an unnamed road stays unnamed rather than getting an invented name"
+
+  oneway:
+    order: [OSM]
+    fallback: PROC
+    fallback_rule: "road class default: motorway and trunk are one-way, everything else is two-way"
+
+  maxspeed:
+    order: [OSM]
+    fallback: PROC
+    fallback_rule: "road class default in km/h: motorway 105, trunk 100, primary 65, secondary 55, tertiary 48, residential 40, service 30, footway 8"
+
   road_class:
-    sources: [OSM, TIGER, PROC]
+    order: [OSM, TIGER]
     fallback: PROC
+    fallback_rule: "residential; the most common class, so a guess errs towards a slower street"
+    note: "OSM highway tag first; TIGER MTFCC mapped to our classes when OSM is missing"

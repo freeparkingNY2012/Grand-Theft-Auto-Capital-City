@@ -1,33 +1,58 @@
-class_name KeepNear
 extends RefCounted
-## Keep-near streaming decisions with hysteresis (step 4.2.1).
-## Load a pack when the camera is within LOAD_RADIUS metres of its centre;
-## unload it only when beyond UNLOAD_RADIUS. The 100 m gap between the two
-## radii stops packs flickering on and off at the edge.
+## Keep-near streaming with hysteresis (step 4.2.1).
+##
+## A pack is loaded when the camera is within LOAD_MM of it and unloaded only
+## when the camera is further than DROP_MM away. The 100 m gap between the two
+## radii is what stops a pack flickering on and off when the camera sits on its
+## edge: once loaded, a pack survives until the camera is clearly outside.
+##
+## Usage:
+##     var streamer := KeepNear.new()
+##     var changes := streamer.update(camera_mm, index)   # every frame
+##     changes["load"]    # PackedStringArray of pack ids to build
+##     changes["unload"]  # PackedStringArray of pack ids to free
+##
+## The decision is a distance to the pack rectangle (pack_index.distance_to_pack_mm),
+## so a pack next door is "near" as soon as the camera closes on its edge.
 
-const LOAD_RADIUS := 420.0
-const UNLOAD_RADIUS := 520.0
+const PackIndex := preload("res://world/streaming/pack_index.gd")
 
-var _loaded: Dictionary = {}  ## pack_id -> true
+const LOAD_MM := 420_000  # 420 m
+const DROP_MM := 520_000  # 520 m
+
+var _loaded: Dictionary = {}
+
+
+## Apply one camera position. Returns {"load", "unload", "loaded"}.
+func update(camera_mm: Array, index: Dictionary) -> Dictionary:
+	var loads := PackedStringArray()
+	var drops := PackedStringArray()
+	for info in PackIndex.packs(index):
+		var pack_id := String(info["id"])
+		var distance := PackIndex.distance_to_pack_mm(info["bounds_mm"], camera_mm)
+		if not _loaded.has(pack_id):
+			if distance <= LOAD_MM:
+				_loaded[pack_id] = true
+				loads.append(pack_id)
+		elif distance > DROP_MM:
+			_loaded.erase(pack_id)
+			drops.append(pack_id)
+	return {"load": loads, "unload": drops, "loaded": loaded_ids()}
+
+
+func loaded_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for pack_id in _loaded.keys():
+		ids.append(String(pack_id))
+	ids.sort()
+	return ids
 
 
 func is_loaded(pack_id: String) -> bool:
 	return _loaded.has(pack_id)
 
 
-## centres: pack_id -> Vector3 world centre. Returns
-## {"load": [...], "unload": [...]} for this camera position.
-func update(camera_pos: Vector3, centres: Dictionary) -> Dictionary:
-	var to_load: Array = []
-	var to_unload: Array = []
-	for pack_id in centres.keys():
-		var centre = centres[pack_id]
-		var d: float = camera_pos.distance_to(centre)
-		if _loaded.has(pack_id):
-			if d > UNLOAD_RADIUS:
-				_loaded.erase(pack_id)
-				to_unload.append(pack_id)
-		elif d <= LOAD_RADIUS:
-			_loaded[pack_id] = true
-			to_load.append(pack_id)
-	return {"load": to_load, "unload": to_unload}
+func unload_all() -> PackedStringArray:
+	var ids := loaded_ids()
+	_loaded.clear()
+	return ids

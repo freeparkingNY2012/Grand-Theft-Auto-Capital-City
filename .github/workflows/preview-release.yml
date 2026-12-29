@@ -33,6 +33,17 @@ jobs:
           bash tools/capture_previews.sh out/preview
           ls -l out/preview
 
+      - name: Draw the pack plots without Godot
+        continue-on-error: true
+        run: |
+          # Phase-1/2/3 pictures need no engine, so a preview carries them even if
+          # the Godot capture step above fails. Synthetic records only (D-016).
+          python3 tools/synthetic/clean_geojson.py
+          python3 tools/fuse/run.py --pilot
+          python3 tools/pack/compile.py --pilot
+          python3 tools/pack/preview.py out/preview/pilot_packs.png
+          ls -l out/preview
+
       - name: Make preview bundle
         run: |
           zip -r preview-bundle.zip \

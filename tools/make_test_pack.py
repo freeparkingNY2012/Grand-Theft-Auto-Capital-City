@@ -1,86 +1,153 @@
 #!/usr/bin/env python3
-"""Make synthetic test records for the offline compiler (D-016).
+"""Write the deterministic DCP1 fixture pack used by the Godot reader test and
+by tools/parity.sh.
+
+This pack is synthetic on purpose: it lets the Python and the Godot readers be
+compared before the map extract is available (steps 2.5.2 and 2.6.1). It is
+written to out/packs/test/, which is git-ignored, so it is rebuilt on demand.
+
+Outputs:
+  out/packs/test/P_2_1.dcp      the pack
+  out/packs/test/expected.json  what both readers must report
 
 Usage: python3 tools/make_test_pack.py
-Writes data/clean/roads.geojson and data/clean/buildings.geojson: small
-DETERMINISTIC SYNTHETIC records inside the pilot box (seeded RNG), spread
-over all 8 pack cells. This is synthetic test data, not the pilot extract
-and not DCP1 (D-016); it exists only to exercise tools/fuse and tools/pack
-in environments that cannot reach the real data. Real cleaned data comes
-from the data-pilot runner (D-017) and will overwrite these files.
 """
 
-from __future__ import annotations
-
 import json
-import random
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools" / "pack"))
 
-from check_pilot import load_pilot  # noqa: E402
+import dcp1  # noqa: E402
 
-SEED = 20261229
-COLS, ROWS = 4, 2
+PACK_ID = "P_2_1"
+BOUNDS = {"west": -77.026, "east": -77.0125, "south": 38.892, "north": 38.901}
+OUT_DIR = ROOT / "out" / "packs" / "test"
 
-
-def make_records(bounds: dict) -> tuple[list, list]:
-    rng = random.Random(SEED)
-    west, east = bounds["west"], bounds["east"]
-    south, north = bounds["south"], bounds["north"]
-    roads, buildings = [], []
-    bid = 0
-    for r in range(ROWS):
-        for c in range(COLS):
-            cw, ce = west + (east - west) * c / COLS, west + (east - west) * (c + 1) / COLS
-            cs, cn = south + (north - south) * r / ROWS, south + (north - south) * (r + 1) / ROWS
-            # one road across the cell, sometimes with lanes/name
-            y = cs + (cn - cs) * 0.5
-            road_props = {"osm_id": f"syn-road-{c}-{r}", "highway": "primary"}
-            if rng.random() < 0.5:
-                road_props["lanes"] = str(rng.choice([2, 3, 4]))
-            if rng.random() < 0.5:
-                road_props["name"] = f"Synthetic Ave {c}-{r}"
-            roads.append({"type": "Feature", "properties": road_props,
-                          "geometry": {"type": "LineString",
-                                       "coordinates": [[cw + 0.001, y], [ce - 0.001, y]]}})
-            # three buildings per cell: mix of height / levels / neither
-            for k in range(3):
-                bid += 1
-                bw, bh = 0.0012, 0.0010
-                x = cw + (ce - cw) * (0.2 + 0.25 * k)
-                yy = cs + (cn - cs) * (0.25 + 0.2 * ((k + r) % 3))
-                ring = [[x, yy], [x + bw, yy], [x + bw, yy + bh],
-                        [x, yy + bh], [x, yy]]
-                props = {"osm_id": f"syn-building-{bid}"}
-                mode = bid % 3
-                if mode == 0:
-                    props["height"] = f"{rng.uniform(8, 40):.1f}"
-                elif mode == 1:
-                    props["building:levels"] = str(rng.randint(2, 12))
-                if rng.random() < 0.3:
-                    props["name"] = f"Synthetic Hall {bid}"
-                buildings.append({"type": "Feature", "properties": props,
-                                  "geometry": {"type": "Polygon",
-                                               "coordinates": [ring]}})
-    return roads, buildings
+RECORDS = {
+    "road": [
+        {
+            "osm_id": 2101,
+            "xy": [(321234567, 4301234567), (321234999, 4301234999), (321235500, 4301235000)],
+            "highway": "residential",
+            "name": "E Street NW",
+            "lanes": 2,
+            "oneway": 2,
+            "maxspeed_kmh": 40,
+            "src_highway": "OSM",
+            "src_name": "OSM",
+            "src_lanes": "PROC",
+            "src_oneway": "PROC",
+            "src_maxspeed": "PROC",
+        },
+        {
+            "osm_id": 2102,
+            "xy": [(321240000, 4301240000), (321241000, 4301241000)],
+            "highway": "footway",
+            "name": "",
+            "lanes": 0,
+            "oneway": 0,
+            "maxspeed_kmh": 0,
+            "src_highway": "OSM",
+            "src_name": "PROC",
+            "src_lanes": "PROC",
+            "src_oneway": "PROC",
+            "src_maxspeed": "PROC",
+        },
+        {
+            "osm_id": 2103,
+            "xy": [
+                (321250000, 4301250000),
+                (321250500, 4301250000),
+                (321250500, 4301250500),
+                (321250000, 4301250500),
+            ],
+            "highway": "primary",
+            "name": "Sample Avenue NW",
+            "lanes": 4,
+            "oneway": 1,
+            "maxspeed_kmh": 48,
+            "src_highway": "OSM",
+            "src_name": "OSM",
+            "src_lanes": "OSM",
+            "src_oneway": "OSM",
+            "src_maxspeed": "OSM",
+        },
+    ],
+    "building": [
+        {
+            "osm_id": 3101,
+            "xy": [
+                (321260000, 4301260000),
+                (321260400, 4301260000),
+                (321260400, 4301260400),
+                (321260000, 4301260400),
+            ],
+            "height_mm": 32000,
+            "levels": 10,
+            "name": "Sample Building",
+            "src_height": "OSM",
+            "src_levels": "OSM",
+            "src_name": "OSM",
+        },
+        {
+            "osm_id": 3102,
+            "xy": [(321270000, 4301270000), (321270300, 4301270000), (321270300, 4301270300)],
+            "height_mm": 0,
+            "levels": 0,
+            "name": "",
+            "src_height": "PROC",
+            "src_levels": "PROC",
+            "src_name": "PROC",
+        },
+    ],
+}
 
 
 def main() -> int:
-    pilot, _how = load_pilot(str(ROOT / "config" / "pilot.yaml"))
-    roads, buildings = make_records(pilot["bounds_wgs84"])
-    out = ROOT / "data" / "clean"
-    out.mkdir(parents=True, exist_ok=True)
-    for name, feats in (("roads.geojson", roads), ("buildings.geojson", buildings)):
-        payload = {"type": "FeatureCollection", "features": feats,
-                   "synthetic": "D-016 test data, not the pilot extract"}
-        (out / name).write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n",
-                                encoding="utf-8")
-    print(f"synthetic test data: {len(roads)} roads, {len(buildings)} buildings -> {out}")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    pack_path = OUT_DIR / f"{PACK_ID}.dcp"
+    header = dcp1.write_pack(pack_path, PACK_ID, RECORDS, BOUNDS)
+
+    samples = []
+    for rtype in ("road", "building"):
+        for index, record in enumerate(RECORDS[rtype]):
+            fields = {}
+            for key, value in record.items():
+                fields[key] = [list(point) for point in value] if key == "xy" else value
+            samples.append({"type": rtype, "index": index, "fields": fields})
+
+    expected = {
+        "pack_id": PACK_ID,
+        "body_sha256": header["body_sha256"],
+        "body_length": header["body_length"],
+        "record_counts": header["record_counts"],
+        "samples": samples,
+    }
+    (OUT_DIR / "expected.json").write_text(
+        json.dumps(expected, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+    # Prove the Python reader agrees with the fixture before Godot sees it.
+    back = dcp1.read_pack(pack_path)
+    for rtype, records in RECORDS.items():
+        if len(back[rtype]) != len(records):
+            raise SystemExit(f"python reader: {rtype} count {len(back[rtype])} != {len(records)}")
+        for written, read in zip(records, back[rtype]):
+            for key, value in written.items():
+                got = read[key]
+                want = [tuple(p) for p in value] if key == "xy" else value
+                if got != want:
+                    raise SystemExit(f"python reader: {rtype}.{key} {got!r} != {want!r}")
+
+    print(f"wrote {pack_path.relative_to(ROOT)} ({pack_path.stat().st_size} bytes)")
+    print(f"wrote {(OUT_DIR / 'expected.json').relative_to(ROOT)}")
+    print(f"body sha256 {header['body_sha256']}")
+    print(f"records {header['record_counts']}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

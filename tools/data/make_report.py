@@ -64,11 +64,43 @@ def counts(data_dir: pathlib.Path) -> list[str]:
     return out
 
 
+def packs_section(manifest_path: pathlib.Path) -> list[str]:
+    """Per-pack record counts from the compiler manifest, when it exists.
+
+    This is the text a sandbox agent reads back for step 3.5.2 ("every pack
+    has something"): one row per pack and the empty ones named, produced on
+    the runner from the real extract. A missing or unreadable manifest is
+    not an error here; the failed-step tails below carry the reason.
+    """
+    if not manifest_path.is_file():
+        return []
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    packs = manifest.get("packs") or {}
+    if not packs:
+        return []
+    lines = ["", "Compiled packs (tools/pack/compile.py manifest):", ""]
+    lines.append(f"- packs: {len(packs)}; synthetic (D-016): {bool(manifest.get('synthetic', False))}")
+    empty = []
+    for pack_id in sorted(packs):
+        records = packs[pack_id].get("records") or {}
+        roads = int(records.get("road", 0))
+        buildings = int(records.get("building", 0))
+        if roads == 0 and buildings == 0:
+            empty.append(pack_id)
+        lines.append(f"- {pack_id}: {roads} roads, {buildings} buildings")
+    lines.append(f"- empty packs (no roads and no buildings): {', '.join(empty) if empty else 'none'}")
+    return lines
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--logs", default="logs")
     parser.add_argument("--data", default="data/clean")
     parser.add_argument("--sha", default="sha256.txt")
+    parser.add_argument("--manifest", default="out/packs/pilot/manifest.json")
     parser.add_argument("--out", default="body.md")
     args = parser.parse_args()
 
@@ -99,6 +131,25 @@ def main() -> int:
         lines += ["", "Extract fingerprint:", "", "```",
                   sha_path.read_text(encoding="utf-8", errors="replace").strip(), "```"]
 
+    # The extent table is the answer to NOTE 1.4.3 (dark wedges on the map); it is
+    # printed on every run, not only when the step fails.
+    cells_log = logs / "cells.log"
+    if cells_log.is_file():
+        lines += ["", "Per-cell counts (tools/data/cell_counts.py):", "",
+                  "```", tail(cells_log, 20), "```"]
+
+    largest_log = logs / "largest.log"
+    if largest_log.is_file():
+        lines += ["", "Ten largest features by extent (tools/data/largest.py):", "",
+                  "```", tail(largest_log, 30), "```"]
+
+    lines += packs_section(pathlib.Path(args.manifest))
+
+    pack_preview_log = logs / "pack_preview.log"
+    if pack_preview_log.is_file():
+        lines += ["", "Pack picture (tools/pack/preview.py):", "",
+                  "```", tail(pack_preview_log, 20), "```"]
+
     for name in failed:
         lines += ["", f"Output of the failed step `{name}` (last {TAIL_LINES} lines):", "",
                   "```", tail(logs / f"{name}.log"), "```"]
@@ -108,7 +159,10 @@ def main() -> int:
         "What you are looking at: pilot_map.png when the plot step passed, drawn by",
         "tools/data/plot_pilot.py. Buildings are filled light grey, roads are grey lines,",
         "the dark frame is the pilot box from config/pilot.yaml (west -77.0530,",
-        "east -76.9990, south 38.8830, north 38.9010).",
+        "east -76.9990, south 38.8830, north 38.9010). When the fuse/compile/preview",
+        "steps passed, pilot_packs.png is attached too: the compiled packs drawn by",
+        "tools/pack/preview.py, roads and buildings coloured by the src tag of each",
+        "field (step 3.5.2). The manifest section above gives the per-pack counts.",
         "",
         "Known problems: holes in multipolygon buildings are not subtracted yet (the ring",
         "chaining keeps outer rings only); geometry is not clipped to the box, so a feature",
