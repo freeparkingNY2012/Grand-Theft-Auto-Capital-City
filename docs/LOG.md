@@ -205,3 +205,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:00 UTC | START   | 3.4.1    | create tools/pack/compile.py (one DCP1 per pack_grid row into out/packs/pilot) and tools/pack/verify.py; run on synthetic fused data
 2026-12-29 20:00 UTC | DONE    | 3.4.1    | 8 pilot packs compiled on SYNTHETIC data (D-016): compile+verify prints 8 packs OK this session
 2026-12-29 20:00 UTC | START   | 3.4.2    | verify incremental compile: second --pilot run (synthetic) prints 0 rebuilt via manifest input hashes from 3.4.1
+2026-12-29 20:01 UTC | DONE    | 3.4.2    | incremental compile on SYNTHETIC data (D-016): second compile prints 0 rebuilt this session (manifest input_sha256 in out/packs/pilot/manifest.json)
