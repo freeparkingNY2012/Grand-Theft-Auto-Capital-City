@@ -485,15 +485,15 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 ## Get-or-create one class bucket ({vertices, normals, indices}) in a
 ## build_road_arrays regrouping, recording first-appearance order in
 ## `class_order` so surface order is deterministic for a given input.
-static func _class_bucket(buckets: Dictionary, class_order: Array, class_name: String) -> Dictionary:
-	if not buckets.has(class_name):
-		buckets[class_name] = {
+static func _class_bucket(buckets: Dictionary, class_order: Array, highway_class: String) -> Dictionary:
+	if not buckets.has(highway_class):
+		buckets[highway_class] = {
 			"vertices": PackedVector3Array(),
 			"normals": PackedVector3Array(),
 			"indices": PackedInt32Array(),
 		}
-		class_order.append(class_name)
-	return buckets[class_name]
+		class_order.append(highway_class)
+	return buckets[highway_class]
 
 
 ## Make an ArrayMesh from build_road_arrays output. Main thread only.
