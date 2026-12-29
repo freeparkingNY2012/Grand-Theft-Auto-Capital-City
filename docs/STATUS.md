@@ -80,3 +80,9 @@
 - 5.1.1 `docs/tech/TERRAIN.md` (DTM1: 512 m tiles, 33 x 33 int16 decimetre samples, zlib body, JSON header). 5.1.2 `tools/terrain/grid.py` -> `config/terrain_grid.csv`, 40 tiles at 467.9 m x 497.6 m. 5.1.3 `tools/terrain/dtm.py` (writer and reader). 5.1.4 `tools/tests/test_dtm.py`: 6 tests OK here.
 - Untouched on purpose: the height source download (5.2.2) needs the network and belongs on the runner; no terrain mesh exists yet, so nothing here is viewable and no preview was published for Phase 5.
 
+
+## Session arena/ea78b349 (PR #51)
+
+- The real pilot pack workflow is on main through PR #50. This branch independently verified run 52604701790 at 0caee29093e1193db030930843e60e1d008bd692; release `data-report-41` lists `pilot_packs.png` (78,875 B), 10,554 roads, 3,841 buildings and no empty cells. The recovered PNG was opened with the image tool, which returned no visual content; I cannot verify rendering.
+- PR #51 now adds only the release-report compatibility fix: read `pack_preview.log` when present, otherwise `packs_preview.log`. Its local unit tests and ready gate are being rerun on the current main base.
+- Local Godot rendering remains blocked: `tools/get_godot.sh` failed with `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`. See issue #11. Main's Phase 5 work is not duplicated by this branch.

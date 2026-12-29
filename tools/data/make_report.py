@@ -146,6 +146,8 @@ def main() -> int:
     lines += packs_section(pathlib.Path(args.manifest))
 
     pack_preview_log = logs / "pack_preview.log"
+    if not pack_preview_log.is_file():
+        pack_preview_log = logs / "packs_preview.log"
     if pack_preview_log.is_file():
         lines += ["", "Pack picture (tools/pack/preview.py):", "",
                   "```", tail(pack_preview_log, 20), "```"]
