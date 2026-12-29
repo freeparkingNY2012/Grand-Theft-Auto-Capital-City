@@ -19,3 +19,6 @@ scenes/tests/TerrainTest.tscn terrain_tiles
 # data-runner output (5.4.2); the capture uses the labelled synthetic fixture
 # tools/make_test_water.py writes, exactly as ci does.
 scenes/PilotStreamed.tscn water
+# 6.2.1: five ribbons whose widths come from width_mm, lanes and the class, with
+# the rule printed in the picture. Needs no data: the cases are assertions.
+scenes/tests/RoadsTest.tscn roads_width
