@@ -30,3 +30,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:40 UTC | DONE    | 1.3.4    | data ignored by git: git check-ignore data/clean/roads.geojson prints the path, exit 0; data/ is in .gitignore
 2026-12-29 19:40 UTC | BLOCKED | 1.3.2    | needs data/raw/district-of-columbia-latest.osm.pbf from 1.2.2 which is blocked (geofabrik host unreachable)
 2026-12-29 19:40 UTC | BLOCKED | 1.3.3    | needs data/raw/district-of-columbia-latest.osm.pbf from 1.2.2 which is blocked (geofabrik host unreachable)
+2026-12-29 19:42 UTC | START   | 2.1.1    | write DCP1 format document
+2026-12-29 19:42 UTC | DONE    | 2.1.1    | DCP1 spec written: test -s docs/tech/DCP1.md passes; file names magic DCP1, JSON header, zlib-compressed column-major body
