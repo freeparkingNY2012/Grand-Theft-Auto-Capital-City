@@ -28,3 +28,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:26 UTC | DONE    | 0.4.4    | preview-0001 verified this session: gh api releases/tags/preview-0001 -> prerelease true, target fa5ac21, assets main.png 96981 B + preview-bundle.zip 38470 B; tag/release were created by a parallel session, so I did not recreate the tag. URL https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001. PNG NOT opened: release assets live on release-assets.githubusercontent.com which the sandbox cannot reach
 2026-12-29 19:26 UTC | DONE    | 0.5      | grep -c '\[ \] \*\*0\.[1-4]' backlog/BACKLOG.md printed 0 this session; STATUS.md updated to Phase 1
 2026-12-29 19:26 UTC | START   | 1.1.1    | read config/region.yaml and say which number is north
+2026-12-29 19:27 UTC | DONE    | 1.1.1    | grep -c bounds_wgs84 config/region.yaml printed 1 this session; north is 39.4210052 (Towson, MD), south 38.7851837
