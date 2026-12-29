@@ -55,3 +55,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:27 UTC | START   | 1.3.1    | install map reader: python3 -m pip install --user osmium (does not depend on blocked 1.2.2 download)
 2026-12-29 19:27 UTC | DONE    | 1.3.1    | osmium installed: plain pip install --user refused PEP 668 this session, so used python3 -m pip install --user --break-system-packages osmium (sandbox user site only); ran python3 -c 'import osmium' this session, printed osmium ok (osmium 4.4.0)
 2026-12-29 19:28 UTC | START   | 1.3.4    | confirm data/ is in .gitignore; run git check-ignore data/clean/roads.geojson exactly as written (independent of blocked download)
+2026-12-29 19:28 UTC | DONE    | 1.3.4    | data ignored by git: ran git check-ignore data/clean/roads.geojson this session, printed data/clean/roads.geojson exit 0; .gitignore line 9 is data/
