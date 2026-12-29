@@ -133,3 +133,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | DONE    | 2.3.1    | writer imports (adopted dcp1.py; import check prints 'dcp1 imports' here)
 2026-12-29 19:52 UTC | START   | 2.3.2    | run adopted writer test
 2026-12-29 19:52 UTC | DONE    | 2.3.2    | writer test ok (python3 -m unittest tools/tests/test_dcp1_writer.py OK here)
+2026-12-29 19:52 UTC | START   | 2.4.1    | writer test again covers adopted read_pack
