@@ -136,3 +136,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | START   | 2.4.1    | writer test again covers adopted read_pack
 2026-12-29 19:52 UTC | DONE    | 2.4.1    | reader added (adopted read_pack at dcp1.py:356; writer test OK here)
 2026-12-29 19:52 UTC | START   | 2.4.2    | run adopted round-trip test
+2026-12-29 19:52 UTC | DONE    | 2.4.2    | round trip ok, deterministic (4 tests OK here)
