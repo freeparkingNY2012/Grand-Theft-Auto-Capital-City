@@ -1,9 +1,9 @@
-- Phase: 5 — Terrain and water (not yet broken down in backlog/BACKLOG.md; Phases 5–17 are listed only). Gates passed: 1.5, 2.7, 3.6 and 4.6. No unticked steps remain in Phases 0–4.
-- Last done steps: 4.6.1 + 4.6 gate (ticked on main via PR #60 `c89d6bb`; preview-0004 assets re-read via the API this session: roads.png + buildings.png attached), 4.4.2/4.5.1 (PR #27/#56), 4.4.1 (PR #42), 3.5.2 (real packs, run 52603741209, data-report-39; via PR #50).
-- Next steps: none tickable in Phases 0–4. PR #58 (this branch) only hardens capture_previews.sh with the PASS gate (D-041) and the synthetic label in preview notes. After that, work is the fallback set: re-read docs/backlog, verify doc paths and Checks, and break down Phase 5 when a step is claimed for it.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #58 (`arena/b5a81c9e`) carries the capture PASS gate (D-041) onto main; 4.6.1/4.6 themselves landed via PR #60.
+- Phase: 5 — Terrain and water (not yet broken down in backlog). Phase 4 gate (4.6) passed: 4.4.2/4.5.1/4.6.1 ticked from CI/release evidence (arena/9922baed, PRs #27/#56/#60); gate grep prints 0.
+- Last done steps: 4.6 PHASE 4 GATE and 4.6.1 (preview-0004 verified via gh); before that 4.4.2 buildings (CI PASS BUILDINGS run 52604101771@c1bc371) and 4.5.1 frame check (run 52603208882, worst 39.856 ms; later converged-scene run worst 126.865 ms, variance recorded in LOG).
+- Next steps: break down Phase 5 (Terrain and water) in backlog/BACKLOG.md in the standard layout (phase, subphases, steps, Check, Done-when, Log), then claim its first step. Phases 5-17 are written when the phase before them passes its gate.
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #58 (`arena/b5a81c9e`) carries only the capture PASS gate (D-041) and synthetic label onto main; the 3.5.2 pipeline (D-037) already landed via PR #50.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 (tag on main, assets include roads.png and buildings.png at 80938 B each, read via the API this session; PNGs not downloaded here — asset host unreachable in the sandbox).
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 (streamed city roads/buildings, tag on c02aa47; PNGs CI-built, not viewed in sandbox).
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 
