@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 SCRIPT = ROOT / "tools" / "data" / "make_report.py"
 
 
-def run_report(base: Path, manifest=None, dem_log=None, dem_plot_log=None) -> str:
+def run_report(base: Path, manifest=None, dem_log=None) -> str:
     logs = base / "logs"
     logs.mkdir(parents=True)
     (logs / "summary.txt").write_text("PASS pack_preview\n")
@@ -26,8 +26,6 @@ def run_report(base: Path, manifest=None, dem_log=None, dem_plot_log=None) -> st
         "preview: empty cells: P_0_1\n")
     if dem_log is not None:
         (logs / "dem.log").write_text(dem_log)
-    if dem_plot_log is not None:
-        (logs / "dem_plot.log").write_text(dem_plot_log)
     args = [sys.executable, str(SCRIPT), "--logs", str(logs),
             "--data", str(base / "clean"), "--sha", str(base / "sha256.txt"),
             "--out", str(base / "body.md")]
@@ -88,20 +86,36 @@ class TestMakeReportDem(unittest.TestCase):
         self.assertIn("8448 samples", body)
         self.assertIn(sha, body)
 
-    def test_successful_elevation_plot_is_carried_back(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            body = run_report(
-                Path(tmp),
-                manifest=None,
-                dem_plot_log="pilot elevation: min -5.64 m max 31.63 m mean 10.12 m (112905 samples)\n",
-            )
-        self.assertIn("Pilot elevation (tools/terrain/plot_dem.py, step 5.2.4):", body)
-        self.assertIn("min -5.64 m max 31.63 m mean 10.12 m", body)
-
     def test_no_dem_log_means_no_dem_section(self):
         with tempfile.TemporaryDirectory() as tmp:
             body = run_report(Path(tmp), manifest=None)
         self.assertNotIn("DEM clip", body)
+
+
+class TestMakeReportElevation(unittest.TestCase):
+    def test_elevation_stats_line_is_carried_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            logs = base / "logs"
+            logs.mkdir(parents=True)
+            (logs / "summary.txt").write_text("PASS dem_plot\n")
+            (logs / "dem_plot.log").write_text(
+                "elevation: min=-5.64 max=31.63 mean=10.12 m samples=112905 "
+                "picture=out/preview/pilot_elevation.png\n")
+            r = subprocess.run(
+                [sys.executable, str(SCRIPT), "--logs", str(logs),
+                 "--data", str(base / "clean"), "--sha", str(base / "sha256.txt"),
+                 "--manifest", str(base / "absent.json"), "--out", str(base / "body.md")],
+                capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            body = (base / "body.md").read_text()
+        self.assertIn("Pilot elevation (tools/terrain/plot_dem.py, step 5.2.4):", body)
+        self.assertIn("min=-5.64 max=31.63 mean=10.12 m samples=112905", body )
+
+    def test_no_elevation_log_means_no_section(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            body = run_report(Path(tmp), manifest=None)
+        self.assertNotIn("Pilot elevation", body)
 
 
 if __name__ == "__main__":

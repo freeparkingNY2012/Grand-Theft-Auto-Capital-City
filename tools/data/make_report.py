@@ -143,12 +143,14 @@ def main() -> int:
         lines += ["", "DEM clip (tools/terrain/extract_dem.py, step 5.2.2):", "", "```",
                   tail(dem_log, 12), "```"]
 
-    # A successful elevation plot also carries evidence back as text. The
-    # sandbox cannot read the runner's log or PNG directly.
+    # Step 5.2.4: the elevation statistics line (min/max/mean, samples, picture
+    # path) comes back as text too, so the pilot numbers are readable from this
+    # body alone; the PNG itself is attached to the release.
     dem_plot_log = logs / "dem_plot.log"
     if dem_plot_log.is_file():
         lines += ["", "Pilot elevation (tools/terrain/plot_dem.py, step 5.2.4):", "", "```",
                   tail(dem_plot_log, 12), "```"]
+
     # Step 5.4.2: the water polygon count comes back as text too, so the
     # non-zero count for the pilot box is readable from this body alone.
     water_log = logs / "water.log"
