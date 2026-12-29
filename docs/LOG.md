@@ -146,3 +146,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | BLOCKED | 2.7      | PHASE 2 GATE: 2.5.1, 2.5.2, 2.6.1 unticked (Godot missing in sandbox, exact errors in BLOCKED lines above). Gate check would print 3 not 0
 2026-12-29 19:53 UTC | DECISION | 3.1.1    | D-016 synthetic test data labelled, not pilot extract
 2026-12-29 19:53 UTC | DECISION | 1.2.2    | D-017 runner download retry; sha256 only from read-back annotation
+2026-12-29 19:53 UTC | START   | 3.1.1    | adopted config/fusion.yaml from arena/65490f38; run Check
