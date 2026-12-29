@@ -21,14 +21,9 @@ if [ -f tools/pack/compile.py ] && [ -f tools/synthetic/clean_geojson.py ]; then
     echo "warning: could not build synthetic pilot packs; PilotStreamed will report what it sees"
   fi
 fi
-# PilotStreamed also reads DTM1 terrain. Keep this fixture separate from the
-# real out/terrain/pilot directory; a missing fixture must produce a FAIL line.
-if [ -f tools/make_test_terrain.py ]; then
-  python3 tools/make_test_terrain.py || echo "warning: could not build synthetic terrain; PilotStreamed will report what it sees"
-fi
-
-# TerrainTest (5.3.2/5.3.3) reads out/terrain/test/, so build the DTM1 fixture
-# before capturing. Stdlib Python, no network, synthetic (D-016).
+# TerrainTest (5.3.2/5.3.3) and PilotStreamed (5.3.4) read the synthetic DTM1
+# fixture. Keep it separate from the real out/terrain/pilot directory; a
+# missing fixture must produce a FAIL line.
 if [ -f tools/make_test_terrain.py ]; then
   python3 tools/make_test_terrain.py || echo "warning: could not build the DTM1 fixture; the terrain scene will report what it sees"
 fi
