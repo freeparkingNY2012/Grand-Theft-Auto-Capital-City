@@ -17,22 +17,15 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 SCRIPT = ROOT / "tools" / "data" / "make_report.py"
 
 
-<<<<<<< HEAD
-def run_report(base: Path, manifest=None) -> str:
-=======
 def run_report(base: Path, manifest=None, dem_log=None) -> str:
->>>>>>> origin/main
     logs = base / "logs"
     logs.mkdir(parents=True)
     (logs / "summary.txt").write_text("PASS pack_preview\n")
     (logs / "pack_preview.log").write_text(
         "preview: 2 packs (0 labelled synthetic), 5 roads, 1 buildings\n"
         "preview: empty cells: P_0_1\n")
-<<<<<<< HEAD
-=======
     if dem_log is not None:
         (logs / "dem.log").write_text(dem_log)
->>>>>>> origin/main
     args = [sys.executable, str(SCRIPT), "--logs", str(logs),
             "--data", str(base / "clean"), "--sha", str(base / "sha256.txt"),
             "--out", str(base / "body.md")]
@@ -78,8 +71,6 @@ class TestMakeReportPacks(unittest.TestCase):
         self.assertIn("PASS `pack_preview`", body)
 
 
-<<<<<<< HEAD
-=======
 class TestMakeReportDem(unittest.TestCase):
     def test_dem_clip_line_and_digest_are_carried_back(self):
         sha = "b" * 64
@@ -101,6 +92,5 @@ class TestMakeReportDem(unittest.TestCase):
         self.assertNotIn("DEM clip", body)
 
 
->>>>>>> origin/main
 if __name__ == "__main__":
     unittest.main()
