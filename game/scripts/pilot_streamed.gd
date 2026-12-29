@@ -194,7 +194,7 @@ func _distance(a: Array, b: Array) -> float:
 
 
 func _place_walk_camera() -> void:
-	var local := _origin.to_local_metres(_focus_mm)
+	var local: Array = _origin.to_local_metres(_focus_mm)
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	_camera.fov = 70.0
 	_camera.position = Vector3(local[0], WALK_HEIGHT_M, -local[1])
@@ -223,7 +223,7 @@ func _frame_loaded_packs() -> void:
 			min_x = minf(min_x, west); min_y = minf(min_y, south)
 			max_x = maxf(max_x, east); max_y = maxf(max_y, north)
 	var centre_mm := [int((min_x + max_x) * 500.0), int((min_y + max_y) * 500.0)]
-	var local := _origin.to_local_metres(centre_mm)
+	var local: Array = _origin.to_local_metres(centre_mm)
 	var span_x := (max_x - min_x) * 1.25
 	var span_y := (max_y - min_y) * 1.25
 	var needed := maxf(span_y, span_x * 9.0 / 16.0)
@@ -296,7 +296,7 @@ func _poll_tasks() -> void:
 func _place_node(pack_id: String) -> void:
 	if not _nodes.has(pack_id):
 		return
-	var local := _origin.to_local_metres(_centres[pack_id])
+	var local: Array = _origin.to_local_metres(_centres[pack_id])
 	(_nodes[pack_id] as MeshInstance3D).position = Vector3(local[0], 0.0, -local[1])
 
 
@@ -346,5 +346,8 @@ func _report() -> void:
 	else:
 		for problem in _problems:
 			print("FAIL: ROADS " + String(problem))
-		_label.text = "FAIL\n" + PackedStringArray(_problems).join("\n")
+		var text := "FAIL\n"
+		for problem in _problems:
+			text += String(problem) + "\n"
+		_label.text = text
 		get_tree().quit(2)
