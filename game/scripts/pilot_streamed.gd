@@ -52,6 +52,7 @@ func _ready() -> void:
 
     var vertex_count := 0
     if problems.is_empty():
+        print("building road ribbons on worker thread: %d roads" % roads.size())
         var holder: Array = []
         var task_id := WorkerThreadPool.add_task(
             Callable(RoadMesh, "build_into").bind(roads, origin_mm, holder), false, "road ribbons")

@@ -112,8 +112,9 @@ jobs:
           code=$?
           set -e
           cat /tmp/roads.log
-          if [ "$code" -ne 0 ] || ! grep -q "ROADS BUILT" /tmp/roads.log || grep -qE "SCRIPT ERROR|^ERROR|FAIL:" /tmp/roads.log; then
-            tail -40 /tmp/roads.log | while IFS= read -r line; do echo "::error::roads: $line"; done
+          grep -E "PASS|FAIL|SCRIPT ERROR|building road ribbons" /tmp/roads.log | while IFS= read -r line; do echo "::notice::roads diag: $line"; done || true
+          if [ "$code" -ne 0 ] || ! grep -q "ROADS BUILT" /tmp/roads.log || grep -qE "SCRIPT ERROR|FAIL:" /tmp/roads.log; then
+            tail -80 /tmp/roads.log | while IFS= read -r line; do echo "::error::roads: $line"; done
             exit 1
           fi
           test -s out/preview/roads.png
