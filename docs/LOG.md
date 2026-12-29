@@ -747,3 +747,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:48 UTC | DONE    | 5.3.2    | terrain column round-trips (python 5 tests OK incl new terrain test; gdparse OK on reader; Godot-side parity is CI-only, unverified here)
 2026-12-29 20:48 UTC | START   | 5.4.1    | extend terrain_mesh.gd: pack heights -> worker arrays (gradient normals, metres rel. origin, empty builds nothing)
 2026-12-29 20:48 UTC | BLOCKED | 5.4.1    | terrain_mesh.gd pack builder written (gradient normals, metres rel. origin, empty->{}, sampler); gdparse OK; Check MANUAL needs builder exercised in 5.4.3 scene on CI — locally 'tools/shot.sh: line 12: xvfb-run: command not found' exit 1 and CI read-back blocked by GitHub API 403 rate limit; no tick
+2026-12-29 20:48 UTC | START   | 5.4.2    | vertex colours by height band + slope in terrain_mesh.gd; triplanar deliberately deferred
