@@ -756,3 +756,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:49 UTC | START   | 5.4.4    | sea-level water plane in PilotStreamed at y=0 sized to loaded packs extent; OSM water polygons deferred
 2026-12-29 20:49 UTC | BLOCKED | 5.4.4    | water plane written in PilotStreamed (y=0, grid extent, alpha blue; placeholder ground dropped to y=-1; OSM polygons deferred per step); gdparse OK; Check MANUAL needs preview picture — no Godot here ('xvfb-run: command not found') and CI read-back blocked by API 403; no tick
 2026-12-29 20:59 UTC | START   | 5.5.1    | add terrain capture to tools/preview_scenes.txt so next preview release carries terrain.png; publish itself blocked on CI/API
+2026-12-29 20:59 UTC | BLOCKED | 5.5.1    | preview_scenes.txt terrain entry added; publish Check MANUAL needs a preview release on GitHub — blocked: no CI run readable (API 403 since 20:45 UTC) and PR #79 unmerged; no tick

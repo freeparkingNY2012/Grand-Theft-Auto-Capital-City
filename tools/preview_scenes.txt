@@ -9,3 +9,6 @@ scenes/tests/ReaderTest.tscn reader_test
 # has no per-scene mode. The step asks for both captures.
 scenes/PilotStreamed.tscn roads
 scenes/PilotStreamed.tscn buildings
+# 5.5.1: same PilotStreamed scene, terrain view (terrain chunks + water);
+# capture_previews.sh renders every listed name from the scene.
+scenes/PilotStreamed.tscn terrain
