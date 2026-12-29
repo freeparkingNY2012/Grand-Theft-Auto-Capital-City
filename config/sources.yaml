@@ -20,5 +20,5 @@ sources:
     vertical_datum: NAVD88, metres
     licence: public domain (US Government work, USGS 3DEP)
     attribution: "USGS 3D Elevation Program (3DEP)"
-    sha256: TBD  # filled in by step 5.2.2 when the runner downloads the tile; the tile is republished by USGS, so a new download gets a new digest
+    sha256: 8c67738d7c829e9f408958b61fb2526df94a645d89805389c248dac84a9f3d18  # measured by .github/workflows/data-pilot.yml, run 52613191976 (data-report-54), 500034664 bytes, 2026-12-29, read back from the usgs_dem_sha256 check annotation on head 2dc9ffc and the dem: line in the report body; the tile is republished by USGS, so a new download gets a new digest
     note: not downloaded from the Arena sandbox (any non-GitHub/PyPI host is unreachable, docs/SANDBOX.md); the download belongs in .github/workflows/data-pilot.yml on a runner, the D-012/D-021 pattern

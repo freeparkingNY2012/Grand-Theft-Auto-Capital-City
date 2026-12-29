@@ -54,7 +54,7 @@ def main() -> int:
               f"(step 5.2.2 extract_dem.py writes it on the runner)", file=sys.stderr)
         return 2
     loaded = dem.load_dem(args.input)
-    samples = loaded["samples_m"]
+    samples = loaded["samples"]
     nodata = float(loaded["header"].get("nodata", -9999.0))
     count, low, high, mean = stats(samples, nodata)
     if count == 0:

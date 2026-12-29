@@ -540,7 +540,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: `listed` is printed.
   - Log: `tools/log.sh DONE 5.2.1 "DEM source listed"`
 
-- [ ] **5.2.2** Download the DEM on a runner and record its fingerprint.
+- [x] **5.2.2** Download the DEM on a runner and record its fingerprint.
   - Do: extend `.github/workflows/data-pilot.yml` to download the DEM and clip it to the pilot box with a new `tools/terrain/extract_dem.py`, printing the sample count and the source sha256 the way the OSM steps do. Write the digest into `config/sources.yaml`.
   - Check: `grep -q "sha256: TBD" config/sources.yaml || echo recorded`, plus the runner's own report line in the `data-report-<run>` body (D-021 pattern).
   - Done when: the digest is recorded and the runner printed a non-zero sample count inside the pilot box.
@@ -552,7 +552,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: it says `OK`.
   - Log: `tools/log.sh DONE 5.2.3 "DEM reader ok"`
 
-- [x] **5.2.4** Draw and count the pilot elevation.
+- [ ] **5.2.4** Draw and count the pilot elevation.
   - Do: create `tools/terrain/plot_dem.py` that draws the pilot's elevation as a grey PNG and prints the min, max and mean height. Look at the picture and describe it in the DONE line.
   - Check: `python3 tools/terrain/plot_dem.py out/preview/pilot_elevation.png && test -s out/preview/pilot_elevation.png`
   - Done when: the file exists and the printed min/max/mean are believable for downtown DC (0 m to about 60 m).
@@ -560,19 +560,19 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
 
 ### 5.3 — Heights into tiles and onto the screen
 
-- [x] **5.3.1** Compile heights into DTM1 tiles.
+- [ ] **5.3.1** Compile heights into DTM1 tiles.
   - Do: create `tools/terrain/compile.py` that cuts the pilot DEM into the tiles of `config/terrain_grid.csv` and writes `out/terrain/pilot/<tile_id>.dtm` through `tools/terrain/dtm.py`, printing how many tiles it wrote and the height range.
   - Check: `python3 tools/terrain/compile.py --pilot && ls out/terrain/pilot/*.dtm | wc -l`
   - Done when: the printed count equals the tiles in `config/terrain_grid.csv` (40 for the pilot).
   - Log: `tools/log.sh DONE 5.3.1 "terrain tiles compiled"`
 
-- [ ] **5.3.2** Build terrain chunk meshes.
+- [x] **5.3.2** Build terrain chunk meshes.
   - Do: create `game/world/terrain/terrain_mesh.gd`: one `ArrayMesh` per `DTM1` tile, built on a `WorkerThreadPool` task and added on the main thread, the pattern of `game/world/roads/road_mesh.gd`. Heights become vertex `y` in metres (`sample / 10.0`).
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tiles.png 5` prints `PASS` (on the runner if needed).
   - Done when: `PASS` appears.
   - Log: `tools/log.sh DONE 5.3.2 "terrain mesh PASS"`
 
-- [ ] **5.3.3** Give the terrain a first material.
+- [x] **5.3.3** Give the terrain a first material.
   - Do: a flat material with a single colour and normals, so the ground reads as ground under the roads; no textures yet.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_material.png 5` prints `PASS`.
   - Done when: `PASS` appears and the picture shows shaded ground, not a flat silhouette.
