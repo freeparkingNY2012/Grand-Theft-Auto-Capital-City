@@ -1,9 +1,9 @@
-- Phase: 4 — Streaming and the first real city, in progress. Phase 1 (1.5), Phase 2 (2.7) and Phase 3 (3.6) gates passed; 3.5.2 was ticked this session against preview release `preview-0003`. Open in Phase 4: 4.4.2, 4.5.1, 4.6.1 and gate 4.6 (4.1.1 to 4.4.1 already ticked). Phase 5 is not written in the backlog yet, so STATUS stops at Phase 4.
-- Last done steps: 3.5.2 (pack picture looked at and published in `preview-0003`) and 3.6 (PHASE 3 GATE, gate grep prints 0). Earlier: 3.4.1, 3.4.2, 3.5.1 (synthetic) and 4.1.1-4.4.1 (CI evidence).
-- Next steps: 4.4.2 (buildings from the packs), then 4.5.1 (rough frame check) and 4.6.1 (publish the streamed city).
+- Phase: 5 — Terrain and water (not yet broken down in backlog). Phase 4 gate (4.6) passed: 4.4.2/4.5.1/4.6.1 ticked from CI/release evidence (arena/9922baed, PRs #27/#56/#60); gate grep prints 0.
+- Last done steps: 4.6 PHASE 4 GATE and 4.6.1 (preview-0004 verified via gh); before that 4.4.2 buildings (CI PASS BUILDINGS run 52604101771@c1bc371) and 4.5.1 frame check (run 52603208882, worst 39.856 ms; later converged-scene run worst 126.865 ms, variance recorded in LOG).
+- Next steps: break down Phase 5 (Terrain and water) in backlog/BACKLOG.md in the standard layout (phase, subphases, steps, Check, Done-when, Log), then claim its first step. Phases 5-17 are written when the phase before them passes its gate.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0003 (this session, from main `012865d`: main.png, reader_test.png, pilot_packs.png 4542 B, preview-bundle.zip)
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0004 (streamed city roads/buildings, tag on c02aa47; PNGs CI-built, not viewed in sandbox).
 
 ## Session note — 2026-12-29, `arena/eb19f094` (Phase 2 adoption, D-030, D-031)
 
