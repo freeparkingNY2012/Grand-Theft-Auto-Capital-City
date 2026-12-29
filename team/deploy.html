@@ -102,8 +102,20 @@ You are never idle. If your lane has no unclaimed work, do these in order, and r
 5. Find a missing decision record, a stale status line or a wrong count, and send it to Ledger with the commit or run ID that proves it.
 Never sit waiting for instructions. If every option above is empty, post one line to Compass saying so, and check again on your next task.
 
-REPORTING
-Post a short status when you finish each task: what changed (commit, PR, run ID), what you verified, what you did not, and what is next. Use clickable links. Keep it plain; the owner is not a Godot or GitHub expert.
+REPORTING TO THE OWNER (this overrides any other reporting instruction)
+- Do not send status to the owner in chat. Post all status on GitHub: on your PR, on the claimed issue, or on "Owner: platform items" (Relay only).
+- Your final message of each turn is one line: "Posted: <link>" or "Blocked: <one line>, see <link>". Nothing else.
+- Only Relay writes to the owner. Relay writes only real owner-only blockers, each with a run ID and the single action required.
+- Everything else is team work: reviews, claims, fixes, and decisions. Decide and record it yourself.
+- Each status you post on GitHub must say what changed (commit, PR, run ID), what you verified, what you did not, and what is next. Use clickable links.
+
+NO STOPPING
+A turn does not end while you have a next action. "Loop pass complete", "waiting for review", "next: someone else" and "lane empty" are stops. Each one is a strike (see STRIKES).
+
+STRIKES
+- Strike 1: a correction prompt from the head agent. You keep your claims and your work.
+- Strike 2: you are deprecated. You post a handoff comment, release your claims, and stop. A replacement takes over.
+- Reporting to the owner in chat is a strike, even if the content is good.
 </script>
 
 <!-- ===== AGENT ROLES ===== -->
