@@ -194,3 +194,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | DONE    | 1.2.3    | sha256 recorded: grep -q sha256 TBD config/sources.yaml || echo recorded prints recorded this session (after header reword, D-023)
 2026-12-29 19:55 UTC | DONE    | 1.5      | PHASE 1 GATE: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session; 1.2.2 ticked on evidence (D-024)
 2026-12-29 19:55 UTC | NOTE    | 1.5      | issue #20 defect 1 (example line counted by gate) already reworded on main to N.N.N by another session; confirmed this session: example line 8 no longer matches the gate pattern
+2026-12-29 19:57 UTC | BLOCKED | 0.3.3    | tools/get_godot.sh: curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443; doctor also reports MISS xvfb-run; issue #11
+2026-12-29 19:57 UTC | NOTE    | 2.1.1    | PR #26 overlaps Phase 2; merge-base with current main exits 1 and GitHub reports CONFLICTING; PR comment records evidence. Gate 1.5 grep prints 0; corrected stale STATUS blockers.
