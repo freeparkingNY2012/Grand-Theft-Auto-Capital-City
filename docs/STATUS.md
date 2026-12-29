@@ -1,8 +1,8 @@
 # Status
 
 - Phase: 0 — Foundation
-- Last done step: 1.3.4 (data/ gitignored; verified this session)
-- Next step: 1.4.1 (coverage report) — BLOCKED, needs extracted data from blocked 1.2.2 — see `backlog/BACKLOG.md`
+- Last done step: 2.4.2 (DCP1 round-trip test OK; verified this session)
+- Next step: 3.1.1 (fusion priority file) — see `backlog/BACKLOG.md`
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch `main`)
 - Blockers:
   - 0.4.3 — no `.github/workflows/` directory; no CI run exists to be green.
