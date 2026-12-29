@@ -17,6 +17,7 @@ can quote them.
 from __future__ import annotations
 
 import argparse
+import math
 import struct
 import sys
 import zlib
@@ -48,6 +49,12 @@ def write_grey_png(path, width: int, height: int, pixels) -> None:
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(png)
+
+
+def masked(d: dict) -> list[list]:
+    """Samples as metres with None where the source had no data (nodata or non-finite)."""
+    nodata = float(d["header"]["nodata"])
+    return [[None if (v == nodata or not math.isfinite(v)) else v for v in row] for row in d["samples"]]
 
 
 def stats(grid) -> tuple[float, float, float, int]:
@@ -84,13 +91,13 @@ def main(argv=None) -> int:
     if not source.exists():
         print(f"plot_dem: {source} is missing; run tools/terrain/extract_dem.py first", file=sys.stderr)
         return 1
-    d = dem.load_dem(source)
-    low, high, mean, valid = stats(d["rows"])
-    image = render(d["rows"])
-    write_grey_png(args.out, len(d["rows"][0]), len(d["rows"]), image)
+    grid = masked(dem.load_dem(source))
+    low, high, mean, valid = stats(grid)
+    image = render(grid)
+    write_grey_png(args.out, len(grid[0]), len(grid), image)
     print(
         "plot_dem: %dx%d px, %d valid samples, min_m=%.2f max_m=%.2f mean_m=%.2f -> %s"
-        % (len(d["rows"][0]), len(d["rows"]), valid, low, high, mean, args.out)
+        % (len(grid[0]), len(grid), valid, low, high, mean, args.out)
     )
     return 0
 

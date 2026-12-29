@@ -10,8 +10,10 @@ only covers the code path.
 Run: python3 -m unittest tools/tests/test_plot_dem.py
 """
 
+import base64
 import contextlib
 import io
+import json
 import struct
 import sys
 import tempfile
@@ -25,7 +27,36 @@ sys.path.insert(0, str(ROOT / "tools" / "terrain"))
 
 import dem  # noqa: E402
 import plot_dem  # noqa: E402
-from tools.tests.test_dem import HOLE, N, write_fixture  # noqa: E402
+
+N = 4
+HOLE = (1, 2)  # (row, col), south row is 0
+WEST, SOUTH, SIZE = -77.04, 38.88, 0.04
+NODATA_M = -9999.0
+
+
+def ramp_height(lon, lat):
+    """Exact metres: rises east and north, so the north-east corner is the maximum."""
+    return 10.0 + (lon - WEST) * 1000.0 + (lat - SOUTH) * 500.0
+
+
+def write_fixture(path: Path) -> None:
+    """A DEMR1 clip (same layout extract_dem.py writes) with one no-data pixel."""
+    values = []
+    for r in range(N):  # south to north
+        for c in range(N):
+            if (r, c) == HOLE:
+                values.append(NODATA_M)
+            else:
+                values.append(ramp_height(WEST + (c + 0.5) * SIZE / N, SOUTH + (r + 0.5) * SIZE / N))
+    body = struct.pack("<%df" % len(values), *values)
+    header = {
+        "format": "DEMR1", "source": "usgs_dem", "crs": "EPSG:4269", "unit": "m",
+        "vertical_datum": "NAVD88", "sample_type": "float32", "byte_order": "little",
+        "row_order": "south_to_north", "nodata": NODATA_M, "columns": N, "rows": N,
+        "bounds_wgs84": {"west": WEST, "east": WEST + SIZE, "south": SOUTH, "north": SOUTH + SIZE},
+        "samples_b64": base64.b64encode(body).decode("ascii"),
+    }
+    path.write_text(json.dumps(header, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def read_png_gray(path):
@@ -63,7 +94,7 @@ class PlotDemTest(unittest.TestCase):
         self.tmp = Path(self._tmp.name)
         self.src = self.tmp / "fixture_dem.json"
         write_fixture(self.src)
-        self.grid = dem.load_dem(self.src)["rows"]
+        self.grid = plot_dem.masked(dem.load_dem(self.src))
 
     def tearDown(self):
         self._tmp.cleanup()
