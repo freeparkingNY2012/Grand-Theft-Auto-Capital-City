@@ -79,6 +79,19 @@ Decode command used (sandbox-safe: PR comments are the only channel, issue #3):
 - **Reading:** the only capture so far in which roads visibly lie on ground. Still
   no road width, markings, kerbs, junctions or buildings.
 
+### `water.png`, `roads.png`, `roads_on_ground.png` — three names, one picture
+
+- Sources: PR #138 ci run 52638702312 (`water.png`, `roads_on_ground.png`) and PR #153
+  ci run 52638044451 (`roads.png`, a head with no code change).
+- All three: 319,002 B, sha256 `0dbf382d392f` — byte-identical across two pull requests.
+- Cause, in `ci.yml` rather than in any lane's code: lines 150, 162 and 190 are the same
+  command with three different output names —
+  `tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/<name>.png 60`. Same scene,
+  same 60th frame, deterministic renderer, so one PNG comes out under three names.
+- Consequence: the water step cannot show the water (5.4.3), the second roads step cannot
+  show the terrain under the roads (5.3.4), and `tools/check_capture_hashes.py` permits it
+  because it only compares captures across different scene files.
+
 ## What this record says about the phase 6 evidence
 
 The 6.2.x/6.3.x/6.4.x steps are being ticked on `PASS:` lines, which is legitimate
