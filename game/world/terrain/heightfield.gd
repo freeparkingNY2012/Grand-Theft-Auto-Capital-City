@@ -119,3 +119,77 @@ static func make_mesh(arrays: Dictionary) -> ArrayMesh:
 	surface_arrays[Mesh.ARRAY_INDEX] = arrays["indices"]
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_arrays)
 	return mesh
+
+
+## Read one DTM1 tile (docs/tech/TERRAIN.md, step 5.3.2). Mirrors
+## tools/terrain/dtm.py and the inflate idiom of dcp1_reader.gd:
+## PackedByteArray.decompress() needs the decompressed size (header
+## body_plain_length), mode 1 is COMPRESSION_DEFLATE, and both the raw
+## deflate payload and the whole zlib stream are tried. Returns {} (after
+## push_error) on any mismatch, else {header, heights} with heights a flat
+## PackedFloat32Array in metres, row-major south to north (row 0 south);
+## nodata posts become 0.0 m (hole display is the streamed scene's job).
+static func read_dtm(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("DTM1: cannot open %s" % path)
+		return {}
+	var raw := file.get_buffer(file.get_length())
+	file.close()
+	if raw.size() < 10 or raw.slice(0, 4).get_string_from_utf8() != "DTM1":
+		push_error("DTM1: %s is not a DTM1 file (bad magic)" % path)
+		return {}
+	var version := raw.decode_u16(4)
+	var header_length := raw.decode_u32(6)
+	if version != 1 or 10 + header_length > raw.size():
+		push_error("DTM1: %s unsupported version %d or truncated header" % [path, version])
+		return {}
+	var header: Dictionary = JSON.parse_string(raw.slice(10, 10 + header_length).get_string_from_utf8())
+	if header.is_empty() or str(header.get("format", "")) != "DTM1":
+		push_error("DTM1: %s header did not parse" % path)
+		return {}
+	var body := raw.slice(10 + header_length)
+	if body.size() != int(header.get("body_length", -1)):
+		push_error("DTM1: %s body length disagrees with its header" % path)
+		return {}
+	var plain_length := int(header.get("body_plain_length", 0))
+	var plain := _inflate(body.slice(2, body.size() - 4), plain_length)
+	if plain.size() != plain_length:
+		plain = _inflate(body, plain_length)
+	if plain.size() != plain_length:
+		push_error("DTM1: %s body did not inflate to %d bytes" % [path, plain_length])
+		return {}
+	var columns := int(header.get("columns", 0))
+	var rows := int(header.get("rows", 0))
+	if columns <= 0 or rows <= 0 or plain_length != columns * rows * 2:
+		push_error("DTM1: %s sample count disagrees with its header" % path)
+		return {}
+	var nodata := int(header.get("nodata", -32768))
+	var heights := PackedFloat32Array()
+	heights.resize(columns * rows)
+	for i in columns * rows:
+		var dm := plain.decode_s16(i * 2)
+		heights[i] = 0.0 if dm == nodata else float(dm) / 10.0
+	return {"header": header, "heights": heights}
+
+
+static func _inflate(data: PackedByteArray, size: int) -> PackedByteArray:
+	if size <= 0:
+		return PackedByteArray()
+	return data.decompress(size, 1)
+
+
+## Build arrays from a read_dtm() result. Tiles are square (33x33), so the
+## flat grid builder applies directly; a non-square tile returns the empty
+## result instead of guessing. Chunk-local coordinates centred on the tile
+## (the build_arrays convention); placement from bounds_mm/post_m is the
+## caller's job (step 5.3.4).
+static func build_arrays_from_dtm(tile: Dictionary) -> Dictionary:
+	var header: Dictionary = tile.get("header", {})
+	var heights: PackedFloat32Array = tile.get("heights", PackedFloat32Array())
+	var columns := int(header.get("columns", 0))
+	var rows := int(header.get("rows", 0))
+	if columns != rows or columns < 2 or heights.size() != columns * rows:
+		return {"vertices": PackedVector3Array(), "normals": PackedVector3Array(),
+				"indices": PackedInt32Array(), "vertex_count": 0, "triangle_count": 0}
+	return build_arrays(heights, columns, float(header.get("post_m", 0.0)))
