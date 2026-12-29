@@ -1,7 +1,6 @@
 # Log
 
 Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
-
 2026-12-29 18:56 UTC | NOTE    | 0.1.1    | repo set up before these rules existed; steps 0.1.1 to 0.2.3 are done and verified
 2026-12-29 18:58 UTC | NOTE    | 0.3.1    | workspace cleared: removed old dc-bmore folders, research and uploads; kept repo and godot binary
 2026-12-29 19:02 UTC | NOTE    | 0.3.1    | godot now lives in tools/bin via tools/get_godot.sh; outside godot-bin removed; claim rule added; agent prompt saved
@@ -164,9 +163,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | DECISION | 1.5      | D-013 and D-014 are cited in session instructions but do not exist in docs/DECISIONS.md (only D-001..D-012 on main). Nothing was written for them. Owner: confirm the numbering or add them.
 2026-12-29 19:45 UTC | NOTE    | 1.5      | no unblocked unclaimed step remains: 1.2.2 BLOCKED (exact error logged), 1.5 gate needs 1.2.2, Phase 2 waits for gate per WORKFLOW
 2026-12-29 19:45 UTC | DECISION | 1.1.4    | D-015: correction to D-011 measurements, proposed; owner to confirm
-
 2026-12-29 19:45 UTC | NOTE    | 1.4.3    | PR #15 merged: main is d6d9ca5, check-runs ready=success and pilot=success on that commit (read via gh api). Phase 1 is complete except 1.2.2 (blocked, issue #4); 1.5 gate cannot pass until it is ticked
-
 2026-12-29 19:45 UTC | NOTE    | 0.4.1    | verified this session: git ls-remote origin refs/heads/main -> d6d9ca5a45faeef87454d904fc153b8ba0b923b1; repo is the remote in STATUS
 2026-12-29 19:45 UTC | NOTE    | 0.4.3    | verified this session: gh run 52595961485 (ci, push to main) conclusion=success, headSha=fa5ac2148c5f29e5605c4dec3f57ed5358dcff16 (main head at that time). Step already ticked on main; not re-run
 2026-12-29 19:45 UTC | NOTE    | 0.4.4    | verified this session: gh release view preview-0001 -> prerelease=true, assets main.png, preview-bundle.zip. Step already ticked on main
@@ -180,7 +177,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | FIX     | 1.5      | backlog example line 8 used '- [ ] **1.3.2**', which made the gate grep count 2. Changed the example to '- [ ] **N.N.N**'. Check command unchanged; gate grep now prints 1 (1.2.2 only). Gate still NOT passed
 2026-12-29 19:45 UTC | NOTE    | 0.0      | link and path check of docs/*.md and backlog: 0 broken markdown links; 53 backtick paths missing, all planned Phase 2+ files or generated (out/, data/, tools/bin/). No doc fixed for these
 2026-12-29 19:45 UTC | DECISION | 1.2.2    | stay BLOCKED; no alternative source tried (per instruction). Gate 1.5 waits for owner or runner route
-
 2026-12-29 19:50 UTC | NOTE    | 2.1.1    | merged origin/main 3d04757 (PR #17) into session branch pre-PR7-merge; LOG union both sides; STATUS/DECISIONS/sources/check_pilot took main; tools/data/* auto-took main real implementations (my earlier versions remain in pre-merge commits 78f2c48)
 2026-12-29 19:50 UTC | DECISION | 2.1.1    | D-012 collision resolved: main D-012 (runner data) kept; session entries renumbered to D-013/D-014/D-015 (next free numbers)
 2026-12-29 19:54 UTC | START   | 1.2.2    | runner route (D-021 on PR #22 and session instruction): dispatch data-pilot on this branch head, read sha256 + bytes from that run's data-report body, record run ID in sources.yaml, amend Check to verify it. Note: PR #22 (arena/ac761902) also claims 1.2.2 from older run 52598055001; this session's run is the evidence used here
@@ -519,8 +515,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:05 UTC | BLOCKED | 4.4.1    | exact Check run in sandbox: GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60 -> xvfb-run/tools/bin/godot absent (doctor: Godot+xvfb MISS). Ribbon maths replicated in python on synthetic packs this session (roads in P_0_0/P_1_0/P_1_1, indices 6*(kept-1) per road). Tick only from CI on this branch exact head (D-017); ci.yml step added
 2026-12-29 20:07 UTC | FIX     | 4.4.1    | CI run 52603186905 parse errors fixed: WorkerThreadPool.get_task_result rejected by Godot 4.4.1 GDScript parser (worker now writes result into shared box read after is_task_completed); pilot_streamed 'loads' type inference fixed by iterating changes[load] directly (keep_near_test pattern). Not yet verified - next CI must prove
 2026-12-29 20:04 UTC | DECISION | 0.0      | D-032 clash: PR #23 took main's D-032 (runner-retry sha256 annotation) while PR #31 was reconciling; this branch's reconciliation decision renumbers to D-033, main's D-032 kept
-2026-12-29 20:02 UTC | DECISION | 1.2.2    | D-017 renumbered to D-032 on merge with main (main D-017 kept); annotation code kept, sha read-back stands
-2026-12-29 20:02 UTC | NOTE    | 3.6      | merged origin/main 9d51a82 (PR #32) into session branch: LOG union both sides; STATUS/DECISIONS/code conflicts took main canonical copies (Phase 2 gate + 3.1-3.5.1 already ticked there); unique survivors: data-pilot sha annotation lines + sources corroboration comment
 2026-12-29 20:05 UTC | FIX     | 0.0      | docs/ARCHITECTURE.md: game/render/ and game/play/ marked planned, not yet created (found by path check of docs/ and backlog/; all other path mentions resolve or are planned steps or git-ignored tools/bin/godot)
 2026-12-29 20:04 UTC | NOTE    | 4.4.1    | PR #23 merged (b8e2e75; CI run 52602656545 success on exact head 123439b); branch fast-forwarded to merged main; continuing with 4.4 files
 2026-12-29 20:04 UTC | START   | 4.4.1    | write road_mesh.gd + PilotStreamed scene (WorkerThreadPool build); run Check (expect xvfb BLOCKED)
@@ -575,8 +569,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:08 UTC | BLOCKED | 4.4.2    | same as 4.4.1 (Godot render)
 2026-12-29 20:08 UTC | BLOCKED | 4.5.1    | needs a 300-frame Godot run; no Godot here; not ticked
 2026-12-29 20:08 UTC | BLOCKED | 4.6.1    | needs 4.4.x and a preview tag (owner-only per D-014/D-015); not ticked
-2026-12-29 20:08 UTC | DONE    | 4.4.1    | CI run 52603433858 on exact head 00c360c07b07c56a68d04f5decf65f8af30854ae success; annotations: PilotStreamed PASS ROADS packs=2 roads=2 vertices=12, P_1_1+P_1_0 built; exact shot command in ci.yml step, screenshot saved (picture NOT viewed by this session - asset host unreachable). Synthetic packs D-016
-2026-12-29 20:08 UTC | NOTE    | 4.4.1    | merged origin/main c8536b6 (PR35/PR37): their PilotStreamed calls PackIndex.pack_ids/pack_path which do not exist in main pack_index.gd - kept this branch CI-proven road files verbatim; kept main building_mesh.gd for 4.4.2; LOG union both sides
 2026-12-29 20:03 UTC | DONE    | 2.7      | PR #32 merged to main (merge commit 9d51a82); preview release preview-0002 published from that commit: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0002 with main.png 96981 B, reader_test.png 32837 B and preview-bundle.zip 153526 B (asset names and sizes read from gh release view this session; workflow run 52602575315 conclusion success). The PNGs could NOT be downloaded here: release-assets.githubusercontent.com EOF
 2026-12-29 20:03 UTC | NOTE    | 2.7      | preview-0002 assets were listed but not viewed: gh release download preview-0002 -p reader_test.png -> GET https://release-assets.githubusercontent.com/... EOF. reader_test.png therefore unverified visually; the PASS line it should show comes from ci run 52602371684
 2026-12-29 20:04 UTC | START   | 3.5.2    | take over from the BLOCKED lines (3.5.2, several sessions): open the pack picture here, answer 'every pack has something' from the runner's real per-cell counts, and make preview releases carry pilot_packs.png so the picture is published (D-032)
@@ -606,3 +598,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:09 UTC | BLOCKED | 2.5.2    | ReaderTest.tscn + reader_test.gd written; Check needs 'GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5' to show PASS; no Godot in sandbox (get_godot.sh fails: release-assets host unreachable, curl 35); not run
 2026-12-29 20:09 UTC | BLOCKED | 2.6.1    | tools/parity.sh written; run prints Python half OK (synthetic fixture, D-016, roads=2 buildings=1) then 'PARITY BLOCKED: no Godot at tools/bin/godot' exit 3; no PARITY OK claim without Godot output
 2026-12-29 20:14 UTC | NOTE    | 3.5.2    | decision renumbered D-036 to D-037 on merge of main 259ff39 (PR #36 took D-036 on main); main's entry kept, order D-036 then D-037 in DECISIONS.md
+2026-12-29 20:13 UTC | NOTE    | 3.5.2    | decision renumbered D-036 to D-037 on merge of main 5e571aa (PR #36 took D-036 on main); earlier DECISION 3.5.2 lines saying D-035/D-036 refer to D-037; both LOG sides kept
+2026-12-29 20:17 UTC | NOTE    | 3.5.2    | PR #43 closed as duplicate route: PR #50 (main 897a833) already landed this branch's commits 144aa9d..faab9ad with the same ticks as D-037; main copies canonical (D-030 precedent); this branch merged main 897a833 (both LOG sides kept, exact duplicate lines dropped) and continues with 4.4.2
