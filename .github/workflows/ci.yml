@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   ready:
@@ -167,6 +168,29 @@ jobs:
               # this step only guards the backlog Check itself: the file exists.
               print(f"::warning::frames: worst frame {worst:.3f} ms is not under 50 ms (4.5.1 Done-when open)")
           PY
+
+      - name: Post the streamed pictures as text, in chunks
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+        run: |
+          # A push to an arena/* branch carries no pull_request payload, so the
+          # request is looked up from the branch name. No open request: nothing
+          # to post to, and that is not a failure.
+          pr="$EVENT_PR"
+          if [ -z "$pr" ]; then
+            pr=$(gh pr list --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty' || true)
+          fi
+          if [ -z "$pr" ]; then
+            echo "no open pull request for $GITHUB_REF_NAME, nothing to post"
+            exit 0
+          fi
+          for shot in roads buildings; do
+            if [ -f "out/preview/$shot.png" ]; then
+              python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$pr" --label "$shot.png (streamed city, phase 4.4)" || true
+            fi
+          done
 
       - name: Upload screenshots
         if: always()
