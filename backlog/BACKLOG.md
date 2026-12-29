@@ -590,11 +590,93 @@ Standing constraints for this phase:
 
 - [ ] **5.5** PHASE 5 GATE.
   - Do: confirm 5.1.1 to 5.5.1 are ticked. Update `docs/STATUS.md` to Phase 6.
+## PHASE 5 — Terrain and water
+
+Goal: the ground the city stands on and the water beside it, cut from real elevation data, stored in tiles, streamed like the packs.
+
+Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own rule is that a phase is written when the phase before it passes its gate. Decisions this breakdown assumes: D-009 (chunked meshes first, Terrain3D only after a spike), D-003 (EPSG:32618), D-012/D-021 (data work happens on a runner when the sandbox cannot reach the host), D-016 (synthetic fixtures are labelled), D-027 (a Check that needs a display is run on the runner and the DONE line says where).
+
+### 5.1 — The height tile format
+
+- [x] **5.1.1** Write the terrain document.
+  - Do: create `docs/tech/TERRAIN.md`. Describe the height tile: magic `DTM1`, a uint16 version, a uint32 header length, a JSON header (tile id, bounds, columns, rows, post spacing, sample type `int16`, unit `dm`, body lengths, `body_sha256`, the CRS `EPSG:32618`), then a zlib body of little-endian `int16` samples in row-major order. State the tile size (512 m), the post spacing (16 m, so 33 x 33 samples per tile including both edges), and that water is not in the height tile.
+  - Check: `test -s docs/tech/TERRAIN.md`
+  - Done when: the file exists and names the magic, the header keys and the body layout.
+  - Log: `tools/log.sh DONE 5.1.1 "terrain spec written"`
+
+- [x] **5.1.2** Cut the terrain grid.
+  - Do: create `tools/terrain/grid.py`. It cuts `config/pilot.yaml` into 512 m tiles and writes `config/terrain_grid.csv` with `tile_id,west,south,east,north`. Tile ids look like `T_<col>_<row>`, column 0 at the west edge, row 0 at the south edge. It prints the tile count and each tile's metre size.
+  - Check: `python3 tools/terrain/grid.py && wc -l < config/terrain_grid.csv`
+  - Done when: the printed line count is the number of tiles plus the header, and the script prints how many tiles it made.
+  - Log: `tools/log.sh DONE 5.1.2 "terrain grid cut"`
+
+- [x] **5.1.3** Write the height tile reader and writer.
+  - Do: create `tools/terrain/dtm.py` with `write_tile(path, tile_id, samples, ...)` and `read_tile(path)`, standard library only, following `docs/tech/TERRAIN.md`. Reject a file whose `body_sha256` or sample count does not match its header.
+  - Check: `python3 -c "import sys; sys.path.insert(0,'tools/terrain'); import dtm; print('dtm imports')"`
+  - Done when: it prints `dtm imports`.
+  - Log: `tools/log.sh DONE 5.1.3 "height tile writer imports"`
+
+- [x] **5.1.4** Test the height tile round trip.
+  - Do: create `tools/tests/test_dtm.py`: write a 33 x 33 tile of a known ramp, read it back, check every sample and the header; check that two writes give identical bytes; check that a corrupted body is rejected.
+  - Check: `python3 -m unittest tools/tests/test_dtm.py`
+  - Done when: it says `OK`.
+  - Log: `tools/log.sh DONE 5.1.4 "height tile round trip ok"`
+
+### 5.2 — Elevation from real data
+
+- [ ] **5.2.1** Add the elevation source.
+  - Do: add a `usgs_dem` entry to `config/sources.yaml`: what it is (USGS 1/3 arc-second DEM, or 1 m lidar where a county publishes it), the URL, the licence, and `sha256:` written as the word TBD until a download records it. Say in the entry which CRS the source is in.
+  - Check: `grep -q usgs_dem config/sources.yaml && echo listed`
+  - Done when: `listed` is printed.
+  - Log: `tools/log.sh DONE 5.2.1 "elevation source listed"`
+
+- [ ] **5.2.2** Fetch and clip elevation on the runner.
+  - Do: extend `.github/workflows/data-pilot.yml` to download the elevation source and clip it to the pilot box with a new `tools/terrain/extract_dem.py`, printing the record count and the source sha256 the same way the OSM steps do. Record the digest in `config/sources.yaml`.
+  - Check: `grep -q "sha256: TBD" config/sources.yaml || echo recorded`, plus the runner's own report line in the `data-report-<run>` release body (D-021 pattern).
+  - Done when: the digest is recorded and the runner printed a non-zero sample count inside the pilot box.
+  - Log: `tools/log.sh DONE 5.2.2 "elevation clipped on the runner"`
+
+### 5.3 — The ground mesh
+
+- [ ] **5.3.1** Build terrain meshes from tiles.
+  - Do: create `game/world/terrain/terrain_mesh.gd`. Given a height tile, build an `ArrayMesh` of quads on a `WorkerThreadPool` task and add it on the main thread, the same pattern as `game/world/roads/road_mesh.gd`. Vertex positions in metres relative to the tile's south-west corner.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tile.png 5` prints `PASS` (write the scene in this step).
+  - Done when: `PASS` appears, on the runner if the sandbox has no Godot (D-027).
+  - Log: `tools/log.sh DONE 5.3.1 "terrain mesh PASS"`
+
+- [ ] **5.3.2** Put the ground under the streamed city.
+  - Do: extend `game/scenes/PilotStreamed.tscn` and `game/scripts/pilot_streamed.gd` so the terrain tiles near the camera are loaded with the packs and the roads sit on the ground.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads_on_ground.png 60` prints `PASS: TERRAIN`.
+  - Done when: `PASS: TERRAIN` appears in the output, on the runner if needed.
+  - Log: `tools/log.sh DONE 5.3.2 "ground under the city"`
+
+### 5.4 — Water
+
+- [ ] **5.4.1** Extract water polygons.
+  - Do: create `tools/data/extract_water.py` for `natural=water` ways and relations inside the pilot box, writing `data/clean/water.geojson`, and add it to the runner's data workflow. Record the counts in the run report.
+  - Check: `python3 -m unittest tools/tests/test_extract_water.py` (write the test with the script).
+  - Done when: the test says `OK` and the runner reports a non-zero water polygon count for the pilot box.
+  - Log: `tools/log.sh DONE 5.4.1 "water polygons extracted"`
+
+- [ ] **5.4.2** Draw the water as a surface.
+  - Do: create `game/world/water/water_mesh.gd` from the water polygons at the height given in the data, plus a flat sea-level plane where the data has no depth, and add it to the streamed scene.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60` prints `PASS: WATER`.
+  - Done when: `PASS: WATER` appears, on the runner if needed.
+  - Log: `tools/log.sh DONE 5.4.2 "water drawn"`
+
+### 5.5 — Gate
+
+- [ ] **5.5** PHASE 5 GATE.
+  - Do: confirm 5.1.1 to 5.4.2 are ticked. Update `docs/STATUS.md` to Phase 6 (roads in detail). Publish a preview with the terrain and water captures.
   - Check: `grep -c "\[ \] \*\*5\.[1-4]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
   - Log: `tools/log.sh DONE 5.5 "PHASE 5 GATE passed"`
 
 ## PHASES 6–17 (not yet broken down)
+---
+
+## PHASES 6–17 (not yet broken down)
+
 
 These are written when the phase before them passes its gate. This avoids plans that go stale. The planned order is:
 
