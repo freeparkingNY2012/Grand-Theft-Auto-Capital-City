@@ -132,6 +132,18 @@ jobs:
           fi
           grep -E "^PASS: TERRAIN CHUNK|screenshot saved" /tmp/terrain_tile.log | while IFS= read -r line; do echo "::notice::terrain chunk: $line"; done
 
+      - name: Terrain material (5.3.3)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_material.png 5 > /tmp/terrain_material.log 2>&1
+          code=$?
+          cat /tmp/terrain_material.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: TERRAIN CHUNK" /tmp/terrain_material.log; then
+            tail -40 /tmp/terrain_material.log | while IFS= read -r line; do echo "::error::terrain material: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: TERRAIN CHUNK|screenshot saved" /tmp/terrain_material.log | while IFS= read -r line; do echo "::notice::terrain material: $line"; done
+
       - name: PilotStreamed scene builds roads and buildings (4.4.1/4.4.2)
         run: |
           set +e
