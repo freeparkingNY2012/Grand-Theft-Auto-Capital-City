@@ -199,3 +199,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:59 UTC | START   | 2.1.2    | Add road and building field table to docs/tech/DCP1.md
 2026-12-29 19:59 UTC | DONE    | 2.1.2    | field table written; grep -c '| ' docs/tech/DCP1.md printed 23 this session
 2026-12-29 19:59 UTC | START   | 2.2.1    | Create tools/pack/grid.py to generate config/pack_grid.csv with 8 cells (4x2)
+2026-12-29 20:00 UTC | DONE    | 2.2.1    | pack grid: 8 packs; python3 tools/pack/grid.py && wc -l < config/pack_grid.csv printed 9 this session
