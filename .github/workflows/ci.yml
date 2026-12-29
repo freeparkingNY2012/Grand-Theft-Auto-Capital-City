@@ -52,8 +52,14 @@ jobs:
 
       - name: reader test scene prints PASS
         run: |
-          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 | tee /tmp/reader_test.log
-          grep -q "PASS" /tmp/reader_test.log
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5 > /tmp/reader_test.log 2>&1
+          code=$?
+          cat /tmp/reader_test.log
+          if [ "$code" -ne 0 ] || ! grep -q "PASS" /tmp/reader_test.log; then
+            tail -40 /tmp/reader_test.log | while IFS= read -r line; do echo "::error::reader test: $line"; done
+            exit 1
+          fi
 
       - name: ready check (main only)
         if: github.ref == 'refs/heads/main'
