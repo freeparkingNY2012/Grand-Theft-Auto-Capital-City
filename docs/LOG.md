@@ -7,3 +7,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:02 UTC | NOTE    | 0.3.1    | godot now lives in tools/bin via tools/get_godot.sh; outside godot-bin removed; claim rule added; agent prompt saved
 2026-12-29 19:08 UTC | NOTE    | 0.3.1    | honesty and reporting rules added (docs/HONESTY.md); agent prompt updated
 2026-12-29 19:22 UTC | START   | 0.3.1    | read START_HERE, WORKFLOW, COMMUNICATION, RELEASES (plus HONESTY, VISION, TECHNIQUES, ARCHITECTURE, DECISIONS, STATUS, LOG); writing NOTE and ticking step
+2026-12-29 19:22 UTC | NOTE    | 0.3.1    | rules read; START_HERE three rules: read+document+check more, everything on main (session branch here), never break main (ready.sh before push) and be honest; exec bits restored on tools/*.sh
+2026-12-29 19:22 UTC | FIX     | 0.3.3    | ready.sh [1/5] now accepts main, arena/* session branches, and detached CI checkouts; was main-only so READY could never print in this session
