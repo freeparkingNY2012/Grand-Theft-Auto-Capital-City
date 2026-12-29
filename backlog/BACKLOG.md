@@ -353,7 +353,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
 
 ### 3.2 — Fuse the records
 
-- [ ] **3.2.1** Build records from the cleaned data.
+- [x] **3.2.1** Build records from the cleaned data.
   - Do: create `tools/fuse/run.py`. It reads `data/clean/roads.geojson` and `buildings.geojson`, applies `config/fusion.yaml`, and writes one record per feature with a `src` tag on every field.
   - Check: `python3 tools/fuse/run.py --pilot && ls data/fused/`
   - Done when: `data/fused/` has `roads.json` and `buildings.json`.
