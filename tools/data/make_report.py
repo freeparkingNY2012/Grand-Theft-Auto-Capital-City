@@ -92,6 +92,20 @@ def packs_section(manifest_path: pathlib.Path) -> list[str]:
             empty.append(pack_id)
         lines.append(f"- {pack_id}: {roads} roads, {buildings} buildings")
     lines.append(f"- empty packs (no roads and no buildings): {', '.join(empty) if empty else 'none'}")
+    # Issue #73: fusion keeps a record for every feature, but the compiler only
+    # writes the packs named in the grid, so records whose pack_id is not a row
+    # (fuse writes UNASSIGNED when the centroid is outside every cell) are not
+    # in any pack. The number belongs in this report, not in a subtraction the
+    # reader has to do between two sections.
+    dropped = manifest.get("dropped") or {}
+    records = dropped.get("records") or {}
+    if dropped:
+        lines.append(
+            f"- dropped before packing (pack_id not a row of the grid): "
+            f"{int(records.get('road', 0))} roads, {int(records.get('building', 0))} buildings"
+            + (f"; pack ids {', '.join(dropped.get('pack_ids') or [])}" if dropped.get("pack_ids") else "")
+            + " (issue #73)"
+        )
     return lines
 
 

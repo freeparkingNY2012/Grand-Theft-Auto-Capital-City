@@ -137,6 +137,20 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
     for record in buildings_doc.get("records", []):
         buildings_by_pack.setdefault(record.get("pack_id"), []).append(record)
 
+    # Issue #73: only the packs named in the grid are written, so a record whose
+    # pack_id is not a grid row (fuse writes UNASSIGNED for a feature whose
+    # centroid is outside every cell) would vanish with exit code 0. Count it,
+    # print it and record it in the manifest; which records are kept does not
+    # change.
+    grid_ids = {row["pack_id"] for row in rows}
+    dropped = {
+        "road": sum(len(records) for pack_id, records in roads_by_pack.items() if pack_id not in grid_ids),
+        "building": sum(len(records) for pack_id, records in buildings_by_pack.items() if pack_id not in grid_ids),
+    }
+    dropped_pack_ids = sorted(
+        {str(pack_id) for pack_id in list(roads_by_pack) + list(buildings_by_pack) if pack_id not in grid_ids}
+    )
+
     built = rebuilt = skipped = 0
     counts = {}
     for row in rows:
@@ -188,12 +202,16 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
         "grid": grid_path.name,
         "inputs": {"roads.json": roads_sha, "buildings.json": buildings_sha},
         "pack_count": len(rows),
+        "dropped": {"records": dropped, "pack_ids": dropped_pack_ids,
+                    "note": ("records whose pack_id is not a row of the grid are not written "
+                             "into any pack (issue #73)")},
     })
     manifest_path.write_text(json.dumps(manifest, sort_keys=True, indent=1) + "\n", encoding="utf-8")
 
     report = {
         "packs": len(rows), "built": built, "rebuilt": rebuilt, "skipped": skipped,
         "synthetic": synthetic, "out_dir": str(out_dir), "counts": counts,
+        "dropped": dropped, "dropped_pack_ids": dropped_pack_ids,
     }
     return report, None
 
@@ -219,6 +237,16 @@ def main(argv=None) -> int:
     print(f"compile: {report['packs']} packs, {total_records.get('road', 0)} roads, "
           f"{total_records.get('building', 0)} buildings"
           + (" [synthetic data, D-016]" if report["synthetic"] else ""))
+    dropped = report.get("dropped") or {}
+    dropped_roads = int(dropped.get("road", 0))
+    dropped_buildings = int(dropped.get("building", 0))
+    if dropped_roads or dropped_buildings:
+        print(f"compile: dropped {dropped_roads} roads and {dropped_buildings} buildings whose pack_id "
+              f"is not in {Path(args.grid).name}: {', '.join(report.get('dropped_pack_ids') or [])} "
+              f"(counted in the manifest, not written into any pack; issue #73)")
+    else:
+        print("compile: dropped 0 roads and 0 buildings (every record's pack_id is a row of "
+              f"{Path(args.grid).name})")
     print(f"compile: {report['rebuilt']} rebuilt")
     print(f"compile: {report['built']} new, {report['skipped']} skipped, wrote {report['out_dir']}")
     return 0

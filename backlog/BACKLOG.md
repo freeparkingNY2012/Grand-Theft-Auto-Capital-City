@@ -409,7 +409,7 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
   - Done when: it prints `0`.
   - Log: `tools/log.sh DONE 3.6 "PHASE 3 GATE passed"`
 
-- [ ] **3.7** Report what the packs drop (follow-up to gate 3.6, issue #73).
+- [x] **3.7** Report what the packs drop (follow-up to gate 3.6, issue #73).
   - Why a step after the gate: the gate was passed with a loss nobody could see. On real data (data-pilot run 52603741209 / run 39, and again in run `data-report-54`) fusion keeps 10739 roads and 3927 buildings while the packs hold 10554 and 3841, so 185 roads and 86 buildings vanish. `tools/fuse/run.py` writes `pack_id: "UNASSIGNED"` for a feature whose centroid is outside every cell, and `tools/pack/compile.py` only writes the packs named in the grid, so the `UNASSIGNED` records are dropped with exit code 0 and no message anywhere. That path is also invisible to a per-pack count. Recorded as issue #73; this step takes its option 1 (keep the centroid rule, report the loss), which changes no pack's contents and can be undone by reverting one commit.
   - Do: in `tools/fuse/run.py`, count the records whose `pack_id` is `UNASSIGNED` per mode and put the counts in the report; in `tools/pack/compile.py`, count the records whose `pack_id` is not a row of the grid, print them, and write the counts into `manifest.json`; in `tools/data/make_report.py`, print the dropped counts in the manifest section of the data report so the number reaches the runner's release body. No change to which features are kept, to `pack_for`, or to the pack format.
   - Check: `python3 -m unittest tools/tests/test_unassigned.py`

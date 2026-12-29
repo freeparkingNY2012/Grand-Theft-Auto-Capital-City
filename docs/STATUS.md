@@ -1,7 +1,7 @@
 # Status
 
 - Phase: 5 — Terrain and water. Gates 0.5, 1.5, 2.7, 3.6 and 4.6 are ticked; 5.1.1–5.1.7 and 5.2.1–5.2.3 are ticked; 5.2.4 onwards are open (see "Steps in flight" below).
-- Last done step: 5.2.3 — DEM reader `tools/terrain/dem.py` + `tools/tests/test_dem.py`, merged to `main` in PR #90 (merge commit `01df3c4`). CI was green on the exact head `b2a4d2d` (`ci` and `data-pilot` both success, read with `gh run view` this session); the step's Check `python3 -m unittest tools/tests/test_dem.py` printed `Ran 12 tests ... OK` in a worktree of that head this session.
+- Last done step: 3.7 — the pack grid's loss is counted and printed (issue #73, option 1, D-045): `tools/fuse/run.py` prints `run: unassigned: N roads, M buildings …`, `tools/pack/compile.py` prints `compile: dropped …` and writes `dropped` into `manifest.json`, `tools/data/make_report.py` puts the number in the data-report body; new `tools/tests/test_unassigned.py` (10 tests). Before it: 5.2.3 — DEM reader `tools/terrain/dem.py` + `tools/tests/test_dem.py`, merged to `main` in PR #90 (merge commit `01df3c4`). CI was green on the exact head `b2a4d2d` (`ci` and `data-pilot` both success, read with `gh run view` this session); the step's Check `python3 -m unittest tools/tests/test_dem.py` printed `Ran 12 tests ... OK` in a worktree of that head this session.
 - Next step: 5.2.4 (draw and count the pilot elevation), then 5.3.1 (compile DTM1 tiles), 5.3.2 (terrain chunk meshes), 5.3.3 (first material), 5.3.4 (ground under the streamed city), 5.4.1–5.4.3 (water).
 - Blockers: none in the repo. Session-level, exact: no Godot in this sandbox (`tools/ready.sh` prints `skipped: no Godot at tools/bin/godot`), so Godot Checks run on CI and their PASS lines are read through check-run annotations (D-027); `download.geofabrik.de` and the USGS host are unreachable here, so data work runs on the runner (D-012/D-021).
 - Latest preview release: `preview-0006` (tag on `36875ec`, published 2026-12-29 20:56 UTC, 6 assets). Read this session with `gh api repos/:owner/:repo/releases`.
@@ -19,6 +19,11 @@ Checked at 21:15 UTC on 2026-12-29 against `docs/LOG.md` on `main` and on every 
 ## What a session can now do that it could not before
 
 - **Read a rendered picture back.** `tools/data/post_png.py` sends a PNG to a session as base64 chunks in a pull-request comment; `tools/data/get_png.py` (added this session) joins the chunks back into a file and prints its byte count, pixel size and sha256. First real use, this session: PR #5's posted picture → `83978` bytes, `1280x720`, sha256 `58ff65e652f3a8d2e8b7bee33182dc7c1d6b77dcb3227cb0bbaa1c7dbad180ae`, opened in the file viewer and described in the session note below. This is how a Check that needs a picture can be answered without a GPU.
+
+## Open, not fixed by this session
+
+- **Issue #73, options 2 and 3** (assign by intersection, or clip to the cell): the centroid rule is unchanged by D-045, so a feature that crosses a cell edge is still in one pack (or none, if its centroid is outside the whole box), and the hole at the box border stays. The counts that show the size of it now print on every run.
+- **`tools/preview_scenes.txt`** still lists `scenes/PilotStreamed.tscn` twice (`roads`, `buildings`) and carries no terrain capture; 5.5.1 needs a terrain entry and a `TerrainTest.tscn` capture before a terrain preview can be published.
 
 ## Blocked steps, with the exact reason
 
