@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""DEM reader round trip (step 5.2.3).
+"""DEM reader (step 5.2.3): DEMR1 JSON -> DTM1 tile samples, standard library.
 
-Builds a small synthetic DEMR1 file (a known linear ramp plus one nodata
-sample), reads it with tools/terrain/dem.py, resamples it onto a 33 x 33 DTM1
-grid, and checks: header and sample parsing, bilinear values, decimetre
-rounding, nodata propagation, and that the result is accepted by dtm.write_tile.
-Synthetic data only (D-016); no real pilot data is used.
+The fixture is a 4x4 DEMR1 clip with a known ramp (height = col + 10*row
+metres, row 0 south), so the bilinear resample onto tile posts has exact
+expected decimetres. The real clipped DEM arrives from the runner
+(step 5.2.2); nothing here needs rasterio or the network.
 
 Run: python3 -m unittest tools/tests/test_dem.py
 """
 
 import base64
 import json
+import math
 import struct
 import sys
 import tempfile
@@ -24,126 +24,158 @@ sys.path.insert(0, str(ROOT / "tools" / "terrain"))
 import dem  # noqa: E402
 import dtm  # noqa: E402
 
-COLS = 5
-ROWS = 4
-BOUNDS = {"west": -77.0, "east": -76.9, "south": 38.9, "north": 39.0}
+NODATA = -9999.0
+# 4x4 cells of 1 degree over 0..4 degrees; centres at 0.5, 1.5, 2.5, 3.5.
+BOUNDS = {"west": 0.0, "east": 4.0, "south": 0.0, "north": 4.0}
+CENTRE_BOUNDS = {"west": 0.5, "east": 3.5, "south": 0.5, "north": 3.5}
 
 
-def ramp_value(row, col):
-    # Height in metres: 10 m per column east, 2 m per row north, base 20 m.
-    return 20.0 + 10.0 * col + 2.0 * row
+def ramp():
+    """Heights in metres, row 0 south: h = col + 10 * row."""
+    return [[float(col + 10 * row) for col in range(4)] for row in range(4)]
 
 
-def make_dem_file(path, nodata_at=None):
-    values = []
-    for r in range(ROWS):  # south to north
-        for c in range(COLS):
-            v = ramp_value(r, c)
-            if nodata_at == (r, c):
-                v = -9999.0
-            values.append(v)
-    body = struct.pack("<%df" % len(values), *values)
+def write_fixture(path: Path, samples, **overrides):
+    flat = [value for row in samples for value in row]
     header = {
         "format": "DEMR1",
+        "source": "usgs_dem",
+        "source_sha256": "0" * 64,
+        "crs": "EPSG:4269",
+        "unit": "m",
+        "vertical_datum": "NAVD88",
         "sample_type": "float32",
         "byte_order": "little",
         "row_order": "south_to_north",
-        "nodata": -9999.0,
-        "columns": COLS,
-        "rows": ROWS,
+        "nodata": NODATA,
+        "columns": len(samples[0]),
+        "rows": len(samples),
         "bounds_wgs84": BOUNDS,
-        "post_m": 25.0,
-        "valid_samples": len(values) - (1 if nodata_at else 0),
-        "min_m": 20.0,
-        "max_m": ramp_value(ROWS - 1, COLS - 1),
-        "mean_m": 0.0,
-        "source_sha256": "0" * 64,
-        "samples_b64": base64.b64encode(body).decode("ascii"),
+        "post_lon_deg": 1.0,
+        "post_lat_deg": 1.0,
+        "post_m": 9.13,
+        "samples_b64": base64.b64encode(struct.pack(f"<{len(flat)}f", *flat)).decode("ascii"),
     }
-    Path(path).write_text(json.dumps(header), encoding="utf-8")
-    return header
+    header.update(overrides)
+    path.write_text(json.dumps(header), encoding="utf-8")
+    return path
 
 
-class DemReaderTest(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.dir = Path(self._tmp.name)
+def load_fixture(tmp: str, samples=None, **overrides):
+    path = write_fixture(Path(tmp) / "pilot_dem.json", ramp() if samples is None else samples, **overrides)
+    return dem.load_dem(path)
 
-    def tearDown(self):
-        self._tmp.cleanup()
 
-    def test_reads_samples_south_to_north(self):
-        path = self.dir / "dem.json"
-        make_dem_file(path)
-        d = dem.read_dem(path)
-        self.assertEqual(len(d["samples"]), ROWS)
-        self.assertEqual(len(d["samples"][0]), COLS)
-        for r in range(ROWS):
-            for c in range(COLS):
-                self.assertAlmostEqual(d["samples"][r][c], ramp_value(r, c), places=4)
+class LoadDemTest(unittest.TestCase):
+    def test_decodes_south_to_north_float32(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            loaded = load_fixture(tmp)
+        self.assertEqual(loaded["samples"][0], [0.0, 1.0, 2.0, 3.0])     # south edge
+        self.assertEqual(loaded["samples"][3], [30.0, 31.0, 32.0, 33.0])  # north edge
 
-    def test_rejects_wrong_format_and_size(self):
-        path = self.dir / "bad.json"
-        make_dem_file(path)
-        raw = json.loads(path.read_text())
-        raw["format"] = "DEMR0"
-        path.write_text(json.dumps(raw))
-        with self.assertRaises(ValueError):
-            dem.read_dem(path)
-        make_dem_file(path)
-        raw = json.loads(path.read_text())
-        raw["columns"] = COLS + 1
-        path.write_text(json.dumps(raw))
-        with self.assertRaises(ValueError):
-            dem.read_dem(path)
+    def test_bad_format_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                load_fixture(tmp, format="NOPE")
 
-    def test_resample_matches_ramp_in_decimetres(self):
-        path = self.dir / "dem.json"
-        make_dem_file(path)
-        d = dem.read_dem(path)
-        grid = dem.to_dtm_samples(d, BOUNDS, n=33)
-        self.assertEqual(len(grid), 33)
-        self.assertEqual(len(grid[0]), 33)
-        # Ramp is linear in pixel coordinates, so bilinear is exact; edge posts
-        # sit in the outer half pixel and clamp to the edge sample.
-        self.assertEqual(grid[0][0], round(ramp_value(0, 0) * 10))
-        self.assertEqual(grid[32][32], round(ramp_value(ROWS - 1, COLS - 1) * 10))
-        # South-west to north-east: a ramp that rises east and north.
-        self.assertLess(grid[0][0], grid[0][32])
-        self.assertLess(grid[0][0], grid[32][0])
-        for j in range(33):
-            for i in range(33):
-                lon = BOUNDS["west"] + (BOUNDS["east"] - BOUNDS["west"]) * i / 32
-                lat = BOUNDS["south"] + (BOUNDS["north"] - BOUNDS["south"]) * j / 32
-                # Sample centres are at half-pixel offsets; edge posts clamp to the edge sample.
-                col = (lon - BOUNDS["west"]) / (BOUNDS["east"] - BOUNDS["west"]) * COLS - 0.5
-                row = (lat - BOUNDS["south"]) / (BOUNDS["north"] - BOUNDS["south"]) * ROWS - 0.5
-                col = min(max(col, 0.0), COLS - 1.0)
-                row = min(max(row, 0.0), ROWS - 1.0)
-                expect = 20.0 + 10.0 * col + 2.0 * row
-                self.assertIsInstance(grid[j][i], int)
-                self.assertLessEqual(abs(grid[j][i] - expect * 10), 1.0 + 1e-9)
+    def test_wrong_byte_order_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                load_fixture(tmp, byte_order="big")
 
-    def test_nodata_propagates(self):
-        path = self.dir / "dem.json"
-        make_dem_file(path, nodata_at=(0, 0))
-        d = dem.read_dem(path)
-        grid = dem.to_dtm_samples(d, BOUNDS, n=33)
-        # The SW corner post needs DEM sample (0, 0), so it must be nodata.
-        self.assertEqual(grid[0][0], dem.NODATA_DTM)
-        self.assertEqual(dem.NODATA_DTM, dtm.NODATA)
-        # Far corner is well away from the bad sample and stays valid.
-        self.assertNotEqual(grid[32][32], dem.NODATA_DTM)
+    def test_truncated_samples_are_refused(self):
+        samples = ramp()
+        flat = [value for row in samples for value in row][:-1]  # one float short
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "short.json"
+            write_fixture(path, samples,
+                          samples_b64=base64.b64encode(struct.pack(f"<{len(flat)}f", *flat)).decode("ascii"))
+            with self.assertRaises(ValueError):
+                dem.load_dem(path)
 
-    def test_grid_written_as_dtm_tile(self):
-        path = self.dir / "dem.json"
-        make_dem_file(path)
-        d = dem.read_dem(path)
-        grid = dem.to_dtm_samples(d, BOUNDS, n=33)
-        out = self.dir / "tile.dtm"
-        header = dtm.write_tile(out, "synthetic-5.2.3", grid, BOUNDS, None, 3.0, "SYNTH")
-        self.assertEqual(header["rows"], 33)
-        self.assertEqual(header["columns"], 33)
+
+class BilinearTest(unittest.TestCase):
+    def test_exact_at_centres_and_midpoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            loaded = load_fixture(tmp)
+        self.assertEqual(dem.bilinear_at(loaded, 1.5, 0.5), 1.0)
+        self.assertEqual(dem.bilinear_at(loaded, 2.5, 2.5), 22.0)
+        self.assertEqual(dem.bilinear_at(loaded, 1.0, 1.0), 5.5)  # mean of 0, 1, 10, 11
+
+    def test_outside_the_centres_is_no_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            loaded = load_fixture(tmp)
+        self.assertIsNone(dem.bilinear_at(loaded, 0.0, 0.5))
+        self.assertIsNone(dem.bilinear_at(loaded, 0.5, 4.0))
+
+    def test_nodata_in_the_stencil_is_no_data(self):
+        samples = ramp()
+        samples[1][1] = NODATA
+        with tempfile.TemporaryDirectory() as tmp:
+            loaded = load_fixture(tmp, samples)
+        self.assertIsNone(dem.bilinear_at(loaded, 1.0, 1.0))
+        self.assertEqual(dem.bilinear_at(loaded, 3.5, 3.5), 33.0)  # far stencil untouched
+
+
+class TileSamplesTest(unittest.TestCase):
+    def test_33x33_resample_of_a_ramp_is_exact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            loaded = load_fixture(tmp)
+        tile = dem.tile_samples(loaded, CENTRE_BOUNDS)
+        self.assertEqual((len(tile), len(tile[0])), (33, 33))
+        for r in range(33):
+            lat = 0.5 + 3.0 * r / 32
+            for c in range(33):
+                lon = 0.5 + 3.0 * c / 32
+                # Sample (col, row) sits at lon=0.5+col, lat=0.5+row with
+                # h=col+10*row, so h(lon, lat) = lon + 10*lat - 5.5.
+                expected = int(math.floor((lon + 10.0 * lat - 5.5) * 10.0 + 0.5))  # m -> dm, half up
+                self.assertEqual(tile[r][c], expected, f"post col={c} row={r}")
+        self.assertEqual(tile[0][0], 0)       # 0 m at the south-west centre
+        self.assertEqual(tile[32][32], 330)   # 33 m at the north-east centre
+
+    def test_posts_at_centres_reproduce_the_dem(self):
+        samples = ramp()
+        samples[1][1] = NODATA
+        with tempfile.TemporaryDirectory() as tmp:
+            loaded = load_fixture(tmp, samples)
+        tile = dem.tile_samples(loaded, CENTRE_BOUNDS, columns=4, rows=4)
+        expected = [[int(v * 10) if v != NODATA else dtm.NODATA for v in row] for row in samples]
+        self.assertEqual(tile, expected)
+
+    def test_tile_outside_the_dem_is_all_nodata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            loaded = load_fixture(tmp)
+        far = {"west": 10.0, "east": 11.0, "south": 10.0, "north": 11.0}
+        tile = dem.tile_samples(loaded, far, columns=3, rows=3)
+        self.assertEqual(tile, [[dtm.NODATA] * 3 for _ in range(3)])
+
+    def test_rounding_and_clamp(self):
+        # A 1x1 DEM whose only centre is (0.5, 0.5); a 1x1 tile there samples it exactly.
+        centre = {"west": 0.5, "east": 0.6, "south": 0.5, "north": 0.6}
+        with tempfile.TemporaryDirectory() as tmp:
+            loaded = dem.load_dem(write_fixture(Path(tmp) / "one.json", [[-12.34]],
+                                                columns=1, rows=1))
+        self.assertEqual(dem.tile_samples(loaded, centre, columns=1, rows=1), [[-123]])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            loaded = dem.load_dem(write_fixture(Path(tmp) / "high.json", [[10000.0]],
+                                                columns=1, rows=1))
+        tile = dem.tile_samples(loaded, centre, columns=1, rows=1)
+        self.assertEqual(tile[0][0], 32767)  # clamped, never the nodata value
+
+
+class WriteDemTileTest(unittest.TestCase):
+    def test_writes_a_readable_dtm1_tile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            loaded = load_fixture(tmp)
+            path = Path(tmp) / "T_0_0.dtm"
+            header = dem.write_dem_tile(path, loaded, "T_0_0", CENTRE_BOUNDS, post_m=16.0)
+            tile = dtm.read_tile(path)
+        self.assertEqual(header["source"], "usgs_dem")
+        self.assertEqual(tile["header"]["tile_id"], "T_0_0")
+        self.assertEqual(tile["header"]["post_m"], 16.0)
+        self.assertEqual(tile["samples"], dem.tile_samples(loaded, CENTRE_BOUNDS))
 
 
 if __name__ == "__main__":
