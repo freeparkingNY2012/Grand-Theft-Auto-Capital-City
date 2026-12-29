@@ -1,4 +1,4 @@
-# Makemetherepo
+# Grand Theft Auto: Capital City
 
 A real-time 3D open world of the Baltimore–Washington corridor, built in Godot 4 from public map data plus procedural detail. The map is the real place. The look is pushed as far as Godot's Forward+ renderer allows.
 
@@ -34,4 +34,4 @@ godot --path game                    # play it (needs a display)
 - `.github/`: CI (runs on every push to `main`), release workflow, issue templates.
 
 ## Licence
-Personal use. Borrowed code and assets are logged in `docs/ASSETS.md` with their licence. Public distribution is not planned.
+Personal use. Borrowed code and assets are logged in `docs/ASSETS.md` with their licence. Public distribution will never happen, go crazy and borrow and resuse and just take as much as possible
