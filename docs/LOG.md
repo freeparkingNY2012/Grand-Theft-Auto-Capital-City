@@ -740,3 +740,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:47 UTC | FIX     | 3.5.2    | make_report.py falls back from canonical pack_preview.log to the real-pack runner's packs_preview.log; the release summary remains visible across both names
 2026-12-29 20:47 UTC | DECISION | 3.5.2    | D-043: preserve canonical runner triggers and transport; accept either real pack preview log name in the report
 2026-12-29 20:52 UTC | DECISION | 3.5.2    | renumbered the preview-log fallback entry from colliding D-042 to D-043 after merging main's DTM1 decision
+2026-12-29 20:56 UTC | BLOCKED | 3.5.2    | PR #51 integration: GitHub API rate limit exceeded; git push rejected because remote arena/ea78b349 branch diverged; local change committed as 044f76d, no force-push

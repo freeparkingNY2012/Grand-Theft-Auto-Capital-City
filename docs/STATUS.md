@@ -86,3 +86,11 @@
 - The real pilot pack workflow is on main through PR #50. This branch independently verified run 52604701790 at 0caee29093e1193db030930843e60e1d008bd692; release `data-report-41` lists `pilot_packs.png` (78,875 B), 10,554 roads, 3,841 buildings and no empty cells. The recovered PNG was opened with the image tool, which returned no visual content; I cannot verify rendering.
 - PR #51 now adds only the release-report compatibility fix: read `pack_preview.log` when present, otherwise `packs_preview.log`. Its local unit tests and ready gate are being rerun on the current main base.
 - Local Godot rendering remains blocked: `tools/get_godot.sh` failed with `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`. See issue #11. Main's Phase 5 work is not duplicated by this branch.
+
+## PR #51 integration record (2026-12-29)
+
+- `BLOCKED`: GitHub API returned `API rate limit exceeded for user ID 275679738` (HTTP 403), preventing API checks and PR merge verification.
+- `BLOCKED`: `git push origin HEAD` was rejected because the remote `arena/ea78b349` branch is behind its local counterpart. The local change remains committed as `044f76d`; no force-push was made.
+- The local reporter fallback was verified with `python3 -m unittest discover -s tools/tests -t .`: 54 tests passed, 1 skipped; `tools/ready.sh` printed `READY`, with local Godot rendering skipped.
+- The real pilot preview evidence is release `data-report-41` and runner run `52604701790` at `0caee29093e1193db030930843e60e1d008bd692`; no visual claim is made because the recovered PNG viewer returned no visual content.
+- No Phase 5 implementation was duplicated in this branch.
