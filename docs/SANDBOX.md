@@ -53,11 +53,16 @@ downloaded, because the Godot release asset lives on a blocked host).
   either dependency-free or defensive the same way.
 - No Pillow. `tools/data/raster.py` writes PNGs with `zlib` + `struct`, so plotting
   needs no install.
+- **`gdtoolkit` installs from PyPI and is worth having**: `python3 -m pip install --user --break-system-packages gdtoolkit`
+  gives `gdparse`, a GDScript parser. `tools/ready.sh` [4/6] now runs it over every tracked `.gd` file, so a syntax error is
+  caught locally instead of waiting for a runner (measured this session: 18 files parse in ~5 s; appending `func broken(:` to
+  one file makes `ready.sh` exit 1 with `NOT READY: 1 GDScript file(s) do not parse`). It is a parser, not the engine: a file
+  that parses can still fail at runtime (missing node, bad type), so it never substitutes for `tools/shot.sh` on a runner.
 
 ## Rules that came out of these limits
 
 - One branch per session (`arena/<id>`), so work returns to `main` by merging a
-  pull request. `tools/ready.sh` [1/5] accepts `main`, `arena/*` and a detached CI
+  pull request. `tools/ready.sh` [1/6] accepts `main`, `arena/*` and a detached CI
   checkout; everything else still fails the gate.
 - `data/` stays out of git (`.gitignore` uses `/data/` — an unanchored `data/`
   also swallowed `tools/data/`, which broke every data run until it was fixed).
