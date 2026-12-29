@@ -1,0 +1,10 @@
+# Every input file the pipeline uses. One entry per file.
+# Records: where it came from, the licence, and the sha256 of the exact bytes used.
+# The download step (tools/data/download.sh) reads this file.
+sources:
+  dc_osm:
+    what: OpenStreetMap extract for the District of Columbia (roads, buildings, water, tags)
+    url: https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+    licence: ODbL 1.0
+    sha256: TBD
+    used_by: [1.3.2 roads, 1.3.3 buildings, 1.3.4 water]
