@@ -16,7 +16,9 @@ const PackIndex := preload("res://world/streaming/pack_index.gd")
 const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
-# Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
+const WaterMesh := preload("res://world/water/water_mesh.gd")
+# Roads node ($Roads) carries world/roads/road_mesh.gd; Water node
+# ($Water) carries world/water/water_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
 const FRAMES_RELATIVE := "../reports/frames_sandbox.txt"
@@ -28,6 +30,10 @@ var _total_roads := 0
 var _total_vertices := 0
 var _total_buildings := 0
 var _building_packs := 0
+var _water_polygons := 0
+var _water_vertices := 0
+var _water_source := ""
+var _water_done := false
 var _frame_times_ms: Array = []
 var _problems: Array = []
 
@@ -66,6 +72,12 @@ func _ready() -> void:
 	if changes["load"].is_empty():
 		_fail("keep-near loaded no packs at the pilot centre")
 		return
+
+	# Water (step 5.4.3): the polygons step 5.4.2 extracts, projected to
+	# EPSG:32618 millimetres by tools/water/project.py. The real file is
+	# out/water/pilot.json; a runner or a CI run with no extract uses the
+	# synthetic fixture out/water/test.json (D-016) and the PASS line says which.
+	_request_water(origin.origin_mm)
 
 	var roads_node = $Roads
 	roads_node.build_finished.connect(_on_roads_finished)
@@ -115,8 +127,35 @@ func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: 
 		_fail("finished with problems=%s roads=%d vertices=%d" % [str(_problems), _total_roads, _total_vertices])
 		return
 	print("PASS: ROADS packs=%d roads=%d vertices=%d" % [_expected, _total_roads, _total_vertices])
-	_label.text = "PASS  ROADS\npacks built: %d\nroads: %d\nvertices: %d" % [_expected, _total_roads, _total_vertices]
+	var water_note := "none" if _water_source == "" else _water_source
+	_label.text = ("PASS  ROADS\npacks built: %d\nroads: %d\nvertices: %d\n"
+			+ "water: %d polygon(s), %d vertices (%s)") % [_expected, _total_roads,
+			_total_vertices, _water_polygons, _water_vertices, water_note]
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
+
+
+func _request_water(origin_mm: Array) -> void:
+	var water_path := WaterMesh.first_existing(["../out/water/pilot.json", "../out/water/test.json"])
+	if water_path.is_empty():
+		print("WATER: no polygons (out/water/pilot.json and out/water/test.json are both absent)")
+		_water_done = true
+		return
+	_water_source = water_path.get_file()
+	var water_node = $Water
+	water_node.build_finished.connect(_on_water_finished)
+	water_node.request_water(water_path, origin_mm)
+
+
+func _on_water_finished(polygons: int, vertices: int, water_path: String) -> void:
+	_water_done = true
+	_water_polygons = polygons
+	_water_vertices = vertices
+	_water_source = water_path.get_file()
+	if polygons == 0 or vertices == 0:
+		print("WATER: nothing drawn from %s" % water_path)
+		_problems.append("water file had no usable ring: %s" % water_path)
+		return
+	print("PASS: WATER polygons=%d vertices=%d source=%s" % [polygons, vertices, _water_source])
 
 
 func _setup_camera_and_ground() -> void:
@@ -124,7 +163,11 @@ func _setup_camera_and_ground() -> void:
 	camera.position = Vector3(0, 750, 700)
 	camera.look_at(Vector3(0, 0, -200), Vector3.UP)
 
+	# A placeholder, not terrain (that is 5.3.4): a flat plane 0.5 m below sea
+	# level, so the water drawn at 0 m (5.4.3) is not coplanar with it and does
+	# not z-fight.
 	var ground := MeshInstance3D.new()
+	ground.position = Vector3(0, -0.5, 0)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(2400, 2000)
 	ground.mesh = plane

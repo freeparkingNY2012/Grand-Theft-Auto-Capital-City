@@ -132,6 +132,22 @@ jobs:
           fi
           grep -E "^PASS: TERRAIN CHUNK|screenshot saved" /tmp/terrain_tile.log | while IFS= read -r line; do echo "::notice::terrain chunk: $line"; done
 
+      - name: Water polygons for the streamed scene (5.4.3)
+        run: |
+          # The DC extract is not on a runner (issue #4), so the water polygons
+          # come from the synthetic fixture, labelled D-016 like the packs.
+          python3 tools/make_test_water.py --out out/clean_test/water.geojson
+          python3 tools/water/project.py --input out/clean_test/water.geojson --out out/water/test.json
+          python3 - <<'PY'
+          import json, pathlib
+          doc = json.loads(pathlib.Path("out/water/test.json").read_text())
+          stats = doc["stats"]
+          assert doc["synthetic"] is True, "the fixture must say it is synthetic (D-016)"
+          assert stats["rings"] > 0 and stats["points"] > 0, stats
+          print(f"::notice::water fixture: {stats['rings']} rings, {stats['points']} points, "
+                f"{stats['holes']} hole ring(s) at 0 m")
+          PY
+
       - name: PilotStreamed scene builds roads and buildings (4.4.1/4.4.2)
         run: |
           set +e
@@ -143,6 +159,18 @@ jobs:
             exit 1
           fi
           grep -E "PASS:|screenshot saved" /tmp/pilot_streamed.log | while IFS= read -r line; do echo "::notice::pilot streamed: $line"; done
+
+      - name: Water drawn from the polygons (5.4.3)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/water.png 60 > /tmp/water.log 2>&1
+          code=$?
+          cat /tmp/water.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: WATER" /tmp/water.log; then
+            tail -40 /tmp/water.log | while IFS= read -r line; do echo "::error::water: $line"; done
+            exit 1
+          fi
+          grep -E "PASS: WATER|screenshot saved" /tmp/water.log | while IFS= read -r line; do echo "::notice::water: $line"; done
 
       - name: Frame check 4.5.1 (300-frame PilotStreamed run)
         run: |
@@ -186,9 +214,9 @@ jobs:
             echo "no open pull request for $GITHUB_REF_NAME, nothing to post"
             exit 0
           fi
-          for shot in roads buildings; do
+          for shot in roads buildings water; do
             if [ -f "out/preview/$shot.png" ]; then
-              python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$pr" --label "$shot.png (streamed city, phase 4.4)" || true
+              python3 tools/data/post_png.py --file "out/preview/$shot.png" --pr "$pr" --label "$shot.png (streamed city)" || true
             fi
           done
 
