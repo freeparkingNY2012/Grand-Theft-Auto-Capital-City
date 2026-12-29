@@ -48,6 +48,13 @@ SOURCE_TAGS = {
     "road_class": {"OSM": ("highway",), "TIGER": ("mtfcc",)},
     "oneway": {"OSM": ("oneway",)},
     "maxspeed": {"OSM": ("maxspeed",)},
+    # schema 2 (docs/tech/DCP2.md, step 6.1.3)
+    "width": {"COUNTY": ("width",), "OSM": ("width",)},
+    "surface": {"OSM": ("surface",)},
+    "bridge": {"OSM": ("bridge",)},
+    "tunnel": {"OSM": ("tunnel",)},
+    "layer": {"OSM": ("layer",)},
+    "sidewalk": {"OSM": ("sidewalk", "sidewalk:left", "sidewalk:right"), "COUNTY": ("sidewalk",)},
 }
 
 # Road-class defaults from config/fusion.yaml (fallback_rule text).
@@ -62,6 +69,21 @@ MAXSPEED_BY_CLASS = {
     "pedestrian": 8, "cycleway": 8, "path": 8,
 }
 ONEWAY_BY_CLASS = {"motorway": 1, "trunk": 1}
+# Metres, from config/fusion.yaml's width fallback_rule; used when lanes is 0.
+WIDTH_BY_CLASS_M = {
+    "motorway": 14.0, "trunk": 14.0, "primary": 11.0, "secondary": 9.0,
+    "tertiary": 8.0, "residential": 7.0, "unclassified": 7.0, "service": 5.0,
+    "pedestrian": 4.0, "cycleway": 2.5, "footway": 2.0, "path": 2.0, "track": 2.0,
+}
+SURFACE_BY_CLASS = {
+    "motorway": "asphalt", "trunk": "asphalt", "primary": "asphalt",
+    "secondary": "asphalt", "tertiary": "asphalt", "residential": "asphalt",
+    "unclassified": "asphalt", "service": "paved", "pedestrian": "paved",
+    "footway": "paving_stones", "path": "ground", "track": "ground",
+}
+# Only these classes are assumed to have footways, and only both sides (DCP2 §3).
+SIDEWALK_BY_CLASS = {"residential": 2, "tertiary": 2, "secondary": 2}
+WIDTH_MIN_MM, WIDTH_MAX_MM = 3000, 18000
 
 LEVELHEIGHT_MM = 3200  # 3.2 m per level, from the D-011/D-016 fallback rules
 
@@ -99,6 +121,90 @@ def parse_int(value, first_only: bool = True):
         return int(float(text))
     except ValueError:
         return None
+
+
+def parse_width_mm(value):
+    """OSM width -> integer millimetres, or None when it is not a width.
+
+    Accepts "12", "12.5", "12m", "12 m", "40'" (feet) and refuses anything else;
+    an absurd value is refused too, so 6.1.3 never writes a 900 m street.
+    """
+    if value is None:
+        return None
+    text = str(value).strip().lower().replace(" ", "")
+    if not text:
+        return None
+    feet = text.endswith("'") or text.endswith("ft")
+    text = text.rstrip("'").removesuffix("ft").rstrip("m")
+    try:
+        number = float(text)
+    except ValueError:
+        return None
+    if number <= 0:
+        return None
+    metres = number * 0.3048 if feet else number
+    mm = int(round(metres * 1000))
+    if mm < 1000 or mm > 60000:  # narrower than a footway or wider than a motorway
+        return None
+    return mm
+
+
+def parse_flag(value, two="viaduct"):
+    """OSM bridge/tunnel -> 2 (two), 1 (yes), 0 (no), None (not said)."""
+    if value is None:
+        return None
+    text = str(value).strip().lower()
+    if text in ("", "no", "false", "0"):
+        return 0 if text else None
+    if text == two or text == "culvert":
+        return 2
+    if text in ("yes", "true", "1", "boardwalk", "covered", "movable", "trestle"):
+        return 1
+    return None
+
+
+def parse_layer(value):
+    """OSM layer -> the small signed integer it is, or None."""
+    if value is None:
+        return None
+    try:
+        number = int(str(value).strip())
+    except ValueError:
+        return None
+    return number if -5 <= number <= 5 else None
+
+
+def parse_sidewalk(props: dict):
+    """sidewalk / sidewalk:left / sidewalk:right -> 0..4, or None when not said."""
+    def one(text):
+        text = str(text or "").strip().lower()
+        if text in ("yes", "both", "separate", "true", "1"):
+            return True
+        if text in ("no", "none", "false", "0"):
+            return False
+        return None
+
+    left = one(props.get("sidewalk:left"))
+    right = one(props.get("sidewalk:right"))
+    generic = str(props.get("sidewalk") or "").strip().lower()
+    if left is False and right is False:
+        return 1
+    if left and right:
+        return 2
+    if left:
+        return 3          # left yes, right not yes: "left only" (DCP2 §3)
+    if right:
+        return 4
+    if generic in ("left", "left_only"):
+        return 3
+    if generic in ("right", "right_only"):
+        return 4
+    both = one(props.get("sidewalk"))
+    if both is True:
+        return 2
+    if both is False:
+        return 1
+    return None
 
 
 def parse_oneway(value):
@@ -245,6 +351,54 @@ def fuse_road(feature, rules, cells):
     else:
         src_speed = data_src
 
+    # schema 2 (docs/tech/DCP2.md): width, bridge, tunnel, layer, surface,
+    # sidewalk. A value nobody supplied stays 0/"" with src UNKNOWN.
+    width_raw, src_width_raw = source_value(props, "width", order("width"))
+    width_mm = parse_width_mm(width_raw)
+    if width_mm is not None:
+        width_mm = max(WIDTH_MIN_MM, min(WIDTH_MAX_MM, width_mm))
+        src_width = data_src if src_width_raw != "PROC" else "PROC"
+    else:
+        if lanes and lanes > 0:
+            width_mm = lanes * 3500
+            width_mm = max(WIDTH_MIN_MM, min(WIDTH_MAX_MM, width_mm))
+        else:
+            width_mm = int(round(WIDTH_BY_CLASS_M.get(road_class, 7.0) * 1000))
+        src_width = "PROC"
+
+    surface_raw, src_surface_raw = source_value(props, "surface", order("surface"))
+    surface = str(surface_raw).strip().lower() if surface_raw else ""
+    if surface:
+        src_surface = data_src
+    else:
+        surface = SURFACE_BY_CLASS.get(road_class, "")
+        src_surface = "PROC" if surface else "UNKNOWN"
+
+    bridge_raw, _src_bridge_raw = source_value(props, "bridge", order("bridge"))
+    bridge = parse_flag(bridge_raw, two="viaduct")
+    src_bridge = data_src if bridge is not None else "UNKNOWN"
+    if bridge is None:
+        bridge = 0
+
+    tunnel_raw, _src_tunnel_raw = source_value(props, "tunnel", order("tunnel"))
+    tunnel = parse_flag(tunnel_raw, two="culvert")
+    src_tunnel = data_src if tunnel is not None else "UNKNOWN"
+    if tunnel is None:
+        tunnel = 0
+
+    layer_raw, _src_layer_raw = source_value(props, "layer", order("layer"))
+    layer = parse_layer(layer_raw)
+    src_layer = data_src if layer is not None else "UNKNOWN"
+    if layer is None:
+        layer = 0
+
+    sidewalk = parse_sidewalk(props)
+    if sidewalk is not None:
+        src_sidewalk = data_src
+    else:
+        sidewalk = SIDEWALK_BY_CLASS.get(road_class, 0)
+        src_sidewalk = "PROC" if sidewalk else "UNKNOWN"
+
     return {
         "osm_id": int(props.get("osm_id") or 0),
         "pack_id": pack_id,
@@ -261,6 +415,18 @@ def fuse_road(feature, rules, cells):
         "src_lanes": src_lanes,
         "src_oneway": src_oneway,
         "src_maxspeed": src_speed,
+        "width_mm": int(width_mm),
+        "bridge": int(bridge),
+        "tunnel": int(tunnel),
+        "layer": int(layer),
+        "surface": surface,
+        "sidewalk": int(sidewalk),
+        "src_width": src_width,
+        "src_bridge": src_bridge,
+        "src_tunnel": src_tunnel,
+        "src_layer": src_layer,
+        "src_surface": src_surface,
+        "src_sidewalk": src_sidewalk,
     }, None
 
 

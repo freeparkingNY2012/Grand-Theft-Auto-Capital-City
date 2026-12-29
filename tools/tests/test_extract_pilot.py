@@ -104,5 +104,22 @@ class RasterTest(unittest.TestCase):
         self.assertEqual((width, height), (20, 10))
 
 
+class RoadKeysTest(unittest.TestCase):
+    """Step 6.1.3: the tags Phase 6 draws from must survive an edit here."""
+
+    def test_road_keys_carry_the_schema_2_tags(self):
+        from extract_pilot import ROAD_KEYS
+
+        self.assertEqual(ROAD_KEYS[0], "highway", "first_pass() uses ROAD_KEYS[0] to find roads")
+        for key in ("bridge", "tunnel", "layer", "surface", "width",
+                    "sidewalk", "sidewalk:left", "sidewalk:right"):
+            self.assertIn(key, ROAD_KEYS)
+
+    def test_building_keys_are_unchanged(self):
+        from extract_pilot import BUILDING_KEYS
+
+        self.assertEqual(BUILDING_KEYS, ("building", "height", "building:levels", "name"))
+
+
 if __name__ == "__main__":
     unittest.main()
