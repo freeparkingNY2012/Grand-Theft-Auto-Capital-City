@@ -94,7 +94,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: the URL is in `docs/STATUS.md`.
   - Log: `tools/log.sh DECISION 0.4.1 "remote created: <url>"`
 
-- [ ] **0.4.2** Push `main` to GitHub.
+- [x] **0.4.2** Push `main` to GitHub.
   - Do: `git remote add origin <url>`, then `git push -u origin main`.
   - Check: `git ls-remote origin main` prints a commit ID.
   - Done when: the command prints a commit ID.
