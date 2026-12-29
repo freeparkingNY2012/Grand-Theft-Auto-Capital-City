@@ -108,3 +108,12 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:49 UTC | START   | 3.3.1    | synthetic-data session (D-016): implement + run Check on synthetic data, label DONE with data used
 2026-12-29 19:49 UTC | START   | 3.4.1    | synthetic-data session (D-016): implement + run Check on synthetic data, label DONE with data used
 2026-12-29 19:49 UTC | START   | 3.4.2    | synthetic-data session (D-016): implement + run Check on synthetic data, label DONE with data used
+2026-12-29 19:50 UTC | DONE    | 2.2.1    | python3 tools/pack/grid.py && wc -l < config/pack_grid.csv printed 9 this session; grid from config/pilot.yaml (canonical), no data needed
+2026-12-29 19:50 UTC | DONE    | 3.1.1    | test -s config/fusion.yaml passed this session; config only, no data
+2026-12-29 19:50 UTC | DONE    | 3.1.2    | python3 tools/fuse/check_rules.py printed rules OK this session; config only, no data
+2026-12-29 19:50 UTC | NOTE    | 3.2.1    | generator run this session: python3 tools/make_test_pack.py wrote synthetic data/clean/{roads,buildings}.geojson (8 roads, 24 buildings, D-016 synthetic test data, not pilot extract)
+2026-12-29 19:50 UTC | DONE    | 3.2.1    | python3 tools/fuse/run.py --pilot && ls data/fused/ this session on SYNTHETIC test data (D-016, via tools/make_test_pack.py): roads.json+buildings.json written
+2026-12-29 19:50 UTC | DONE    | 3.2.2    | python3 -m unittest tools/tests/test_fuse.py OK (5 tests) this session on synthetic features (D-016)
+2026-12-29 19:50 UTC | DONE    | 3.3.1    | python3 tools/fuse/run.py --pilot --twice printed identical this session on SYNTHETIC test data (D-016); procedural heights deterministic
+2026-12-29 19:50 UTC | DONE    | 3.4.1    | python3 tools/pack/compile.py --pilot && python3 tools/pack/verify.py out/packs/pilot printed 8 packs OK this session on SYNTHETIC test data (D-016, SYNTHETIC-TEST JSON packs, not DCP1, not pilot extract)
+2026-12-29 19:50 UTC | DONE    | 3.4.2    | second compile this session printed 0 rebuilt on SYNTHETIC test data (D-016); manifest sha256 skip verified
