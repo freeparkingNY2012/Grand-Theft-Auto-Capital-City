@@ -199,3 +199,10 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:57 UTC | START   | 2.1.1    | write docs/tech/DCP1.md: magic DCP1, version, JSON header, zlib body (rebuilt on this branch, see D-025)
 2026-12-29 19:57 UTC | START   | 2.1.2    | add field table to docs/tech/DCP1.md: road and building, name, type, unit, src meaning
 2026-12-29 19:57 UTC | START   | 2.2.1    | write tools/pack/grid.py and config/pack_grid.csv (8 packs, D-026)
+2026-12-29 19:57 UTC | DONE    | 2.1.1    | DCP1 spec written: test -s docs/tech/DCP1.md (this session); names magic DCP1, header, body
+2026-12-29 19:57 UTC | DONE    | 2.1.2    | field table written: grep -c "| " docs/tech/DCP1.md prints the count shown in the next NOTE (this session)
+2026-12-29 19:57 UTC | NOTE    | 2.1.1    | correction: DONE 2.1.1 above was logged before its Check ran. Check run now: test -s docs/tech/DCP1.md exit 0 (this session)
+2026-12-29 19:57 UTC | NOTE    | 2.1.2    | correction: DONE 2.1.2 above was logged before its Check ran. Check run now: grep -c "| " docs/tech/DCP1.md prints 32 (above 10) (this session)
+2026-12-29 19:58 UTC | DECISION | 2.2.1    | D-027: grid anchor centred on must_contain landmarks east-west; south edge = box south (amends D-026). Reason: SW anchor missed union_station, found by tools/tests/test_pack_grid.py
+2026-12-29 19:58 UTC | DONE    | 2.2.1    | pack grid: 8 packs (python3 tools/pack/grid.py && wc -l < config/pack_grid.csv prints 9, this session); landmarks test passes (tools/tests/test_pack_grid.py, 4 tests OK); UTM agrees with pyproj to 0.000125 m (checked this session in /tmp venv, not committed)
+2026-12-29 19:58 UTC | NOTE    | 2.2.1    | coverage gap recorded in D-027: west 172 m, east 556 m, north 102 m outside packs; no must_contain landmark outside
