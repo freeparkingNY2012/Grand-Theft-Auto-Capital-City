@@ -128,3 +128,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:50 UTC | START   | 2.3.1    | implement this session (synthetic records D-016 where data needed); tick only if exact Check passes here
 2026-12-29 19:50 UTC | START   | 2.3.2    | implement this session (synthetic records D-016 where data needed); tick only if exact Check passes here
 2026-12-29 19:50 UTC | START   | 2.4.1    | implement this session (synthetic records D-016 where data needed); tick only if exact Check passes here
+2026-12-29 19:50 UTC | START   | 2.4.2    | implement this session (synthetic records D-016 where data needed); tick only if exact Check passes here
