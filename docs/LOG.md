@@ -770,3 +770,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:28 UTC | DONE    | 5.0      | Phase 5 broken down in BACKLOG standard layout (5.1 elevation data, 5.2 terrain, 5.3 water, 5.4 preview+gate); grounded in ARCHITECTURE/D-009/DCP1 s.6/TECHNIQUES on main
 2026-12-29 20:28 UTC | START   | 5.1.1    | pick elevation source: candidate USGS 3DEP 1/3 arc-second DEM tile n38w077 (public domain, S3 GeoTIFF); record D-number, add dc_dem to config/sources.yaml sha256 TBD (D-032)
 2026-12-29 20:28 UTC | DONE    | 5.1.1    | elevation source picked: dc_dem USGS 3DEP 1/3 arc-second tile n38w077 (D-043; sha256 TBD per D-032)
+2026-12-29 20:31 UTC | START   | 5.1.2    | data-pilot step: resolve dated USGS_13_n38w077 tile from S3 prefix listing (current+historical), download on runner to data/raw/USGS_13_n38w077.tif, sha256 -> dc_dem_sha256 annotation + bytes in sha256.txt (D-017/D-032/D-034 pattern); digest into config only from read-back
