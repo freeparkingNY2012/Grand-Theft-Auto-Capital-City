@@ -16,9 +16,11 @@ const PackIndex := preload("res://world/streaming/pack_index.gd")
 const KeepNear := preload("res://world/streaming/keep_near.gd")
 const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
+const Heightfield := preload("res://world/terrain/heightfield.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const PACKS_RELATIVE := "../out/packs/pilot"
+const TERRAIN_RELATIVE := "../out/terrain/pilot"
 const FRAMES_RELATIVE := "../reports/frames_sandbox.txt"
 
 var _label: Label
@@ -28,6 +30,7 @@ var _total_roads := 0
 var _total_vertices := 0
 var _total_buildings := 0
 var _building_packs := 0
+var _origin_mm: Array = [0, 0]
 var _frame_times_ms: Array = []
 var _problems: Array = []
 
@@ -60,6 +63,7 @@ func _ready() -> void:
 
 	var origin := FloatingOrigin.new()
 	origin.update(centre_mm)  # origin_mm now equals centre_mm
+	_origin_mm = origin.origin_mm
 
 	var streamer := KeepNear.new()
 	var changes := streamer.update(centre_mm, manifest)
@@ -117,6 +121,7 @@ func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: 
 	print("PASS: ROADS packs=%d roads=%d vertices=%d" % [_expected, _total_roads, _total_vertices])
 	_label.text = "PASS  ROADS\npacks built: %d\nroads: %d\nvertices: %d" % [_expected, _total_roads, _total_vertices]
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
+	_load_terrain()
 
 
 func _setup_camera_and_ground() -> void:
@@ -157,5 +162,77 @@ func _fail(message: String) -> void:
 	_problems.append(message)
 	print("FAIL: ROADS " + message)
 	_label.text = "FAIL  ROADS\n" + message
+	_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
+	get_tree().quit(2)
+
+
+## Step 5.3.4: load the DTM1 tiles beside the camera (out/terrain/pilot/,
+## compiled by tools/terrain/compile.py on the runner, step 5.3.1) and put
+## one heightfield mesh per tile under the packs. Placement: build_arrays
+## centres each chunk on its origin, so the instance sits at the tile
+## centre (bounds_mm) minus the floating origin, north as -Z. The flat
+## ground plane from _setup_camera_and_ground stays as the fallback where
+## no tile covers. Road ribbons are still built flat at y=0 (no draping
+## onto terrain heights yet); tile heights are absolute metres.
+## No tiles at all is a NOTE, not a failure (preview captures on a clean
+## checkout have the plane only); a tile that fails to read or build fails
+## loudly as FAIL: TERRAIN.
+func _load_terrain() -> void:
+	var terrain_dir := ProjectSettings.globalize_path("res://").path_join(TERRAIN_RELATIVE).simplify_path()
+	var names: Array = []
+	var dir := DirAccess.open(terrain_dir)
+	if dir != null:
+		dir.list_dir_begin()
+		var entry := dir.get_next()
+		while entry != "":
+			if entry.ends_with(".dtm"):
+				names.append(entry)
+			entry = dir.get_next()
+		dir.list_dir_end()
+	names.sort()
+	if names.is_empty():
+		print("terrain: no DTM1 tiles in %s (flat ground plane only)" % terrain_dir)
+		return
+	var builder = Heightfield.new()
+	var tiles := 0
+	var vertices_total := 0
+	var triangles_total := 0
+	for name in names:
+		var tile: Dictionary = Heightfield.read_dtm(terrain_dir.path_join(String(name)))
+		if tile.is_empty():
+			_fail_terrain("tile %s did not read" % String(name))
+			return
+		var box: Dictionary = {"result": null}
+		var task_id := builder.request_tile(tile, box)
+		if task_id < 0:
+			_fail_terrain("WorkerThreadPool refused tile %s" % String(name))
+			return
+		WorkerThreadPool.wait_for_task_completion(task_id)
+		var arrays: Dictionary = box.get("result", {})
+		if int(arrays.get("vertex_count", 0)) == 0:
+			_fail_terrain("tile %s built no geometry" % String(name))
+			return
+		var header: Dictionary = tile.get("header", {})
+		var bounds_mm: Dictionary = header.get("bounds_mm", {})
+		var centre_x_m := (float(bounds_mm.get("west", 0)) + float(bounds_mm.get("east", 0))) * 0.5 / 1000.0
+		var centre_y_m := (float(bounds_mm.get("south", 0)) + float(bounds_mm.get("north", 0))) * 0.5 / 1000.0
+		var instance := MeshInstance3D.new()
+		instance.name = "Terrain_" + str(header.get("tile_id", String(name).trim_suffix(".dtm")))
+		instance.mesh = Heightfield.make_mesh(arrays)
+		instance.material_override = Heightfield.make_material()
+		instance.position = Vector3(centre_x_m - float(_origin_mm[0]) / 1000.0, 0.0,
+				-(centre_y_m - float(_origin_mm[1]) / 1000.0))
+		add_child(instance)
+		tiles += 1
+		vertices_total += int(arrays.get("vertex_count", 0))
+		triangles_total += int(arrays.get("triangle_count", 0))
+	print("PASS: TERRAIN tiles=%d vertices=%d triangles=%d" % [tiles, vertices_total, triangles_total])
+	_label.text += "\nPASS  TERRAIN\ntiles: %d" % tiles
+
+
+func _fail_terrain(message: String) -> void:
+	_problems.append(message)
+	print("FAIL: TERRAIN " + message)
+	_label.text = "FAIL  TERRAIN\n" + message
 	_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
 	get_tree().quit(2)

@@ -193,3 +193,25 @@ static func build_arrays_from_dtm(tile: Dictionary) -> Dictionary:
 		return {"vertices": PackedVector3Array(), "normals": PackedVector3Array(),
 				"indices": PackedInt32Array(), "vertex_count": 0, "triangle_count": 0}
 	return build_arrays(heights, columns, float(header.get("post_m", 0.0)))
+
+
+## Queue one DTM1 tile's arrays on a WorkerThreadPool thread (the
+## request_synthetic pattern). The caller waits for completion on the main
+## thread, then reads box["result"].
+func request_tile(tile: Dictionary, box: Dictionary) -> int:
+	return WorkerThreadPool.add_task(
+		build_tile.bind(tile, box), false, "heightfield-tile")
+
+
+## Worker-thread entry point for request_tile: pure arrays only.
+static func build_tile(tile: Dictionary, box: Dictionary) -> void:
+	box["result"] = build_arrays_from_dtm(tile)
+
+
+## Flat single-colour material for terrain (step 5.3.3): albedo plus the
+## vertex normals from build_arrays, no textures yet.
+static func make_material() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.42, 0.5, 0.34)
+	mat.roughness = 0.95
+	return mat
