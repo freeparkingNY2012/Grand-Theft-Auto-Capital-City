@@ -80,7 +80,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: the command exits 0.
   - Log: `tools/log.sh DONE 0.3.2 "log and status ok"`
 
-- [ ] **0.3.3** Run the ready check.
+- [x] **0.3.3** Run the ready check.
   - Do: run the Check command.
   - Check: `GODOT=tools/bin/godot tools/ready.sh` ends with `READY`.
   - Done when: it ends with `READY`.
@@ -100,19 +100,27 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: the command prints a commit ID.
   - Log: `tools/log.sh DONE 0.4.2 "main pushed"`
 
-- [x] **0.4.2a** Add the GitHub Actions workflows.
-  - Why: `README.md` and `docs/RELEASES.md` both describe CI and a `preview-release` workflow; the repo has no `.github/` at all, so 0.4.3 has no run to be green and 0.4.4 has no builder. Added 2026-12-29 (issue #2).
-  - Do: create `.github/workflows/ci.yml` (on every push and pull request: install Godot 4.4.1 and xvfb, run `tools/doctor.sh`, `bash -n tools/*.sh`, the duplicate step-id scan, render every scene in `tools/preview_scenes.txt`, upload the PNGs as an artifact) and `.github/workflows/preview-release.yml` (on a `preview-*` tag: render the preview scenes, zip `game/`, create a pre-release with the PNGs and `preview-bundle.zip` attached, as `docs/RELEASES.md` describes).
+- [x] **0.4.3a** Add the missing CI workflows.
+  - Do: the repo has no `.github/workflows/` although `docs/RELEASES.md` and step 0.4.3 assume a `ci` workflow and a `preview-release` workflow. Add `.github/workflows/ci.yml` (on push to `main` and on pull requests to `main`: install xvfb/unzip, download Godot with `tools/get_godot.sh`, run `tools/doctor.sh` and `tools/ready.sh`) and `.github/workflows/preview-release.yml` (on `preview-*` tags and manual dispatch: capture previews with `tools/capture_previews.sh`, zip the project folder, create a pre-release with the PNGs and the zip attached). Added by the 2026-12-29 session because the tool 0.4.3 needs was missing; this is a new step, not an edit to 0.4.3.
+  - Check: `test -s .github/workflows/ci.yml && test -s .github/workflows/preview-release.yml && grep -q '^on:' .github/workflows/ci.yml && grep -q 'preview-' .github/workflows/preview-release.yml && echo workflows-present`
+  - Done when: it prints `workflows-present`.
+  - Log: `tools/log.sh DONE 0.4.3a "ci and preview-release workflows added"`
+
+- [x] **0.4.2a** Make a render checkable from a session with no GPU (layered on 0.4.3a).
+  - Merge note (2026-12-29): two sessions wrote `.github/workflows` at the same time. 0.4.3a was merged first and is what `preview-release.yml` still is. This step is what `ci.yml` now is on top of it: the same `ready` job, plus the extra checks below. Both are kept so the history is readable.
+  - Why: a session cannot download Godot or run a display (issue #3), cannot read a run's log, artifacts or job summary either (those hosts are unreachable), and had no way to say a frame was real. Also, `README.md` and `docs/RELEASES.md` assume the render checks exist.
+  - Do: in `.github/workflows/ci.yml`, run on every push and pull request (not only `main`), run `python3 -m unittest discover -s tools/tests`, fail on a frame that is not a PNG of at least 320x240, fail on a frame `tools/frame_stats.py --check` calls degenerate, publish each frame in the job summary and in check annotations so a GPU-less session can decode it (`docs/RENDER_CHECK.md`); add `tools/png_thumb.py` and `tools/frame_stats.py` and their tests; keep `preview-release.yml` as 0.4.3a wrote it.
   - Check: `gh run list --workflow=ci.yml --branch "$(git branch --show-current)" --limit=1 --json conclusion -q '.[0].conclusion'` prints `success`. (Pinned to the branch on 2026-12-29: several sessions push at once, so the newest run overall can belong to someone else and still be queued, which prints an empty line.)
-  - Done when: a `ci` run is green and its `preview-pngs` artifact is attached.
-  - Log: `tools/log.sh DONE 0.4.2a "ci green: <run url>"`
+  - Done when: a `ci` run is green, its `preview-pngs` artifact is attached, and the frame decoded out of its annotations is a picture of the scene.
+  - Log: `tools/log.sh DONE 0.4.2a "ci green: <run url>; frame opened"`
 
 - [ ] **0.4.2b** Make the repo match what its docs already promise about `.github/`.
-  - Why: `README.md` says `.github/` holds "CI (runs on every push to main), release workflow, issue templates"; `docs/WORKFLOW.md` and `docs/HONESTY.md` tell agents to file issues with "the blocker template" and the "decision template"; neither existed. Also, `tools/ready.sh` can only run on `main`, so `main` never ran the project's own check.
-  - Do: add `.github/ISSUE_TEMPLATE/blocker.yml` and `.github/ISSUE_TEMPLATE/decision.yml` (the fields both docs ask for), create the `blocker` and `decision` labels they use, and add a `ready` job to `.github/workflows/ci.yml` that runs `GODOT=tools/bin/godot tools/ready.sh` on every push to `main` only.
-  - Check: `grep -q '^name: blocker' .github/ISSUE_TEMPLATE/blocker.yml && grep -q '^name: decision' .github/ISSUE_TEMPLATE/decision.yml && grep -q 'name: tools/ready.sh' .github/workflows/ci.yml && echo 'templates and ready job present'` prints `templates and ready job present`. (Dependency-free on purpose: `pyyaml` is not installed in the sandbox, so the YAML is checked by eye once and by the greps every time.)
-  - Done when: both templates parse and the `ready` job shows up as skipped on a non-`main` run and runs on `main`.
-  - Log: `tools/log.sh DONE 0.4.2b "issue templates + ready job on main"`
+  - Why: `README.md` says `.github/` holds issue templates; `docs/WORKFLOW.md` and `docs/HONESTY.md` tell agents to file a blocker or a decision "with the template"; neither template and neither label existed.
+  - Do: add `.github/ISSUE_TEMPLATE/blocker.yml` and `.github/ISSUE_TEMPLATE/decision.yml` with the fields both docs ask for, and create the `blocker` and `decision` labels they use. (The `ready` job this step used to add already exists from 0.4.3a.)
+  - Check: `grep -q '^name: blocker' .github/ISSUE_TEMPLATE/blocker.yml && grep -q '^name: decision' .github/ISSUE_TEMPLATE/decision.yml && echo 'templates present'` prints `templates present`. (Dependency-free on purpose: `pyyaml` is not installed in the sandbox system Python.)
+  - Done when: both templates exist, both labels exist (`gh label list`), and one issue filed from a template shows the label.
+  - Log: `tools/log.sh DONE 0.4.2b "issue templates and labels"`
+
 
 - [ ] **0.4.3** Confirm CI is green on `main`.
   - Do: open the Actions tab and wait for the `ci` run from the push.

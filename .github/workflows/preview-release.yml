@@ -1,141 +1,65 @@
 name: preview-release
 
-# Builds a preview from a preview-NNNN tag: renders every scene in
-# tools/preview_scenes.txt from that exact commit and publishes a pre-release
-# with the PNGs and the project bundle attached. See docs/RELEASES.md.
-#
-# Tags are only ever made on main (docs/RELEASES.md). Previews are always
-# pre-releases; this workflow never marks anything as Latest.
+# Builds a preview pre-release from a preview-NNNN tag, per docs/RELEASES.md:
+# captures every scene in tools/preview_scenes.txt, zips the project folder,
+# and creates a pre-release with the PNGs and preview-bundle.zip attached.
+# Tags are made on main only (see docs/RELEASES.md). Running this workflow
+# by hand (workflow_dispatch) only uploads the captures and the bundle as
+# workflow artifacts; it does not create a release.
+
 on:
   push:
-    tags: ['preview-*']
+    tags:
+      - "preview-*"
   workflow_dispatch:
-    inputs:
-      tag:
-        description: existing preview-NNNN tag to build from
-        required: true
-      task_id:
-        description: task id the preview belongs to (for example 0.4.4)
-        required: false
-        default: ''
-      description:
-        description: one line saying what you are looking at
-        required: false
-        default: ''
 
 permissions:
   contents: write
 
 jobs:
   preview:
-    name: render and publish
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
-      - name: resolve the tag
-        id: tag
-        env:
-          INPUT_TAG: ${{ inputs.tag }}
-        run: |
-          set -euo pipefail
-          if [ -n "${INPUT_TAG:-}" ]; then
-            TAG="$INPUT_TAG"
-          else
-            TAG="${GITHUB_REF_NAME}"
-          fi
-          case "$TAG" in
-            preview-*) ;;
-            *) echo "not a preview tag: $TAG"; exit 1 ;;
-          esac
-          NNNN="${TAG#preview-}"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "nnnn=$NNNN" >> "$GITHUB_OUTPUT"
-
       - uses: actions/checkout@v4
+
+      - name: Install xvfb, unzip and zip
+        run: sudo apt-get update && sudo apt-get install -y xvfb unzip zip
+
+      - name: Download Godot 4.4.1
+        run: bash tools/get_godot.sh
+
+      - name: Capture preview scenes
+        run: |
+          bash tools/capture_previews.sh out/preview
+          ls -l out/preview
+
+      - name: Make preview bundle
+        run: |
+          zip -r preview-bundle.zip \
+            game config tools docs backlog README.md .gitignore \
+            -x 'tools/bin/*' 'game/.godot/*'
+
+      - name: Upload captures and bundle as artifacts
+        uses: actions/upload-artifact@v4
         with:
-          ref: ${{ steps.tag.outputs.tag }}
+          name: preview-${{ github.ref_name }}
+          path: |
+            out/preview/*.png
+            preview-bundle.zip
 
-      - name: install Godot 4.4.1 and the display libraries
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends \
-            xvfb libgl1 libglu1-mesa libgl1-mesa-dri \
-            libxcursor1 libxinerama1 libxi6 libxrandr2 libfontconfig1
-          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
-          tools/get_godot.sh
-
-      - name: render every scene in tools/preview_scenes.txt
-        run: GODOT=tools/bin/godot tools/capture_previews.sh out/preview
-
-      - name: bundle the project folder
-        run: |
-          set -euo pipefail
-          cd game
-          zip -q -r ../preview-bundle.zip . -x '.godot/*' -x '*.import'
-          cd ..
-          ls -l preview-bundle.zip out/preview
-
-      - name: write the release notes
+      - name: Create pre-release (tag pushes only)
+        if: startsWith(github.ref, 'refs/tags/preview-')
         env:
-          TAG: ${{ steps.tag.outputs.tag }}
-          NNNN: ${{ steps.tag.outputs.nnnn }}
-          INPUT_TASK_ID: ${{ inputs.task_id }}
-          INPUT_DESCRIPTION: ${{ inputs.description }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
-          SHA="$(git rev-parse HEAD)"
-          SUBJECT="$(git log -1 --pretty=%s)"
-          # task id: the dispatch input, else the "<step-id>: " prefix of the commit subject
-          TASK="${INPUT_TASK_ID:-}"
-          if [ -z "$TASK" ]; then
-            TASK="$(printf '%s' "$SUBJECT" | grep -oE '^[0-9]+\.[0-9]+[a-z]?' || true)"
-          fi
-          [ -n "$TASK" ] || TASK="unknown task"
-          DESC="${INPUT_DESCRIPTION:-$SUBJECT}"
-          {
-            echo "Task: $TASK"
-            echo
-            echo "## What you are looking at"
-            echo "$DESC"
-            echo
-            echo "Rendered from commit \`$SHA\` (tag \`$TAG\`) by:"
-            echo
-            echo '```'
-            echo "GODOT=tools/bin/godot tools/capture_previews.sh out/preview"
-            echo "sed -n '1,200p' tools/preview_scenes.txt"
-            echo '```'
-            echo
-            echo "Scenes in this preview:"
-            echo
-            echo '```'
-            grep -v -E '^\s*(#|$)' tools/preview_scenes.txt
-            echo '```'
-            echo
-            echo "## Known problems"
-            echo
-            echo "None known. This is a phase-0 placeholder: grey boxes on a ground plane, no map data yet."
-            echo
-            echo "## Commit"
-            echo
-            echo "\`$SHA\`"
-            echo
-            echo "Files attached: the PNGs above, and \`preview-bundle.zip\` (the \`game/\` folder)."
-          } > release-notes.md
-          echo "--- notes ---"
-          cat release-notes.md
-
-      - name: publish the pre-release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.tag.outputs.tag }}
-          NNNN: ${{ steps.tag.outputs.nnnn }}
-        run: |
-          set -euo pipefail
-          TITLE="$(head -1 release-notes.md | sed 's/^Task: //')"
+          TAG="${GITHUB_REF_NAME}"
+          NUM="${TAG#preview-}"
           gh release create "$TAG" \
             --prerelease \
-            --title "Preview $NNNN — $TITLE" \
-            --notes-file release-notes.md \
+            --title "Preview ${NUM} — first preview render" \
+            --notes "Preview ${NUM}, built from tag ${TAG} at commit ${GITHUB_SHA}.
+
+          What you are looking at: the PNGs attached were captured from the scenes listed in tools/preview_scenes.txt with tools/capture_previews.sh (Godot 4.4.1, software rendering in CI). preview-bundle.zip contains the project folder at this commit.
+
+          Known problems: see the entries around this tag in docs/LOG.md. This preview is a pre-release, never a stable release." \
             out/preview/*.png preview-bundle.zip
-          gh release view "$TAG" --json url -q .url
