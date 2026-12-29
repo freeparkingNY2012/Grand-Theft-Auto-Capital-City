@@ -1,8 +1,8 @@
 # Status
 
 - Phase: 2 — The pack format (DCP1). Phase 1 gate (1.5) passed this session (gate grep prints 0).
-- Last done step: 2.3.2 (writer test in `tools/tests/test_dcp1_writer.py` passes).
-- Next step: 2.4.1 (add `read_pack` to `tools/pack/dcp1.py`). Phase 2 has an open PR (#21, arena/65490f38) with overlapping files; see DECISION D-022 in docs/DECISIONS.md.
+- Last done step: 2.4.1 (DCP1 reader `read_pack` added to `tools/pack/dcp1.py`).
+- Next step: 2.4.2 (round-trip and determinism test in `tools/tests/test_dcp1_roundtrip.py`). Phase 2 has an open PR (#21, arena/65490f38) with overlapping files; see DECISION D-022 in docs/DECISIONS.md.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main, green on `ready`)
 - Blockers: 1.2.2 (local extract download) blocks 1.5 and every later phase. The data pipeline itself runs on a GitHub runner (D-012) and produces the numbers and the map there.

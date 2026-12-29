@@ -119,3 +119,117 @@ def write_pack(
         f.write(header_bytes)
         f.write(compressed_body)
     return out_path
+
+
+def _unpack_int_col(data: bytes, offset: int, count: int, fmt: str) -> tuple[list[int], int]:
+    size = struct.calcsize(fmt)
+    vals: list[int] = []
+    prev = 0
+    for _ in range(count):
+        (delta,) = struct.unpack_from(fmt, data, offset)
+        offset += size
+        prev += delta
+        vals.append(prev)
+    return vals, offset
+
+
+def _unpack_float_col(data: bytes, offset: int, count: int) -> tuple[list[float], int]:
+    vals: list[float] = []
+    for _ in range(count):
+        (v,) = struct.unpack_from("<f", data, offset)
+        offset += 4
+        vals.append(v)
+    return vals, offset
+
+
+def _unpack_str_col(data: bytes, offset: int, count: int) -> tuple[list[str], int]:
+    vals: list[str] = []
+    for _ in range(count):
+        (slen,) = struct.unpack_from("<H", data, offset)
+        offset += 2
+        vals.append(data[offset : offset + slen].decode("utf-8"))
+        offset += slen
+    return vals, offset
+
+
+def _unpack_geom_col(data: bytes, offset: int, count: int) -> tuple[list[list[list[float]]], int]:
+    vals: list[list[list[float]]] = []
+    for _ in range(count):
+        (npts,) = struct.unpack_from("<I", data, offset)
+        offset += 4
+        pts: list[list[float]] = []
+        for _ in range(npts):
+            x, y = struct.unpack_from("<ff", data, offset)
+            offset += 8
+            pts.append([x, y])
+        vals.append(pts)
+    return vals, offset
+
+
+def read_pack(path: str | Path) -> dict[str, Any]:
+    raw = Path(path).read_bytes()
+    if len(raw) < 12 or raw[:4] != MAGIC:
+        raise ValueError("Invalid DCP1 magic")
+    version, header_len = struct.unpack_from("<II", raw, 4)
+    if version != VERSION:
+        raise ValueError(f"Unsupported DCP1 version: {version}")
+    header_end = 12 + header_len
+    header = json.loads(raw[12:header_end].decode("utf-8"))
+    raw_body = zlib.decompress(raw[header_end:])
+    actual_sha = hashlib.sha256(raw_body).hexdigest()
+    if actual_sha != header["body_sha256"]:
+        raise ValueError("DCP1 body sha256 mismatch")
+
+    n_roads = int(header["counts"]["roads"])
+    n_buildings = int(header["counts"]["buildings"])
+    off = 0
+
+    r_ids, off = _unpack_int_col(raw_body, off, n_roads, "<q")
+    r_hwy, off = _unpack_str_col(raw_body, off, n_roads)
+    r_name, off = _unpack_str_col(raw_body, off, n_roads)
+    r_lanes, off = _unpack_int_col(raw_body, off, n_roads, "<i")
+    r_oneway, off = _unpack_int_col(raw_body, off, n_roads, "<i")
+    r_maxspeed, off = _unpack_float_col(raw_body, off, n_roads)
+    r_points, off = _unpack_geom_col(raw_body, off, n_roads)
+    r_src, off = _unpack_str_col(raw_body, off, n_roads)
+
+    roads = [
+        {
+            "id": r_ids[i],
+            "highway": r_hwy[i],
+            "name": r_name[i],
+            "lanes": r_lanes[i],
+            "oneway": r_oneway[i],
+            "maxspeed": r_maxspeed[i],
+            "points": r_points[i],
+            "src": r_src[i],
+        }
+        for i in range(n_roads)
+    ]
+
+    b_ids, off = _unpack_int_col(raw_body, off, n_buildings, "<q")
+    b_type, off = _unpack_str_col(raw_body, off, n_buildings)
+    b_name, off = _unpack_str_col(raw_body, off, n_buildings)
+    b_height, off = _unpack_float_col(raw_body, off, n_buildings)
+    b_levels, off = _unpack_int_col(raw_body, off, n_buildings, "<i")
+    b_footprint, off = _unpack_geom_col(raw_body, off, n_buildings)
+    b_src, off = _unpack_str_col(raw_body, off, n_buildings)
+
+    buildings = [
+        {
+            "id": b_ids[i],
+            "building": b_type[i],
+            "name": b_name[i],
+            "height": b_height[i],
+            "levels": b_levels[i],
+            "footprint": b_footprint[i],
+            "src": b_src[i],
+        }
+        for i in range(n_buildings)
+    ]
+
+    return {
+        "header": header,
+        "roads": roads,
+        "buildings": buildings,
+    }
