@@ -465,3 +465,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:04 UTC | BLOCKED | 4.5.1    | reports/frames_sandbox.txt absent (verified here); Godot frames cannot run without binary/xvfb. Not ticked
 2026-12-29 20:04 UTC | BLOCKED | 4.6.1    | depends on 4.4.1/4.4.2 captures (none produced here). Not ticked
 2026-12-29 20:04 UTC | BLOCKED | 4.6      | PHASE 4 GATE depends on 4.4.1, 4.4.2, 4.5.1, 4.6.1
+2026-12-29 20:05 UTC | NOTE    | 4.4.1    | PR #40 merged (CI run 52602940053 success on exact head 4e6ac95); branch fast-forwarded to merged main
