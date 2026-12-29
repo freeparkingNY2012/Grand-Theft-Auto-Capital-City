@@ -2,7 +2,7 @@
 
 - Phase: 2 — The pack format (DCP1), adopted from PR #21 and being re-verified on this branch; Phase 1 gate (1.5) passed on main (gate grep prints 0).
 - Last done step: 1.5 (Phase 1 gate, on main via PR #24). Phase 2/3/4 steps adopted here are being re-checked this session before ticking.
-- Next step: 3.4.1 (compile the packs) after the adopted 2.x/3.x checks pass this session — see backlog.
+- Next step: 4.1.1-4.3.1 verification on CI (pack index, keep-near, floating origin), then 4.4.1 road ribbons. 3.5.2/3.6 stay open: 4 of 8 synthetic packs empty.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
 - Blockers: sandbox cannot download Godot (`release-assets.githubusercontent.com`, curl 35) or the extract (`download.geofabrik.de`, curl 35); Godot/data checks run on CI/runners (D-012, D-016, D-017). See `docs/SANDBOX.md`.
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-8 (pilot map data)

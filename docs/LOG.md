@@ -248,3 +248,12 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:49 UTC | DONE    | 3.2.2    | ran: python3 -m unittest tools/tests/test_fuse.py -> 8 tests OK, including a building with no height getting a fallback height with src_height=PROC; synthetic fixtures
 2026-12-29 19:49 UTC | START   | 3.3.1    | procedural heights with a seed from the pack id
 2026-12-29 19:49 UTC | DONE    | 3.3.1    | ran: python3 tools/fuse/run.py --pilot --twice -> 'identical'; levels*3.2 m then seeded 6-40 m from sha256(pack_id:osm_id); synthetic data
+2026-12-29 19:56 UTC | START   | 3.4.1    | compile pilot packs from labelled synthetic fused data (D-016); run exact Check this session
+2026-12-29 19:57 UTC | START   | 3.5.1    | draw packs preview PNG (synthetic); run exact Check
+2026-12-29 19:57 UTC | DONE    | 3.4.1    | synthetic (D-016): python3 tools/pack/compile.py --pilot && verify.py printed '8 packs OK' this session; 3 roads 3 buildings on labelled synthetic data, NOT pilot extract
+2026-12-29 19:57 UTC | DONE    | 3.4.2    | synthetic: second compile --pilot run printed '0 rebuilt' (8 skipped) this session
+2026-12-29 19:57 UTC | DONE    | 3.5.1    | synthetic: preview.py wrote out/preview/pilot_packs.png (4.5K) this session; I opened the PNG: 8 dark cells, thin blue roads, 3 pink buildings visible
+2026-12-29 19:57 UTC | BLOCKED | 3.5.2    | 4 of 8 packs empty on synthetic data (P_0_1 P_2_0 P_3_0 P_3_1) so 'every pack has something' fails; preview release pending CI tag after merge. Not ticked
+2026-12-29 19:57 UTC | NOTE    | 2.1.1    | re-verified adopted PR21 checks this session locally: 2.1.1 test -s OK, 2.1.2 grep=TYPO50, 2.2.1 grid 9 lines, 2.3.1 imports, 2.3.2/2.4.1 writer OK, 2.4.2 roundtrip OK, 3.1.2 rules OK, 3.2.2 fuse OK, 3.3.1 identical; Godot halves (2.5.1/2.5.2/2.6.1/4.1.1-4.3.1) to be re-run on CI on exact commit (D-017)
+2026-12-29 19:57 UTC | START   | 4.1.1    | verify pack index/keep-near/floating-origin test scenes on CI (no Godot here, curl 35 to release-assets); tick only from CI run on exact commit
+2026-12-29 19:57 UTC | NOTE    | 2.1.2    | correction to previous NOTE typo: the 2.1.2 grep printed 50 (above 10), not TYPO50
