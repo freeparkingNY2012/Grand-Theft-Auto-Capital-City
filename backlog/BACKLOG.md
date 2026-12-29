@@ -134,13 +134,13 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.1 — Pick the pilot box
 
-- [ ] **1.1.1** Read the region file.
+- [x] **1.1.1** Read the region file.
   - Do: open `config/region.yaml`. Find the four `bounds_wgs84` numbers.
   - Check: `grep -c "bounds_wgs84" config/region.yaml` prints `1`.
   - Done when: you can say which number is north.
   - Log: `tools/log.sh DONE 1.1.1 "region read"`
 
-- [ ] **1.1.2** Create the pilot box file.
+- [x] **1.1.2** Create the pilot box file.
   - Do: create `config/pilot.yaml` with exactly this content:
     ```
     name: downtown_dc
@@ -159,13 +159,13 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 1.1.2 "pilot.yaml written"`
 
-- [ ] **1.1.3** Check that the pilot box holds its landmarks.
+- [x] **1.1.3** Check that the pilot box holds its landmarks.
   - Do: create `tools/check_pilot.py` (a small script that reads `config/pilot.yaml` and checks every `must_contain` point is inside the box). Use Python's built-in `yaml` only if installed; otherwise, write the four numbers into the script directly and say so in the log.
   - Check: `python3 tools/check_pilot.py` prints `pilot box OK` and exits 0.
   - Done when: it prints `pilot box OK`.
   - Log: `tools/log.sh DONE 1.1.3 "pilot box holds landmarks"`
 
-- [ ] **1.1.4** Phase-1 pilot size decision.
+- [x] **1.1.4** Phase-1 pilot size decision.
   - Do: write a `decision` note to `docs/DECISIONS.md` as D-011: "Pilot is 4 km by 2 km around the Mall (8 packs of 1 km), not one pack. Reason: the Lincoln Memorial and the Capitol are 4 km apart." Replace the D-005 line about one pack.
   - Check: `grep -q "D-011" docs/DECISIONS.md`
   - Done when: the grep finds it.

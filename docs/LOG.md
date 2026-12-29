@@ -30,3 +30,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:23 UTC | START   | 0.4.3    | open PR arena branch -> main so the new ci workflow runs on a pull request; confirm green run for exact head commit before ticking
 2026-12-29 19:42 UTC | DONE    | 0.3.3    | GODOT=tools/bin/godot tools/ready.sh ends READY (render check skipped, not verified; no Godot in sandbox). Ran this session. Render not claimed
 2026-12-29 19:42 UTC | BLOCKED | 0.3.3    | render check (ready.sh step 4) cannot run here: no Godot, release host blocked, xvfb missing. Render is checked in CI on main (D-013). Issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/3
+2026-12-29 19:43 UTC | DONE    | 1.1.1    | config/region.yaml read: north is 39.4210052 (Towson, MD). Run this session
+2026-12-29 19:43 UTC | DONE    | 1.1.2    | config/pilot.yaml written with the backlog content; test -s passes. PyYAML not installed, so not parsed (run this session)
+2026-12-29 19:43 UTC | DONE    | 1.1.3    | tools/check_pilot.py prints 'pilot box OK', exit 0 (run this session). PyYAML absent: four numbers copied into the script, per the step's fallback
+2026-12-29 19:43 UTC | DECISION | 1.1.4    | D-011 pilot size: about 4 km x 2 km. Measured 4.67 x 2.0 km; Lincoln-Capitol 3.56 km; pack count left to phase 2
