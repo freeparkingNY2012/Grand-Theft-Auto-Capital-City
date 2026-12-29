@@ -30,3 +30,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:36 UTC | START   | 1.1.1    | read config/region.yaml bounds_wgs84; north is the largest latitude
 2026-12-29 19:36 UTC | DONE    | 1.1.1    | grep -c bounds_wgs84 config/region.yaml prints 1 (run this session); north = 39.4210052 (Towson)
 2026-12-29 19:36 UTC | START   | 1.1.2    | create config/pilot.yaml with exactly the content in the backlog step
+2026-12-29 19:36 UTC | DONE    | 1.1.2    | pilot.yaml written (test -s passes this session)
