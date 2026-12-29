@@ -21,3 +21,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:23 UTC | START   | 1.1.1    | reading the region box and naming which bound is north
 2026-12-29 19:23 UTC | DONE    | 1.1.1    | ran: grep -c bounds_wgs84 config/region.yaml -> 1; north bound is 39.4210052 (Towson MD), read from config/region.yaml
 2026-12-29 19:23 UTC | START   | 1.1.2    | writing config/pilot.yaml exactly as the backlog specifies
+2026-12-29 19:24 UTC | DONE    | 1.1.2    | ran: test -s config/pilot.yaml -> exit 0; file written exactly as the backlog block
+2026-12-29 19:24 UTC | START   | 1.1.3    | writing tools/check_pilot.py and running it
+2026-12-29 19:24 UTC | DONE    | 1.1.3    | ran: python3 tools/check_pilot.py -> 'pilot box OK' exit 0; also checked the stdlib fallback parser (same 4 landmarks) and a negative case (-77.2 lon) which exits 1
