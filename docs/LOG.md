@@ -183,6 +183,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 
 2026-12-29 19:50 UTC | NOTE    | 2.1.1    | merged origin/main 3d04757 (PR #17) into session branch pre-PR7-merge; LOG union both sides; STATUS/DECISIONS/sources/check_pilot took main; tools/data/* auto-took main real implementations (my earlier versions remain in pre-merge commits 78f2c48)
 2026-12-29 19:50 UTC | DECISION | 2.1.1    | D-012 collision resolved: main D-012 (runner data) kept; session entries renumbered to D-013/D-014/D-015 (next free numbers)
+2026-12-29 19:54 UTC | START   | 1.2.2    | runner route (D-021 on PR #22 and session instruction): dispatch data-pilot on this branch head, read sha256 + bytes from that run's data-report body, record run ID in sources.yaml, amend Check to verify it. Note: PR #22 (arena/ac761902) also claims 1.2.2 from older run 52598055001; this session's run is the evidence used here
 2026-12-29 19:51 UTC | NOTE    | 2.1.1    | PR #7 merged by this session (merge commit 36515d7; CI run 52600503078 success on exact head 26bbee0 viewed first)
 2026-12-29 19:51 UTC | START   | 2.1.1    | adopt docs/tech/DCP1.md from arena/65490f38 (remote STARTs exist there/9a10/9ad2; adopting, not forking); run Check here
 2026-12-29 19:52 UTC | DONE    | 2.1.1    | DCP1 spec written (adopted from arena/65490f38; test -s passes here, magic/header/body present)
@@ -283,6 +284,29 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | DONE    | 1.5      | PHASE 1 GATE: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session; 1.2.2 ticked on evidence (D-024)
 2026-12-29 19:55 UTC | NOTE    | 1.5      | issue #20 defect 1 (example line counted by gate) already reworded on main to N.N.N by another session; confirmed this session: example line 8 no longer matches the gate pattern
 2026-12-29 19:56 UTC | START   | 2.1.1    | adopt PR #21 (arena/65490f38) Phase2-4 work onto this branch, resolve conflicts vs main 837e78e, re-run every Check locally (Python) and on CI (Godot), tick only what passes this session
+2026-12-29 19:57 UTC | START   | 2.1.1    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
+2026-12-29 19:57 UTC | START   | 2.1.2    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
+2026-12-29 19:57 UTC | START   | 2.2.1    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
+2026-12-29 19:57 UTC | START   | 2.3.1    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
+2026-12-29 19:57 UTC | START   | 2.3.2    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
+2026-12-29 19:57 UTC | START   | 2.4.1    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
+2026-12-29 19:57 UTC | START   | 2.4.2    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
+2026-12-29 19:57 UTC | START   | 2.5.1    | claim on arena/f69bd247 (no START for any Phase 2 step on main or on any branch at this time); own files, does not copy PR #21
+2026-12-29 20:00 UTC | DONE    | 2.1.1    | docs/tech/DCP1.md written; test -s passes (run this session)
+2026-12-29 20:00 UTC | DONE    | 2.1.2    | field table: grep -c '| ' docs/tech/DCP1.md = 36 (>10), run this session
+2026-12-29 20:00 UTC | DONE    | 2.2.1    | pack grid: python3 tools/pack/grid.py && wc -l < config/pack_grid.csv = 9 (8 packs + header), run this session; D-025 explains 4x2 placement
+2026-12-29 20:00 UTC | DONE    | 2.3.1    | dcp1 imports: python3 -c 'import dcp1' prints 'dcp1 imports' (this session); stdlib only
+2026-12-29 20:00 UTC | DONE    | 2.3.2    | python3 -m unittest tools/tests/test_dcp1_writer.py → OK (2 tests, this session)
+2026-12-29 20:00 UTC | DONE    | 2.4.1    | reader in tools/pack/dcp1.py; python3 -m unittest tools/tests/test_dcp1_writer.py → OK (includes read-back test, this session)
+2026-12-29 20:00 UTC | DONE    | 2.4.2    | python3 -m unittest tools/tests/test_dcp1_roundtrip.py → OK (3 tests: values equal, identical bytes, bad checksum refused; this session)
+2026-12-29 20:00 UTC | BLOCKED | 2.5.1    | Godot file written (game/world/streaming/dcp1_reader.gd) but not opened in an editor: no Godot here. get_godot.sh error: curl (35) SSL_connect to release-assets.githubusercontent.com:443. MANUAL check not done; step not ticked
+2026-12-29 20:00 UTC | BLOCKED | 2.5.2    | ReaderTest.tscn and reader_test.gd written; the render check needs Godot (tools/shot.sh): same curl (35) error; PASS not seen; not ticked
+2026-12-29 20:00 UTC | BLOCKED | 2.6.1    | tools/parity.sh written; run here: 'PARITY FAIL: python count=3; godot count= sha=' (no Godot binary), exit 1; not ticked
+2026-12-29 20:00 UTC | NOTE    | 2.7      | gate not passed: 2.5.2 and 2.6.1 unticked (blocked, D-029)
+2026-12-29 20:00 UTC | NOTE    | 1.2.2    | evidence this session: data-pilot run 52601416915 on commit 3364bc5 → data-report-20; body: sha256 d20944f7…b8a508d6, bytes 21155355 (D-026). Earlier run 52598055001 gave the same digest
+2026-12-29 20:00 UTC | NOTE    | 1.5      | gate grep on main = 0 (run this session); 1.2.2 ticked on main; this session's run 52601416915 is additional evidence
+2026-12-29 20:00 UTC | NOTE    | 6        | unit tests for coverage.py and plot_pilot.py already exist on main (tools/tests/test_data_scripts.py: test_coverage_synthetic, test_plot_synthetic_png); ran this session: 6 tests OK. Not duplicated
+2026-12-29 20:01 UTC | NOTE    | 2.7      | slip, reported: one mistyped 'git push origin arena/f69bd247-grand-troubled' ran this session; git rejected it (no such local ref) and no branch was created on origin (checked with git ls-remote). Only arena/f69bd247-grand-theft-auto-capital-city exists
 2026-12-29 19:57 UTC | START   | 3.5.2    | adopt PR #25 (Phase 2/3 synthetic through 3.5.1) into this branch, re-run its Python checks here, look at the pack picture, and log preview pending for synthetic empty packs; then fix the PackIndexTest centre failure seen on CI (run 52601464237) under 4.1.1
 2026-12-29 19:51 UTC | START   | 2.1.1    | merge arena/65490f38 (PR #21: phase 2 + 3.1-3.3 + 4.1-4.3 work) into this session branch, resolve the doc conflicts, and re-run every Check it claims before anything is ticked on main
 2026-12-29 19:22 UTC | START   | 0.3.1    | read START_HERE/WORKFLOW/COMMUNICATION/RELEASES in order this session (START_HERE twice); will state rules and write NOTE; restore exec bits on tools/*.sh (100644 prevented running documented commands)
@@ -461,6 +485,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:06 UTC | START   | 4.6.1    | publish streamed city preview: preview_scenes already lists PilotStreamed (roads/buildings); tag preview-0002 on main after PR27 merge, verify release
 2026-12-29 19:57 UTC | BLOCKED | 0.3.3    | tools/get_godot.sh: curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443; doctor also reports MISS xvfb-run; issue #11
 2026-12-29 19:57 UTC | NOTE    | 2.1.1    | PR #26 overlaps Phase 2; merge-base with current main exits 1 and GitHub reports CONFLICTING; PR comment records evidence. Gate 1.5 grep prints 0; corrected stale STATUS blockers.
+2026-12-29 20:01 UTC | NOTE    | 2.5.2    | merge of origin/main (d49e594) found main already ticks 2.1.1-2.7 with its own versions of the same files (grid, dcp1, Godot reader, parity). On this branch the merge takes main's versions for every conflicting file. The Phase 2 files written earlier on this branch (9c5f190..356e918) are superseded and not kept, except the byte-count line in data-pilot.yml (D-030). My earlier BLOCKED lines for 2.5.1, 2.5.2 and 2.6.1 are history; main's ticks come from its own evidence
 2026-12-29 20:00 UTC | NOTE    | 3.1.2    | renumbered my D-023 (grid) to D-025 and D-024 (synthetic work) to D-026 because main already has D-023 and D-024 from other sessions; references in STATUS and this log before this line are to the old numbers
 2026-12-29 20:02 UTC | NOTE    | 2.2.1    | superseded on main: main's grid (9 lines, 8 cells, lon/lat-aligned 4x2) passes the original Check. This branch's 15-cell UTM result (D-025 on this branch, not carried over) is a different method; the difference is recorded here, not decided. My BLOCKED 2.2.1 line above is superseded by main's tick.
 2026-12-29 20:02 UTC | NOTE    | 3.5.1    | superseded: my tools/pack/preview.py (with the layout bug in NOTE above) and my synthetic packs were dropped in the merge with main, which has its own preview and synthetic tools (D-028). Main's files are kept.
