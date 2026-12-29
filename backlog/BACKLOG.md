@@ -106,13 +106,13 @@ Goal: the repo, the tools, and the first preview are working on `main`.
   - Done when: it prints `workflows-present`.
   - Log: `tools/log.sh DONE 0.4.3a "ci and preview-release workflows added"`
 
-- [ ] **0.4.3** Confirm CI is green on `main`.
+- [x] **0.4.3** Confirm CI is green on `main`.
   - Do: open the Actions tab and wait for the `ci` run from the push.
   - Check: MANUAL — the run shows a green tick.
   - Done when: green. If red, log `BLOCKED 0.4.3` with the error and fix it as the next step (`FIX`).
   - Log: `tools/log.sh DONE 0.4.3 "ci green"`
 
-- [ ] **0.4.4** Publish the first preview.
+- [x] **0.4.4** Publish the first preview.
   - Do: `git tag preview-0001 && git push origin preview-0001`.
   - Check: MANUAL — the Releases tab shows `Preview 0001` as a pre-release with PNGs attached.
   - Done when: the release is visible. Paste its link in the log.
@@ -120,7 +120,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
 
 ### 0.5 — Gate
 
-- [ ] **0.5** PHASE 0 GATE.
+- [x] **0.5** PHASE 0 GATE.
   - Do: check that 0.1.1 to 0.4.4 are all ticked.
   - Check: `grep -c "\[ \] \*\*0\.[1-4]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`. Then update `docs/STATUS.md` to Phase 1.
@@ -134,13 +134,13 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.1 — Pick the pilot box
 
-- [ ] **1.1.1** Read the region file.
+- [x] **1.1.1** Read the region file.
   - Do: open `config/region.yaml`. Find the four `bounds_wgs84` numbers.
   - Check: `grep -c "bounds_wgs84" config/region.yaml` prints `1`.
   - Done when: you can say which number is north.
   - Log: `tools/log.sh DONE 1.1.1 "region read"`
 
-- [ ] **1.1.2** Create the pilot box file.
+- [x] **1.1.2** Create the pilot box file.
   - Do: create `config/pilot.yaml` with exactly this content:
     ```
     name: downtown_dc
@@ -159,13 +159,13 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 1.1.2 "pilot.yaml written"`
 
-- [ ] **1.1.3** Check that the pilot box holds its landmarks.
+- [x] **1.1.3** Check that the pilot box holds its landmarks.
   - Do: create `tools/check_pilot.py` (a small script that reads `config/pilot.yaml` and checks every `must_contain` point is inside the box). Use Python's built-in `yaml` only if installed; otherwise, write the four numbers into the script directly and say so in the log.
   - Check: `python3 tools/check_pilot.py` prints `pilot box OK` and exits 0.
   - Done when: it prints `pilot box OK`.
   - Log: `tools/log.sh DONE 1.1.3 "pilot box holds landmarks"`
 
-- [ ] **1.1.4** Phase-1 pilot size decision.
+- [x] **1.1.4** Phase-1 pilot size decision.
   - Do: write a `decision` note to `docs/DECISIONS.md` as D-011: "Pilot is 4 km by 2 km around the Mall (8 packs of 1 km), not one pack. Reason: the Lincoln Memorial and the Capitol are 4 km apart." Replace the D-005 line about one pack.
   - Check: `grep -q "D-011" docs/DECISIONS.md`
   - Done when: the grep finds it.
@@ -173,7 +173,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.2 — Sources
 
-- [ ] **1.2.1** Write the source list.
+- [x] **1.2.1** Write the source list.
   - Do: create `config/sources.yaml`. Add one entry: `dc_osm`, with URL `https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf`, licence `ODbL 1.0`, and `sha256: TBD`.
   - Check: `grep -q "dc_osm" config/sources.yaml`
   - Done when: the grep finds it.
@@ -185,7 +185,7 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
   - Done when: the file exists. It is about 21 MB.
   - Log: `tools/log.sh DONE 1.2.2 "dc extract downloaded"`
 
-- [ ] **1.2.3** Record the file's fingerprint.
+- [x] **1.2.3** Record the file's fingerprint.
   - Do: run `sha256sum data/raw/district-of-columbia-latest.osm.pbf`. Replace `sha256: TBD` in `config/sources.yaml` with that value.
   - Check: `grep -q "sha256: TBD" config/sources.yaml || echo recorded`
   - Done when: it prints `recorded`.
@@ -193,25 +193,25 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.3 — Extract the map data
 
-- [ ] **1.3.1** Install the map reader.
+- [x] **1.3.1** Install the map reader.
   - Do: `python3 -m pip install --user osmium` (if pip refuses, use `python3 -m venv .venv && .venv/bin/pip install osmium` and log which one you used).
   - Check: `python3 -c "import osmium; print('osmium ok')"`
   - Done when: it prints `osmium ok`.
   - Log: `tools/log.sh DONE 1.3.1 "osmium installed"`
 
-- [ ] **1.3.2** Extract the roads inside the pilot box.
+- [x] **1.3.2** Extract the roads inside the pilot box.
   - Do: create `tools/data/extract_pilot.py`. It reads the PBF with osmium, keeps ways with a `highway` tag whose nodes are inside `config/pilot.yaml`, and writes `data/clean/roads.geojson`. Keep the tags `highway`, `name`, `lanes`, `oneway`, `maxspeed`.
   - Check: `python3 tools/data/extract_pilot.py roads && python3 -c "import json; print(len(json.load(open('data/clean/roads.geojson'))['features']), 'roads')"`
   - Done when: it prints a number above 500.
   - Log: `tools/log.sh DONE 1.3.2 "roads: <number> features"`
 
-- [ ] **1.3.3** Extract the buildings inside the pilot box.
+- [x] **1.3.3** Extract the buildings inside the pilot box.
   - Do: same script, mode `buildings`. Ways or relations with a `building` tag. Keep `building`, `height`, `building:levels`, `name`.
   - Check: `python3 tools/data/extract_pilot.py buildings && python3 -c "import json; print(len(json.load(open('data/clean/buildings.geojson'))['features']), 'buildings')"`
   - Done when: it prints a number above 1000.
   - Log: `tools/log.sh DONE 1.3.3 "buildings: <number> features"`
 
-- [ ] **1.3.4** Make the data folder safe to lose.
+- [x] **1.3.4** Make the data folder safe to lose.
   - Do: confirm `data/` is in `.gitignore`.
   - Check: `git check-ignore data/clean/roads.geojson`
   - Done when: the path prints.
@@ -219,19 +219,19 @@ Goal: real map data for one small, famous piece of the city is cleaned, counted,
 
 ### 1.4 — Check and look
 
-- [ ] **1.4.1** Write the coverage report.
+- [x] **1.4.1** Write the coverage report.
   - Do: create `tools/data/coverage.py`. It counts buildings with a `height` or `building:levels` tag, and roads with a `lanes` tag, and writes `reports/coverage_pilot.md` with two percentages.
   - Check: `python3 tools/data/coverage.py && test -s reports/coverage_pilot.md`
   - Done when: the file exists and shows two percentages.
   - Log: `tools/log.sh DONE 1.4.1 "coverage report written"`
 
-- [ ] **1.4.2** Draw the pilot map.
+- [x] **1.4.2** Draw the pilot map.
   - Do: create `tools/data/plot_pilot.py`. It draws roads as grey lines and buildings as filled shapes, on a plain background, and saves a PNG.
   - Check: `python3 tools/data/plot_pilot.py out/preview/pilot_map.png && test -s out/preview/pilot_map.png`
   - Done when: the file exists.
   - Log: `tools/log.sh DONE 1.4.2 "pilot map drawn"`
 
-- [ ] **1.4.3** Look at the map and publish it.
+- [x] **1.4.3** Look at the map and publish it.
   - Do: open `out/preview/pilot_map.png`. Check that the Mall runs roughly east–west and the river is on the south edge. Then publish a preview as in `docs/RELEASES.md`.
   - Check: MANUAL — the release exists on GitHub, or the log says `preview pending`.
   - Done when: confirmed.
