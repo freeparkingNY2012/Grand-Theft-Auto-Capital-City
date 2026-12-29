@@ -158,3 +158,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:54 UTC | START   | 2.5.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
 2026-12-29 19:54 UTC | START   | 2.5.2    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
 2026-12-29 19:54 UTC | START   | 2.6.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | DONE    | 2.1.1    | DCP1 spec written: docs/tech/DCP1.md (magic, version, JSON header, zlib body). test -s passes this session
+2026-12-29 19:54 UTC | DONE    | 2.1.2    | field table written in docs/tech/DCP1.md; grep -c '| ' prints 32 (>10) this session
+2026-12-29 19:55 UTC | BLOCKED | 2.2.1    | python3 tools/pack/grid.py && wc -l < config/pack_grid.csv prints 16 (15 cells + header), Check expects 9. Box is rotated in UTM; 15 cells of 1 km overlap it, overlaps sum to box area. Check not changed. See D-023.
