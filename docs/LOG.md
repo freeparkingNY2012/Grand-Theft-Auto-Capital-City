@@ -197,3 +197,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:59 UTC | START   | 2.1.1    | Write the DCP1 format document docs/tech/DCP1.md
 2026-12-29 19:59 UTC | DONE    | 2.1.1    | DCP1 spec written; test -s docs/tech/DCP1.md passed this session
 2026-12-29 19:59 UTC | START   | 2.1.2    | Add road and building field table to docs/tech/DCP1.md
+2026-12-29 19:59 UTC | DONE    | 2.1.2    | field table written; grep -c '| ' docs/tech/DCP1.md printed 23 this session
