@@ -1,11 +1,11 @@
 # Status
 
 - Phase: 2 — The pack format (DCP1). Phase 1 gate (1.5) passed this session (gate grep prints 0).
-- Last done step: 1.4.3 (pilot map published: release `data-report-8`, pilot_map.png 163,118 B; looked at a 900 px copy).
-- Next step: 2.1.1 (write the format document) — see backlog. Phase 2 has an open PR (#21, arena/65490f38) with overlapping files; see DECISION D-022 in docs/DECISIONS.md.
+- Last done step: 2.1.1 (DCP1 format document written; check run this session)
+- Next step: 2.1.2 (field list) — see backlog. Phase 2 has an open PR (#21, arena/65490f38) with overlapping files; see DECISIONS D-022/D-025.
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main, green on `ready`)
-- Blockers: 1.2.2 (local extract download) blocks 1.5 and every later phase. The data pipeline itself runs on a GitHub runner (D-012) and produces the numbers and the map there.
+- Blockers: local 1.2.2 download unreachable in sandbox (runner route D-012/D-021/D-023; gate 1.5 already passed on main). Renderer/Godot steps need CI annotations (D-017). Exact list below is being refreshed as steps complete.
 
 - Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-8 (pilot map data)
 

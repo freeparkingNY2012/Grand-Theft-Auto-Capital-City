@@ -171,3 +171,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | DECISION | 0.3.3    | ready.sh arena/* acceptance kept per D-013 on main (user-assigned D-012 already used on main for runner data); no duplicate D-012 entry
 2026-12-29 19:56 UTC | START   | 2.1.1    | write docs/tech/DCP1.md (magic, header, body); remote checked: no START on main log, PR #21 has its own (D-022/D-025 govern)
 2026-12-29 19:56 UTC | DECISION | 2.1.1    | D-025: PR #21 remote STARTs noted; D-022 parallel-draft adjudication followed, no PR #21 files read/copied
+2026-12-29 19:56 UTC | DONE    | 2.1.1    | test -s docs/tech/DCP1.md exits 0 this session; doc names magic DCP1, JSON header keys, columnar zlib body
+2026-12-29 19:56 UTC | NOTE    | 1.2.2    | annotation read-back works (D-023): check-run 162767925374 annotation verbatim '[failure] Geofabrik download failed for dc_osm (see docs/DECISIONS.md D-023)' on head 719e8ee; curl stderr itself not readable from sandbox; sources.yaml sha d20944f7 from earlier successful runner run stands; will re-probe with curl error captured into annotation
