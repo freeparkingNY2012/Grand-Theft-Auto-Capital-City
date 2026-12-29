@@ -289,7 +289,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.3 — The writer
 
-- [ ] **2.3.1** Write the packer.
+- [x] **2.3.1** Write the packer.
   - Do: create `tools/pack/dcp1.py` with a function `write_pack(path, pack_id, records)` that follows `docs/tech/DCP1.md` exactly. Use only the Python standard library (`struct`, `json`, `zlib`, `hashlib`).
   - Check: `python3 -c "import sys; sys.path.insert(0,'tools/pack'); import dcp1; print('dcp1 imports')"`
   - Done when: it prints `dcp1 imports`.
