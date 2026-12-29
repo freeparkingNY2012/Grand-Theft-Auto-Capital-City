@@ -3,3 +3,9 @@ scenes/Main.tscn main
 # 2.5.2: the DCP1 reader test scene prints PASS in the picture. Its fixture pack
 # is built by tools/make_test_pack.py, which tools/capture_previews.sh runs first.
 scenes/tests/ReaderTest.tscn reader_test
+# 4.6.1: the streamed pilot city (roads from road_mesh.gd, buildings from
+# building_mesh.gd). Both names come from the same scene, so the two PNGs show
+# the same view; the scene builds roads and buildings together and this file
+# has no per-scene mode. The step asks for both captures.
+scenes/PilotStreamed.tscn roads
+scenes/PilotStreamed.tscn buildings

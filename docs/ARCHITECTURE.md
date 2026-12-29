@@ -12,8 +12,8 @@ Sources (OSM, Census TIGER, county/city open data, elevation, aerial imagery)
   -> tools/pack/        DCP1 writer, manifest, deterministic output
   -> out/packs/         streamed by the game, git-ignored
   -> game/world/        streaming, meshes, roads, buildings, terrain
-  -> game/render/       shaders, environment, quality tiers
-  -> game/play/         vehicles, traffic, UI, audio (later phases)
+  -> game/render/       shaders, environment, quality tiers (planned, not yet created)
+  -> game/play/         vehicles, traffic, UI, audio (planned, later phases, not yet created)
 ```
 
 ## Folders
@@ -21,8 +21,8 @@ Sources (OSM, Census TIGER, county/city open data, elevation, aerial imagery)
 |---|---|---|
 | `game/world/streaming/` | world | pack index, loader, keep-near, floating origin |
 | `game/world/` | world | roads, buildings, terrain, vegetation |
-| `game/render/` | render | shaders, environment, quality tiers |
-| `game/play/` | gameplay | vehicles, traffic, UI, audio |
+| `game/render/` | render (planned, not yet created) | shaders, environment, quality tiers |
+| `game/play/` | gameplay (planned, not yet created) | vehicles, traffic, UI, audio |
 | `tools/data/`, `tools/fuse/`, `tools/pack/` | data pipeline | Python 3.12, stdlib + pinned libs |
 | `tools/*.sh` | tooling | doctor, screenshot, bench, release helpers |
 | `config/` | all | region, sources, fusion, quality tiers |

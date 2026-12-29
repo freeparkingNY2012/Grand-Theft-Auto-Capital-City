@@ -10,9 +10,9 @@ extends RefCounted
 ## The body is a zlib stream (RFC 1950: 2-byte header, deflate data, 4-byte
 ## adler32). Godot 4.4 has no Compression class in GDScript, so this uses
 ## PackedByteArray.decompress(), which needs the decompressed size; that is
-## header key body_plain_length. Mode 1 is COMPRESSION_DEFLATE, which takes the
-## whole zlib stream in Godot 4.4 (checked on CI, run 52604605976: stripping the
-## header and trailer first logged an error for every pack).
+## header key body_plain_length. Mode 1 is COMPRESSION_DEFLATE. Both the raw
+## deflate payload (zlib header and trailer stripped) and the whole zlib stream
+## are tried, because engines differ on which one mode 1 expects.
 
 const MAGIC := "DCP1"
 const VERSION := 1
@@ -86,14 +86,14 @@ static func read_pack(path: String) -> Dictionary:
 	if plain_length < 0:
 		push_error("DCP1: %s header has no body_plain_length" % path)
 		return {}
-	# The body is a zlib stream (RFC 1950). Godot DEFLATE takes the whole stream;
-	# stripping the 2-byte header and 4-byte trailer first made every pack log a
-	# decompress error before the fallback worked (CI run 52604605976).
-	# An empty pack (no roads, no buildings) has plain_length 0: Godot refuses a
-	# zero-size buffer, so there is nothing to inflate.
+	# An empty body is legal (spec section 1): decompress(size=0) errors
+	# in the engine, so skip inflation when body_plain_length is 0.
 	var plain := PackedByteArray()
 	if plain_length > 0:
-		plain = _inflate(body, plain_length)
+		var payload := body.slice(2, body.size() - 4)
+		plain = _inflate(payload, plain_length)
+		if plain.size() != plain_length:
+			plain = _inflate(body, plain_length)
 	if plain.size() != plain_length:
 		push_error("DCP1: %s body did not inflate to %d bytes" % [path, plain_length])
 		return {}
