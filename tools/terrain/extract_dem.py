@@ -1,229 +1,230 @@
 #!/usr/bin/env python3
-"""Clip the downloaded DEM to the pilot box (backlog 5.2.2).
+"""Clip the DEM GeoTIFF to the pilot box (step 5.2.2).
 
-Reads the usgs_dem GeoTIFF tile (config/sources.yaml; downloaded on the
-runner by .github/workflows/data-pilot.yml) with the reader core in
-tools/data/elevation.py (TIFF LZW + TN3 predictor 3 capable), cuts out
-the float32 window covering config/pilot.yaml's bounds_wgs84, and
-writes it as a small uncompressed GeoTIFF (data/raw/usgs_dem_pilot.tif)
-for tools/terrain/dem.py (5.2.3) to resample into DTM1 tiles.
+The `usgs_dem` source in config/sources.yaml is a GeoTIFF (deflate pixel
+sections in a tiled layout). The Python standard library has no GeoTIFF
+decoder, so this runner-side clip needs `rasterio` (a pip install in
+.github/workflows/data-pilot.yml, the same way osmium is installed for the OSM
+step). The dependency is confined to this file; what it writes is plain JSON
+plus base64 little-endian float32 metres, which `tools/terrain/dem.py`
+(step 5.2.3) reads with the standard library only. Decision D-044 records why.
 
-Evidence: prints the clip's sample count and height range, and appends
-the clipped file's sha256 plus a count line to sha256.txt — the file
-the data-pilot report embeds verbatim in its body (the D-021 pattern),
-so the runner's own report line proves the clip happened.
+Usage:
+    python3 tools/terrain/extract_dem.py \
+        --input data/raw/USGS_13_n39w078.tif \
+        --out data/clean/pilot_dem.json \
+        --box config/pilot.yaml
 
-Usage: python3 tools/terrain/extract_dem.py [--dem PATH] [--out PATH]
-       [--pilot config/pilot.yaml] [--sha-file sha256.txt]
+The window is snapped out to whole source pixels so the resample in 5.2.3 has
+the true pixel edges. Rows are stored south to north, the same order as DTM1.
+Prints the source sha256, the window, the sample count and the height range.
 """
 
+from __future__ import annotations
+
 import argparse
+import base64
 import hashlib
+import json
 import math
-import struct
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools" / "data"))
-sys.path.insert(0, str(ROOT / "tools" / "terrain"))
+sys.path.insert(0, str(ROOT / "tools"))
 
-import elevation  # noqa: E402
-import grid as terrain_grid  # noqa: E402
+from check_pilot import load_pilot  # noqa: E402  (tools/ layout, like tools/data/extract_pilot.py)
 
-DEFAULT_DEM = ROOT / "data" / "raw" / "USGS_13_n39w078.tif"
-DEFAULT_OUT = ROOT / "data" / "raw" / "usgs_dem_pilot.tif"
-EPS = 1e-9
+DEFAULT_INPUT = ROOT / "data/raw/USGS_13_n39w078.tif"
+DEFAULT_OUT = ROOT / "data/clean/pilot_dem.json"
+DEFAULT_BOX = ROOT / "config/pilot.yaml"
+
+FORMAT = "DEMR1"
+SOURCE = "usgs_dem"
+NODATA_M = -9999.0
+M_PER_DEG_LAT = 110574.0
+M_PER_DEG_LON_AT_EQUATOR = 111320.0
 
 
-def clip_window(dem, west, south, east, north):
-    """Inclusive (c0, c1, r0, r1) pixel range whose centres lie in the box."""
-    c0 = math.ceil((west - dem.tie_x) / dem.scale_x - 0.5 - EPS)
-    c1 = math.floor((east - dem.tie_x) / dem.scale_x - 0.5 + EPS)
-    r0 = math.ceil((dem.tie_y - north) / dem.scale_y - 0.5 - EPS)
-    r1 = math.floor((dem.tie_y - south) / dem.scale_y - 0.5 + EPS)
-    c0, c1 = max(c0, 0), min(c1, dem.width - 1)
-    r0, r1 = max(r0, 0), min(r1, dem.height - 1)
-    if c1 < c0 or r1 < r0:
+def sha256_of(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def window_for_box(bounds: dict, transform, width: int, height: int):
+    """Snap the box out to whole source pixels.
+
+    bounds: {"west", "east", "south", "north"} in degrees (EPSG:4269/4326).
+    transform: the six affine numbers (a, b, c, d, e, f) with
+    x = a*col + b*row + c and y = d*col + e*row + f. Only a north-up raster
+    (b == 0, d == 0, a > 0, e < 0) is accepted; the USGS 3DEP tiles are.
+
+    Returns (col_off, row_off, columns, rows, snapped bounds dict), all ints
+    clamped to the raster. Raises ValueError when the box misses the raster.
+    """
+    a, b, c, d, e, f = (float(v) for v in transform)
+    if b != 0.0 or d != 0.0 or a <= 0.0 or e >= 0.0:
+        raise ValueError(f"only a north-up raster is supported, got transform {transform}")
+    west, east = float(bounds["west"]), float(bounds["east"])
+    south, north = float(bounds["south"]), float(bounds["north"])
+    # The epsilon keeps an edge that sits exactly on a pixel boundary from
+    # snapping out by one pixel through floating-point rounding.
+    eps = 1e-9
+    col_off = max(0, math.floor((west - c) / a + eps))
+    col_end = min(int(width), math.ceil((east - c) / a - eps))
+    row_off = max(0, math.floor((f - north) / (-e) + eps))
+    row_end = min(int(height), math.ceil((f - south) / (-e) - eps))
+    columns = col_end - col_off
+    rows = row_end - row_off
+    if columns <= 0 or rows <= 0:
         raise ValueError(
-            f"clip window empty: box west={west} south={south} east={east} north={north} "
-            f"against DEM {dem.width}x{dem.height} tie=({dem.tie_x},{dem.tie_y}) "
-            f"scale=({dem.scale_x},{dem.scale_y})"
+            f"the box {bounds} does not overlap the raster "
+            f"(cols {col_off}..{col_end} of {width}, rows {row_off}..{row_end} of {height})"
         )
-    return c0, c1, r0, r1
+    snapped = {
+        "west": c + a * col_off,
+        "east": c + a * col_end,
+        "south": f + e * row_end,
+        "north": f + e * row_off,
+    }
+    return col_off, row_off, columns, rows, snapped
 
 
-def clip_grid(dem, west, south, east, north):
-    """The DEM window covering the box, as a new DemGrid (float32 rows)."""
-    c0, c1, r0, r1 = clip_window(dem, west, south, east, north)
-    rows = []
-    for r in range(r0, r1 + 1):
-        src = dem.rows[r]
-        rows.append(src[c0 : c1 + 1] if src.typecode == "f" else _to_f32(src[c0 : c1 + 1]))
-    return elevation.DemGrid(
-        c1 - c0 + 1,
-        r1 - r0 + 1,
-        rows,
-        dem.tie_x + c0 * dem.scale_x,
-        dem.tie_y - r0 * dem.scale_y,
-        dem.scale_x,
-        dem.scale_y,
-        dem.nodata,
-    )
+def post_spacing_m(post_lon_deg: float, post_lat_deg: float, lat_mid: float) -> float:
+    """Mean real post spacing in metres at the box's mid latitude."""
+    east_west = post_lon_deg * M_PER_DEG_LON_AT_EQUATOR * math.cos(math.radians(lat_mid))
+    north_south = post_lat_deg * M_PER_DEG_LAT
+    return (east_west + north_south) / 2.0
 
 
-def _to_f32(values):
-    from array import array
+def summarise(values):
+    """(count, min, max, mean) over the samples that are real heights.
 
-    out = array("f")
-    out.frombytes(struct.pack("<" + "f" * len(values), *values))
-    if struct.pack("=f", 1.0) != struct.pack("<f", 1.0):
-        out.byteswap()
-    return out
-
-
-def write_tiff_float(path, grid, rows_per_strip=64):
-    """Write a minimal little-endian uncompressed float32 GeoTIFF that
-    tools/data/elevation.py's reader can read back. North-up, scale +
-    tiepoint georeferencing, optional GDAL_NODATA tag."""
-    en = "<"
-    width, height = grid.width, grid.height
-    strips = []
-    for s in range(0, height, rows_per_strip):
-        blob = bytearray()
-        for row in grid.rows[s : s + rows_per_strip]:
-            blob += struct.pack(en + "f" * len(row), *row)
-        strips.append(bytes(blob))
-
-    entries = [
-        (256, 4, [width]),
-        (257, 4, [height]),
-        (258, 3, [32]),
-        (259, 3, [1]),
-        (262, 3, [1]),
-        (273, 4, [0] * len(strips)),  # filled below
-        (277, 3, [1]),
-        (278, 3, [rows_per_strip]),
-        (279, 4, [len(b) for b in strips]),
-        (284, 3, [1]),
-        (317, 3, [1]),
-        (33550, 12, [grid.scale_x, grid.scale_y, 0.0]),
-        (33922, 12, [0.0, 0.0, 0.0, grid.tie_x, grid.tie_y, 0.0]),
-        (339, 3, [3]),
-    ]
-    if grid.nodata is not None:
-        entries.append((42113, 2, (repr(grid.nodata) + "\x00").encode("ascii")))
-    entries.sort(key=lambda e: e[0])
-
-    fmt = {2: "s", 3: "H", 4: "I", 12: "d"}
-    ifd_size = 2 + 12 * len(entries) + 4
-    ext_off = 8 + ifd_size
-    encoded = []
-    for tag, typ, vals in entries:
-        if typ == 2:
-            blob, count = vals, len(vals)
-        else:
-            blob = struct.pack(en + fmt[typ] * len(vals), *vals)
-            count = len(vals)
-        encoded.append([tag, typ, count, blob])
-    ext_positions = []
-    ext_size = 0
-    for item in encoded:
-        if len(item[3]) > 4:
-            ext_positions.append(ext_size)
-            ext_size += len(item[3]) + (len(item[3]) % 2)
-        else:
-            ext_positions.append(None)
-    strip_start = ext_off + ext_size
-    strip_offsets = []
-    pos = strip_start
-    for b in strips:
-        strip_offsets.append(pos)
-        pos += len(b)
-    for item in encoded:
-        if item[0] == 273:
-            item[3] = struct.pack(en + "I" * len(strips), *strip_offsets)
-
-    out = bytearray()
-    out += b"II" + struct.pack(en + "HI", 42, 8)
-    out += struct.pack(en + "H", len(entries))
-    for item, p in zip(encoded, ext_positions):
-        blob = item[3]
-        if p is None:
-            field = blob + b"\x00" * (4 - len(blob))
-        else:
-            field = struct.pack(en + "I", ext_off + p)
-        out += struct.pack(en + "HHI", item[0], item[1], item[2]) + field
-    out += struct.pack(en + "I", 0)
-    assert len(out) == ext_off
-    ext = bytearray()
-    for item, p in zip(encoded, ext_positions):
-        if p is not None:
-            assert len(ext) == p
-            ext += item[3]
-            ext += b"\x00" * (len(item[3]) % 2)
-    out += ext
-    assert len(out) == strip_start
-    for b in strips:
-        out += b
-    Path(path).write_bytes(bytes(out))
+    `values` is any iterable of floats; NODATA_M and non-finite values are
+    skipped. Returns (0, None, None, None) when nothing is valid.
+    """
+    count = 0
+    total = 0.0
+    low = None
+    high = None
+    for value in values:
+        value = float(value)
+        if value == NODATA_M or not math.isfinite(value):
+            continue
+        count += 1
+        total += value
+        low = value if low is None else min(low, value)
+        high = value if high is None else max(high, value)
+    if count == 0:
+        return 0, None, None, None
+    return count, round(low, 2), round(high, 2), round(total / count, 2)
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description="Clip the usgs_dem DEM to the pilot box (5.2.2).")
-    ap.add_argument("--dem", default=str(DEFAULT_DEM), help="source DEM GeoTIFF")
-    ap.add_argument("--out", default=str(DEFAULT_OUT), help="clipped GeoTIFF to write")
-    ap.add_argument("--pilot", default=str(ROOT / "config" / "pilot.yaml"), help="pilot box YAML")
-    ap.add_argument(
-        "--sha-file",
-        default="sha256.txt",
-        help="append evidence lines here ('' to skip)",
-    )
+def extract(input_path: Path, box: dict, out_path: Path, source_sha256: str | None = None) -> dict:
+    """Clip the GeoTIFF to the box and write the DEMR1 JSON. Returns the header dict."""
+    try:
+        import numpy  # noqa: PLC0415 - only present where rasterio is
+        import rasterio  # noqa: PLC0415
+        from rasterio.windows import Window  # noqa: PLC0415
+    except ImportError as exc:  # pragma: no cover - the runner installs rasterio
+        raise SystemExit(
+            "extract_dem needs rasterio and numpy (a GeoTIFF decoder the standard library "
+            f"does not have; decision D-044), install failed: {exc}"
+        )
+
+    bounds = {k: float(box[k]) for k in ("west", "east", "south", "north")}
+    with rasterio.open(input_path) as src:
+        transform = tuple(src.transform)[:6]
+        col_off, row_off, columns, rows, snapped = window_for_box(
+            bounds, transform, src.width, src.height)
+        data = src.read(1, window=Window(col_off, row_off, columns, rows))
+        source_nodata = src.nodata
+        crs = str(src.crs) if src.crs else "EPSG:4269"
+
+    # Normalise to little-endian float32 metres with NODATA_M where invalid,
+    # north-up rows flipped to south-to-north (the DTM1 order).
+    array = numpy.asarray(data, dtype=numpy.float32)[::-1]
+    if source_nodata is not None:
+        array = numpy.where(array == numpy.float32(source_nodata), numpy.float32(NODATA_M), array)
+    array = numpy.where(numpy.isfinite(array), array, numpy.float32(NODATA_M)).astype("<f4")
+    body = array.tobytes()
+
+    valid, low, high, mean = summarise(array.ravel())
+    a, _b, _c, _d, e, _f = transform
+    lat_mid = (bounds["south"] + bounds["north"]) / 2.0
+    header = {
+        "format": FORMAT,
+        "source": SOURCE,
+        "source_file": str(input_path.relative_to(ROOT)) if input_path.is_relative_to(ROOT) else str(input_path),
+        "source_sha256": source_sha256 or sha256_of(input_path),
+        "source_bytes": input_path.stat().st_size,
+        "crs": crs,
+        "unit": "m",
+        "vertical_datum": "NAVD88",
+        "sample_type": "float32",
+        "byte_order": "little",
+        "row_order": "south_to_north",
+        "nodata": NODATA_M,
+        "columns": columns,
+        "rows": rows,
+        "bounds_wgs84": snapped,
+        "box_wgs84": bounds,
+        "post_lon_deg": a,
+        "post_lat_deg": -e,
+        "post_m": round(post_spacing_m(a, -e, lat_mid), 3),
+        "valid_samples": valid,
+        "min_m": low,
+        "max_m": high,
+        "mean_m": mean,
+        "samples_b64": base64.b64encode(body).decode("ascii"),
+    }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(header, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+    return header
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--input", default=str(DEFAULT_INPUT))
+    ap.add_argument("--out", default=str(DEFAULT_OUT))
+    ap.add_argument("--box", default=str(DEFAULT_BOX))
+    ap.add_argument("--sha256", default=None, help="source digest, when the caller already hashed the file")
     args = ap.parse_args(argv)
 
-    dem_path = Path(args.dem)
-    if not dem_path.is_file():
-        print(
-            f"extract_dem: DEM not found at {dem_path}: the runner download step in "
-            ".github/workflows/data-pilot.yml fetches it (usgs_dem in config/sources.yaml)",
-            file=sys.stderr,
-        )
+    input_path = Path(args.input)
+    if not input_path.is_file():
+        print(f"extract_dem: no DEM at {input_path}", file=sys.stderr)
         return 2
-    west, east, south, north = terrain_grid.read_bounds(Path(args.pilot))
-    dem = elevation.read_tiff_float(dem_path)
-    info = getattr(dem, "tiff_info", {})
-    clipped = clip_grid(dem, west, south, east, north)
+    box, _parser = load_pilot(args.box)
+    bounds = box.get("bounds_wgs84")
+    if not bounds:
+        print(f"extract_dem: no bounds_wgs84 in {args.box}", file=sys.stderr)
+        return 2
 
     out_path = Path(args.out)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    write_tiff_float(out_path, clipped)
-
-    values = []
-    nodata_count = 0
-    for row in clipped.rows:
-        for v in row:
-            if v != v or (clipped.nodata is not None and v == clipped.nodata):
-                nodata_count += 1
-            else:
-                values.append(float(v))
-    if not values:
-        print("extract_dem: clip contains no valid samples", file=sys.stderr)
-        return 1
-    count = len(values)
+    header = extract(input_path, bounds, out_path, args.sha256)
+    samples = int(header["columns"]) * int(header["rows"])
     print(
-        f"extract_dem: clipped {count} samples ({clipped.width}x{clipped.height} px) "
-        f"from {dem_path.name} (compression={info.get('compression')} "
-        f"predictor={info.get('predictor')} bits={info.get('bits')}) -> {out_path}"
+        "dem: clipped %dx%d = %d samples (%d valid) at post_m=%s from %s"
+        % (header["columns"], header["rows"], samples, header["valid_samples"],
+           header["post_m"], header["source_file"])
     )
     print(
-        f"extract_dem: pilot range min {min(values):.2f} m max {max(values):.2f} m "
-        f"mean {sum(values) / count:.2f} m nodata {nodata_count}"
+        "dem: heights min_m=%s max_m=%s mean_m=%s (nodata %s skipped)"
+        % (header["min_m"], header["max_m"], header["mean_m"], header["nodata"])
     )
-    if args.sha_file:
-        digest = hashlib.sha256(out_path.read_bytes()).hexdigest()
-        with open(args.sha_file, "a", encoding="utf-8") as fh:
-            fh.write(f"{digest}  {out_path}\n")
-            fh.write(f"extract_dem samples {count} ({clipped.width}x{clipped.height}) {out_path}\n")
+    print(
+        "dem: source_sha256=%s source_bytes=%d"
+        % (header["source_sha256"], header["source_bytes"])
+    )
+    print(
+        "dem: wrote %s (%d bytes, %s)"
+        % (out_path, out_path.stat().st_size, header["format"])
+    )
+    print("dem: samples=%d sha256=%s" % (samples, header["source_sha256"]))
     return 0
 
 

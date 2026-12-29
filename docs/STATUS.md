@@ -1,16 +1,23 @@
-- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 was broken down in `backlog/BACKLOG.md` (5.1 to 5.5); 5.1.1 to 5.1.7 are done (the height tile format, tile grid, writer/reader + test, approach notes, heightfield chunk prototype, and the terrain approach decision D-043) plus 5.2.1 (DEM source listed). Remaining in 5.1: none — the remaining Phase 5 work is 5.2.2-5.5.
-- Last done steps: 5.1.6 (heightfield chunk prototype PASS on CI run 52609908156: 81 vertices, 128 triangles, one draw call, built on a worker thread; scene `game/scenes/tests/TerrainTest.tscn`, builder `game/world/terrain/heightfield.gd`), 5.1.5 (terrain approach notes, DTM1-aware refresh) and 5.2.1 (the `usgs_dem` source entry is listed in `config/sources.yaml`). Earlier: 5.1.1-5.1.4 (DTM1 spec, 40-tile grid, writer/reader, 6 tests), the Phase 5 breakdown, 4.6.1 and 4.6, 3.5.2 and 3.6.
-- Next step: 5.2.2 (DEM download on the runner, needs the network: extend `.github/workflows/data-pilot.yml` + `tools/terrain/extract_dem.py`), then 5.2.3 (`tools/terrain/dem.py` + test) and 5.2.4 (draw/count the pilot elevation). 5.3.1 (compile DTM1 tiles) depends on 5.2.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
+# Current session update — 5.3.4 (retained alongside main)
+- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 is done for 5.1.1–5.1.7, 5.2.1–5.2.3, 5.3.1–5.3.4, 5.4.2 and 5.5.1. Open: 5.2.4, 5.4.1, 5.4.3 and the 5.5 gate.
+- Last done step: 5.3.4, ground under the streamed city. Implementation head `450b514451e129d76cdb3ebbac6a18018225062d` passed CI runs 52619047178 and 52619055269; the runner printed `PASS: TERRAIN tiles=26 vertices=28314 road_samples=12`, `PASS: ROADS packs=2 roads=2 vertices=12`, and `PASS: BUILDINGS packs=2 buildings=2`. The capture used the labelled synthetic DTM1 grid in `out/terrain/test/pilot`; real pilot DTM tiles were not exercised in this session. The PNG was decoded from an earlier identical implementation run and inspected.
+- Remaining Phase 5 work: 5.2.4, the visual Check for 5.4.1, 5.4.3 and the 5.5 gate. Preview 0007 already publishes the separate 5.5.1 terrain-tile capture.
+- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main). PR #108 carries the 5.3.4 implementation and this status update. PR #43 (`arena/b5a81c9e`) carries the 3.5.2 runner pipeline (D-037 after merge with main; earlier D-035/D-036) onto main.
 
+## Main status at merge b5dc99e (retained)
 # Status
 
-- Phase: 4 — Streaming and the first real city. Phase 0, 1, 2 and 3 gates are ticked (0.5, 1.5, 2.7, 3.6).
-- Last done step: 4.3.1 (runner PASS after the fix below), 4.2.1 and 4.1.1 (runner PASS), 4.4.1 (runner PASS on `main`'s `ci` step), 3.6 (phase 3 gate), 1.5 (phase 1 gate), 1.2.2 (D-021).
-- In progress: 4.4.2 — the geometry is on `main`; this branch adds the `buildings.png` capture and a way to look at it (`tools/data/post_png.py`).
-- Next step: 4.5.1 (frame time), then 4.6.1 and the phase 4 gate.
-- Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
-- Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main)
+- Phase: 5 — Terrain and water, in progress. Phases 1 (1.5), 2 (2.7), 3 (3.6) and 4 (4.6) are ticked. Phase 5 runs 5.1 to 5.5; ticked on `main`: 5.1.1-5.1.7 (DTM1 spec, grid, writer/reader, round trip, terrain approach notes, heightfield chunk prototype, D-043), 5.2.1-5.2.3 (DEM source, DEM downloaded and clipped on the runner, DEM reader), 5.3.3 (terrain material v1: single-colour rough shaded `StandardMaterial3D` over gradient normals; verified by code read this session, CI step `Terrain material (5.3.3)` green on run 52617987317; picture not viewed) and 5.4.2 (water polygons extracted).
+- Last done steps on `main`: 5.3.3 (CI run 52617987317, head 0bd9d9a; scene already carried the material; ci.yml capture step added), 5.4.2 (`tools/data/extract_water.py` + 6 tests; runner run 73 / data-report-73: PASS water, 89 features — PR #89), 5.2.3 (`tools/terrain/dem.py`, 12 tests OK), 5.2.2 (DEM digest on the runner: run 52613191976 / data-report-54, 579x195 = 112905 samples at `post_m=9.13`, heights -5.64..31.63 m, D-044) and 5.1.3-5.1.7. Earlier: 5.1.1-5.2.1, the Phase 5 breakdown, 4.6.1 and 4.6, 3.5.2 and 3.6.
+- Next step: 5.2.4 (draw and count the pilot elevation; claimed on PR #79), then 5.3.1 and 5.3.2 (claimed on PR #77), 5.3.3, 5.3.4, 5.4.1, 5.4.3 (draw water from polygons; unblocked by 5.4.2), 5.5.1 and gate 5.5. Godot and DEM-tile Checks come from a runner (D-027/D-039).
+- Blockers (exact): see "Blockers" below. No Godot and no display in the sandbox; CI logs, artifacts and release assets are unreadable from here; `download.geofabrik.de` and the NASA Earthdata host are outside the sandbox allowlist.
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0007 (prerelease, cut by session `arena/65490f38` with the terrain tile capture attached; 5.5.1 ticked there).
+
+## Session note — 2026-12-29, `arena/65490f38` (5.5.1 and the terrain capture)
+
+- 5.5.1 was this session's step: `tools/preview_scenes.txt` now lists `scenes/tests/TerrainTest.tscn terrain_tiles`, `tools/capture_previews.sh` builds the DTM1 fixture with `tools/make_test_terrain.py` before capturing and gives the terrain scene 10 frames, and `preview-0007` was tagged on `main` `34b9c75` and verified with `gh release view` (prerelease, seven assets including `terrain_tiles.10.png` at 43001 B and the two 118391 B city captures). The terrain scene's own evidence is the ci run on the same commit: `PASS: TERRAIN TILES tile=T_0_0 vertices=1089 triangles=2048 post_m=14.606` and `PASS: TERRAIN CHUNK … height_m=5.6..23.7`.
+- The asset name carries a `.10` because the scene list briefly had a third column and `capture_previews.sh` reads two fields; the column is gone and the release was not deleted (releases are never removed to hide a mistake).
+- Earlier in the same session, before `main` finished Phase 4: the DCP1 reader no longer errors on a pack with an empty body (a zero-length body is a valid empty result, PR #98), and the runner measurements behind 4.1.1/4.2.1/4.3.1/4.4.1/4.4.2 and the two rendering faults they exposed are recorded in `docs/LOG.md`.
 
 ## Blockers (exact, this session)
 
@@ -19,8 +26,12 @@
 3. **The data host is unreachable.** `download.geofabrik.de` returns 000; step 1.2.2 is closed on the runner's measurement (D-021).
 
 ## Pending, needs the platform
+- Pending, needs the platform (5.3.1): run `python3 tools/terrain/compile.py --pilot` on the data runner after `data/clean/pilot_dem.json` exists; the sandbox cannot fetch the run artifact (blob host not on allowlist).
 
-- Sandbox host access to `release-assets.githubusercontent.com` (Godot download) and `xvfb-run`: both unreachable/missing here (issues #3, #11; `tools/get_godot.sh` this session: `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL`), so Godot renders run only on CI and come back as text/PASS lines. No owner action on GitHub can change this; recorded here so it is not lost.
+
+- Godot 4.4.1 binary in this sandbox: `release-assets.githubusercontent.com:443` fails SSL (curl 35). Needed for local renders. Issues #3, #11. Recorded in `docs/SANDBOX.md` (main).
+- Pending, needs the platform: the GitHub Actions API returned HTTP 403 (rate limit, user 275679738) from about 20:45 UTC on 2026-12-29. PR #16 (`arena/f0ca2010`, LOG-only diff vs main) cannot be merged until its CI run for head `31327a1` can be read. Request: lift the rate limit for the Actions runs endpoint, or re-run `gh run list --branch arena/f0ca2010-grand-theft-auto-capital-city`.
+
 ## Session f69bd247 (2026-12-29) — what changed, what is blocked
 
 - Merged to main: PR #35 (merge commit c8536b6). CI green on its exact head 54c443e (`ci` and `data-pilot` success; `ready` job annotations read via api.github.com: OriginTest, KeepNearTest, PackIndexTest PASS; reader test PASS; parity OK). A later head 5057e11 and 27b8be1 also had `ci` and `data-pilot` success.
@@ -34,10 +45,6 @@
 - **4.5.1** frame check file: needs a Godot run of 300 frames; no Godot here.
 - **4.6.1** publish the streamed city: needs 4.4.2 first, then a preview tag on main.
 - Gate 4.6: open until 4.4.2–4.6.1 are ticked. (3.5.2 and 4.4.1, previously listed here, are done: 3.5.2 on real runner packs in PR #43, 4.4.1 in PR #42; gate 3.6 passed.)
-
-## Pending, needs the platform
-
-- Godot 4.4.1 binary in this sandbox: `release-assets.githubusercontent.com:443` fails SSL (curl 35). Needed for local renders. Issues #3, #11. Recorded in `docs/SANDBOX.md` (main).
 
 ## Session note — 2026-12-29, `arena/ac761902` (log and blocker record)
 
@@ -96,3 +103,7 @@ Nothing that the owner must do on GitHub: sessions own merges. Two platform asks
 - Sync (same session, to main `ea5f096`): this branch's Phase 5 ran under its own step numbering (source/download/sampling/DCP1 schema 2, commits b5926d8..b927616); reconciled onto main's canonical breakdown (PR #67): main's backlog/DECISIONS/STATUS taken, branch decisions renumbered D-042–D-045, D-046 records dc_dem filling 5.2.1/5.2.2 in place of the SRTM prescription, D-047 decides 5.3.1 (DCP1 elevation records over sidecar). Ticks added with substitution notes: 5.2.1, 5.2.2, 5.2.3, 5.3.1, 5.3.2, 5.3.3. Still open: 5.1.2 (prototype chunk in CI), 5.1.3 (decide builder, supersedes D-009), 5.2.4 (draw/count pilot elevation). Next step: 5.1.2.
 - Sync to main `36875ec` (PR #69 Phase 5 v2, D-042/D-043): main's DTM1 decision supersedes this branch's DCP1 schema-2 elevation (branch D-048/D-049 marked superseded); pack cluster (dcp1.py/compile.py/reader/ci.yml) reverted to main's schema-1 versions, backlog/DECISIONS/STATUS take main's structure, LOG sorted-union (0 lost). Kept from this branch: tools/data/elevation.py DEM reader core (LZW+TN3, ground-truth-fixture tested) + tests, the dc_dem tile digest folded into `usgs_dem` (tile corrected n39w078 -> n38w077), test_plot_writes_real_png.
 - DEM reader saga (same session): first real-tile read failed on data-pilot run 52609544613 (data-report-48) - the tile is LZW (compression 5); reader gained a TIFF LZW decoder and the canonical TN3 predictor-3 (cumulative over concatenated MSB planes), validated against tifffile/imagecodecs fixtures. First successful real-tile read still pending a runner run that can be read back (GitHub API rate limit hit 2026-12-29 ~20:54 UTC). Next step: 5.2.2 (runner download already recorded; clip via tools/terrain/extract_dem.py).
+
+## Session note — 2026-12-29, `arena/d84f2f50` (sync to main c2b9c74, Phase 5 v3)
+
+- Sync to main `c2b9c74`: main's sessions landed the whole v2 5.2.x chain (extract_dem/dem/plot_dem, rasterio on runner) and 5.3.x/5.4.x while this branch was on 5.2.2 - main's versions taken canonical (same usgs_dem digest 8c67738d..., recorded independently from run#54), this branch's parallel extract_dem.py superseded. Kept: tools/data/elevation.py (stdlib TIFF reader: LZW + tiled TN3, ground-truth fixtures), renumbered decisions D-046–D-051, LOG union (0 lost). Remaining open on main: 5.4.3 tick (implementation merged, needs CI PASS: WATER on exact head) and the 5.5 gate.

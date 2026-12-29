@@ -24,6 +24,7 @@ on:
       - "tools/data/**"
       - "tools/terrain/**"
       - "config/pilot.yaml"
+      - "config/sources.yaml"
       - ".github/workflows/data-pilot.yml"
   pull_request:
     branches: [main]
@@ -31,6 +32,7 @@ on:
       - "tools/data/**"
       - "tools/terrain/**"
       - "config/pilot.yaml"
+      - "config/sources.yaml"
       - ".github/workflows/data-pilot.yml"
 
 permissions:
@@ -51,6 +53,9 @@ jobs:
       - name: Install the map reader
         run: python3 -m pip install --disable-pip-version-check osmium
 
+      - name: Install the DEM decoder (rasterio, decision D-044)
+        run: python3 -m pip install --disable-pip-version-check rasterio numpy
+
       - name: Download the DC extract
         run: |
           mkdir -p data/raw
@@ -63,37 +68,17 @@ jobs:
           echo "::notice title=dc_osm_sha256::$SHA"
           echo "dc_osm sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Download the usgs_dem elevation tile (5.2.2)
+      - name: Download the USGS DEM tile (step 5.2.2)
         run: |
           mkdir -p data/raw
-          KEY=$(python3 - <<'PY' 2>/tmp/dem_resolve.err
-          import re, urllib.parse, urllib.request, xml.etree.ElementTree as ET
-          best = None
-          for prefix in ("StagedProducts/Elevation/13/TIFF/n39w078/", "StagedProducts/Elevation/13/TIFF/historical/n39w078/"):
-              url = "https://prd-tnm.s3.amazonaws.com/?list-type=2&prefix=" + urllib.parse.quote(prefix)
-              with urllib.request.urlopen(url, timeout=60) as r:
-                  root = ET.fromstring(r.read())
-              ns = {"s": "http://s3.amazonaws.com/doc/2006-03-01/"}
-              for el in root.findall("s:Contents/s:Key", ns):
-                  key = el.text or ""
-                  m = re.search(r"USGS_13_n39w078_(\d{8})\.tif$", key)
-                  if m and (best is None or m.group(1) > best[0]):
-                      best = (m.group(1), key)
-          assert best, "no USGS_13_n39w078_<yyyymmdd>.tif under either n39w078 prefix"
-          print(best[1])
-          PY
-          ) || { echo "::error::usgs_dem resolve failed: $(tail -n 1 /tmp/dem_resolve.err)"; exit 1; }
-          echo "resolved usgs_dem file: $KEY"
-          DEM_URL="https://prd-tnm.s3.amazonaws.com/$KEY"
-          curl -fsSL --retry 3 -o data/raw/USGS_13_n39w078.tif "$DEM_URL" || { echo "::error::usgs_dem download failed: $DEM_URL"; exit 1; }
+          curl -fsSL --retry 3 -o data/raw/USGS_13_n39w078.tif \
+            https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n39w078/USGS_13_n39w078.tif
           ls -l data/raw/USGS_13_n39w078.tif
-          sha256sum data/raw/USGS_13_n39w078.tif | tee -a sha256.txt
-          echo "bytes $(stat -c %s data/raw/USGS_13_n39w078.tif) data/raw/USGS_13_n39w078.tif" | tee -a sha256.txt
-          SHA_DEM="$(grep -m 1 USGS_13_n39w078.tif sha256.txt | cut -d' ' -f1)"
-          echo "::notice title=usgs_dem_file::$(basename "$KEY")"
-          echo "::notice title=usgs_dem_sha256::$SHA_DEM"
-          echo "usgs_dem file: $(basename "$KEY")" >> "$GITHUB_STEP_SUMMARY"
-          echo "usgs_dem sha256: $SHA_DEM" >> "$GITHUB_STEP_SUMMARY"
+          DEM_SHA="$(sha256sum data/raw/USGS_13_n39w078.tif | cut -d' ' -f1)"
+          printf '%s  %s\n' "$DEM_SHA" data/raw/USGS_13_n39w078.tif | tee sha256_dem.txt
+          echo "bytes $(stat -c %s data/raw/USGS_13_n39w078.tif) data/raw/USGS_13_n39w078.tif" | tee -a sha256_dem.txt
+          echo "::notice title=usgs_dem_sha256::$DEM_SHA"
+          echo "usgs_dem sha256: $DEM_SHA" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run the pilot pipeline, capturing every step's output
         run: |
@@ -108,18 +93,27 @@ jobs:
             fi
           }
           run_one check_pilot python3 tools/check_pilot.py
+          run_one dem python3 tools/terrain/extract_dem.py
+          run_one terrain python3 tools/terrain/compile.py --pilot
           run_one roads python3 tools/data/extract_pilot.py roads
           run_one buildings python3 tools/data/extract_pilot.py buildings
+          run_one water python3 tools/data/extract_water.py
           run_one coverage python3 tools/data/coverage.py
           run_one plot python3 tools/data/plot_pilot.py out/preview/pilot_map.png
           run_one largest python3 tools/data/largest.py --json reports/largest_features.json
           run_one cells python3 tools/data/cell_counts.py --md reports/cell_counts.md
-          run_one extract_dem python3 tools/terrain/extract_dem.py
           run_one fuse python3 tools/fuse/run.py --pilot
           run_one compile python3 tools/pack/compile.py --pilot
           run_one verify python3 tools/pack/verify.py out/packs/pilot
           run_one pack_preview python3 tools/pack/preview.py out/preview/pilot_packs.png
           cat logs/summary.txt
+          # Step 5.4.2 asks for a non-zero water polygon count for the pilot box.
+          # The release body carries it (make_report.py), but an annotation is the
+          # shortest text channel a sandbox agent can read back without it.
+          if [ -f logs/water.log ]; then
+            WATER_LINE="$(grep -m1 '^extract_water: wrote ' logs/water.log || echo 'extract_water: no water line')"
+            echo "::notice title=water_polygons::${WATER_LINE}"
+          fi
 
       - name: Compose the release body
         if: always()
@@ -132,7 +126,10 @@ jobs:
         run: |
           TAG="data-report-${GITHUB_RUN_NUMBER}"
           ASSETS=""
-          for f in out/preview/pilot_map.png out/preview/pilot_packs.png out/packs/pilot/manifest.json reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt; do
+          for f in out/preview/pilot_map.png out/preview/pilot_packs.png out/packs/pilot/manifest.json reports/coverage_pilot.md reports/largest_features.json reports/cell_counts.md sha256.txt sha256_dem.txt data/clean/pilot_dem.json; do
+            [ -f "$f" ] && ASSETS="$ASSETS $f"
+          done
+          for f in out/terrain/pilot/*.dtm; do
             [ -f "$f" ] && ASSETS="$ASSETS $f"
           done
           if [ -f body.md ]; then NOTES="--notes-file body.md"; else NOTES="--notes no body was composed for this run"; fi
@@ -156,7 +153,8 @@ jobs:
             out/packs/pilot/manifest.json
             reports/coverage_pilot.md
             sha256.txt
-            data/raw/usgs_dem_pilot.tif
+            sha256_dem.txt
+            data/clean/pilot_dem.json
             logs/
 
       - name: Report to the pull request in plain text
