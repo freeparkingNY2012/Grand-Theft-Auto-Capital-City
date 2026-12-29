@@ -31,6 +31,8 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  issues: write
 
 jobs:
   pilot:
@@ -86,11 +88,12 @@ jobs:
           for f in out/preview/pilot_map.png reports/coverage_pilot.md sha256.txt; do
             [ -f "$f" ] && ASSETS="$ASSETS $f"
           done
+          if [ -f body.md ]; then NOTES="--notes-file body.md"; else NOTES="--notes no body was composed for this run"; fi
           # shellcheck disable=SC2086
           gh release create "$TAG" \
             --prerelease \
             --title "Data report ${GITHUB_RUN_NUMBER} — pilot box (downtown DC)" \
-            --notes-file body.md $ASSETS
+            $NOTES $ASSETS
           echo "published $TAG"
           echo "https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
 
