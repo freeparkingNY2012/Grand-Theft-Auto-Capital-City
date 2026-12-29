@@ -32,3 +32,6 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:24 UTC | BLOCKED | 1.2.2    | curl to download.geofabrik.de fails (SSL_ERROR_SYSCALL, host not reachable from the sandbox) so data/raw stays empty; 1.2.3, 1.3.2, 1.3.3, 1.4.1-1.4.3 depend on it; issue: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/4
 2026-12-29 19:24 UTC | START   | 1.3.1    | installing the osmium python bindings
 2026-12-29 19:24 UTC | DONE    | 1.3.1    | ran: python3 -c 'import osmium' -> 'osmium ok'; pip --user refused under PEP 668, so used --break-system-packages --user (not a venv, because the step's Check calls system python3)
+2026-12-29 19:24 UTC | START   | 1.3.4    | confirming data/ is ignored by git
+2026-12-29 19:24 UTC | DONE    | 1.3.4    | ran: git check-ignore data/clean/roads.geojson -> printed 'data/clean/roads.geojson' (exit 0)
+2026-12-29 19:24 UTC | NOTE    | 1.3.4    | phase gates 0.5 and 1.5 cannot be ticked here (issues 3 and 4), so the next steps taken are the ones with no dependency on a gate or on the map extract: 2.1.x spec, 2.2.1 grid, 2.3.x/2.4.x DCP1 writer and reader tests
