@@ -6,6 +6,12 @@ extends RefCounted
 ## (bounds_mm = [west, south, east, north]), so "near" is a distance from the
 ## point to the pack rectangle: zero inside the pack, growing outwards.
 ##
+## bounds_mm is the enclosing UTM rectangle of the cell's four corners, so packs
+## next to each other overlap by a few metres at the edges (a lon/lat cell is
+## slightly rotated in UTM). A point on a shared edge can therefore be "inside"
+## two packs, which is what streaming wants: loading one pack too many at an edge
+## is cheaper than a gap.
+##
 ## Coordinates are int64 millimetres, not Vector2: a DC northing is about
 ## 4.3e9 mm, which overflows Vector2i (int32) and is not exact in Vector2.
 

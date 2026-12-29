@@ -135,8 +135,17 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
         else:
             built += 1
         counts[pack_id] = header["record_counts"]
-        west_mm, south_mm = utm.to_utm18n_mm(row["west"], row["south"])
-        east_mm, north_mm = utm.to_utm18n_mm(row["east"], row["north"])
+        # A lon/lat cell is slightly rotated in UTM (grid convergence), so the
+        # pack's millimetre rectangle is the enclosing rectangle of all four
+        # corners. Neighbouring packs therefore overlap by a few metres at their
+        # edges instead of leaving a gap; see the note in the manifest.
+        corners = [utm.to_utm18n_mm(lon, lat)
+                   for lon in (row["west"], row["east"])
+                   for lat in (row["south"], row["north"])]
+        west_mm = min(c[0] for c in corners)
+        east_mm = max(c[0] for c in corners)
+        south_mm = min(c[1] for c in corners)
+        north_mm = max(c[1] for c in corners)
         manifest["packs"][pack_id] = {
             "inputs_sha256": inputs_sha,
             "pack_sha256": sha256_bytes(pack_path.read_bytes()),
@@ -152,6 +161,9 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
 
     manifest.update({
         "generated_by": "tools/pack/compile.py",
+        "bounds_note": ("bounds_mm is the enclosing UTM rectangle of the cell's four "
+                        "corners, so neighbours overlap by a few metres at the edges; "
+                        "bounds_wgs84 is exact"),
         "synthetic": synthetic,
         "grid": grid_path.name,
         "inputs": {"roads.json": roads_sha, "buildings.json": buildings_sha},
