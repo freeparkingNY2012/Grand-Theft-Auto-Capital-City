@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """SRTM .hgt DEM reader (step 5.2.3). Standard library only.
 
-SRTMGL1 tiles are 1201x1201 big-endian int16 heights in metres, row 0 at
-the tile's north edge, column 0 at its west edge; -32768 is nodata.
+SRTM tiles are square big-endian int16 heights in metres, row 0 at the
+tile's north edge, column 0 at its west edge; -32768 is nodata. The grid
+side is derived from the file length: 3601 for the 1-arc-second tiles the
+elevation-tiles-prod mirror serves (25,934,402 bytes; data-pilot run
+52614270105 failed a hard-coded 1201 check with exactly that size), 1201
+for classic 3-arc-second tiles.
 Tile file names look like N38W078.hgt (south-west corner 38N, 78W).
 
 Elevation lookup is bilinear in lon/lat across tile edges (a point near a
@@ -17,7 +21,7 @@ import struct
 from pathlib import Path
 
 NODATA = -32768
-SIZE = 1201
+SIZE = 1201  # classic 3-arc-second side; HgtTile derives the real side per file
 TILE_RE = re.compile(r"^([NS])(\d{2})([EW])(\d{3})\.hgt$")
 
 
@@ -39,25 +43,28 @@ class HgtTile:
             raise ValueError(f"{self.path.name}: not an SRTM tile name (N38W078.hgt)")
         self.lat_s, self.lon_w = sw
         raw = self.path.read_bytes()
-        expected = SIZE * SIZE * 2
-        if len(raw) != expected:
-            raise ValueError(f"{self.path.name}: {len(raw)} bytes, expected {expected}")
-        self.heights = struct.unpack(f">{SIZE * SIZE}h", raw)
+        count = len(raw) // 2
+        side = int(count ** 0.5)
+        if len(raw) % 2 or side < 2 or side * side != count:
+            raise ValueError(f"{self.path.name}: {len(raw)} bytes is not a square int16 grid")
+        self.size = side
+        self.heights = struct.unpack(f">{count}h", raw)
 
     def at(self, lon: float, lat: float):
         """Bilinear height inside this tile, or None outside/nodata."""
-        fx = (lon - self.lon_w) * (SIZE - 1)
-        fy = (self.lat_s + 1.0 - lat) * (SIZE - 1)
-        if not (0.0 <= fx <= SIZE - 1 and 0.0 <= fy <= SIZE - 1):
+        size = self.size
+        fx = (lon - self.lon_w) * (size - 1)
+        fy = (self.lat_s + 1.0 - lat) * (size - 1)
+        if not (0.0 <= fx <= size - 1 and 0.0 <= fy <= size - 1):
             return None
         c0 = int(fx); r0 = int(fy)
-        c1 = min(c0 + 1, SIZE - 1); r1 = min(r0 + 1, SIZE - 1)
+        c1 = min(c0 + 1, size - 1); r1 = min(r0 + 1, size - 1)
         tx = fx - c0; ty = fy - r0
         corners = [
-            (self.heights[r0 * SIZE + c0], (1 - tx) * (1 - ty)),
-            (self.heights[r0 * SIZE + c1], tx * (1 - ty)),
-            (self.heights[r1 * SIZE + c0], (1 - tx) * ty),
-            (self.heights[r1 * SIZE + c1], tx * ty),
+            (self.heights[r0 * size + c0], (1 - tx) * (1 - ty)),
+            (self.heights[r0 * size + c1], tx * (1 - ty)),
+            (self.heights[r1 * size + c0], (1 - tx) * ty),
+            (self.heights[r1 * size + c1], tx * ty),
         ]
         valid = [(h, w) for h, w in corners if h != NODATA]
         if not valid:

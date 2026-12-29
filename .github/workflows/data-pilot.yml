@@ -76,13 +76,13 @@ jobs:
       - name: Pilot DEM stats (5.2.4)
         run: |
           set +e
-          OUT=$(python3 tools/data/dem_plot.py out/preview/dem_pilot.png --tiles data/raw/srtm 2>&1)
+          python3 tools/data/dem_plot.py out/preview/dem_pilot.png --tiles data/raw/srtm > /tmp/dem_plot.log 2>&1
           code=$?
-          echo "$OUT"
+          cat /tmp/dem_plot.log
           if [ "$code" -ne 0 ]; then
-            echo "::error title=dem_stats::dem_plot failed exit $code: $OUT"
+            tail -15 /tmp/dem_plot.log | while IFS= read -r line; do echo "::error title=dem_stats::$line"; done
           else
-            STATS=$(echo "$OUT" | grep "pilot DEM:")
+            STATS=$(grep "pilot DEM:" /tmp/dem_plot.log)
             echo "::notice title=dem_stats::$STATS"
           fi
 

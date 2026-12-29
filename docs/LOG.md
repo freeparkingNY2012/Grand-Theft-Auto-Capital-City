@@ -758,3 +758,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:59 UTC | START   | 5.5.1    | add terrain capture to tools/preview_scenes.txt so next preview release carries terrain.png; publish itself blocked on CI/API
 2026-12-29 20:59 UTC | BLOCKED | 5.5.1    | preview_scenes.txt terrain entry added; publish Check MANUAL needs a preview release on GitHub — blocked: no CI run readable (API 403 since 20:45 UTC) and PR #79 unmerged; no tick
 2026-12-29 21:08 UTC | DONE    | 5.2.2    | SRTM tiles downloaded on runner 52610034579, sha256 recorded (4 digests read back from srtm_sha256_* annotations into config/sources.yaml usgs_srtm)
+2026-12-29 21:12 UTC | NOTE    | 5.2.3    | dem.py grid side derived from file length (mirror tiles are 3601x3601, 25934402 B — data-pilot run 52614270105 data-report-60: ValueError N38W077.hgt size); 1201 fixtures still pass
