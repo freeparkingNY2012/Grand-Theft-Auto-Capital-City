@@ -125,3 +125,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:51 UTC | NOTE    | 2.1.1    | PR #7 merged by this session (merge commit 36515d7; CI run 52600503078 success on exact head 26bbee0 viewed first)
 2026-12-29 19:51 UTC | START   | 2.1.1    | adopt docs/tech/DCP1.md from arena/65490f38 (remote STARTs exist there/9a10/9ad2; adopting, not forking); run Check here
 2026-12-29 19:52 UTC | DONE    | 2.1.1    | DCP1 spec written (adopted from arena/65490f38; test -s passes here, magic/header/body present)
+2026-12-29 19:52 UTC | START   | 2.1.2    | verify field table row count in adopted DCP1.md
