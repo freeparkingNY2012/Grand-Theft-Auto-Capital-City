@@ -107,9 +107,9 @@ encoded[i]   = value[i] - value[i-1]      for i > 0
 
 All values are integers before coding. Delta coding makes the common case
 (coordinates that change by small, similar steps along a road) compress well under
-zlib. Columns are stored in the fixed field order given in `docs/tech/DCP1.md`
-field table (step 2.1.2); the order is part of the schema and must not change
-without bumping `schema_version`.
+zlib. Columns are stored in the fixed field order given in the **Field table**
+section below; the order is part of the schema and must not change without bumping
+`schema_version`.
 
 ### Turning non-integer fields into integers
 
@@ -141,9 +141,74 @@ Every data field that can come from more than one source carries a parallel
 
 For example a `building` height column is paired with a `height_src` column, so a
 value filled by the procedural rule (code 5) is distinguishable from a measured
-one. The exact field-to-`src` pairing is listed in the field table (step 2.1.2).
+one. The exact field-to-`src` pairing is listed in the field table below.
 
-### Whole-body compression
+## Field table
+
+Each record type is a fixed ordered list of fields, stored as columns in the
+order listed here. The order is part of the schema: changing it requires bumping
+`schema_version`. The `type` is the pre-delta integer type; coordinate columns
+are `int64` holding `round(metres * COORD_SCALE)` (millimetres, `COORD_SCALE =
+1000`). The `src` column names the parallel `<field>_src` column (codes from the
+table above) and the source code that normally fills it; `—` means the field is
+structural and has no provenance column.
+
+A field with a **variable-length geometry per record** (a road's polyline, a
+building's footprint ring) is flattened across the whole pack in record order:
+the `point_count` column holds one entry per record, and the `x` and `y` columns
+hold `sum(point_count)` entries, delta-coded over the whole flattened sequence.
+
+### `road` (type_tag = 1)
+
+| # | field | type | unit | src |
+|---|-------|------|------|-----|
+| 0 | `id` | int64 | — | — (pack-local id assigned by the writer) |
+| 1 | `class` | uint8 enum | — | `class_src`: 0 OSM; 5 PROC if seeded |
+| 2 | `name` | int32 string index | — | `name_src`: 0 OSM; -1 when unnamed |
+| 3 | `oneway` | uint8 flag (0/1) | — | `oneway_src`: 0 OSM; 5 PROC if seeded |
+| 4 | `lanes` | uint8 | count | `lanes_src`: 0 OSM; 5 PROC if seeded |
+| 5 | `maxspeed` | uint16 | km/h | `maxspeed_src`: 0 OSM; 5 PROC if seeded |
+| 6 | `layer` | int8 | — | `layer_src`: 0 OSM; 5 PROC if seeded |
+| 7 | `point_count` | varint | count | — |
+| 8 | `x` | int64 (flattened, delta) | metres x 1000 | `geom_src`: 0 OSM; 1 TIGER |
+| 9 | `y` | int64 (flattened, delta) | metres x 1000 | `geom_src`: 0 OSM; 1 TIGER |
+
+`road.class` enum: 0 unknown, 1 motorway, 2 trunk, 3 primary, 4 secondary,
+5 tertiary, 6 residential, 7 service, 8 path, 9 rail.
+
+### `building` (type_tag = 2)
+
+| # | field | type | unit | src |
+|---|-------|------|------|-----|
+| 0 | `id` | int64 | — | — (pack-local id assigned by the writer) |
+| 1 | `name` | int32 string index | — | `name_src`: 0 OSM; -1 when unnamed |
+| 2 | `height` | uint16 | metres x 10 (decimetres) | `height_src`: 0 OSM (`height`/`building:levels`); 5 PROC seeded fill |
+| 3 | `levels` | uint8 | count | `levels_src`: 0 OSM; 5 PROC seeded fill |
+| 4 | `point_count` | varint | count | — |
+| 5 | `x` | int64 (flattened, delta) | metres x 1000 | `geom_src`: 2 COUNTY; 0 OSM; 4 AERIAL |
+| 6 | `y` | int64 (flattened, delta) | metres x 1000 | `geom_src`: 2 COUNTY; 0 OSM; 4 AERIAL |
+
+`building` footprints are closed rings stored without repeating the first point;
+`point_count` is therefore the ring vertex count (at least 3). `height` is stored
+in decimetres so a 12.5 m building is `125`, which keeps the column integral.
+
+### Provenance pairing at a glance
+
+| record type | field | parallel column | normal source | fallback |
+|-------------|-------|-----------------|---------------|----------|
+| `road` | `class` | `class_src` | 0 OSM | 5 PROC |
+| `road` | `name` | `name_src` | 0 OSM | -1 unnamed |
+| `road` | `oneway` | `oneway_src` | 0 OSM | 5 PROC |
+| `road` | `lanes` | `lanes_src` | 0 OSM | 5 PROC |
+| `road` | `maxspeed` | `maxspeed_src` | 0 OSM | 5 PROC |
+| `road` | `layer` | `layer_src` | 0 OSM | 5 PROC |
+| `road` | `x`,`y` | `geom_src` | 0 OSM | 1 TIGER |
+| `building` | `name` | `name_src` | 0 OSM | -1 unnamed |
+| `building` | `height` | `height_src` | 0 OSM | 5 PROC |
+| `building` | `levels` | `levels_src` | 0 OSM | 5 PROC |
+| `building` | `x`,`y` | `geom_src` | 2 COUNTY | 0 OSM, 4 AERIAL |
+
+## Whole-body compression
 
 After all sections and the string table are written as the uncompressed body, the
 body is compressed with **zlib at a fixed `compresslevel=9`** and the result is
