@@ -27,7 +27,7 @@ func _ready() -> void:
 func _build() -> void:
 	var label: Label = $UI/Label
 	# Camera and Sun are authored in TerrainTest.tscn (step 5.3.3 reopened,
-	# D-055): the camera sits at y=95 m, above the synthetic chunk's highest
+	# D-055): the camera sits at y=75 m, above the synthetic chunk's highest
 	# post (23.7 m at x=64, z=64), looking north-west across the ramp and
 	# pit, and the Sun DirectionalLight3D is copied from Main.tscn. They used
 	# to be set here at runtime, which left the authored camera at (0, 0, 5)

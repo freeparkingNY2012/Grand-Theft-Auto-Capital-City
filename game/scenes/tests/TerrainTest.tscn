@@ -22,7 +22,7 @@ shadow_enabled = true
 light_energy = 1.4
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(0.756363, -0.172823, 0.63091, 0, 0.96447, 0.264193, -0.654152, -0.199826, 0.729489, 150, 95, 165)
+transform = Transform3D(0.765705, -0.218618, 0.604899, 0, 0.940463, 0.339895, -0.643192, -0.26026, 0.720117, 100, 75, 120)
 current = true
 fov = 55.0
 
