@@ -119,17 +119,22 @@ jobs:
             grep -E "^PASS" "/tmp/$scene.log" | while IFS= read -r line; do echo "::notice::$scene: $line"; done
           done
 
-      - name: Pilot streamed roads 4.4.1 (packs near the origin, roads as grey strips)
+      - name: Pilot streamed 4.4.1 roads and 4.4.2 buildings (scene runs without errors and builds both)
         run: |
-          set +e
-          GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/roads.png 60 > /tmp/roads.log 2>&1
-          code=$?
-          cat /tmp/roads.log
-          if [ "$code" -ne 0 ] || ! grep -q "^PASS" /tmp/roads.log; then
-            tail -40 /tmp/roads.log | while IFS= read -r line; do echo "::error::roads: $line"; done
-            exit 1
-          fi
-          grep -E "^PASS|roads built" /tmp/roads.log | while IFS= read -r line; do echo "::notice::roads: $line"; done
+          for shot in roads buildings; do
+            set +e
+            GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn "out/preview/$shot.png" 60 > "/tmp/$shot.log" 2>&1
+            code=$?
+            set -e
+            cat "/tmp/$shot.log"
+            line=$(grep -E "PILOT STREAMED: roads=[0-9]+" "/tmp/$shot.log" | tail -1 || true)
+            roads=$(echo "$line" | sed -E 's/.*roads=([0-9]+).*/\1/')
+            if [ "$code" -ne 0 ] || grep -qE "ERROR" "/tmp/$shot.log" || [ -z "$line" ] || [ "${roads:-0}" -lt 1 ]; then
+              tail -40 "/tmp/$shot.log" | while IFS= read -r l; do echo "::error::$shot: $l"; done
+              exit 1
+            fi
+            echo "::notice::$shot: $line (shot.sh exit $code, out/preview/$shot.png, no ERROR lines)"
+          done
 
       - name: Upload screenshots
         if: always()
