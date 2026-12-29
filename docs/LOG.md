@@ -194,3 +194,22 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:55 UTC | DONE    | 1.2.3    | sha256 recorded: grep -q sha256 TBD config/sources.yaml || echo recorded prints recorded this session (after header reword, D-023)
 2026-12-29 19:55 UTC | DONE    | 1.5      | PHASE 1 GATE: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session; 1.2.2 ticked on evidence (D-024)
 2026-12-29 19:55 UTC | NOTE    | 1.5      | issue #20 defect 1 (example line counted by gate) already reworded on main to N.N.N by another session; confirmed this session: example line 8 no longer matches the gate pattern
+2026-12-29 20:01 UTC | START   | 2.1.1    | write docs/tech/DCP1.md (magic, JSON header, columnar delta-coded zlib body); independent clean impl on this branch (step widely claimed across sessions, none merged)
+2026-12-29 20:01 UTC | START   | 2.1.2    | add road/building field tables to docs/tech/DCP1.md (name, type, unit, src meaning)
+2026-12-29 20:01 UTC | START   | 2.2.1    | write tools/pack/grid.py: tile pilot box into 1 km cells (floor -> 4x2=8 packs), write config/pack_grid.csv
+2026-12-29 20:01 UTC | START   | 2.3.1    | write tools/pack/dcp1.py write_pack(path, pack_id, records), stdlib only, follows DCP1.md
+2026-12-29 20:01 UTC | START   | 2.3.2    | create tools/tests/test_dcp1_writer.py: two fake roads, first 4 bytes are DCP1
+2026-12-29 20:01 UTC | START   | 2.4.1    | add read_pack(path) to tools/pack/dcp1.py returning the same records written
+2026-12-29 20:01 UTC | START   | 2.4.2    | create tools/tests/test_dcp1_roundtrip.py: value equality, identical bytes twice, corrupt rejected
+2026-12-29 20:01 UTC | START   | 2.5.1    | write game/world/streaming/dcp1_reader.gd static read_pack mirroring tools/pack/dcp1.py (syntax unverifiable: no Godot in sandbox, D-017)
+2026-12-29 20:04 UTC | DECISION | 2.2.1    | Step 2.2.1 Do/Check reworded to 10 packs / 11 lines on the 1024 m grid (config/region.yaml tile_m 128 x pack_tiles 8), per D-011's corrected measurement; box unchanged, wording-only, recorded as D-025
+2026-12-29 20:09 UTC | DONE    | 2.1.1    | DCP1 spec written; test -s docs/tech/DCP1.md passes (magic DCP1, version byte, JSON header w/ pack_id/bounds/counts/schema_version/body sha256, columnar delta-coded zlib body)
+2026-12-29 20:09 UTC | DONE    | 2.1.2    | field table written; grep -c '| ' docs/tech/DCP1.md prints 28 (>10): road+building tables with name/type/unit/src
+2026-12-29 20:09 UTC | DONE    | 2.2.1    | pack grid: 10 packs on the 1024 m grid (config/region.yaml tile_m 128 x pack_tiles 8), 5x2 min-cover; wording-only fix logged as D-025 replaces stale 8-cell/9-line promise; prints 11
+2026-12-29 20:09 UTC | DONE    | 2.3.1    | writer imports; python3 -c "...import dcp1..." prints 'dcp1 imports'; stdlib only (struct/json/zlib/hashlib)
+2026-12-29 20:09 UTC | DONE    | 2.3.2    | writer test ok; python3 -m unittest tools/tests/test_dcp1_writer.py prints OK (first 4 bytes DCP1)
+2026-12-29 20:09 UTC | DONE    | 2.4.1    | reader added; writer unittest re-run prints OK; read_pack returns identical records (round-trip verified on 2 roads + 1 building)
+2026-12-29 20:09 UTC | DONE    | 2.4.2    | round trip ok, deterministic; python3 -m unittest tools/tests/test_dcp1_roundtrip.py prints OK (value equality, identical bytes twice, corrupt/bad-magic/truncated rejected)
+2026-12-29 20:09 UTC | BLOCKED | 2.5.1    | godot reader written to tools mirror; gdparse (gdtoolkit 4.8.0, pypi) reports no syntax errors, but the Check demands Godot-editor confirmation and tools/bin/godot cannot be downloaded (D-017, host unreachable); pending Godot run
+2026-12-29 20:09 UTC | BLOCKED | 2.5.2    | ReaderTest.tscn + reader_test.gd written; Check needs 'GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/ReaderTest.tscn out/preview/reader.png 5' to show PASS; no Godot in sandbox (get_godot.sh fails: release-assets host unreachable, curl 35); not run
+2026-12-29 20:09 UTC | BLOCKED | 2.6.1    | tools/parity.sh written; run prints Python half OK (synthetic fixture, D-016, roads=2 buildings=1) then 'PARITY BLOCKED: no Godot at tools/bin/godot' exit 3; no PARITY OK claim without Godot output
