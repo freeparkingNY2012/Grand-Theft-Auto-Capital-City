@@ -205,3 +205,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:59 UTC | START   | 2.3.1    | transplant tools/pack/dcp1.py writer (stdlib only, per DCP1.md); run import Check
 2026-12-29 19:59 UTC | DONE    | 2.3.1    | import Check prints dcp1 imports this session
 2026-12-29 19:59 UTC | START   | 2.3.2    | transplant tools/tests/test_dcp1_writer.py (two fake roads, magic check); run backlog Check
+2026-12-29 20:00 UTC | DONE    | 2.3.2    | python3 -m unittest tools/tests/test_dcp1_writer.py -> Ran 1 test OK this session
