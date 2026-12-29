@@ -148,3 +148,13 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:52 UTC | DONE    | 1.2.2    | runner download verified: run 52598055001 (https://github.com/freeparkingNY2012/Grand-Troubled-Capital-City/actions/runs/52598055001), digest in data-report-5 body = config/sources.yaml sha256. Check run this session: amended check prints runner-download-verified. D-021
 2026-12-29 19:52 UTC | NOTE    | 1.2.2    | correction to the DONE line above: the run link is https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52598055001 (the line printed a wrong repo name)
 2026-12-29 19:52 UTC | DONE    | 1.5      | PHASE 1 GATE passed: grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md prints 0 this session
+2026-12-29 19:54 UTC | START   | 2.1.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.1.2    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.2.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.3.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.3.2    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.4.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.4.2    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.5.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.5.2    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
+2026-12-29 19:54 UTC | START   | 2.6.1    | Phase 2 claim from session arena/ac761902 (D-022: no overlap with PR #21 on this branch)
