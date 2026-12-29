@@ -136,3 +136,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:49 UTC | START   | 4.2.1    | write game/world/streaming/keep_near.gd (load <=420 m, unload >520 m hysteresis) and KeepNearTest scene/script; run Check (expected BLOCKED: no Godot)
 2026-12-29 19:49 UTC | BLOCKED | 4.2.1    | keep_near.gd (420/520 hysteresis) + KeepNearTest scene/scripted-walk written, but Check cannot run in sandbox: xvfb-run/Godot missing. PASS not seen; step left unticked
 2026-12-29 19:49 UTC | START   | 4.3.1    | write game/world/streaming/floating_origin.gd (shift origin to camera beyond 1000 m, move nodes by same delta) and OriginTest scene/script; run Check (expected BLOCKED: no Godot)
+2026-12-29 19:50 UTC | BLOCKED | 4.3.1    | floating_origin.gd + OriginTest scene/script written (shift >1000 m, world-position preservation asserted <1 mm in test) but Check cannot run in sandbox: xvfb-run/Godot missing. PASS not seen; step left unticked
