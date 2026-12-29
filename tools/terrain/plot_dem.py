@@ -101,10 +101,18 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     if args.tiles:
+        if not Path(args.tiles).is_dir():
+            print(f"plot_dem: no tile directory at {args.tiles}", file=sys.stderr)
+            return 2
         values, nodata = tile_values(args.tiles)
         unit = "dm"
     else:
-        grid = dem.load_dem(args.tif or DEFAULT_TIF)
+        path = Path(args.tif or DEFAULT_TIF)
+        if not path.is_file():
+            print(f"plot_dem: no clipped DEM at {path} (step 5.2.2 writes it on the runner)",
+                  file=sys.stderr)
+            return 2
+        grid = dem.load_dem(path)
         values, nodata = tif_values(grid)
         unit = "m"
     lo, hi, mean, count = draw_elevation(values, nodata, args.out)
