@@ -22,3 +22,10 @@
 - `tools/data/coverage.py` and `tools/data/plot_pilot.py` have no unit tests in the repo (only `tools/tests/test_extract_pilot.py` exists). They ran on the runner (1.4.1, 1.4.2), not here.
 - `tools/ready.sh` on `main` prints `READY`; it does not print the suffix `READY (render check skipped, not verified this run)`. Not changed (canonical file).
 - Decisions D-012 to D-014 cited in the session instruction: D-012 exists on `main`. D-013 and D-014 do not exist in `docs/DECISIONS.md`.
+
+## Blockers (session f0ca2010, as of bee9910)
+
+- PR #16 is OPEN and CONFLICTING with main. No CI run exists on 362a3da or bee9910 (last green CI is on 6514079). Not merged; the merge needs a clean head and green checks.
+- No Godot in the sandbox (tools/bin/godot absent; download blocked). Steps 2.5.1 (manual), 2.5.2, 2.6.1 and 4.1.1 are BLOCKED. The Godot scripts are written but not run.
+- Pilot extract (data/clean, data/fused, out/packs/pilot) is not built in this sandbox. Steps 3.2.1, 3.3.1, 3.4.1, 3.4.2, 3.5.1 are BLOCKED on their pilot Checks. Synthetic runs (D-016) are logged as NOTE only.
+- Step 1.2.2: the Geofabrik PBF was downloaded and sha256-verified on the runner (D-017), but not in the sandbox; the local Check is not met.

@@ -196,3 +196,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:58 UTC | BLOCKED | 2.6.1    | Godot not available in sandbox. Python side of parity ran (6 roads, 10 buildings, body sha256 printed); Godot side not run. Not ticked.
 2026-12-29 19:58 UTC | BLOCKED | 1.2.2    | Runner (data-pilot run 52601011659, head 6514079) downloaded the PBF and sha256 matched config/sources.yaml. Check as written is test -s on the sandbox file, which is absent here. Not ticked.
 2026-12-29 19:58 UTC | BLOCKED | 4.1.1    | game/world/streaming/pack_index.gd and game/scripts/tests/pack_index_test.gd written. Check needs Godot and tools/shot.sh (absent). Python reference tests OK (4 tests, synthetic packs). Not ticked.
+2026-12-29 19:59 UTC | NOTE    | 3.6      | PR #16 open, CONFLICTING with main; no CI on 362a3da or bee9910; not merged. Blockers in docs/STATUS.md
