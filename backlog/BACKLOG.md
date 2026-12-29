@@ -579,7 +579,7 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: `PASS` appears.
   - Log: `tools/log.sh DONE 5.3.2 "terrain mesh PASS"`
 
-- [ ] **5.3.3** Give the terrain a first material.
+- [x] **5.3.3** Give the terrain a first material.
   - Do: a flat material with a single colour and normals, so the ground reads as ground under the roads; no textures yet.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_material.png 5` prints `PASS`.
   - Done when: `PASS` appears and the picture shows shaded ground, not a flat silhouette.
