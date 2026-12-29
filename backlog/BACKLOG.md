@@ -68,7 +68,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
 
 ### 0.3 — Working rules in place
 
-- [ ] **0.3.1** Read the rules.
+- [x] **0.3.1** Read the rules.
   - Do: read `docs/START_HERE.md`, `docs/WORKFLOW.md`, `docs/COMMUNICATION.md`, `docs/RELEASES.md`, in that order.
   - Check: MANUAL — you can say, in one sentence each, what the three rules in START_HERE are.
   - Done when: the agent writes a one-line `NOTE` that it has read them.
