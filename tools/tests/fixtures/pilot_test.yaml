@@ -1,0 +1,8 @@
+name: synthetic_test
+bounds_wgs84:
+  west: -77.06
+  east: -77.00
+  south: 38.88
+  north: 38.90
+must_contain:
+  - { name: a, lon: -77.05, lat: 38.885 }
