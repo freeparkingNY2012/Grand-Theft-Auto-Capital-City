@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
-"""Read the clipped DEM (DEMR1 JSON) into DTM1 tiles (step 5.2.3).
+"""Read the clipped DEM (DEMR1) into DTM1 tile samples (step 5.2.3).
 
-Input is `data/clean/pilot_dem.json` from `tools/terrain/extract_dem.py`:
-base64 little-endian float32 metres, row-major south to north, with
-`bounds_wgs84` snapped out to whole source pixels and `nodata` samples
-marked by the header value. This reader is standard library only — the
-GeoTIFF decoding already happened on the runner (decision D-044).
+The runner clip (step 5.2.2, tools/terrain/extract_dem.py) writes plain JSON:
+little-endian float32 heights in metres, base64 in `samples_b64`, rows stored
+south to north, `nodata` marking holes, and `bounds_wgs84` snapped out to
+whole source pixels. This reader is standard library only: it decodes that
+JSON, bilinearly resamples it onto one DTM1 tile's posts (33 x 33 by default,
+docs/tech/TERRAIN.md), and converts metres to decimetres. A post whose
+bilinear stencil touches nodata, or that falls outside the DEM sample centres,
+comes out as DTM1 nodata (-32768).
 
-`resample_tile` bilinearly resamples the DEM onto a tile cell's
-33 x 33 posts (docs/tech/TERRAIN.md), converts metres to decimetres,
-and keeps nodata as -32768 (dtm.NODATA). Rules, stated once here:
-sample indices are clamped to the DEM edge (a post just outside the
-outermost sample centres takes the edge value), and a post is nodata
-when any neighbour with non-zero bilinear weight is nodata.
+    dem     = load_dem("data/clean/pilot_dem.json")
+    samples = tile_samples(dem, bounds_wgs84)          # [[dm, ...], ...], row 0 south
+    header  = write_dem_tile(path, dem, "T_3_1", bounds_wgs84, bounds_mm, post_m)
 
-Usage:
-    python3 tools/terrain/dem.py --tile T_0_0
-    python3 tools/terrain/dem.py --tile T_0_0 --dem data/clean/pilot_dem.json \\
-        --grid config/terrain_grid.csv --out out/terrain/pilot/T_0_0.dtm
-Exit 2 with a needs-data message when the DEM JSON is absent.
+The GeoTIFF-to-DEMR1 decode needs rasterio on the runner (decision D-044);
+everything from DEMR1 onward is stdlib, so the resample is testable here on a
+small fixture.
 """
 
 from __future__ import annotations
@@ -32,136 +30,207 @@ import struct
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(ROOT / "tools" / "fuse"))
-import dtm  # noqa: E402
-from utm import to_utm18n_mm  # noqa: E402
 
-DEFAULT_DEM = ROOT / "data" / "clean" / "pilot_dem.json"
-DEFAULT_GRID = ROOT / "config" / "terrain_grid.csv"
-TILE_COLUMNS = 33
-TILE_ROWS = 33
+import dtm  # noqa: E402
+
+DEM_FORMAT = "DEMR1"
+DEFAULT_COLUMNS = 33
+DEFAULT_ROWS = 33
+M_PER_DEG_LAT = 110574.0
+M_PER_DEG_LON_AT_EQUATOR = 111320.0
 
 
 def load_dem(path):
-    """Load a DEMR1 JSON. Returns the header dict plus `samples[row][col]`
-    in metres, row 0 south, nodata still marked with the header value."""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if data.get("format") != "DEMR1":
-        raise ValueError(f"{path}: not a DEMR1 file (format {data.get('format')!r})")
-    columns = int(data["columns"])
-    rows = int(data["rows"])
-    body = base64.b64decode(data["samples_b64"])
-    if len(body) != columns * rows * 4:
-        raise ValueError(f"{path}: sample body is {len(body)} bytes, header says {columns * rows * 4}")
-    flat = struct.unpack(f"<{columns * rows}f", body)
-    data = dict(data)
-    data["samples"] = [list(flat[r * columns:(r + 1) * columns]) for r in range(rows)]
-    return data
+    """Load one DEMR1 JSON clip. Returns {"header": dict, "samples": [[m, ...]]}.
 
-
-def _sample_at(dem, lon, lat):
-    """Bilinear DEM height in metres at (lon, lat), or None for nodata."""
-    bounds = dem["bounds_wgs84"]
-    columns = int(dem["columns"])
-    rows = int(dem["rows"])
-    nodata = float(dem["nodata"])
-    dx = float(dem["post_lon_deg"])
-    dy = float(dem["post_lat_deg"])
-    fx = (lon - (float(bounds["west"]) + 0.5 * dx)) / dx
-    fy = (lat - (float(bounds["south"]) + 0.5 * dy)) / dy
-    fx = min(max(fx, 0.0), columns - 1.0)
-    fy = min(max(fy, 0.0), rows - 1.0)
-    x0 = int(math.floor(fx))
-    y0 = int(math.floor(fy))
-    x1 = min(x0 + 1, columns - 1)
-    y1 = min(y0 + 1, rows - 1)
-    tx = fx - x0
-    ty = fy - y0
-    total = 0.0
-    for (yy, wy) in ((y0, 1.0 - ty), (y1, ty)):
-        for (xx, wx) in ((x0, 1.0 - tx), (x1, tx)):
-            weight = wx * wy
-            if weight == 0.0:
-                continue
-            value = dem["samples"][yy][xx]
-            if value == nodata or not math.isfinite(value):
-                return None
-            total += weight * value
-    return total
-
-
-def resample_tile(dem, bounds_wgs84, columns=TILE_COLUMNS, rows=TILE_ROWS):
-    """Resample one tile cell onto `columns` x `rows` posts.
-
-    Returns dm samples[row][col], row 0 south, nodata as dtm.NODATA (-32768).
+    Samples are float metres, row 0 at the south edge, as written by
+    extract_dem.py. Raises ValueError on anything that is not a well-formed
+    DEMR1 little-endian float32 clip.
     """
-    west = float(bounds_wgs84["west"])
-    east = float(bounds_wgs84["east"])
-    south = float(bounds_wgs84["south"])
-    north = float(bounds_wgs84["north"])
-    samples = []
-    for row in range(rows):
-        lat = south + (north - south) * (row / (rows - 1) if rows > 1 else 0.0)
-        line = []
-        for col in range(columns):
-            lon = west + (east - west) * (col / (columns - 1) if columns > 1 else 0.0)
-            height = _sample_at(dem, lon, lat)
-            if height is None:
-                line.append(dtm.NODATA)
-            else:
-                dm = int(round(height * 10.0))
-                line.append(max(-32768, min(32767, dm)))
-        samples.append(line)
-    return samples
+    header = json.loads(Path(path).read_text(encoding="utf-8"))
+    if header.get("format") != DEM_FORMAT:
+        raise ValueError(f"{path}: not a {DEM_FORMAT} clip (format={header.get('format')!r})")
+    if header.get("sample_type") != "float32":
+        raise ValueError(f"{path}: sample_type {header.get('sample_type')!r} is not float32")
+    if header.get("byte_order") != "little":
+        raise ValueError(f"{path}: byte_order {header.get('byte_order')!r} is not little")
+    if header.get("row_order") != "south_to_north":
+        raise ValueError(f"{path}: row_order {header.get('row_order')!r} is not south_to_north")
+    columns = int(header.get("columns", 0))
+    rows = int(header.get("rows", 0))
+    if columns <= 0 or rows <= 0:
+        raise ValueError(f"{path}: columns/rows must be positive, got {columns}x{rows}")
+    bounds = header.get("bounds_wgs84") or {}
+    for key in ("west", "east", "south", "north"):
+        if key not in bounds:
+            raise ValueError(f"{path}: bounds_wgs84 is missing {key!r}")
+    body = base64.b64decode(header.get("samples_b64", ""), validate=True)
+    expected = columns * rows * 4
+    if len(body) != expected:
+        raise ValueError(
+            f"{path}: samples_b64 decodes to {len(body)} bytes, {columns}x{rows} float32 needs {expected}"
+        )
+    flat = struct.unpack(f"<{columns * rows}f", body)
+    samples = [list(flat[r * columns:(r + 1) * columns]) for r in range(rows)]
+    return {"header": header, "samples": samples}
 
 
-def bounds_mm(bounds_wgs84):
-    west_mm, south_mm = to_utm18n_mm(float(bounds_wgs84["west"]), float(bounds_wgs84["south"]))
-    east_mm, north_mm = to_utm18n_mm(float(bounds_wgs84["east"]), float(bounds_wgs84["north"]))
-    return {"west": west_mm, "east": east_mm, "south": south_mm, "north": north_mm}
+def _axis(u: float, count: int):
+    """Bilinear stencil on one axis: (index0, index1, fraction) for count samples."""
+    if count == 1:
+        return 0, 0, 0.0
+    u = min(max(u, 0.0), count - 1.0)
+    i0 = min(int(math.floor(u)), count - 2)
+    return i0, i0 + 1, u - i0
 
 
-def write_dem_tile(dem, tile_id, bounds_wgs84, out_path, source="usgs_dem"):
-    """Resample and write one DTM1 tile. Returns the written header."""
-    samples = resample_tile(dem, bounds_wgs84)
-    mm = bounds_mm(bounds_wgs84)
-    post_m = (mm["east"] - mm["west"]) / 1000.0 / (TILE_COLUMNS - 1)
-    return dtm.write_tile(
-        out_path, tile_id, samples,
-        bounds_wgs84=bounds_wgs84, bounds_mm=mm,
-        post_m=post_m, source=source,
+def _valid(value: float, nodata: float) -> bool:
+    return value != nodata and math.isfinite(value)
+
+
+def _to_dm(metres: float) -> int:
+    """Metres to decimetres, round half away from zero, clamped inside int16.
+
+    The clamp stops at 32767 so a valid sample can never collide with the
+    DTM1 nodata value -32768.
+    """
+    dm = int(math.floor(abs(metres) * 10.0 + 0.5))
+    if metres < 0:
+        dm = -dm
+    return max(-32767, min(32767, dm))
+
+
+def bilinear_at(dem: dict, lon: float, lat: float):
+    """Bilinear height in metres at (lon, lat), or None where there is no data.
+
+    DEM samples are raster cells: sample (col, row) sits at the centre of its
+    cell, west + (col + 0.5) * post_lon_deg, south + (row + 0.5) * post_lat_deg
+    (row 0 south, the DEMR1 order). A point outside the outermost centres, or
+    whose four stencil cells include a nodata/non-finite sample, is no data.
+    """
+    header = dem["header"]
+    samples = dem["samples"]
+    bounds = header["bounds_wgs84"]
+    columns = len(samples[0]) if samples else 0
+    rows = len(samples)
+    if columns == 0 or rows == 0:
+        return None
+    post_lon = float(header.get("post_lon_deg") or (bounds["east"] - bounds["west"]) / columns)
+    post_lat = float(header.get("post_lat_deg") or (bounds["north"] - bounds["south"]) / rows)
+    if post_lon <= 0.0 or post_lat <= 0.0:
+        raise ValueError("DEM post spacing must be positive")
+    nodata = float(header.get("nodata", -9999.0))
+
+    u = (lon - (bounds["west"] + 0.5 * post_lon)) / post_lon
+    v = (lat - (bounds["south"] + 0.5 * post_lat)) / post_lat
+    eps = 1e-9
+    if u < -eps or v < -eps or u > columns - 1 + eps or v > rows - 1 + eps:
+        return None
+    c0, c1, fu = _axis(u, columns)
+    r0, r1, fv = _axis(v, rows)
+    corners = (
+        (samples[r0][c0], (1.0 - fu) * (1.0 - fv)),
+        (samples[r0][c1], fu * (1.0 - fv)),
+        (samples[r1][c0], (1.0 - fu) * fv),
+        (samples[r1][c1], fu * fv),
     )
+    # Only corners that actually contribute may veto the post: at an exact
+    # sample centre the other three corners carry zero weight.
+    if any(weight > 0.0 and not _valid(value, nodata) for value, weight in corners):
+        return None
+    return sum(float(value) * weight for value, weight in corners)
 
 
-def lookup_tile(grid_path, tile_id):
-    with Path(grid_path).open(newline="") as fh:
-        for row in csv.DictReader(fh):
+def tile_post_m(bounds_wgs84: dict, columns: int, rows: int) -> float:
+    """Mean real post spacing (m) of a tile cell: east-west and north-south averaged."""
+    lat_mid = (float(bounds_wgs84["south"]) + float(bounds_wgs84["north"])) / 2.0
+    width_m = (bounds_wgs84["east"] - bounds_wgs84["west"]) * M_PER_DEG_LON_AT_EQUATOR * math.cos(math.radians(lat_mid))
+    height_m = (bounds_wgs84["north"] - bounds_wgs84["south"]) * M_PER_DEG_LAT
+    spacings = []
+    if columns > 1:
+        spacings.append(width_m / (columns - 1))
+    if rows > 1:
+        spacings.append(height_m / (rows - 1))
+    return sum(spacings) / len(spacings) if spacings else 0.0
+
+
+def tile_samples(dem: dict, bounds_wgs84: dict, columns: int = DEFAULT_COLUMNS, rows: int = DEFAULT_ROWS):
+    """Resample the DEM onto one tile's posts. Returns [[dm, ...], ...], row 0 south.
+
+    Posts sit on the tile bounds edges inclusive (docs/tech/TERRAIN.md), so
+    neighbouring tiles share edge posts. No-data posts come out -32768.
+    """
+    west, east = float(bounds_wgs84["west"]), float(bounds_wgs84["east"])
+    south, north = float(bounds_wgs84["south"]), float(bounds_wgs84["north"])
+    if not (west < east and south < north):
+        raise ValueError(f"tile bounds are not a box: {bounds_wgs84}")
+    if columns < 1 or rows < 1:
+        raise ValueError(f"a tile needs at least one post, got {columns}x{rows}")
+    out = []
+    for r in range(rows):
+        lat = south if rows == 1 else south + (north - south) * (r / (rows - 1))
+        row = []
+        for c in range(columns):
+            lon = west if columns == 1 else west + (east - west) * (c / (columns - 1))
+            metres = bilinear_at(dem, lon, lat)
+            row.append(dtm.NODATA if metres is None else _to_dm(metres))
+        out.append(row)
+    return out
+
+
+def write_dem_tile(path, dem: dict, tile_id: str, bounds_wgs84: dict, bounds_mm=None,
+                   post_m: float = None, source: str = None,
+                   columns: int = DEFAULT_COLUMNS, rows: int = DEFAULT_ROWS) -> dict:
+    """Resample `dem` onto one DTM1 tile and write it with dtm.write_tile.
+
+    Returns the DTM1 header. `source` defaults to the DEM clip's own source
+    (usgs_dem), so the tile records where its heights came from.
+    """
+    samples = tile_samples(dem, bounds_wgs84, columns, rows)
+    if post_m is None:
+        post_m = tile_post_m(bounds_wgs84, columns, rows)
+    if source is None:
+        source = str(dem["header"].get("source", "usgs_dem"))
+    return dtm.write_tile(path, tile_id, samples, bounds_wgs84, bounds_mm, post_m, source)
+
+
+def _tile_bounds(grid_path: Path, tile_id: str) -> dict:
+    with grid_path.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
             if row["tile_id"] == tile_id:
                 return {k: float(row[k]) for k in ("west", "south", "east", "north")}
-    raise ValueError(f"tile {tile_id!r} not in {grid_path}")
+    raise SystemExit(f"tile {tile_id!r} is not in {grid_path}")
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--tile", required=True, help="tile id from the terrain grid, e.g. T_0_0")
-    ap.add_argument("--dem", default=str(DEFAULT_DEM))
-    ap.add_argument("--grid", default=str(DEFAULT_GRID))
-    ap.add_argument("--out", default=None, help="default out/terrain/pilot/<tile_id>.dtm")
+    ap.add_argument("--dem", default="data/clean/pilot_dem.json", help="DEMR1 clip from extract_dem.py")
+    ap.add_argument("--tile", required=True, help="tile id in the grid, e.g. T_3_1")
+    ap.add_argument("--grid", default="config/terrain_grid.csv")
+    ap.add_argument("--out", required=True, help="DTM1 file to write")
+    ap.add_argument("--bounds-mm", default=None,
+                    help="EPSG:32618 bounds as west,east,south,north millimetres (5.3.1 supplies these)")
+    ap.add_argument("--columns", type=int, default=DEFAULT_COLUMNS)
+    ap.add_argument("--rows", type=int, default=DEFAULT_ROWS)
     args = ap.parse_args(argv)
 
     dem_path = Path(args.dem)
-    if not dem_path.exists():
-        print(f"dem: no {dem_path}; build it first (step 5.2.2 on the runner)", file=sys.stderr)
+    if not dem_path.is_file():
+        print(f"dem: no clipped DEM at {dem_path} (step 5.2.2 writes it on the runner)", file=sys.stderr)
         return 2
     dem = load_dem(dem_path)
-    bounds = lookup_tile(args.grid, args.tile)
-    out = Path(args.out) if args.out else ROOT / "out" / "terrain" / "pilot" / f"{args.tile}.dtm"
-    header = write_dem_tile(dem, args.tile, bounds, out, source=str(dem.get("source", "usgs_dem")))
-    valid = [v for row in resample_tile(dem, bounds) for v in row if v != dtm.NODATA]
-    print(f"dem: wrote {out} tile={args.tile} valid={len(valid)} "
-          f"min_dm={min(valid) if valid else None} max_dm={max(valid) if valid else None}")
+    bounds = _tile_bounds(Path(args.grid), args.tile)
+    bounds_mm = None
+    if args.bounds_mm:
+        west, east, south, north = (int(v) for v in args.bounds_mm.split(","))
+        bounds_mm = {"west": west, "east": east, "south": south, "north": north}
+    header = write_dem_tile(Path(args.out), dem, args.tile, bounds, bounds_mm,
+                            columns=args.columns, rows=args.rows)
+    print(
+        f"dem: tile {args.tile} -> {args.out} ({header['columns']}x{header['rows']} posts, "
+        f"post_m={header['post_m']}, source={header['source']})"
+    )
     return 0
 
 
