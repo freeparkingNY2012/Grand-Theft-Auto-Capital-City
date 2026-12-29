@@ -220,6 +220,10 @@ static func _string(cursor: Array) -> String:
 
 ## Inflate raw deflate (mode 1 = COMPRESSION_DEFLATE) to exactly `size` bytes.
 static func _inflate(data: PackedByteArray, size: int) -> PackedByteArray:
+	# A pack with no records has a zero-length body; PackedByteArray.decompress()
+	# refuses a buffer size of zero, so an empty body is a valid empty result.
+	if size == 0:
+		return PackedByteArray()
 	return data.decompress(size, 1)
 
 

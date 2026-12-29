@@ -82,6 +82,9 @@ func _ready() -> void:
 		if pack.is_empty():
 			_problems.append("pack %s did not read" % String(pack_id))
 			continue
+		print("pack %s: roads=%d buildings=%d" % [
+			String(pack_id), (pack.get("road", []) as Array).size(),
+			(pack.get("building", []) as Array).size()])
 		var records: Array = pack.get("road", [])
 		if not records.is_empty():
 			_expected += 1

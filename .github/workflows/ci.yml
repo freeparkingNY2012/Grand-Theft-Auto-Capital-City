@@ -140,7 +140,7 @@ jobs:
           set -e
           cat /tmp/buildings.log
           if [ "$code" -ne 0 ] || ! grep -q "^PASS: BUILDINGS" /tmp/buildings.log; then
-            tail -40 /tmp/buildings.log | while IFS= read -r line; do echo "::error::PilotStreamed buildings: $line"; done
+            grep -E "^(FAIL|PASS|pack |roads built|buildings built)|SCRIPT ERROR|Parse Error" /tmp/buildings.log | head -40 | while IFS= read -r line; do echo "::error::PilotStreamed buildings: $line"; done
             exit 1
           fi
           grep -E "^PASS: (ROADS|BUILDINGS)|buildings built" /tmp/buildings.log | while IFS= read -r line; do echo "::notice::PilotStreamed buildings: $line"; done
