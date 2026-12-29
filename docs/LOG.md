@@ -7,3 +7,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:02 UTC | NOTE    | 0.3.1    | godot now lives in tools/bin via tools/get_godot.sh; outside godot-bin removed; claim rule added; agent prompt saved
 2026-12-29 19:08 UTC | NOTE    | 0.3.1    | honesty and reporting rules added (docs/HONESTY.md); agent prompt updated
 2026-12-29 19:25 UTC | START   | 0.3.1    | reading START_HERE, WORKFLOW, COMMUNICATION, RELEASES this session; will state the three START_HERE rules
+2026-12-29 19:26 UTC | NOTE    | 0.3.1    | rules read: (1) everything happens on main, no branches, commit and push straight to main; (2) talk all the time, log a line before and after every step and when stuck; (3) never break main, run tools/ready.sh before every push and don't push if it fails. START_HERE also lists rules 0 (read/document/check more) and 4 (be honest).
+2026-12-29 19:26 UTC | DONE    | 0.3.2    | log and status ok
