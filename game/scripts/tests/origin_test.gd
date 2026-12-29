@@ -18,6 +18,12 @@ func _ready() -> void:
 	var lines: Array = []
 
 	var origin := FloatingOrigin.new()
+	# A fresh FloatingOrigin sits at [0, 0], so its first update in DC moves
+	# it by ~4.3e9 mm -- that is correct behaviour, and it is also what broke
+	# this test on CI run 52601948640 (the 900 m check assumed the origin was
+	# already at START, and the shift counter then disagreed by one). Place
+	# the origin at START, as a session already localised in DC would have it.
+	origin.origin_mm = [int(START[0]), int(START[1])]
 	var point := [int(START[0]), int(START[1])]
 	var camera := [int(START[0]), int(START[1])]
 	var worst_error := 0
@@ -38,18 +44,22 @@ func _ready() -> void:
 		if shift != [0, 0]:
 			shifts_seen += 1
 			max_shift = max(max_shift, abs(int(shift[0])), abs(int(shift[1])))
-		# a fixed piece of world geometry near the start, carried across shifts
+		# a fixed piece of world geometry near the start, carried across shifts:
+		# its round trip must stay exact, but its local coordinate grows as the
+		# camera walks away from it -- that is expected, not a failure. The
+		# coordinate a floating origin actually bounds is the camera's.
 		var local := origin.to_local(point)
 		var back := origin.to_world(local)
 		var error: int = abs(int(back[0]) - int(point[0])) + abs(int(back[1]) - int(point[1]))
 		worst_error = max(worst_error, error)
-		biggest_local = max(biggest_local, abs(int(local[0])), abs(int(local[1])))
+		var camera_local := origin.to_local(camera)
+		biggest_local = max(biggest_local, abs(int(camera_local[0])), abs(int(camera_local[1])))
 
 	var travelled := STEPS * STEP_MM
 	lines.append("walked %d m in %d steps" % [travelled, STEPS])
 	lines.append("origin shifts: %d, biggest single shift %d m" % [shifts_seen, max_shift / 1000])
 	lines.append("worst position error: %d mm" % worst_error)
-	lines.append("biggest local coordinate: %d m" % (biggest_local / 1000))
+	lines.append("biggest camera local coordinate: %d m" % (biggest_local / 1000))
 
 	if shifts_seen == 0:
 		problems.append("the origin never moved over a %d m walk" % travelled)
