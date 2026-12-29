@@ -520,13 +520,13 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Done when: the file exists and names both options and the recommendation.
   - Log: `tools/log.sh DONE 5.1.5 "terrain spike written"`
 
-- [ ] **5.1.6** Prototype one heightfield chunk in CI.
+- [x] **5.1.6** Prototype one heightfield chunk in CI.
   - Do: add a test scene under `game/scenes/tests/` that builds one chunked heightfield mesh from a fixed synthetic height grid (a ramp and a pit, no DEM yet) on a worker thread, prints `PASS` with its vertex and triangle counts and saves a picture via `tools/shot.sh`. Wire it into `.github/workflows/ci.yml` the way the other test scenes are wired.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_tile.png 5` prints `PASS` (on the runner if the sandbox has no Godot, D-027).
   - Done when: `PASS` appears.
   - Log: `tools/log.sh DONE 5.1.6 "heightfield chunk PASS"`
 
-- [ ] **5.1.7** Decide the terrain approach.
+- [x] **5.1.7** Decide the terrain approach.
   - Do: record the decision in `docs/DECISIONS.md` (D-009 becomes accepted or superseded) with the 5.1.5 recommendation and the 5.1.6 numbers behind it.
   - Check: `grep -q "D-009" docs/DECISIONS.md && echo recorded`
   - Done when: `recorded` is printed and the decision names the chosen approach.
