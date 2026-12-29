@@ -38,3 +38,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:41 UTC | DECISION | D-013    | do not write new CI workflows; existing ones come in with the PR
 2026-12-29 19:41 UTC | DECISION | D-014    | Phase 0 closes pending merge; Phase 1 starts on session branch
 2026-12-29 19:41 UTC | START   | 0.4.3    | confirm CI green on main for fa5ac21 via gh run view
+2026-12-29 19:41 UTC | DONE    | 0.4.3    | ci green (run 52595961485 on main fa5ac2148c5f29e5605c4dec3f57ed5358dcff16: completed/success, viewed this session)
