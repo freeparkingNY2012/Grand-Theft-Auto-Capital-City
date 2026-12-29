@@ -13,3 +13,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:31 UTC | DONE    | 0.4.2    | main pushed: git ls-remote origin main prints fa5ac2148c5f29e5605c4dec3f57ed5358dcff16 (origin already set; verified this session)
 2026-12-29 19:31 UTC | BLOCKED | 0.4.3    | no CI workflow exists: no .github/workflows dir, so there is no ci run to be green
 2026-12-29 19:31 UTC | BLOCKED | 0.4.4    | nothing renderable: tools/bin/godot missing (download host blocked) and out/preview empty (workspace cleared); cannot produce PNG to attach to a preview release
+2026-12-29 19:33 UTC | START   | 1.1.1    | read region file bounds_wgs84
