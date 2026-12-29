@@ -36,6 +36,11 @@ downloaded, because the Godot release asset lives on a blocked host).
   comment are text, so they are readable from the sandbox:
   - `tools/data/make_report.py` writes the release body: counts, the extract's
     sha256, and the last lines of any step that failed.
+  - A failing `ci` step can do the same: the water step (5.4.3) writes its log's
+    first 60 lines to the job's step summary and a following step posts the whole
+    log as a PR comment on pull-request runs. Do that instead of relying on
+    annotations: check-run annotations cap at ten per level, so one repeated error
+    line (e.g. `ERROR: Condition "err != 1" is true`) can hide the real cause.
   - The `data-pilot` workflow also posts the run's log tails as a PR comment, and
     posts `pilot_map.png` at 900 px as **base64 in chunks**. Join the parts,
     `base64 -d`, and open the PNG — that is how a sandbox agent can actually look
@@ -53,11 +58,16 @@ downloaded, because the Godot release asset lives on a blocked host).
   either dependency-free or defensive the same way.
 - No Pillow. `tools/data/raster.py` writes PNGs with `zlib` + `struct`, so plotting
   needs no install.
+- **`gdtoolkit` installs from PyPI and is worth having**: `python3 -m pip install --user --break-system-packages gdtoolkit`
+  gives `gdparse`, a GDScript parser. `tools/ready.sh` [4/6] now runs it over every tracked `.gd` file, so a syntax error is
+  caught locally instead of waiting for a runner (measured this session: 18 files parse in ~5 s; appending `func broken(:` to
+  one file makes `ready.sh` exit 1 with `NOT READY: 1 GDScript file(s) do not parse`). It is a parser, not the engine: a file
+  that parses can still fail at runtime (missing node, bad type), so it never substitutes for `tools/shot.sh` on a runner.
 
 ## Rules that came out of these limits
 
 - One branch per session (`arena/<id>`), so work returns to `main` by merging a
-  pull request. `tools/ready.sh` [1/5] accepts `main`, `arena/*` and a detached CI
+  pull request. `tools/ready.sh` [1/6] accepts `main`, `arena/*` and a detached CI
   checkout; everything else still fails the gate.
 - `data/` stays out of git (`.gitignore` uses `/data/` — an unanchored `data/`
   also swallowed `tools/data/`, which broke every data run until it was fixed).

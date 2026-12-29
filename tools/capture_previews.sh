@@ -28,6 +28,12 @@ if [ -f tools/make_test_terrain.py ]; then
   python3 tools/make_test_terrain.py || echo "warning: could not build the DTM1 fixture; the terrain scene will report what it sees"
 fi
 
+# PilotStreamed (5.4.3) reads data/clean/water.geojson, a data-runner output. Use
+# the labelled synthetic fixture so the picture shows water instead of a warning.
+if [ -f tools/make_test_water.py ]; then
+  python3 tools/make_test_water.py || echo "warning: could not build the water fixture; PilotStreamed will report what it sees"
+fi
+
 while read -r scene name; do
   [[ -z "${scene:-}" || "$scene" == \#* ]] && continue
   # PilotStreamed builds road meshes on worker threads; the step 4.4 Check

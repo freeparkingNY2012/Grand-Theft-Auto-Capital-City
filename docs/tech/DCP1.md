@@ -6,6 +6,8 @@ This document is the contract. The Python writer (`tools/pack/dcp1.py`), the Pyt
 
 Status: written in phase 2. Nothing here may change without a new `schema` number in the header and a line in `docs/DECISIONS.md`.
 
+**`schema 2` exists now (Phase 6, step 6.1.1): `docs/tech/DCP2.md` adds twelve `road` columns and an `UNKNOWN` entry in `src_enum`, and changes nothing else here.** The container stays `DCP1` `version 1`. Both the Python and the Godot readers accept `schema` 1 and 2; a `schema 1` reader refuses a `schema 2` file, as section 2 below requires.
+
 ## 1. File layout
 
 ```
