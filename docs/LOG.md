@@ -205,3 +205,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 20:00 UTC | START   | 2.3.2    | Create tools/tests/test_dcp1_writer.py to test DCP1 magic header
 2026-12-29 20:00 UTC | DONE    | 2.3.2    | writer test ok; python3 -m unittest tools/tests/test_dcp1_writer.py ran 1 test, OK this session
 2026-12-29 20:01 UTC | START   | 2.4.1    | Add read_pack(path) to tools/pack/dcp1.py
+2026-12-29 20:01 UTC | DONE    | 2.4.1    | reader added; python3 -m unittest tools/tests/test_dcp1_writer.py ran 1 test, OK this session
