@@ -10,7 +10,7 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 
 **D-004 — Own pack format DCP1.** Accepted. We design our own format so we can version it and test it. The method (tiles, packs, streaming) follows the BikeNYC world-building approach; no code or format is copied.
 
-**D-005 — Pilot area is downtown DC (National Mall and Capitol).** Proposed. Confirmed when the owner reviews the first preview. Size and pack count: see D-011.
+**D-005 — Pilot area is downtown DC (National Mall and Capitol).** Proposed. Confirmed when the owner reviews the first preview. Size and pack count: see D-011 (10 packs, per D-019).
 
 **D-006 — Sandbox does data, tests and software screenshots. The owner's GPU machine signs off visuals.** Accepted.
 
@@ -22,7 +22,7 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 
 **D-010 — Global illumination: SDFGI first, VoxelGI as the fallback.** Proposed. Decided on the GPU machine.
 
-**D-011 — Pilot is 4 km by 2 km around the Mall (8 packs of 1 km), not one pack.** Proposed (agent decision for step 1.1.4; the owner confirms it when the pilot preview is reviewed). Reason: the Lincoln Memorial (−77.0502) and the Capitol (−77.0091) are 4 km apart, and the box in `config/pilot.yaml` measures 4.68 km east–west by 2.00 km north–south, which is 8 packs on the 1 km pack grid. One pack could not hold both ends. Supersedes the size question left open by D-005; D-005 says nothing about pack count.
+**D-011 — Pilot is 4 km by 2 km around the Mall (10 packs of 1 km: 5 across, 2 up), not one pack.** Proposed (agent decision for step 1.1.4; the owner confirms it when the pilot preview is reviewed). Reason: the Lincoln Memorial (−77.0502) and the Capitol (−77.0091) are 4 km apart, and the box in `config/pilot.yaml` measures 4.68 km east–west by 2.00 km north–south, which is 10 packs on the 1 km pack grid. One pack could not hold both ends. Supersedes the size question left open by D-005; D-005 says nothing about pack count. Corrected by D-019 (session f0ca2010): 4.68 × 2.00 km on a 1 km grid is 5 × 2 = 10 cells, not 8.
 
 **D-012 — Phase-1 data is built by a GitHub runner, and results come back as text.** Proposed (agent decision on 2026-12-29; the owner confirms or rejects). Reason: the Arena sandbox reaches only `github.com`, `codeload.github.com`, `api.github.com`, `pypi.org`, `files.pythonhosted.org` and `registry.npmjs.org`. `download.geofabrik.de` returns HTTP 000 there (issue #4), and release assets, Actions artifacts and job logs are served from `release-assets.githubusercontent.com`, `productionresultssa*.blob.core.windows.net` and `objects.githubusercontent.com`, which are also unreachable. So `.github/workflows/data-pilot.yml` downloads the extract and runs the pipeline on a runner, and reports back through channels that are text on `api.github.com`: the body of a `data-report-<run>` pre-release (counts, extract sha256, output of any failed step) and, on pull requests, comment text including a base64 copy of the map. Data itself still never enters git. Rejected alternative: allow-listing the data and asset hosts for the sandbox.
 
@@ -32,3 +32,13 @@ Format: number, status, decision, and why. Changing a decision means a new entry
 
 
 **D-015 — Session branches.** Recorded from the owner's instruction in this session (not previously in this file). Agents work on their assigned `arena/<id>-grand-theft-auto-capital-city` branch and push only to it. One PR to `main` is opened at the end of a session. The PR is not merged by the agent. `tools/ready.sh` accepts `main`, `arena/*` and detached CI checkouts for its branch check. Status: proposed; the owner decides on issue #6.
+
+**D-016 — Synthetic test data for pipeline checks, not the pilot extract.** Accepted (owner instruction, session f0ca2010). Packs built from synthetic records by `tools/make_test_pack.py` are used to test the offline compiler (phase 3) and the pack index (4.1.1). Every log line that uses them says "synthetic". A step whose Check needs the real pilot data (`--pilot` on `data/clean/`, `out/packs/pilot/`) is NOT ticked on synthetic data. Phase 3 and 4 steps that run before gate 2.7 are an explicit owner exception for this synthetic-only work; no gate is ticked by them.
+
+**D-017 — The Geofabrik download is tried once on a CI runner, with a sha256 check and an annotation.** Accepted (owner instruction). The sandbox cannot reach download.geofabrik.de (issue #4). The runner downloads it in `.github/workflows/data-pilot.yml`, compares the digest with `config/sources.yaml`, and posts a `::notice` / `::error` annotation with the result. Result recorded in the log and in STATUS.
+
+**D-018 — Gate check counts only unticked steps not marked `pending merge`.** Accepted (owner instruction). Gate 0.5's Check is changed to `grep "\[ \] \*\*0\.[1-4]" backlog/BACKLOG.md | grep -vc "pending merge"`, which must print 0. Reason: 0.4.3 and 0.4.4 wait for a merge; a gate that waits for a merge stays open for no work reason.
+
+**D-019 — Pilot grid is 10 packs (5 × 2).** Accepted (owner instruction). See D-011. Step 2.2.1 Check now expects `11` lines (10 packs plus a header). Step 3.4.1 still says `8 packs OK`; it is a stale number and is corrected when 3.4.1 is run on the pilot.
+
+**D-020 — Duplicate Phase 1 files: main's copy is kept.** Accepted (owner instruction). When two session branches add the same file name, the one already on main wins. Session f0ca2010 dropped its `config/sources.yaml`, `tools/check_pilot.py`, `tools/data/{coverage,extract_pilot,plot_pilot}.py` stubs in favour of main's files. Its own `tools/data/test_stubs.py` now tests main's code.

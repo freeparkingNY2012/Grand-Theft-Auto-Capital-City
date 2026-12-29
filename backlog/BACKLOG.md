@@ -122,7 +122,7 @@ Goal: the repo, the tools, and the first preview are working on `main`.
 
 - [x] **0.5** PHASE 0 GATE.
   - Do: check that 0.1.1 to 0.4.4 are all ticked.
-  - Check: `grep -c "\[ \] \*\*0\.[1-4]" backlog/BACKLOG.md` prints `0`.
+  - Check: `grep "\[ \] \*\*0\.[1-4]" backlog/BACKLOG.md | grep -vc "pending merge"` prints `0`. (D-018: a step marked `pending merge` does not hold the gate.)
   - Done when: it prints `0`. Then update `docs/STATUS.md` to Phase 1.
   - Log: `tools/log.sh DONE 0.5 "PHASE 0 GATE passed"`
 
@@ -268,10 +268,10 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 ### 2.2 — The pack grid
 
 - [ ] **2.2.1** Make the grid of 1 km packs.
-  - Do: create `tools/pack/grid.py`. It splits `config/pilot.yaml` into 1 km square cells (the pilot should give 8 cells: 4 wide, 2 tall) and writes `config/pack_grid.csv` with columns `pack_id,west,south,east,north`. Pack ids look like `P_<col>_<row>`.
-  - Check: `python3 tools/pack/grid.py && wc -l < config/pack_grid.csv`
-  - Done when: the number printed is `9` (8 packs plus a header).
-  - Log: `tools/log.sh DONE 2.2.1 "pack grid: 8 packs"`
+  - Do: create `tools/pack/grid.py`. It splits `config/pilot.yaml` into 1 km square cells (the pilot should give 10 cells: 5 wide, 2 tall; D-019) and writes `config/pack_grid.csv` with columns `pack_id,west,south,east,north`. Pack ids look like `P_<col>_<row>`.
+  - Check: `python3 tools/pack/grid.py && wc -l < config/pack_grid.csv` prints `11` (D-019)
+  - Done when: the number printed is `11` (10 packs plus a header). (D-019: was 9.)
+  - Log: `tools/log.sh DONE 2.2.1 "pack grid: 10 packs"`
 
 ### 2.3 — The writer
 

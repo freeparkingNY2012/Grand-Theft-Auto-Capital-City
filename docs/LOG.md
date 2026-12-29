@@ -97,3 +97,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 19:45 UTC | NOTE    | 0.0      | link and path check of docs/*.md and backlog: 0 broken markdown links; 53 backtick paths missing, all planned Phase 2+ files or generated (out/, data/, tools/bin/). No doc fixed for these
 2026-12-29 19:45 UTC | DECISION | 1.2.2    | stay BLOCKED; no alternative source tried (per instruction). Gate 1.5 waits for owner or runner route
 
+2026-12-29 19:51 UTC | DECISION | 0.5      | D-018: gate 0.5 Check now: grep "[ ] **0.[1-4]" backlog/BACKLOG.md | grep -vc "pending merge" (must print 0). Gate 0.5 already ticked on main; checked this session: prints 0
+2026-12-29 19:51 UTC | DECISION | 2.2.1    | D-019: pilot grid is 10 packs (5x2). D-011 corrected from 8 to 10; step 2.2.1 Check and Done-when now expect 11 lines (10 packs + header). Was 9
+2026-12-29 19:51 UTC | DECISION | 1.3.2    | D-020: duplicate Phase 1 files resolved in favour of main's copies. Dropped stubs for config/sources.yaml, tools/check_pilot.py, tools/data/{coverage,extract_pilot,plot_pilot}.py. tools/data/test_stubs.py now tests main's code: 3 tests OK this session
+2026-12-29 19:51 UTC | NOTE    | 0.5      | D-015 (session branch) renumbered: D-012 on main is the runner decision; my branch decision is D-015. D-013/D-014 kept

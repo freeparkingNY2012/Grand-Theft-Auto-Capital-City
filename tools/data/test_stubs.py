@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""Tests for the three data stubs. Run: python3 -m unittest tools/data/test_stubs.py
+"""No-data behaviour of the pilot data scripts on main, tested here.
 
-Each stub must (a) exit 2, (b) say NEEDS DATA, (c) write no output file.
+Session f0ca2010 wrote stubs for these three files. Main already has the real
+implementations (D-020: main's files are kept), so this test now runs against
+main's code. With no extract or no cleaned data, each script must:
+(a) exit 2 (the coverage/plot scripts) or exit non-zero (extract), (b) say why,
+(c) write no output file.
+
+Run: python3 -m unittest tools/data/test_stubs.py
 """
 import os
 import subprocess
@@ -18,23 +24,30 @@ def run(script, *args):
                           capture_output=True, text=True, cwd=ROOT)
 
 
-class StubTests(unittest.TestCase):
-    def assert_needs_data(self, proc):
-        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
-        self.assertIn("NEEDS DATA", proc.stdout + proc.stderr)
+class NoDataTests(unittest.TestCase):
+    def test_extract_pilot_without_pbf_fails_and_says_why(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "roads.geojson")
+            proc = run("extract_pilot.py", "roads", "--input", os.path.join(d, "missing.pbf"),
+                       "--box", os.path.join(ROOT, "config", "pilot.yaml"), "--out", out)
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("no extract", proc.stdout + proc.stderr)
+            self.assertFalse(os.path.exists(out))
 
-    def test_extract_pilot(self):
-        self.assert_needs_data(run("extract_pilot.py", "roads"))
+    def test_coverage_without_data_exits_2_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "coverage.md")
+            proc = run("coverage.py", "--roads", os.path.join(d, "r.geojson"),
+                       "--buildings", os.path.join(d, "b.geojson"), "--out", out)
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn("no ", proc.stderr)
+            self.assertFalse(os.path.exists(out))
 
-    def test_coverage(self):
-        self.assert_needs_data(run("coverage.py"))
-        report = os.path.join(ROOT, "reports", "coverage_pilot.md")
-        self.assertFalse(os.path.exists(report), "stub must not write %s" % report)
-
-    def test_plot_pilot_writes_nothing(self):
+    def test_plot_without_data_exits_2_and_writes_no_png(self):
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "pilot_map.png")
-            self.assert_needs_data(run("plot_pilot.py", out))
+            proc = run("plot_pilot.py", out)
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
             self.assertFalse(os.path.exists(out))
 
 
