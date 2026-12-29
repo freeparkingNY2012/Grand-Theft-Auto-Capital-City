@@ -26,11 +26,16 @@ var _finished := 0
 var _total_roads := 0
 var _total_vertices := 0
 var _total_buildings := 0
+var _want_buildings := true
 var _problems: Array = []
 
 
 func _ready() -> void:
 	_label = $UI/Label
+	# The output picture decides what to draw, so the two backlog Checks work
+	# through tools/shot.sh unchanged: roads.png is 4.4.1 (ribbons alone),
+	# buildings.png is 4.4.2 ("buildings on roads").
+	_want_buildings = not _shot_path().ends_with("roads.png")
 	_setup_camera_and_ground()
 
 	var packs_dir := ProjectSettings.globalize_path("res://").path_join(PACKS_RELATIVE).simplify_path()
@@ -76,7 +81,8 @@ func _ready() -> void:
 			continue
 		_expected += 1
 		roads_node.request_roads(String(pack_id), records, origin.origin_mm)
-		_add_buildings(String(pack_id), pack.get("building", []), origin.origin_mm)
+		if _want_buildings:
+			_add_buildings(String(pack_id), pack.get("building", []), origin.origin_mm)
 
 	if _expected == 0:
 		_fail("no loaded pack near the centre has roads (synthetic set: roads sit in %s)" % str(changes["load"]))
@@ -119,20 +125,28 @@ func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: 
 		_fail("finished with problems=%s roads=%d vertices=%d buildings=%d" % [
 			str(_problems), _total_roads, _total_vertices, _total_buildings])
 		return
-	if _total_buildings == 0:
+	if _want_buildings and _total_buildings == 0:
 		_fail("no building was extruded, so 4.4.2 has nothing to show")
 		return
-	print("PASS: ROADS AND BUILDINGS packs=%d roads=%d vertices=%d buildings=%d" % [
-		_expected, _total_roads, _total_vertices, _total_buildings])
-	_label.text = "PASS  ROADS AND BUILDINGS\npacks built: %d\nroads: %d\nvertices: %d\nbuildings: %d" % [
-		_expected, _total_roads, _total_vertices, _total_buildings]
+	if _want_buildings:
+		print("PASS: ROADS AND BUILDINGS packs=%d roads=%d vertices=%d buildings=%d" % [
+			_expected, _total_roads, _total_vertices, _total_buildings])
+		_label.text = "PASS  ROADS AND BUILDINGS\npacks built: %d\nroads: %d\nvertices: %d\nbuildings: %d" % [
+			_expected, _total_roads, _total_vertices, _total_buildings]
+	else:
+		print("PASS: ROADS packs=%d roads=%d vertices=%d" % [_expected, _total_roads, _total_vertices])
+		_label.text = "PASS  ROADS\npacks built: %d\nroads: %d\nvertices: %d" % [
+			_expected, _total_roads, _total_vertices]
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
 
 
 func _setup_camera_and_ground() -> void:
 	var camera: Camera3D = $Camera
-	camera.position = Vector3(0, 750, 700)
-	camera.look_at(Vector3(0, 0, -200), Vector3.UP)
+	# Closer and lower than the first cut (0, 750, 700): at that distance one
+	# 8 m building was a speck, and a picture that cannot show a building cannot
+	# judge step 4.4.2.
+	camera.position = Vector3(0, 380, 420)
+	camera.look_at(Vector3(0, 0, -140), Vector3.UP)
 
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -142,7 +156,17 @@ func _setup_camera_and_ground() -> void:
 	mat.albedo_color = Color(0.3, 0.35, 0.28)
 	mat.roughness = 0.95
 	ground.material_override = mat
+	# 1.5 m below the ribbons: a road drawn at y = 0 on a plane at y = 0 loses
+	# the depth fight and disappears, which is what the first render showed.
+	ground.position = Vector3(0, -1.5, 0)
 	add_child(ground)
+
+
+func _shot_path() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shot="):
+			return arg.substr(7)
+	return ""
 
 
 func _fail(message: String) -> void:
