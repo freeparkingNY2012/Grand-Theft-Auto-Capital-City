@@ -1,24 +1,24 @@
 # Status
 
-- Phase: 1 — Pilot data (downtown DC). Phase 1 gate (1.5) NOT passed.
-- Last done step: 1.4.3 (pilot map published: release `data-report-8`, pilot_map.png 163,118 B; looked at a 900 px copy).
-- Next step: 1.2.2 (download the DC extract) — BLOCKED in the sandbox (issue #4). 1.5 cannot be ticked until 1.2.2 is ticked.
+- Phase: 2 — The pack format (DCP1). Phase 1 gate (1.5) passed this session.
+- Last done step: 1.5 PHASE 1 GATE (gate grep printed 0 this session; 1.2.2 ticked via data-pilot runner run 52601137375, release data-report-17)
+- Next step: 2.1.1–2.7 verification/integration — Phase 2 is already implemented on branch `arena/65490f38…` (PR #21, not yet on main); re-run its Python checks here, then take the next free step (3.4.1) — see `backlog/BACKLOG.md`
 - Notes: read `docs/SANDBOX.md` before planning a step that needs the network, a display or a GPU.
 - Remote: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City (default branch main, green on `ready`)
-- Blockers: 1.2.2 (local extract download) blocks 1.5 and every later phase. The data pipeline itself runs on a GitHub runner (D-012) and produces the numbers and the map there.
+- Blockers: sandbox renders unverified (no Godot/display; renders in CI per D-013/D-022, issues #3/#11); the extract file itself is runner-only (`data/` git-ignored, issue #4) so steps needing real pilot files locally use the runner or synthetic packs (D-016)
+- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render, pre-existing); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-17 (pilot map data, runner run 52601137375 this session)
 
-- Latest preview release: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/preview-0001 (game render); https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/releases/tag/data-report-8 (pilot map data)
+## Blockers (exact, as of this session)
 
-## Blockers (exact, as of 2026-12-29 session)
+1. **Sandbox download/render hosts unreachable.** `download.geofabrik.de` and `release-assets.githubusercontent.com` fail SSL/EOF from the sandbox (issues #4, #3, #11). Workarounds in use: data-pilot runner for the extract (D-012), CI for renders (D-013/D-022).
+2. **Phase 2/3 work lives on PR #21** (`arena/65490f38…`), not yet on main. Its ticks must be re-verified here before they are relied on; its CI state is checked per exact head commit before any merge.
 
-1. **1.2.2 download blocked.** `curl -L ... https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf` → `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.geofabrik.de:443` (exit 35). Issue #4. Blocks gate 1.5 and phases 2–4 in this sandbox. The runner (`data-pilot.yml`) has the data; see `docs/SANDBOX.md`.
-2. **Render check blocked (0.3.3 render sub-check).** `tools/get_godot.sh` → `curl (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443`. No `tools/bin/godot`, so `tools/ready.sh` step [4/5] prints "skipped". Renders come from CI (`ci.yml`). Issues #3, #11.
-3. **Phase 1 gate 1.5 Check.** `grep -c "\[ \] \*\*1\.[1-4]" backlog/BACKLOG.md` prints `1` (only 1.2.2). Fails until 1.2.2 is ticked.
-4. **Phases 2–4** wait on gate 1.5 (rule: nothing in the next phase starts until the gate is ticked). Not started.
+## pending, needs the platform
+
+- Nothing for merges: this session merges its own PR (#9) itself when CI is green on the exact head commit, per instructions.
+- Sandbox network allowlist still excludes `download.geofabrik.de`, `release-assets.githubusercontent.com` and artifact/log hosts; runner/CI routes above are the workaround, no platform change is being waited on.
 
 ## Not done, and why
 
-- Phase 1 steps 1.1.x, 1.2.1, 1.3.x, 1.4.x, D-011 were already on `main` before this session. They were re-checked, not rewritten. The "write stub" instruction for `tools/data/*.py` was not carried out: real implementations exist on `main`, and a stub would have deleted them.
-- `tools/data/coverage.py` and `tools/data/plot_pilot.py` have no unit tests in the repo (only `tools/tests/test_extract_pilot.py` exists). They ran on the runner (1.4.1, 1.4.2), not here.
-- `tools/ready.sh` on `main` prints `READY`; it does not print the suffix `READY (render check skipped, not verified this run)`. Not changed (canonical file).
-- Decisions D-012 to D-014 cited in the session instruction: D-012 exists on `main`. D-013 and D-014 do not exist in `docs/DECISIONS.md`.
+- Real pilot packs/geojson are not in this sandbox (runner-only, `data/` git-ignored); Phase 3/4 steps that need them use synthetic packs labelled “synthetic” (D-016) or stay unticked.
+- Session stubs for `tools/data/*.py` were dropped on merging main (D-020): main’s real implementations and tests are kept.
