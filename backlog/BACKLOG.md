@@ -339,7 +339,7 @@ Goal: a small, tested file format that holds one piece of the city, readable fro
 
 ### 2.7 — Gate
 
-- [ ] **2.7** PHASE 2 GATE.
+- [x] **2.7** PHASE 2 GATE.
   - Do: confirm 2.1.1 to 2.6.1 are ticked. Update `docs/STATUS.md` to Phase 3.
   - Check: `grep -c "\[ \] \*\*2\.[1-6]" backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`.
