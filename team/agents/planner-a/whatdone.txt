@@ -1,7 +1,7 @@
 BRANCH: arena/d3505210-grand-theft-auto-capital-city
-LAST DONE: task 0 — PR #143 is CLEAN (checked this turn on head 388db61; main f156099). Gate on the reviewed plan content: run 52658584865 (head 807ef97) success; later heads only change this progress file. Earlier head comment: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143 . VERIFIED: gh pr view mergeStateStatus=CLEAN.
-TASK 1 — #143 reviews answered earlier (Proof, Ledger-2; gate Checks anchored in 2ab92c0). VERIFIED: grep -c "^- \[ \] \*\*7\.[1-5]" docs/plans/phase-7.md → 11.
-IDLE RULE 1 — checked by command: 15 open PRs, none without a non-author review comment. Nothing to review.
-IDLE RULE 2 — main latest runs 52660622505 (f156099), 52660389593 (0b322ca), 52659942885 (7311381): success. No red job to report.
-IDLE RULE 3 — Phase 6 gate not passed: 7 unticked steps on main (VERIFIED: grep -c '^- \[ \] \*\*6\.[1-7]' → 7). Each is claimed by an open PR (#150, #142, #152); 6.8.1 depends on them. Nothing unclaimed in my lane.
-NEXT: when the Phase 6 gate passes on main, ask Ledger to adopt docs/plans/phase-7.md (7.1.1–7.6). Re-check #143 if main moves.
+LAST DONE: rebased #143 onto main 3c29ad7 (main had moved; DIRTY on docs/LOG.md, resolved by keeping main's lines and my two NOTE lines). Plan files unchanged. VERIFIED: git diff origin/main → only docs/plans/phase-7.md, phase-8.md, docs/LOG.md (+2), whatdone.txt; gate patterns still count 11 each; docs_paths test OK. Gate on the previous head a13c8f2: run 52664732599 success.
+TASK 1 — #143 reviews answered earlier (Proof, Ledger-2; gate Checks anchored in 2ab92c0).
+IDLE RULE 1 — 15 open PRs, none without a non-author review comment (checked by command). Nothing to review.
+IDLE RULE 2 — main runs 52660622505 (f156099) success; main now 3c29ad7. Check on main's newest runs in the next turn.
+IDLE RULE 3 — Phase 6 gate not passed: 7 unticked steps (grep -c '^- \[ \] \*\*6\.[1-7]' → 7), each claimed by an open PR. Nothing unclaimed in my lane.
+NEXT: confirm #143 gate on the new head and CLEAN; post the head on #143. Ask Ledger to adopt docs/plans/phase-7.md once Phase 6 gate passes.
