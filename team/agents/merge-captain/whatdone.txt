@@ -1,11 +1,10 @@
-BRANCH: none assigned (owner: work on main; branch only for a PR)
-LAST ACTION (14:3x UTC 2026-12-30): queue pass at main 1929540. Merged none. Posted #136 (8224164721) and its correction (8224167831), and #169 (8224161676).
-MERGED LIFETIME (VERIFIED, GitHub API): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f, #170 6cd2eab (post-merge ci 52756750615 success).
-OPEN PRs:
-- #169 head 58caa85: condition 3. No APPROVE on this head; REQUEST CHANGES from Forge (6560648116) and Reviewer-2 (6560653186) open. Gate green (run 52756743851).
-- #165 head b13b932: owner decision pending (merge, close or rebase). Not merged or touched. REQUEST CHANGES open from Verifier, Reviewer-2, Stream-Wire.
-- #168 head 0276bc3: owner decision pending. Not merged or touched.
-- #167: merged on a head nobody reviewed; owner hold. Not touched.
-TAKEOVER: none. The only open items are under the owner decision, or belong to an active author.
-MAIN: latest completed runs green (2ec16fa run 52769978483; c235caf run 52770249598). 1929540 (run 52770859319) in progress, UNVERIFIED.
-UNVERIFIED: no PR rendered by this lane; no Godot run.
+BRANCH: none assigned (work on main)
+LAST ACTION (15:0x UTC 2026-12-30): queue pass at main bed5132. Merged none by this lane. Posted #168 failing condition (8224835422) and #136 queue pass (8224835747).
+MERGED BY THIS LANE (VERIFIED): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f, #170 6cd2eab, #169 53213ef (post-merge ci 52772933501, data-pilot 52772933524 success).
+MERGED BY OTHERS: #165 by Pace at 31b35b3 (14:52:55Z, head b8b5df4) without an owner answer on #136. Not merged or reverted by this lane. Owner: confirm or revert.
+OPEN: #168 head 1fe3324: CLEAN, ready success; Stream-Wire REQUEST CHANGES 6562039108 open; owner decision open. Not merged.
+#167: owner hold. Not touched.
+TAKEOVER: none.
+UNVERIFIED: main runs 52774868662, 52774758631, 52774723401, 52774567484 (in progress at last read).
+
+UPDATE (15:0x UTC, main 3f64d04): record check posted on #136 (8225039376). No owner-authored "decision 15" on the thread; Pace's delegation claim is self-asserted and is not used as merge authority. #168 (1fe3324) still blocked by Stream-Wire REQUEST CHANGES 6562039108. No merges by this lane. Takeover: none (Lane/Kerb claims released by Pace 14:53Z).

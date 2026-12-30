@@ -722,7 +722,7 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 - [ ] **6.7.2** Hold the budget while driving.
   - Do: run `FrameProbe` over the pilot with markings and kerbs on, at the `docs/PERFORMANCE.md` resolution, and record the numbers.
-  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/FrameProbe.tscn out/preview/roads_frame.png 300` prints `PASS: FRAME` and a p95 under the budget.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/FrameProbePilot.tscn out/preview/roads_frame.png 300` (the same command as the CI frame-budget step) prints `PASS: FRAME` and a p95 under the budget, or `MEASURED: FRAME` with the p95 when it is over budget (the step then records `BLOCKED` with that value).
   - Done when: it prints and the number is under budget, or the step records `BLOCKED` with the measured value.
   - Log: `tools/log.sh DONE 6.7.2 "roads inside the frame budget"`
 
