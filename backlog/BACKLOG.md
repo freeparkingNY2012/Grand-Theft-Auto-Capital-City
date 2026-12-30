@@ -573,11 +573,12 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
   - Log: `tools/log.sh DONE 5.3.2 "terrain mesh PASS"`
   - Note (session `arena/641aa030`, 2026-12-29): the tick stands on its Check — `PASS: TERRAIN TILES tile=T_0_0 vertices=1089 triangles=2048` on CI run 52613884261, commit `76a0f77` — but the file this step's Do list named, `game/world/terrain/terrain_mesh.gd`, was not created: the DTM1 tile reader and mesh builder are in `game/scripts/tests/terrain_test.gd`. Moving it to a runtime builder belongs with 5.3.4 (which has to load tiles under `PilotStreamed`), and `docs/tech/TERRAIN.md` now says so instead of naming a file that does not exist.
 
-- [x] **5.3.3** Give the terrain a first material.
+- [ ] **5.3.3** Give the terrain a first material.
   - Do: a flat material with a single colour and normals, so the ground reads as ground under the roads; no textures yet.
   - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TerrainTest.tscn out/preview/terrain_material.png 5` prints `PASS`.
   - Done when: `PASS` appears and the picture shows shaded ground, not a flat silhouette.
   - Log: `tools/log.sh DONE 5.3.3 "terrain material"`
+  - Note (Ledger, D-055, 2026-12-29): reopened — the "shaded ground" requirement in Done when is unmet on `main`. The Camera authored in `game/scenes/tests/TerrainTest.tscn:20` is `Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)` — origin (0, 0, 5), below the terrain (the synthetic chunk on `main` spans 5.6–23.7 m). Honesty caveat: `game/scripts/tests/terrain_test.gd:163` repositions that camera to (150, 95, 165) at runtime, so the scene line alone does not fix the captured view; either way, no inspected exact `terrain_material.png` on `main` proves shaded ground (see D-050), so this step stays open until that picture is decoded and described and shows shaded ground, not a flat silhouette.
 
 - [x] **5.3.4** Put the ground under the streamed city.
   - Do: extend `game/scenes/PilotStreamed.tscn` and `game/scripts/pilot_streamed.gd` so the terrain tiles near the camera load with the packs and the roads sit on the ground.
@@ -616,9 +617,10 @@ Written 2026-12-29 by the agent that passed gate 4.6, because the backlog's own 
 
 - [x] **5.5** PHASE 5 GATE.
   - Do: confirm 5.1.1 to 5.5.1 are ticked. Update `docs/STATUS.md` to Phase 6 (roads in detail).
-  - Check: `grep -c "\[ \] \*\*5\.[1-4]" backlog/BACKLOG.md` prints `0`.
+  - Check: `grep -Ec '^- \[ \] \*\*5\.[1-5]\.[0-9]+\*\*' backlog/BACKLOG.md` prints `0`.
   - Done when: it prints `0`, and every `5.x` box above is ticked.
   - Restated on the pass (2026-12-29): the original Check was `5\.[1-5]`, which matches this gate's own line, so it could never print `0`. `5\.[1-4]` counts only the open sub-steps and prints `0` on `main` (df4bdf9). The same wording is avoided in Phase 6's gate below.
+  - Restored by Ledger (D-055, 2026-12-29): the Check above replaces `5\.[1-4]`, which could never count an open **5.5.1**. Anchored to line start and requiring a three-part id (`5.1.1` … `5.5.1`), it cannot count this two-part gate line (**5.5**) itself, so it can print `0` once every Phase 5 sub-step is ticked — verified: it prints `0` on `main` at `7a22e1a`, before the 5.3.3 reopening in the same change. With 5.3.3 reopened it prints `1` until 5.3.3 is re-ticked, so this gate must be re-confirmed then.
   - Log: `tools/log.sh DONE 5.5 "PHASE 5 GATE passed"`
 
 ---
