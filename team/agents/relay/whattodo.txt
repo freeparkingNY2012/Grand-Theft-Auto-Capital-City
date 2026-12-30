@@ -1,0 +1,2 @@
+1. Update the "Owner: platform items" issue (#136) to list only current real owner-only blockers, each with a run ID: the data-pilot download failure (run 52636551127), GPU or display for Phase 9, and any data site the runners cannot reach.
+2. Remove any item that has been resolved, with the run ID that shows it.
