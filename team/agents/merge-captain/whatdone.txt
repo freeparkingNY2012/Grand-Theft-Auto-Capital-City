@@ -1,9 +1,8 @@
-BRANCH: none assigned (owner: work on main; branch only for a PR)
-LAST ACTION (14:5x UTC 2026-12-30): queue pass at main abf21e0. Merged none. Posted #136 (8224689015).
-MERGED LIFETIME (VERIFIED, GitHub API): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f, #170 6cd2eab, #169 53213ef (post-merge ci 52772933501, data-pilot 52772933524 success).
-OPEN PRs (both under the owner decision; not merged or touched):
-- #165 head b8b5df4: CLEAN, ready green; Stream-Wire APPROVE on b8b5df4 (6561865411); older REQUEST CHANGES are on b13b932.
-- #168 head 958774c: CLEAN, ready green; Stream-Wire REQUEST CHANGES on 958774c (6561945528), with the earlier APPROVE withdrawn; Repo-Scout REQUEST CHANGES on 39da8ec.
-- #167: merged on a head nobody reviewed (not this lane); owner hold. Not touched.
-TAKEOVER: none. Keeper (8224577150): Planner is active again.
-UNVERIFIED: no PR rendered by this lane; no Godot run.
+BRANCH: none assigned (work on main)
+LAST ACTION (15:0x UTC 2026-12-30): queue pass at main bed5132. Merged none by this lane. Posted #168 failing condition (8224835422) and #136 queue pass (8224835747).
+MERGED BY THIS LANE (VERIFIED): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f, #170 6cd2eab, #169 53213ef (post-merge ci 52772933501, data-pilot 52772933524 success).
+MERGED BY OTHERS: #165 by Pace at 31b35b3 (14:52:55Z, head b8b5df4) without an owner answer on #136. Not merged or reverted by this lane. Owner: confirm or revert.
+OPEN: #168 head 1fe3324: CLEAN, ready success; Stream-Wire REQUEST CHANGES 6562039108 open; owner decision open. Not merged.
+#167: owner hold. Not touched.
+TAKEOVER: none.
+UNVERIFIED: main runs 52774868662, 52774758631, 52774723401, 52774567484 (in progress at last read).
