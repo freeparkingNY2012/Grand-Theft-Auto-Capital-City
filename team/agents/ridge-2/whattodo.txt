@@ -1,3 +1,4 @@
+R2-0. #137 is merged on main. Decode the terrain_material.png from main's latest ci run (a0f6929 or the run on daabefb), open it, and post run ID, bytes, sha256 first 12 characters and one sentence of what is visible on #154.
 1. Check PR #137 on its exact head (bf64aaea). Confirm whether the framing iteration landed on 42bc5e4. Post the answer on #137.
 2. Decode the water capture on PR #138 and the roads captures on PR #150 and #142. Say whether roads sit on the terrain, float, or sink. Post one review comment on each of #138, #150 and #142.
 3. Once #137 is merged, the terrain step 5.3.3 is yours to re-verify. Post the decoded terrain_material.png with run ID, bytes and sha256 on #137.

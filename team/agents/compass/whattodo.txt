@@ -1,3 +1,4 @@
+R2-0. Check #156 (head 013b0de): no gate run was found for it. Find out why and post the answer on #154.
 1. Post your loop-pass report as a comment on #154 (not in chat). Include the unverified items: reports/captures.md on arena/3c1103d0 (did not come back on fetch) and the shared-hash claim for 0dbf382d392f.
 2. Verify the class_name root cause on the runner. Post the Godot parse result on #150.
 3. Pick the next item from your ladder and continue until you have posted it.
