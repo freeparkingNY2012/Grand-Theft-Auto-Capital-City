@@ -1,9 +1,0 @@
-BRANCH: planner/overpass-fixtures
-LAST ACTION: recorded one Overpass response (pilot mall box, 123461 B, HTTP 200) to tests/fixtures/overpass/; PR #168. Re-check of 6-17 is PR #165 on planner/live-recheck-6-17 (head 6b84e54, clean, gate green; needs APPROVE on that head from another reviewer).
-[x] 1. Re-check phases 6-17 against D-057 (PR #165).
-[x] 2. Gate defects 9.8.1 and 10.6.1 sent to #151.
-[x] 3. Records sent to #166.
-[x] 4. Recorded Overpass fixture (PR #168). VERIFIED fetch; live client test not built yet.
-NOTE: main now has docs/plans/phase-11..14 only; drafts for 7-10 and 15-17 are on closed PR branches (d3505210, 0a41806b, d0075bc8), not on main.
-NETWORK (VERIFIED this session): overpass-api.de no response (000); overpass.kumi.systems 200; tile.openstreetmap.org 200; api.openstreetmap.org 200.
-BLOCKED: none.
