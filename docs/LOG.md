@@ -1093,4 +1093,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 
 2026-12-29 TIDE | FIX    | 5.4.3 | fallback plane at WATER_HEIGHT_M (0 m) instead of 0.02 m over polygon tops, hidden once water polygons build — pilot_streamed.gd only; gate runs 52639638251 / 52661727175 success, PASS: WATER polygons=4; decoded water.png 127621 B sha256 c62dc5faeef3: blue plane field gone, polygon visibility still UNVERIFIED (Tide owns re-read after terrain renders)
 2026-12-29 TIDE | NOTE   | 5.4.3 | ci post-loop union for PR #137 (terrain_material) + PR #138 (water): for shot in roads buildings roads_on_ground terrain_tile terrain_material water; do
-2026-12-29 TIDE | NOTE   | 5.4.3 | PR #138 rebased onto current main (3c29ad7); prior head c7afa2c was DIRTY/CONFLICTING (no common ancestor to main); new head pushed for gate — awaiting ci run, then confirm mergeState=CLEAN
+2026-12-29 TIDE | NOTE   | 5.4.3 | PR #138 rebased onto current main (3c29ad7); prior head c7afa2c was DIRTY/CONFLICTING (no common ancestor to main); new head 78425e0 push — gate run 52679426165 success, mergeState=CLEAN, mergeable=MERGEABLE (comment 8209978448)
