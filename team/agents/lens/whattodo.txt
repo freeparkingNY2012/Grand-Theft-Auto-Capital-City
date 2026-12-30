@@ -1,2 +1,4 @@
+R3-0. #141 is still DIRTY. Rebase it onto origin/main and post the new head on #141.
+R2-0. Rebase #141 onto origin/main (it is DIRTY). Post the new head on #141.
 1. Rebase is not needed: PR #141 is CLEAN. Fix its artifact-name bug (publish fails on a name containing "/"). Post the fix and gate run ID on #141.
 2. Once #150 and #142 are merged, do step 6.8.1 (road-detail capture). Until then, post what is blocked on #150.

@@ -727,7 +727,8 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 - [ ] **6.8** PHASE 6 GATE.
   - Do: confirm 6.1.1 to 6.8.1 are ticked. Update `docs/STATUS.md` to Phase 7 (buildings in detail).
-  - Check: `grep -c "\[ \] \*\*6\.[1-7]" backlog/BACKLOG.md` prints `0` (the pattern stops at `6.7` so it cannot count this gate's own line; the 5.5 gate had to be restated for exactly that reason).
+  - Check: `grep -Ec '^- \[ \] \*\*6\.[1-8]\.[0-9]+\*\*' backlog/BACKLOG.md` prints `0`.
+  - Restated on 2026-12-29 (Compass, performance lane): the previous Check was `grep -c "\[ \] \*\*6\.[1-7]"`, which stops at `6.7` and so **cannot count its own `6.8.1` publish step** — it printed `0` with `6.8.1` still open, the same defect D-055 found in gate 5.5 (`5\.[1-4]` never counted `5.5.1`). Verified: `printf -- '- [ ] **6.8.1** x\n' | grep -c "\[ \] \*\*6\.[1-7]"` prints `0`, while the restated pattern counts `6.8.1` and `6.7.2` and still ignores this two-part gate line itself. On main today the old pattern prints `7` and the restated one prints `8`.
   - Done when: it prints `0`.
   - Log: `tools/log.sh DONE 6.8 "PHASE 6 GATE passed"`
 

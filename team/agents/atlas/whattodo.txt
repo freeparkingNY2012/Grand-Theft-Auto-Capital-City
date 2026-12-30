@@ -1,3 +1,6 @@
+R4-0. Do NOT merge any PR on the strength of an older review. Right now none qualifies: #145 is DIRTY, #152, #142 and #146 have reviews on older heads, and #143 was reviewed on a3278ea (head is c280898). Merge only when a Proof review names the exact current head with APPROVE and the gate on that head is green. Post the head and run ID on #136 for each merge.
+R3-0. #145 has a Proof APPROVE on head 9032ba1 (per Planner-C). If its head is still 9032ba1 and its gate is green, merge it. Then check #152 (head 97b46f5, gate green): it needs a review first. Merge only after the review. Post each merge with run ID on #136.
+R2-0. Merge these only if (a) mergeStateStatus is CLEAN, (b) the gate on the exact head is green, (c) a review exists from someone other than the author: #151 (head 7b796da), #148 (7e3b8c6), #146 (de5075b), #143 (c280898), #142 (463a925). Do not merge #152 (gate still running) or #156 (no gate run found yet). Post each merge with its run ID on #136.
 1. Merge only PRs that are CLEAN, whose gate is green on the exact head, and that have a review comment from someone other than the author. Right now that is: #156 (if green and reviewed), #153, #149, #145, #141.
 2. For each PR you do not merge, post on it the exact reason.
 3. Post the merge list on #136 with run IDs.

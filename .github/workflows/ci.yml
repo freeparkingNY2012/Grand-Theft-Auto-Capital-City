@@ -43,6 +43,98 @@ jobs:
           GODOT: tools/bin/godot
         run: bash tools/ready.sh
 
+      - name: GDScript parses, checked by the engine (not gdparse)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+        run: |
+          # tools/ready.sh [4/6] parses every tracked .gd with gdtoolkit's
+          # gdparse. gdparse accepts a reserved word used as an identifier, so a
+          # file the engine refuses to parse passes it: on PR #150,
+          # game/world/roads/road_mesh.gd:488 declared
+          # `static func _class_bucket(..., class_name: String)` and ci went red
+          # on "Parse Error: Expected parameter name." while ready.sh printed a
+          # clean [4/6] (issue #154). The engine is the authority, so the gate
+          # runs the engine — and proves it can fail with a negative control.
+          set +e
+          : > /tmp/gdcheck.log
+          bad=0
+          for f in $(git ls-files 'game' | grep '\.gd$'); do
+            rel="${f#game/}"
+            out="$(tools/bin/godot --headless --check-only --path game --script "res://$rel" 2>&1)"
+            echo "=== res://$rel" >> /tmp/gdcheck.log
+            printf '%s\n' "$out" >> /tmp/gdcheck.log
+            if printf '%s\n' "$out" | grep -q "Parse Error"; then
+              bad=$((bad + 1))
+              printf '%s\n' "$out" | grep -E "Parse Error|at: " | head -3 \
+                | while IFS= read -r line; do echo "::error::gdcheck $rel: $line"; done
+            fi
+          done
+
+          # Negative control: the exact construct from issue #154. If the engine
+          # accepts it, this check cannot catch anything and the step must fail
+          # rather than report a clean sweep.
+          cp tools/tests/fixtures/reserved_word_param.gd.txt game/_gdcheck_negative.gd
+          tools/bin/godot --headless --check-only --path game --script res://_gdcheck_negative.gd > /tmp/gdcheck_negative.log 2>&1
+          neg=$?
+          rm -f game/_gdcheck_negative.gd
+          {
+            echo "=== negative control (copied from tools/tests/fixtures/reserved_word_param.gd.txt)"
+            cat /tmp/gdcheck_negative.log
+            echo "negative control exit=$neg"
+          } >> /tmp/gdcheck.log
+          cat /tmp/gdcheck.log
+          if ! grep -q "Expected parameter name" /tmp/gdcheck_negative.log; then
+            echo "::error::gdcheck: the negative control was not rejected (exit $neg), so this check cannot fail on a reserved word used as a parameter name"
+            exit 1
+          fi
+          if [ "$bad" -ne 0 ]; then
+            echo "::error::gdcheck: $bad tracked .gd file(s) do not parse under Godot"
+            exit 1
+          fi
+          echo "::notice::gdcheck: every tracked .gd parses under Godot 4.4.1; negative control rejected with 'Expected parameter name' (exit $neg)"
+
+          # Annotations cap at ten per level, so the log also goes to the pull
+          # request as text: that is the channel a sandbox session can read
+          # (docs/SANDBOX.md), and the engine's own words are the evidence.
+          pr="$EVENT_PR"
+          if [ -z "$pr" ]; then
+            pr=$(gh pr list --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty' || true)
+          fi
+          if [ -z "$pr" ]; then
+            echo "no open pull request for $GITHUB_REF_NAME, nothing to post"
+            exit 0
+          fi
+          {
+            echo "## GDScript parse check: godot --check-only, every tracked .gd"
+            echo ""
+            echo "Engine on the runner; gdparse is not consulted here (issue #154)."
+            echo ""
+            echo '```'
+            cat /tmp/gdcheck.log
+            echo '```'
+          } > gdcheck_comment.md
+          head -c 60000 gdcheck_comment.md > gdcheck_comment_trimmed.md
+          # One comment per pull request, updated in place: every push used to add a
+          # fresh copy, which buried the newest engine output under stale ones
+          # (Proof's review note on PR #156).
+          cid=$(gh api "repos/$GITHUB_REPOSITORY/issues/$pr/comments" --paginate \
+            --jq '[.[] | select(.body | startswith("## GDScript parse check"))] | last | .id // empty') || cid=""
+          # The body goes as a JSON document: a multi-kilobyte -f value was silently
+          # dropped on run 52659526176 and the engine log never reached the pull
+          # request, which is the failure this whole step exists to prevent.
+          python3 -c 'import json,sys; sys.stdout.write(json.dumps({"body": open("gdcheck_comment_trimmed.md", encoding="utf-8").read()}))' > gdcheck_comment.json
+          if [ -n "$cid" ]; then
+            if gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$cid" --input gdcheck_comment.json --jq '.html_url'; then
+              echo "gdcheck: updated existing comment $cid"
+            else
+              echo "gdcheck: PATCH of comment $cid failed, posting a new one"
+              gh pr comment "$pr" --body-file gdcheck_comment_trimmed.md
+            fi
+          else
+            gh pr comment "$pr" --body-file gdcheck_comment_trimmed.md
+          fi
+
       - name: Fusion rules
         run: python3 tools/fuse/check_rules.py
 
@@ -334,26 +426,55 @@ jobs:
       - name: Frame check 4.5.1 (300-frame PilotStreamed run)
         run: |
           set +e
+          # The committed claim, saved before this run overwrites the file with raw
+          # numbers (game/scripts/pilot_streamed.gd writes them to the same path).
+          git show HEAD:reports/frames_sandbox.txt > /tmp/frames_claim.txt 2>/dev/null || true
           GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/frames.png 300 > /tmp/frames.log 2>&1
           cat /tmp/frames.log
           python3 - <<'PY'
-          import pathlib, sys
+          import pathlib, re, sys
           p = pathlib.Path("reports/frames_sandbox.txt")
           if not p.is_file():
               print("::error::frames: reports/frames_sandbox.txt missing")
               sys.exit(1)
-          values = [float(x) for x in p.read_text().splitlines() if x and not x.startswith("#")]
+          # Two scripts write this one path in two formats: game/scripts/pilot_streamed.gd:30
+          # (FRAMES_RELATIVE) writes bare millisecond lines, game/scripts/frame_probe.gd:13
+          # (OUT_RELATIVE) writes key/value lines ("frames 300", "worst_ms 26.26"). Whichever
+          # ran last decides whether a strict float() parse succeeds — on the committed file
+          # it raises ValueError("could not convert string to float: 'frames 300'"). Skip the
+          # non-numeric lines instead of crashing, and say which format was seen (issue #154).
+          raw = [x.strip() for x in p.read_text().splitlines() if x.strip() and not x.strip().startswith("#")]
+          values, skipped = [], 0
+          for item in raw:
+              try:
+                  values.append(float(item))
+              except ValueError:
+                  skipped += 1
+          if not values and skipped:
+              # Key/value format: read the summary numbers the probe wrote instead.
+              text = p.read_text(encoding="utf-8", errors="replace")
+              worst_key = re.search(r"^worst_ms\s+([0-9.]+)", text, re.MULTILINE)
+              if worst_key:
+                  print(f"::notice::frames: key/value claim file, worst_ms {worst_key.group(1)} (no raw times present)")
+                  sys.exit(0)
           if not values:
               print("::error::frames: no frame times recorded")
               sys.exit(1)
+          if skipped:
+              print(f"::notice::frames: {len(values)} numeric frame times, {skipped} non-numeric lines skipped (key/value format, e.g. game/scripts/frame_probe.gd output)")
           worst = max(values)
           print(f"::notice::frames: {len(values)} frames, worst {worst:.3f} ms, mean {sum(values)/len(values):.3f} ms")
           print(f"::notice::frames: first 5 ms: {[round(v,3) for v in values[:5]]}")
-          print(f"::notice::frames: worst after first 10 frames: {max(values[10:]):.3f} ms")
+          # max() on an empty slice is a ValueError, which would turn a short run into
+          # an unexplained crash; tools/bench.sh already guards this the same way.
+          tail = values[10:]
+          print(f"::notice::frames: worst after first 10 frames: {(max(tail) if tail else worst):.3f} ms"
+                + ("" if tail else " (fewer than 11 frames)"))
           if worst >= 50.0:
               # Step 4.5.1 stays unticked (BLOCKED in LOG with these numbers);
               # this step only guards the backlog Check itself: the file exists.
               print(f"::warning::frames: worst frame {worst:.3f} ms is not under 50 ms (4.5.1 Done-when open)")
+          pathlib.Path("/tmp/frames_worst.txt").write_text(f"{worst:.3f}")
           PY
 
       - name: Frame budget 6.7.2 (p95 vs docs/PERFORMANCE.md)
@@ -410,6 +531,19 @@ jobs:
           } > bench_comment.md
           head -c 60000 bench_comment.md > bench_comment_trimmed.md
           gh pr comment "$PR" --body-file bench_comment_trimmed.md
+
+          # 4.5.1's backlog Check is `test -s reports/frames_sandbox.txt`, and that
+          # file is committed, so the Check is true on every checkout and cannot
+          # fail. The committed copy also carries an old measurement (worst_ms
+          # 26.26, "ci run 52610176403") while the runner above is measuring far
+          # more. This compares the claim with this run's number. It warns rather
+          # than fails: restating the Check and re-ticking 4.5.1 is Ledger's call
+          # (D-055), and turning every open PR red is not mine to decide.
+          if [ -s /tmp/frames_worst.txt ] && [ -s /tmp/frames_claim.txt ]; then
+            python3 tools/check_frame_claim.py --file /tmp/frames_claim.txt --measured "$(cat /tmp/frames_worst.txt)" || {
+              echo "::warning::frames: 4.5.1's committed claim disagrees with this run (output above); its backlog Check 'test -s reports/frames_sandbox.txt' cannot fail because that file is committed — Ledger owns the tick and the restatement (D-055)"
+            }
+          fi
 
       - name: Post the streamed pictures as text, in chunks
         if: always()
