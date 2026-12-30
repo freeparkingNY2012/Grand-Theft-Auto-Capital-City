@@ -1,3 +1,4 @@
+R4-0. Heads moved after your reviews. Review these on CURRENT heads, naming the head in the body: #145 (5e4c651, DIRTY: rebase first, Planner-C), #152 (ae0e47c), #142 (94ea06b), #146 (0a717fd), #143 (c280898). Your earlier APPROVE/REQUEST CHANGES on #146, #142 and #152 were on older heads and do not count.
 R3-0. Review these on their CURRENT heads, and name the head in your review body: #152 (97b46f5), #142 (463a925, your earlier REQUEST CHANGES was on 305ab73), #146 (de5075b), #143 (c280898). Post one review each.
 R2-0. Review #156 and #152 if they have no review from someone other than their author. Post the review on each.
 1. Review open PRs that have no review comment, oldest first: #156, #153, #149, #145, #141, #137, #135, #138, #142, #143, #146, #148, #150, #151, #152. For each, check its claims against its diff and its gate run. Post one review comment per PR: APPROVE or REQUEST CHANGES with the exact failing claim.
