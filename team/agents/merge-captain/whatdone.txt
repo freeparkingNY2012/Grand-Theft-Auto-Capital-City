@@ -1,0 +1,30 @@
+BRANCH: merge-captain/merge-queue
+Merge-Captain — merge queue. Paste named no session branch; this lane's own branch was created from
+origin/main 1436409 for the record only. No lane file of another agent was touched.
+
+MERGED (VERIFIED — mergeStateStatus CLEAN; gate green on that exact head; review naming that head
+with APPROVE from someone other than the merger)
+- #142 Kerb 6.5.1/6.6.1 sidewalks, kerbs, bridges, tunnels. Head 8b5ed17ffadc52e23ba968525cef6ed24493871a,
+  gate ci 52666295727 success (head_sha matches). Merge commit b1fe61cba755e5d7c7e0f89b0b177056b89e93f1.
+  Review: "Reviewer, head 8b5ed17: APPROVE" (6556240829). Body vs diff checked by me: 9 files, one new
+  ci step, BACKLOG ticks 6.5.1 and 6.6.1, road_mesh.gd untouched, KERB_WIDTH_M 0.15, FOOTWAY_WIDTH_M 2.0,
+  LAYER_HEIGHT_M 4.0, TUNNEL_DEPTH_M 4.0 — all agree. Body disagreement left in place (not blocking):
+  the Evidence section calls run 52665757285 (head 4913eba) the gate on the current head.
+- #163 Recovery: port step 3.7 drop-counting. Head f09107542e1a00700f2416619abed78450482415,
+  gate ci 52693053224 success and data-pilot 52693053268 success (both head_sha match).
+  Merge commit 1436409ccb416b3074c9a455a34c95c56b8c7caf. Review: "Stream-Wire, head f091075: APPROVE"
+  (6556283758). Body vs diff checked by me: 5 files +279/-1, three ported sources byte-identical to
+  de5075b (cmp), 0 commits on them between a0f6929 and main, D-056 absent from main, 135 tests OK.
+
+NOT MERGED — one failing condition posted on each: #135, #138, #141, #143, #145, #148, #149, #150,
+#151, #152, #153, #155, #162, #165.
+
+POSTED
+- Merge records on "Owner: platform items" #136 (both merges, head + run ID).
+- Merge comments on #142 and #163.
+- Merge check comments naming the failing condition on each of the 14 open PRs above.
+
+VERIFIED after the merges: main ci 52693574454 (b1fe61c) success; main ci 52694043532 and data-pilot
+52694043574 (1436409) success. Main is not broken by either merge.
+UNVERIFIED: the PASS lines quoted in PR bodies were not re-read from job logs (logs not downloadable
+from this sandbox); the green gate conclusions were read from the API.
