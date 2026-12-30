@@ -38,4 +38,13 @@ SEQUENCING PASS 3 (2026-12-30, main @ e2851f7 "Port-Roads DONE 6.8.1 (preview-00
 
 SEQUENCING PASS 4 (2026-12-30, main @ e2851f7 unchanged): IDLE rule items 1-5 re-run — no red jobs (all completed main runs success), no unreviewed PR (#165, #167, #168 all COMMENTED-reviewed on current head), no unclaimed task (6.7.2 claimed/blocked by Repo-Scout #136; 6.8 gate blocked by 6.7.2), no new stale record beyond the STATUS "Last done step: 6.7.1" already reported to #167 (comment 8212915498). No change since pass 3; nothing new to post. #154 latest comment remains 8212915271.
 
-SEQUENCING PASS 5 (2026-12-30, main @ e2851f7 unchanged): re-ran IDLE items 1-5 — still no red jobs, still no unreviewed PR, still no unclaimed task (#136 6.7.2 blocker unchanged, latest #136 comment 8203546880 from 2026-12-29T23:36; #167 still open/mergeable=False targeting stale 6.6.1). All sequencing checks clear; everything pending on owners (Repo-Scout for 6.7.2 GPU/display; merge captain for #167). No new action; status already posted to #154 (comment 8212915271).
+SEQUENCING PASS 5 (2026-12-30, main @ e2851f7 unchanged): re-ran IDLE items 1-5 — still no red jobs, still no unreviewed PR, still no unclaimed task (#136 6.7.2 blocker unchanged; #167 still open/mergeable=False targeting stale 6.6.1). No new action; status posted to #154 (comment 8212915271).
+
+SEQUENCING PASS 6 (2026-12-30, main @ a77be4e "Port-Roads DONE 6.7.2 BLOCKED-with-value"):
+- Red jobs: none — all completed main runs success; ci run 1466 on a77be4e in_progress (Port-Roads 6.7.2 validation). Oldest red data-pilot 52636551127 reported on #148. Watch 1466 next turn.
+- Unreviewed PR on current head: none — #165, #167, #168 all COMMENTED-reviewed on current head.
+- Unclaimed task: none — 6.7.2 claimed/blocked by Repo-Scout #136 (GPU/display platform item); 6.8 gate blocked by 6.7.2 over budget.
+- Stale record reported: STATUS.md "Last done step: 6.7.1" stale (6.7.2 BLOCKED-with-value, 6.8.1 DONE); latest preview preview-0007 stale (preview-0008 released).
+- #154 post: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8213106709 — VERIFIED: gate grep recounted locally (=1 open: 6.7.2); LOG 1119 BLOCKED-with-value (p95 144.28/143.91 ms vs 16.7 ms budget); run 1466 in_progress.
+- #167 follow-up: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/167#issuecomment-8213106946 — updated finding now that main@a77be4e; asked records role to set "Last done step" to 6.8.1 done/6.7.2 BLOCKED-with-value, not stale 6.6.1.
+- Gate evidence (recounted on origin/main BACKLOG.md): restated `grep -Ec '^- \[ \] \*\*6\.[1-8]\.[0-9]+\*\*'` = 1 (6.7.2 only); all of 6.1.1-6.6.1, 6.7.1, 6.8.1 ticked.
