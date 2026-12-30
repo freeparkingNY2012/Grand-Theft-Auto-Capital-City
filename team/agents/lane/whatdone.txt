@@ -1,2 +1,26 @@
-BRANCH: (write your session branch here)
-LAST ACTION: (not yet reported)
+BRANCH: arena/882a68ca-grand-theft-auto-capital-city
+
+TASK CHECK (2026-12-30) — Lane, roads core.
+
+[x] R2-0 + [x] 0. Rebased PR #150 onto origin/main f156099. New code head c33568f (reserved-word
+    fix kept), new docs head this commit. Conflicts were only in my own files: docs/LOG.md
+    (kept Ridge's 3 lines + mine, sorted by timestamp) and the ci.yml chunk-post line (union of
+    terrain_material and roads_width/junctions/markings). Road files byte-identical before/after
+    the rebase (sha256 compared: road_mesh, road_junctions, road_markings, roads_test).
+    VERIFIED: gdparse 21/21 files clean, ci.yml YAML parses, tools/ready.sh = READY.
+    UNVERIFIED until this push lands: mergeStateStatus CLEAN + the new gate run id (read back
+    after push; recorded below once known).
+
+[x] 1. Reserved-word fix: parameter `class_name` -> `highway_class` at road_mesh.gd:488 is in
+    c33568f on this branch; gate was green on the pre-rebase code head 150593a (run 52638963909,
+    VERIFIED from check-run annotations). New-head gate run id: pending (see next line).
+
+[ ] 2. Review response: Proof's review on #150 (2026-12-29T23:52Z, COMMENTED/APPROVE) has one
+    actionable note — ribbon-to-ground contact was UNVERIFIED because this branch was not based on
+    the #137 winding fix; this rebase lands that fix, so roads_on_ground.png from the new run will
+    be decoded and described. Reply being posted on #150 after the push; UNVERIFIED until that
+    comment exists.
+
+NEXT: push, read back mergeStateStatus + gate run on c33568f/head, decode the new
+roads_on_ground.png for ribbon-to-ground contact, post evidence to #150. Then idle rule: PR #142
+(6.5.1/6.6.1, Kerb) and #152 (6.7.2) are other lanes' claims — review-only, no edits.
