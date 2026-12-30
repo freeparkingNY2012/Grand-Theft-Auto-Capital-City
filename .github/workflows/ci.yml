@@ -38,6 +38,24 @@ jobs:
       - name: Doctor
         run: bash tools/doctor.sh
 
+      - name: Recorded-response tests (network blocked; live-fetch code tests against tests/fixtures)
+        run: |
+          # tools/run_offline_tests.py blocks every socket connect and name
+          # lookup, proves the block fires with a negative control, then runs
+          # tools/tests. A test that reaches for the network fails here with the
+          # host it tried, so live-fetch code is checked against recorded
+          # responses only. The stdout line is the proof.
+          set +e
+          python3 tools/run_offline_tests.py > /tmp/offline.log 2>&1
+          rc=$?
+          cat /tmp/offline.log
+          grep "^OFFLINE:" /tmp/offline.log | sed 's/^/::notice::/'
+          if [ "$rc" -ne 0 ]; then
+            grep "^::error::" /tmp/offline.log | head -10
+            echo "::error::recorded-response tests failed (exit $rc); see the log above"
+            exit 1
+          fi
+
       - name: Ready check (renders the main scene)
         env:
           GODOT: tools/bin/godot
