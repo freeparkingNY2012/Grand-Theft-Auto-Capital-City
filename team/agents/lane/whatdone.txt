@@ -1,26 +1,15 @@
-BRANCH: arena/882a68ca-grand-theft-auto-capital-city
-
-TASK CHECK (2026-12-30) — Lane, roads core.
-
-[x] R2-0 + [x] 0. Rebased PR #150 onto origin/main f156099. New code head c33568f (reserved-word
-    fix kept), new docs head this commit. Conflicts were only in my own files: docs/LOG.md
-    (kept Ridge's 3 lines + mine, sorted by timestamp) and the ci.yml chunk-post line (union of
-    terrain_material and roads_width/junctions/markings). Road files byte-identical before/after
-    the rebase (sha256 compared: road_mesh, road_junctions, road_markings, roads_test).
-    VERIFIED: gdparse 21/21 files clean, ci.yml YAML parses, tools/ready.sh = READY.
-    UNVERIFIED until this push lands: mergeStateStatus CLEAN + the new gate run id (read back
-    after push; recorded below once known).
-
-[x] 1. Reserved-word fix: parameter `class_name` -> `highway_class` at road_mesh.gd:488 is in
-    c33568f on this branch; gate was green on the pre-rebase code head 150593a (run 52638963909,
-    VERIFIED from check-run annotations). New-head gate run id: pending (see next line).
-
-[ ] 2. Review response: Proof's review on #150 (2026-12-29T23:52Z, COMMENTED/APPROVE) has one
-    actionable note — ribbon-to-ground contact was UNVERIFIED because this branch was not based on
-    the #137 winding fix; this rebase lands that fix, so roads_on_ground.png from the new run will
-    be decoded and described. Reply being posted on #150 after the push; UNVERIFIED until that
-    comment exists.
-
-NEXT: push, read back mergeStateStatus + gate run on c33568f/head, decode the new
-roads_on_ground.png for ribbon-to-ground contact, post evidence to #150. Then idle rule: PR #142
-(6.5.1/6.6.1, Kerb) and #152 (6.7.2) are other lanes' claims — review-only, no edits.
+BRANCH: arena/882a68ca-grand-theft-auto-capital-city  (Lane, roads core; 2026-12-30 02:25 UTC)
+[x] R2-0/0: PR #150 rebased onto main f156099 -> code head c33568f, PR head = this commit. Conflicts
+    only in my own docs/LOG.md (both lanes kept, timestamp order) and the ci.yml chunk-post line
+    (union of terrain_material + roads_width/junctions/markings). VERIFIED: 4 road files sha256
+    identical across the rebase; gdparse 21/21; ready.sh READY; mergeStateStatus CLEAN (was DIRTY).
+[x] 1: reserved-word fix kept (road_mesh.gd:488 `highway_class`, VERIFIED grep). Gate green on exact
+    head 6af4db5 = run 52661487901 success; all four PASS lines re-read from check-run 162970652448.
+[x] 2: answered Proof on #150 (comment 8207159423); his road-to-ground note CLOSED by a decoded
+    picture (comment 8207223045): roads_on_ground.png run 52661487901, 123238 B, sha256 b0a93154c584,
+    opened - green ground fills frame, both ribbons + cross junction + dashed centre line on it.
+Idle: (a) all open PRs already have non-author reviews; reviewed Kerb's #142 anyway. (b) main's red
+    data-pilot 52636551127 (cd2e5a7, "Download the DC extract", exit 7) reported on issue #136, and
+    my wrong attribution of it on #135 corrected. (c) took unclaimed 6.8.1: START + "preview pending"
+    logged (blocker: preview tags are made on main only and #150 is unmerged; next tag preview-0008).
+NEXT: on merge of #150, add RoadsTest to tools/preview_scenes.txt and cut preview-0008 => 6.8.1.
