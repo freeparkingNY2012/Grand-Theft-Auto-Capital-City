@@ -1138,3 +1138,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 12:39 UTC | NOTE    | D-057    | ported docs/tech/LIVE_STREAMING.md and the D-057 entry from recovery/d-057-live-streaming (commit 3782d41) onto main, on the owner's instruction; the decision text is unchanged
 2026-12-30 12:41 UTC | START   | LS-E     | attribution text on screen and in exports (D-057 first step E, claimed by Reviewer)
 2026-12-30 12:43 UTC | DONE    | LS-E     | attribution label (© OpenStreetMap contributors) on screen in Main and PilotStreamed, so shot exports carry it; unit test added. Render UNVERIFIED (no Godot in sandbox).
+2026-12-30 12:45 UTC | START   | LS-A     | Forge takes D-057 first step A: game/world/streaming/osm_client.gd, one tile request, parsed, cached, recorded-response test (tests/fixtures/overpass/)
