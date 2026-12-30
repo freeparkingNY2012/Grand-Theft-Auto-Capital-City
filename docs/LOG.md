@@ -1168,3 +1168,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 13:02 UTC | NOTE    | 0.2.2    | ticked on main with no DONE line; the 2026-12-29 18:56 NOTE covers 0.1.1 to 0.2.3 as done and verified. Records added this line; no re-check of the step.
 2026-12-30 13:02 UTC | NOTE    | 0.2.3    | ticked on main with no DONE line; the 2026-12-29 18:56 NOTE covers 0.1.1 to 0.2.3 as done and verified. Records added this line; no re-check of the step.
 2026-12-30 13:02 UTC | NOTE    | 5.4.1    | ticked on main with no DONE line; the record is the 21:46 BLOCKED line and the 22:22 NOTE. Records added this line; the tick was not re-checked.
+2026-12-30 13:04 UTC | NOTE    | 6.7.2    | owner chose option (b) on 2026-12-30 ~13:10 UTC: llvmpipe p95 104.11 ms accepted as a regression signal; step stays unticked until the owner confirms (Bob, #136 8221738576). Records updated STATUS only.
