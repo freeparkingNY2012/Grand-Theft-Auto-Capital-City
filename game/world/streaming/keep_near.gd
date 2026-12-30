@@ -21,6 +21,7 @@ const LOAD_MM := 420_000  # 420 m
 const DROP_MM := 520_000  # 520 m
 
 var _loaded: Dictionary = {}
+var _tiles_loaded: Dictionary = {}
 
 
 ## Apply one camera position. Returns {"load", "unload", "loaded"}.
@@ -38,6 +39,33 @@ func update(camera_mm: Array, index: Dictionary) -> Dictionary:
 			_loaded.erase(pack_id)
 			drops.append(pack_id)
 	return {"load": loads, "unload": drops, "loaded": loaded_ids()}
+
+
+## D-057 step C (tile trigger): the same 420 m load and 520 m drop rule for live
+## tiles. tiles is an Array of {"id": String, "bounds_mm": [west, south, east, north]}.
+## Returns {"load", "unload", "loaded"} with tile ids. Packs and tiles are tracked apart.
+func update_tiles(camera_mm: Array, tiles: Array) -> Dictionary:
+	var loads := PackedStringArray()
+	var drops := PackedStringArray()
+	for info in tiles:
+		var tile_id := String(info["id"])
+		var distance := PackIndex.distance_to_pack_mm(info["bounds_mm"], camera_mm)
+		if not _tiles_loaded.has(tile_id):
+			if distance <= LOAD_MM:
+				_tiles_loaded[tile_id] = true
+				loads.append(tile_id)
+		elif distance > DROP_MM:
+			_tiles_loaded.erase(tile_id)
+			drops.append(tile_id)
+	return {"load": loads, "unload": drops, "loaded": tiles_loaded_ids()}
+
+
+func tiles_loaded_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for tile_id in _tiles_loaded.keys():
+		ids.append(String(tile_id))
+	ids.sort()
+	return ids
 
 
 func loaded_ids() -> PackedStringArray:
