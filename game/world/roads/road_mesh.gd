@@ -104,13 +104,15 @@ static func roughness_for(highway: String) -> float:
 			return 0.95
 
 
-static var _class_materials: Dictionary = {}
+static var _class_materials = null
 
 
 ## The one shared material for a highway class (6.7.1). Main thread only:
 ## it creates/caches resources. Workers build arrays; _process and
 ## build_mesh_sync call this when they make meshes.
 static func material_for_class(highway: String) -> StandardMaterial3D:
+	if _class_materials == null:
+		_class_materials = {}
 	if _class_materials.has(highway):
 		return _class_materials[highway] as StandardMaterial3D
 	var material := StandardMaterial3D.new()
@@ -420,8 +422,9 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		var bucket_normals: PackedVector3Array = bucket["normals"]
 		var bucket_indices: PackedInt32Array = bucket["indices"]
 		var bucket_base := bucket_vertices.size()
-		bucket_vertices.append_array(vertices.slice(int(s["v0"]), int(s["v1"])))
-		bucket_normals.append_array(normals.slice(int(s["v0"]), int(s["v1"])))
+		for vi in range(int(s["v0"]), int(s["v1"])):
+			bucket_vertices.append(vertices[vi])
+			bucket_normals.append(normals[vi])
 		for gi in range(int(s["i0"]), int(s["i1"])):
 			bucket_indices.append(indices[gi] - int(s["v0"]) + bucket_base)
 	for chunk in fill_chunks:
