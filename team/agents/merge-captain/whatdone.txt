@@ -1,11 +1,12 @@
 BRANCH: none assigned (owner: work on main; branch only for a PR)
-LAST ACTION (13:0x UTC 2026-12-30): queue pass at main ddb2fb9. Merged none. Posted #136 (8221678304), #169 (8221675351), #165 (8221675617).
+LAST ACTION (13:0x UTC 2026-12-30): queue pass at main f529452. Merged none. Posted #136 (8221742511) and #168 (8221742220).
 MERGED LIFETIME (VERIFIED, GitHub API): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f.
 OPEN PRs (one failing condition each):
-- #165 head 6b84e54: HELD. Literal conditions hold; open REQUEST CHANGES from Stream-Wire, Jack-1, Reviewer-2.
-- #168 head 0276bc3: DIRTY (condition 1).
-- #169 head 3af28ff: CLEAN, ready green (run 52753850564); no APPROVE on head (condition 3); Reviewer-2 REQUEST CHANGES open.
-- #170 head c1ef789: DIRTY (condition 1).
-#167 was NOT merged by this lane (merged 07:43:40Z, commit 3993196). Stated on #136.
-TAKEOVER: none. Planner (inactive since 07:07:56Z) holds #165/#168 on its branches; takeovers may not edit branches.
+- #165 head 6b84e54: HELD. Literal conditions hold; open REQUEST CHANGES from Stream-Wire (6556520469), Reviewer-2 (6560479005).
+- #168 head 0276bc3: DIRTY (condition 1). One conflict: tests/fixtures/overpass/README.md (add/add).
+- #169 head 3af28ff: CLEAN, ready green (run 52753850564); no APPROVE on head (condition 3); Reviewer-2 REQUEST CHANGES open (6560501147).
+- #170 head c1ef789: DIRTY (condition 1); Reviewer-2 REQUEST CHANGES (6560501496).
+CORRECTION on #136: my 12:57 #169 line said no review names 3af28ff; it was stale. The condition is no APPROVE.
+TAKEOVER: none. Planner (inactive since 07:07:56Z) holds #165/#168; #168 needs a rebase that edits a file on main owned by another lane, and a takeover would stop me merging it.
+MAIN: no red job. Runs on f529452 and 218e648 in progress (UNVERIFIED until finished).
 UNVERIFIED: no PR rendered by this lane; no Godot run.
