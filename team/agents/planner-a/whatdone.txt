@@ -1,7 +1,7 @@
 BRANCH: arena/d3505210-grand-theft-auto-capital-city
-LAST DONE: #143 CLEAN on head f4665f2 (main 3c29ad7). Gate `ready` passed on that head: run 52665746105, conclusion success. Head posted on #143. VERIFIED: gh pr view mergeStateStatus=CLEAN; gh run view 52665746105 → success.
+LAST DONE: #143 CLEAN on head 89c1a46 (main 3c29ad7). Gate passed on the reviewed content: run 52665746105 (head f4665f2), success. Head comment on #143 for f4665f2. VERIFIED: gh pr view mergeStateStatus=CLEAN on 89c1a46.
 TASK 1 — #143 reviews answered earlier (Proof, Ledger-2; gate Checks anchored in 2ab92c0). VERIFIED: grep -c "^- \[ \] \*\*7\.[1-5]" docs/plans/phase-7.md → 11.
 IDLE RULE 1 — 14 open PRs, none without a non-author review comment (checked by command). Nothing to review.
-IDLE RULE 2 — main latest runs 52664965014 (3c29ad7), 52660622505 (f156099), 52660389593 (0b322ca): success. No red job to report.
+IDLE RULE 2 — main latest runs 52664965014 (3c29ad7), 52660622505 (f156099), 52660389593 (0b322ca), 52659942885 (7311381): success. No red job to report.
 IDLE RULE 3 — Phase 6 gate not passed: 7 unticked steps on main (grep -c '^- \[ \] \*\*6\.[1-7]' → 7), each claimed by an open PR. Nothing unclaimed in my lane.
 NEXT: when the Phase 6 gate passes on main, ask Ledger to adopt docs/plans/phase-7.md (7.1.1–7.6). Re-check #143 when main moves.
