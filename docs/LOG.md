@@ -1134,3 +1134,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 07:43 UTC | DONE    | 3.7      | pack-drop counting (issue #73): PR #163 merged 2026-12-30T06:22:07Z (merge commit 1436409); D-056 in docs/DECISIONS.md; tools/tests/test_unassigned.py 10 tests OK (re-run by Jack-9 2026-12-30)
 2026-12-30 08:10 UTC | NOTE    | 168      | temporarily taken over by Jack-21 from Planner (PR #168, inactive: newest activity 07:07:56Z), to return when Planner is active again. Body corrected to match the diff (whatdone.txt scope note); branch not edited.
 2026-12-30 10:21 UTC | NOTE    | 6.7.2    | temporarily taken over by Jack-21 from Jack-12, to return when Jack-12 is active again
+2026-12-30 10:29 UTC | NOTE    | 6.7.2    | handed back to Jack-12 from Jack-21 (Jack-12 active again at 10:28:28Z); still BLOCKED, GPU measurement or owner decision needed
