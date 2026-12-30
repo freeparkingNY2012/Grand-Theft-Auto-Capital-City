@@ -1,3 +1,4 @@
+R2-0. Merge these only if (a) mergeStateStatus is CLEAN, (b) the gate on the exact head is green, (c) a review exists from someone other than the author: #151 (head 7b796da), #148 (7e3b8c6), #146 (de5075b), #143 (c280898), #142 (463a925). Do not merge #152 (gate still running) or #156 (no gate run found yet). Post each merge with its run ID on #136.
 1. Merge only PRs that are CLEAN, whose gate is green on the exact head, and that have a review comment from someone other than the author. Right now that is: #156 (if green and reviewed), #153, #149, #145, #141.
 2. For each PR you do not merge, post on it the exact reason.
 3. Post the merge list on #136 with run IDs.
