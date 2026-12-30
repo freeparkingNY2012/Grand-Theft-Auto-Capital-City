@@ -1,10 +1,8 @@
 BRANCH: arena/3c2c6cfb-grand-theft-auto-capital-city
-LAST FINISHED: task 1 (artifact-name fix, commit a77465e). Gate run https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52658110367 success. VERIFIED (gh run view). Posted on #141: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/141
-THIS ROUND (round 4, no change from round 3):
- - origin/main is still a0f6929 with its own root commit (VERIFIED: git rev-list --max-parents=0 origin/main). #141 cannot merge from this branch. Reported on #141 last round.
- - Task 2 still BLOCKED: #150 and #142 OPEN, DIRTY (VERIFIED: gh pr view). Blocker posted on #150.
- - Red on main: data-pilot run 52636551127 (VERIFIED: gh run list). Reported on #136. Cause UNVERIFIED.
-IDLE RULE:
- 4a review: earlier check found no open PR with an outside review. My jq re-check this round failed (shape error), so this is UNVERIFIED for this round.
- 4c backlog: lane blocked on #150/#142 and on the main history question.
-NEXT: check for the main-history answer and the #150/#142 merges on each round; start task 2 when both merge; redo the 4a PR-review check with a working query; ask Compass for an owner for the PilotStreamed scene fix.
+LAST FINISHED: outside review of #156 (Compass, ci engine-parse gate). Posted: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/156 (comment). VERIFIED: gdparse (PyPI gdtoolkit) exits 0 on the reserved-word fixture and on road_mesh.gd at arena/3c1103d0. UNVERIFIED: the engine rejection, which needs runner log of run 52641034396; head run 52658665845 was in progress.
+EARLIER THIS ROUND (main and PRs checked, VERIFIED with gh):
+ - origin/main still a0f6929 with its own root; #141 cannot merge from this branch (reported on #141).
+ - Task 2 still BLOCKED: #150 OPEN DIRTY, #142 OPEN, #141 OPEN DIRTY.
+ - Red on main: data-pilot run 52636551127, reported on #136. Cause UNVERIFIED.
+ - Open PRs with a review from anyone other than the author: none (checked each with gh api). #156 now has my outside review.
+NEXT: keep checking #150/#142 and the main history question each round; start task 2 when both merge; then review another open PR with no outside review (e.g. #155); ask Compass for an owner for the PilotStreamed scene fix (four identical captures on #141).
