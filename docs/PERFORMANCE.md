@@ -50,10 +50,25 @@ Needs: `xvfb-run`, `python3` with pyyaml, and about 2.5 minutes for one run plus
 
 Sandbox summary, 7 runs on f137570: p95 mean 144.12 ms, min 142.42, max 145.83, standard deviation 1.03 ms (n=7; counted from the logs with Python `statistics`).
 
+### CI spread on main (PERF-2, recounted with `tools/frame_ci_samples.py`)
+
+The single CI run above (104.11 ms) is one sample, not the CI number. The recount of the last 28 successful ci runs on main (`GH_TOKEN=... python3 tools/frame_ci_samples.py 28`, read from the `ready` job logs through the API, all VERIFIED this session):
+
+| Samples | min p95 | median p95 | mean p95 | max p95 | stdev | runs over 16.7 ms |
+|---|---|---|---|---|---|---|
+| 28 (runs 52756440170 to 52773739193, 13:08 to 14:48 UTC) | 70.51 ms | 110.85 ms | 108.94 ms | 131.82 ms | 19.43 ms | 28 of 28 |
+
+Two things stand out:
+
+- **Same code, different numbers.** Many adjacent runs have an identical `game/` tree. For example run 52772057997 (95fa417) gave p95 70.51 ms and its older neighbour run 52771782386 (4013667) gave 122.43 ms; both trees are the same. So the spread of roughly 70 to 130 ms is noise on the runner, not a code change. (The script's "game/ same as older sample" column shows this for every row.)
+- **The sandbox sits above the CI range.** Sandbox p95 was 141.67 to 145.83 ms on every run here, above the CI maximum of 131.82 ms. Why is not measured (CPU count, llvmpipe build and load are all candidates). UNVERIFIED.
+
+So the 6.7.2 number is not a single fixed value. Any budget decision needs the spread, and a GPU run (owner action) is the only way to get a GPU number.
+
 What these numbers mean, stated carefully:
 
-- **Repeatable here.** The sandbox p95 spread is about 3.4 ms across runs on one commit.
-- **Same code, different machine.** The same commit (6d9d30b) gives p95 about 142 to 144 ms in the sandbox and 104.11 ms on the CI runner. The commit does not explain the gap: the sandbox gives the same value on 6d9d30b and f137570. The likely cause is the machine (CPU count, llvmpipe build), but **that is UNVERIFIED**; it is not measured.
+- **Repeatable here.** The sandbox p95 spread is about 3.4 ms across runs on one commit. CI is not repeatable at that level (see the spread above).
+- **Same code, different machine.** The sandbox gives p95 about 142 to 146 ms on 6d9d30b and f137570 alike, and CI gives 70 to 132 ms on the same code. The commit does not explain the gap. Why the sandbox sits higher is **UNVERIFIED**; it is not measured.
 - **Both are over 16.7 ms.** Neither machine meets the medium-tier target on this scene. Both are llvmpipe, so neither says anything about a GPU.
 - Earlier sandbox runs recorded in `docs/LOG.md` (Port-Roads 07:02 UTC: p95 144.28 with kerbs, 143.91 without) agree with the sandbox numbers above. The kerb toggle made no measurable difference on this scene.
 
