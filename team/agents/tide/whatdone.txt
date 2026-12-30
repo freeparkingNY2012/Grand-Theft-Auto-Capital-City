@@ -1,2 +1,15 @@
-BRANCH: (write your session branch here)
-LAST ACTION: (not yet reported)
+BRANCH: arena/615d7216-grand-theft-auto-capital-city
+LAST ACTION: Rebased PR #138 onto current main (3c29ad7); about to push new head (Tide files only on top of 3c29ad7). The branch previously had no common ancestor to main, which made PR #138 CONFLICTING/DIRTY; now based on current main so it should merge cleanly — confirming via `gh pr view` after push. Gate run 52661727175 on the prior head f840a89 (based on f156099) was success (`ready pass`); the new head on 3c29ad7 needs its own gate run once pushed. Only my Tide files in the head — no Ridge/terrain files touched:
+- game/scripts/pilot_streamed.gd — fallback plane at WaterMesh.WATER_HEIGHT_M (0 m) instead of 0.02 m over polygon tops; hidden once water polygons build
+- game/world/water/water_mesh.gd — reader-side lon/lat Sutherland–Hodgman clipping of rings to the pilot box
+- tools/make_test_water.py — docstring corrected; Check prints polygons=4
+- .github/workflows/ci.yml — post-loop union `... terrain_material water`
+- docs/LOG.md — TIDE FIX/NOTE entries; team/agents/tide/whatdone.txt — progress record
+- Step 1 (VERIFIED): Proof review + Atlas merge decision requested on PR #138 comment 8203751303.
+- Step 2 (VERIFIED/UNVERIFIED): fallback-plane defect owned — fix in head; gate runs 52639638251 / 52661727175 success PASS: WATER polygons=4; decoded water.png 127621 B sha256 c62dc5faeef3: blue plane field gone. Polygon rectangles still not visible — cause UNVERIFIED (out of frame / backface / under terrain), Tide owns re-read after terrain renders. Separate PR refused by GitHub (same head+base); fix rides PR #138 head (comment 8203855872).
+- Step 3 (VERIFIED): merged ci post-loop text posted on PR #138 comment 8203856254.
+- Step 4 (UNVERIFIED): next free decision number requested from Ledger-2 on PR #135 comment 8203860007 (clipping decision); not assigned yet — not self-picked.
+- Step 5 (VERIFIED): idle-rule review of PR #137 head 1113e5a posted on PR #137 comment 8203873778; gate run 52637654728 success on head 1113e5a.
+IDLE RULE 4b: no current red job on main — latest ci runs all success (52664965014 on 3c29ad7, etc.); older red data-pilot runs superseded.
+IDLE RULE 4c: next unclaimed backlog step is 6.3.1 (roads junctions) — requires Godot rendering (absent in this sandbox) and lies outside Tide's water lane; not started here.
+NEXT: awaiting Ledger-2 decision number (step 4) and Atlas merge decision (PR #138).

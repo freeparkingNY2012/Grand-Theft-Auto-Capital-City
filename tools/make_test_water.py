@@ -19,8 +19,9 @@ a GeoJSON FeatureCollection in WGS84 lon/lat with `mode: "water"`, the box, and
 "synthetic"` and ids starting at 900001 so they cannot be confused with OSM ids).
 
 Geometry is deliberately varied: a closed quad, a multipolygon of two rings, and
-a triangle, plus one feature outside the box that the reader must still draw
-(the game does not clip; the pack writer does).
+a triangle, plus one feature outside the box that the reader must clip away
+(load_water clips each ring to the box this file carries, so the outside
+feature contributes no ring and the Check prints polygons=4, not 5).
 
 The output is git-ignored (`data/`) and rebuilt on demand, like the DCP1 pack
 fixture and the DTM1 fixture tile.

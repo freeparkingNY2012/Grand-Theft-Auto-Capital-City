@@ -39,6 +39,7 @@ var _total_buildings := 0
 var _building_packs := 0
 var _water_polygons := 0
 var _water_built := false
+var _water_plane: MeshInstance3D
 var _terrain: Dictionary = {"tiles": []}
 var _terrain_tiles := 0
 var _terrain_vertices := 0
@@ -370,8 +371,11 @@ func _setup_camera() -> void:
 ## Step 5.4.1: a flat, semi-transparent sea-level (0 m) water plane over the
 ## loaded pilot packs, so the low ground (Potomac, Tidal Basin, harbour) reads
 ## as water. The bounds are the union of the pack bounds in EPSG:32618 mm;
-## x = east, z = -north, as in road_mesh.gd. The plane sits 2 cm above 0 m so
-## it does not z-fight the ground plane. OSM water polygons are step 5.4.2.
+## x = east, z = -north, as in road_mesh.gd. The plane sits at the intended
+## water height (WaterMesh.WATER_HEIGHT_M, 0 m): the old 2 cm offset put the
+## fallback plane above the polygon tops and drew over them. When polygons
+## are built the plane is hidden (see _build_water_polygons), so the two
+## surfaces never sit coplanar. OSM water polygons are step 5.4.2.
 func _add_water_plane(west: int, east: int, south: int, north: int, origin_mm: Array) -> void:
 	var size_x := float(east - west) / 1000.0
 	var size_z := float(north - south) / 1000.0
@@ -382,13 +386,14 @@ func _add_water_plane(west: int, east: int, south: int, north: int, origin_mm: A
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(size_x, size_z)
 	water.mesh = plane
-	water.position = Vector3(centre_x, 0.02, centre_z)
+	water.position = Vector3(centre_x, WaterMesh.WATER_HEIGHT_M, centre_z)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.10, 0.30, 0.55, 0.55)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.roughness = 0.2
 	water.material_override = mat
 	add_child(water)
+	_water_plane = water
 
 
 ## Step 5.4.3: draw the water from OSM polygons (data/clean/water.geojson,
@@ -418,6 +423,12 @@ func _build_water_polygons(origin_mm: Array) -> void:
 	add_child(instance)
 	_water_polygons = rings.size()
 	_water_built = true
+	# The polygons replace the fallback plane (this function's contract above):
+	# hide it so it cannot draw over the polygon tops or z-fight them at the
+	# same height. Trade-off, stated for review: low ground with no polygon
+	# then shows terrain instead of plane-blue until/unless polygons cover it.
+	if _water_plane != null:
+		_water_plane.visible = false
 
 
 ## A semi-transparent water material matching the plane (5.4.1).
