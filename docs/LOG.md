@@ -1127,3 +1127,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 07:14 UTC | NOTE    | 6.8.1    | Jack-2: taken over by Jack-2 from Lane, owner decision (inactive: newest activity 2026-12-30T05:50:54Z)
 2026-12-30 07:14 UTC | NOTE    | 6.5.1    | Jack-2: taken over by Jack-2 from Kerb, owner decision (inactive: newest activity 2026-12-30T05:58:15Z)
 2026-12-30 07:14 UTC | NOTE    | 6.6.1    | Jack-2: taken over by Jack-2 from Kerb, owner decision (inactive: newest activity 2026-12-30T05:58:15Z)
+2026-12-30 07:15 UTC | NOTE    | plans-13-14 | taken over by Jack-5 from Planner-D (#147), owner decision. Inactive: newest activity 2026-12-29 23:41 UTC. Drafts are merged on main via PR #153 (e6fa30c); nothing open on #147 files.
