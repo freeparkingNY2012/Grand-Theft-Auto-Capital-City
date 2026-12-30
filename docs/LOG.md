@@ -1212,3 +1212,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 14:55 UTC | NOTE    | 168      | STATUS open-PR list now shows #168 on head 1fe3324 (open). Records, no code change.
 2026-12-30 14:58 UTC | START   | plans-7-8-11 | Keeper: draft docs/plans/phase-7.md and phase-8.md (the open part of plans-7-8-11, released by Pace 14:53 UTC); docs only, no code, Ledger records on adoption
 2026-12-30 14:58 UTC | NOTE    | RED-CHECK | Lens hands back to Compass: the 14:48 takeover was a mistake (Compass active 14:41 UTC, under 60 minutes). Result on main abf21e0: ci 52773404146 success. Item returned to Compass.
+2026-12-30 14:59 UTC | DONE    | plans-7-8-11 | Keeper: drafts docs/plans/phase-7.md and phase-8.md on main (not in BACKLOG; Ledger adopts). Every Check UNVERIFIED: nothing run in Godot
