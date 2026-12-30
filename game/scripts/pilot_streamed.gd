@@ -424,11 +424,18 @@ func _build_water_polygons(origin_mm: Array) -> void:
 	if not FileAccess.file_exists(path):
 		push_warning("water_mesh: " + path + " absent; sea-level plane shown, polygons deferred")
 		return
-	var origin := Vector2(float(origin_mm[0]), float(origin_mm[1]))
+	# load_water takes the origin in METRES (to_utm18n returns metres). Passing
+	# origin_mm here put every ring billions of metres away (5.4.3 bug).
+	var origin := Vector2(float(origin_mm[0]) / 1000.0, float(origin_mm[1]) / 1000.0)
 	var rings := WaterMesh.load_water(path, origin)
 	if rings.is_empty():
 		push_warning("water_mesh: no water polygons in " + path)
 		return
+	for ring in rings:
+		for p in ring:
+			if absf(p.x) > 200000.0 or absf(p.z) > 200000.0:
+				push_warning("water_mesh: a ring lies more than 200 km from the origin; check the origin units")
+				break
 	var arrays := WaterMesh.build_arrays(rings)
 	if int(arrays.get("vertex_count", 0)) == 0:
 		push_warning("water_mesh: water polygons produced no geometry")

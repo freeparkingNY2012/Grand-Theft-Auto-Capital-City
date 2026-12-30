@@ -19,6 +19,9 @@ extends RefCounted
 ## attribution.gd (step E). Data from this client is OSM data.
 
 signal tile_ready(tile_key: String, ok: bool)
+## Stream-Wire (step C): the raw reply text of a successful live fetch, so the
+## caller can write it to tile_cache.gd. Emitted before tile_ready.
+signal reply_text(tile_key: String, text: String)
 
 const ENDPOINT := "https://overpass-api.de/api/interpreter"
 const USER_AGENT := "GTA-Capital-City/0.1 (personal project; OpenStreetMap data)"
@@ -102,6 +105,11 @@ func request_live(tile_key: String, south: float, west: float, north: float, eas
 	return true
 
 
+## Stream-Wire (step C): drop a parsed tile from memory when the camera leaves it.
+func forget(tile_key: String) -> void:
+	_tiles.erase(tile_key)
+
+
 func has_tile(tile_key: String) -> bool:
 	return _tiles.has(tile_key)
 
@@ -118,6 +126,8 @@ func _on_live_completed(result: int, code: int, _headers: PackedStringArray, bod
 	var ok_http := result == HTTPRequest.RESULT_SUCCESS and code == 200
 	var text := body.get_string_from_utf8()
 	_finish_live()
+	if ok_http:
+		reply_text.emit(tile_key, text)
 	var stored := _store(tile_key, code if ok_http else (code if code != 0 else -result), text)
 	tile_ready.emit(tile_key, bool(stored.get("ok", false)))
 

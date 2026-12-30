@@ -81,6 +81,23 @@ func _ready() -> void:
 			if drops == 0:
 				problems.append("the walk unloaded nothing, so the hysteresis never fired")
 
+	# D-057 step C: the tile trigger uses the same 420 m / 520 m rule
+	var tile := {"id": "live_tile", "bounds_mm": [0, 0, 1_000_000, 1_000_000]}
+	var tiler := KeepNear.new()
+	var t_in := tiler.update_tiles([500_000, 500_000], [tile])
+	if not t_in["load"].has("live_tile"):
+		problems.append("tile did not load when the camera was inside it")
+	var t_400 := tiler.update_tiles([1_000_000 + 400_000, 500_000], [tile])
+	if not tiler.tiles_loaded_ids().has("live_tile") or t_400["unload"].size() != 0:
+		problems.append("tile dropped at 400 m; the drop radius is 520 m")
+	var kept_400 := tiler.tiles_loaded_ids().has("live_tile")
+	var t_600 := tiler.update_tiles([1_000_000 + 600_000, 500_000], [tile])
+	if tiler.tiles_loaded_ids().has("live_tile") or not t_600["unload"].has("live_tile"):
+		problems.append("tile stayed loaded at 600 m; the drop radius is 520 m")
+	var t_far := KeepNear.new()
+	if t_far.update_tiles([3_000_000, 500_000], [tile])["load"].size() != 0:
+		problems.append("tile loaded at 2 km; the load radius is 420 m")
+	lines.append("tiles: in=%d, 400 m kept=%s, 600 m dropped=%s" % [t_in["load"].size(), str(kept_400), str(t_600["unload"].has("live_tile"))])
 	_report(label, problems, lines, "KEEP NEAR")
 
 
