@@ -1,20 +1,20 @@
 # Planner re-check: Phases 6 to 17 against live streaming (D-057)
 
-Status: DRAFT on branch planner/live-recheck-6-17 (branch chosen by the owner; PR open, not merged).
-Written 2026-12-30 (America/New_York). Baseline: origin/main at 3c29ad7, fetched this session.
+Status: DRAFT on branch planner/live-recheck-6-17, PR #165 (assigned to Planner by the owner, Reviewer-2 reviewing). Not merged.
+Written 2026-12-30 (America/New_York). Revised after the REQUEST CHANGES on 6b84e54. Baseline checked: origin/main at ba8577e (fetched this session). D-057 and docs/tech/LIVE_STREAMING.md are on main from commit a85d738.
 
 Labels: VERIFIED = a command in this session showed it (command given). UNVERIFIED = not checked live.
 
 ## 1. What is on main, and where the rest is
 
-- Live direction: `docs/tech/LIVE_STREAMING.md` and D-057 are NOT on main. They exist only on branch `arena/b9cf1604-grand-theft-auto-capital-city`, commit 5b8331f. VERIFIED: `git cat-file -e origin/main:docs/tech/LIVE_STREAMING.md` fails. Read from that branch, not merged.
+- Live direction: `docs/tech/LIVE_STREAMING.md` and D-057 are on main. They were ported in commit a85d738 from `recovery/d-057-live-streaming` (first written at 5b8331f on `arena/b9cf1604`). VERIFIED at ba8577e: `git cat-file -e origin/main:docs/tech/LIVE_STREAMING.md` succeeds, and `docs/DECISIONS.md` line 102 is the D-057 entry.
 - Phase 6 is broken down on main (`backlog/BACKLOG.md`). 8 steps are unticked. VERIFIED: `grep -Ec '^- \[ \] \*\*6\.[1-8]\.[0-9]+\*\*' backlog/BACKLOG.md` prints `8`.
-- Phases 7 to 17 are "not yet broken down" on main. Their drafts exist only on open PRs (heads as of this session):
-  - 7, 8: PR #143, head d3505210
-  - 9, 10: PR #151, head 0a41806b
-  - 11, 12: PR #145, head 8c91ae0b
-  - 13, 14: PR #153, head 542cb4a3
-  - 15, 16, 17: PR #149, head d0075bc8
+- Phases 7 to 17 are still "not yet broken down" in `backlog/BACKLOG.md` on main (VERIFIED at ba8577e, line 748). Their drafts are not all on main. Checked with GitHub API reads this session:
+  - 11, 12, 13, 14: on main at `docs/plans/phase-11.md` to `phase-14.md`. PR #145 (11-12) and PR #153 (13-14) are closed and merged.
+  - 7, 8: no file on main. PR #143 closed, not merged. The draft survives on branch `arena/d3505210-grand-theft-auto-capital-city` (PR #143 head now 30e66b74a9).
+  - 9, 10: no file on main. PR #151 closed, not merged. The draft survives on branch `arena/0a41806b-grand-theft-auto-capital-city` (PR #151 head now 6d58934769).
+  - 15, 16, 17: no file on main. PR #149 closed, not merged. The draft survives on branch `arena/d0075bc8-grand-theft-auto-capital-city` (PR #149 head now 12f59881c7).
+  - Owner rule (06:59 UTC on #136): closed PRs stay closed. Work from their branches only to port useful commits onto main. Nothing here has been ported.
 - The drafts were written before D-057. VERIFIED: `grep -c 'LIVE_STREAMING\|D-057'` on each of the 11 draft files prints 0. None of them cites the live direction.
 - Attribution: VERIFIED, `grep -ci 'attribution\|ODbL\|© OpenStreetMap'` prints 0 for all 11 drafts. The charter requires OSM attribution on screen and in exports.
 
@@ -71,7 +71,7 @@ Key: NOTE = the step needs a live-path check or a rewording. DEFECT = see sectio
 | 6.7.2 | FrameProbe "over the pilot" | NOTE: the budget measures build and draw. The fetch is asynchronous and must not block a frame (LIVE §4). Record fetch time separately. The live part is UNVERIFIED in the sandbox. |
 | 6.8.1, 6.8 | preview release, gate | OK |
 
-### Phase 7 (PR #143)
+### Phase 7 (draft on branch arena/d3505210-grand-theft-auto-capital-city; PR #143 closed, not merged)
 
 | Step | What assumes a pack | Note |
 |---|---|---|
@@ -80,7 +80,7 @@ Key: NOTE = the step needs a live-path check or a rewording. DEFECT = see sectio
 | 7.1.3 | `compile.py --pilot \| grep -c "building roof from class:"` | NOTE: as 6.1.3. |
 | 7.x aerial | BLOCKED, no aerial source in `config/sources.yaml` | OK. Still blocked for a reason that is not pack-related. |
 
-### Phase 8 (PR #143)
+### Phase 8 (draft on branch arena/d3505210-grand-theft-auto-capital-city; PR #143 closed, not merged)
 
 | Step | What assumes a pack | Note |
 |---|---|---|
@@ -89,7 +89,7 @@ Key: NOTE = the step needs a live-path check or a rewording. DEFECT = see sectio
 | 8.2.2 | "one draw call per tree type per pack" | NOTE: per tile. |
 | 8.2.x | `schema 4` round trip | NOTE: pack-path only. |
 
-### Phase 9 (PR #151)
+### Phase 9 (draft on branch arena/0a41806b-grand-theft-auto-capital-city; PR #151 closed, not merged)
 
 | Step | What assumes a pack | Note |
 |---|---|---|
@@ -97,7 +97,7 @@ Key: NOTE = the step needs a live-path check or a rewording. DEFECT = see sectio
 | Several | "the pilot" as the scope, `PilotStreamed.tscn` | NOTE: the pilot is a fixture area under live streaming. Say so. |
 | 9.8 gate | pattern misses 9.8.1 | DEFECT (section 2) |
 
-### Phase 10 (PR #151)
+### Phase 10 (draft on branch arena/0a41806b-grand-theft-auto-capital-city; PR #151 closed, not merged)
 
 | Step | What assumes a pack | Note |
 |---|---|---|
@@ -107,13 +107,13 @@ Key: NOTE = the step needs a live-path check or a rewording. DEFECT = see sectio
 | Vehicle note | "no pack schema change" | OK. Vehicles are procedural, so they need no pack under live streaming either. |
 | 10.6 gate | pattern misses 10.6.1 | DEFECT (section 2) |
 
-### Phase 11 (PR #145)
+### Phase 11 (on main, docs/plans/phase-11.md; PR #145 merged)
 
 | Step | What assumes a pack | Note |
 |---|---|---|
 | 11.x `traffic_graph.build(roads)` | pure function over road records | OK. The test uses fixture records. The "Depends on: Phase 6 (DCP2)" line should read "road record fields (DCP2 contract)", so it holds for both paths. |
 
-### Phase 12 (PR #145)
+### Phase 12 (on main, docs/plans/phase-12.md; PR #145 merged)
 
 | Step | What assumes a pack | Note |
 |---|---|---|
@@ -121,13 +121,13 @@ Key: NOTE = the step needs a live-path check or a rewording. DEFECT = see sectio
 | 12.2.1 | "Full map from the pilot pack" | NOTE: a full map cannot come from a live fetch of the whole region. Redefine as "map of what is streamed and cached, with unloaded areas marked", or move it to Phase 16. |
 | Map screen | no attribution step | NOTE: add "© OpenStreetMap contributors" on the map screen. The charter requires it on screen. |
 
-### Phase 13 (PR #153)
+### Phase 13 (on main, docs/plans/phase-13.md; PR #153 merged)
 
 | Step | What assumes a pack | Note |
 |---|---|---|
 | AudioFrameProbe check | greps `packs=[1-9]...` in the output | NOTE: under live streaming the probe prints a tile count. Either the output line changes or the Check does. Its fixture set must be recorded responses. |
 
-### Phase 14 (PR #153)
+### Phase 14 (on main, docs/plans/phase-14.md; PR #153 merged)
 
 | Step | What assumes a pack | Note |
 |---|---|---|
@@ -137,14 +137,14 @@ Key: NOTE = the step needs a live-path check or a rewording. DEFECT = see sectio
 | Facade array | "not rebuilt per pack" | NOTE: per tile. |
 | `tier_budgets.py` | pack-cache caps | NOTE: no budget yet for network requests. LIVE "Constraints" asks for one outstanding request and one request per tile. Add both as budgets. |
 
-### Phase 15 (PR #149)
+### Phase 15 (draft on branch arena/d0075bc8-grand-theft-auto-capital-city; PR #149 closed, not merged)
 
 | Step | What assumes a pack | Note |
 |---|---|---|
 | 15.1.1 | `player_pos` in UTM metres | OK. NOTE: loading a save must fetch the tiles around the saved position, and must work offline from cache or placeholder (LIVE §4). |
 | 15.2.1 | autosave "on crossing into a new tile/district" | NOTE: "tile" is now a live tile. Crossing may be frequent, so say how often autosave fires. |
 
-### Phase 16 (PR #149): most of it is pack-based
+### Phase 16 (draft on branch arena/d0075bc8-grand-theft-auto-capital-city; PR #149 closed, not merged): most of it is pack-based
 
 Every step here names packs, `compile.py --region`, `verify_manifest.py`, or `leaked_packs`.
 
@@ -156,7 +156,7 @@ Every step here names packs, `compile.py --region`, `verify_manifest.py`, or `le
 | 16.1.2 seams | roads, water, terrain match across adjacent packs | NOTE: Overpass returns a way that crosses a bbox edge in full, so the same way can arrive in two tile responses. Dedupe by OSM id (`way/…`) and test the duplicate count is 0. The draft does not cover this. |
 | 16.2.x flyover | `loaded pack count`, `peak cache MB`, `leaked_packs=0` | NOTE: tile count, tile cache MB, and max outstanding requests = 1. |
 
-### Phase 17 (PR #149)
+### Phase 17 (draft on branch arena/d0075bc8-grand-theft-auto-capital-city; PR #149 closed, not merged)
 
 | Step | What assumes a pack | Note |
 |---|---|---|
@@ -169,12 +169,12 @@ Every step here names packs, `compile.py --region`, `verify_manifest.py`, or `le
 2. Overpass returns complete ways, so a way can appear in two tile responses. Dedupe by OSM id at fetch time, with a test.
 3. Terms to change in drafts: pack → tile (live); pilot → streamed area, or fixture set; pack cache → tile cache.
 4. Attribution appears in none of the drafts. Add it wherever a map or export shows OSM data (12, 17 at minimum).
-5. D-057 is not in main's `docs/DECISIONS.md`. Ledger-2's PR #155 says D-055 and D-056 are used by open PRs; D-057 is the number to be confirmed on merge.
+5. D-057 is on main (`docs/DECISIONS.md` line 102, ba8577e). D-055 is not on main: PR #155 (Ledger-2, D-055 record changes) is closed and not merged (VERIFIED by API).
 6. Stale number: phase 16 draft and `docs/VISION.md` line 15 say 70.3 km. The config bounds give about 70.6 km north-south (section 4). VISION.md is on main, so the records role or the owner corrects it.
 
 ## 6. What is not done, and why
 
-- No edits to any other lane's files. Planner-A to Planner-E own the drafts 7 to 17 (open PRs #143, #151, #145, #153, #149). The two gate defects (9.8.1, 10.6.1) are for those lanes to fix; this file records them and does not edit their drafts.
+- No edits to any other lane's files. The drafts for 7 to 17 are no longer open PRs (see section 1). The two gate defects (9.8.1, 10.6.1) sit in the 9 and 10 drafts on branch `arena/0a41806b-grand-theft-auto-capital-city` (PR #151 head now 6d58934769). This file records them and does not edit that branch.
 - No backlog, code or config changes. `tools/ready.sh` is not run, because this is a docs-only change.
 - Live Overpass queries: not run. UNVERIFIED.
 
