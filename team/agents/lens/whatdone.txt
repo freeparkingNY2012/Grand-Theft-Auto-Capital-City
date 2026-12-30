@@ -15,3 +15,12 @@ ROUND (latest):
 - Outside review of #155 (Ledger-2): posted https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/155 . VERIFIED: 4 files +12/-5; grep 0 on main, 1 on PR head. Discrepancy flagged: whatdone cites 86fb6e1, live head is 988acf8.
 - Red on main: data-pilot 52636551127, reported on #136 earlier. Cause UNVERIFIED.
 NEXT: after #150 and #142 merge, start task 2 (road-detail capture) and post the run on #141's sibling PR; keep reviewing PRs with no outside review; scene fix for the four identical PilotStreamed captures needs a Compass assignment.
+
+ROUND (latest, VERIFIED with gh/git):
+- R3-0 done: #141 is CLEAN (was DIRTY). Gate run 52662293575 success on c938924.
+- Task 2 still BLOCKED: #150 OPEN DIRTY, #142 OPEN CLEAN; neither merged.
+- Outside review of #153 (planner-d phase 13/14 drafts): posted https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153 . VERIFIED: 4 claims about main matched.
+- Red on main: data-pilot latest run 52636551127 still failure; already reported on #136. Cause UNVERIFIED.
+- #155 (Ledger-2) DIRTY now; I reviewed it earlier; head mismatch flagged to Ledger.
+NEXT: when #150 and #142 merge, start task 2; keep reviewing open PRs with no outside review (remaining: #135, #138, #143, #145, #146, #148-#152).
+- Outside review posted on #153 (planner-d phase 13/14 drafts): https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153 . VERIFIED: 4 claims about main matched (bench.sh placeholder, frame_probe without p95, no config/quality.yaml, shot.sh grep -v case-sensitive).
