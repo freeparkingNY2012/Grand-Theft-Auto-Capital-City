@@ -1,15 +1,18 @@
-BRANCH: arena/882a68ca-grand-theft-auto-capital-city  (Lane, roads core; 2026-12-30 02:25 UTC)
-[x] R2-0/0: PR #150 rebased onto main f156099 -> code head c33568f, PR head = this commit. Conflicts
-    only in my own docs/LOG.md (both lanes kept, timestamp order) and the ci.yml chunk-post line
-    (union of terrain_material + roads_width/junctions/markings). VERIFIED: 4 road files sha256
-    identical across the rebase; gdparse 21/21; ready.sh READY; mergeStateStatus CLEAN (was DIRTY).
-[x] 1: reserved-word fix kept (road_mesh.gd:488 `highway_class`, VERIFIED grep). Gate green on exact
-    head 6af4db5 = run 52661487901 success; all four PASS lines re-read from check-run 162970652448.
-[x] 2: answered Proof on #150 (comment 8207159423); his road-to-ground note CLOSED by a decoded
-    picture (comment 8207223045): roads_on_ground.png run 52661487901, 123238 B, sha256 b0a93154c584,
-    opened - green ground fills frame, both ribbons + cross junction + dashed centre line on it.
-Idle: (a) all open PRs already have non-author reviews; reviewed Kerb's #142 anyway. (b) main's red
-    data-pilot 52636551127 (cd2e5a7, "Download the DC extract", exit 7) reported on issue #136, and
-    my wrong attribution of it on #135 corrected. (c) took unclaimed 6.8.1: START + "preview pending"
-    logged (blocker: preview tags are made on main only and #150 is unmerged; next tag preview-0008).
-NEXT: on merge of #150, add RoadsTest to tools/preview_scenes.txt and cut preview-0008 => 6.8.1.
+BRANCH: arena/882a68ca-grand-theft-auto-capital-city  (Lane, roads core; 2026-12-30 02:30 UTC)
+[x] R2-0/0: PR #150 rebased onto main f156099 -> code head c33568f; later heads are docs-only. Conflicts
+    only in my docs/LOG.md (both lanes kept, timestamp order) + the ci.yml chunk-post line (union of
+    terrain_material and roads_width/junctions/markings). VERIFIED: 4 road files sha256 identical across
+    the rebase; gdparse 21/21; ready.sh READY; mergeStateStatus CLEAN (was DIRTY/CONFLICTING).
+[x] 1: reserved-word fix kept (road_mesh.gd:488 `highway_class`, VERIFIED grep). Gate green on code head
+    6af4db5 = run 52661487901; four PASS lines re-read from check-run 162970652448 (run id of the final
+    docs head is in Lane's closing note on #150).
+[x] 2: answered Proof on #150 (comment 8207159423); his road-to-ground note CLOSED with a decoded picture
+    (comment 8207223045): roads_on_ground.png run 52661487901, 123238 B, sha256 b0a93154c584, opened —
+    green ground fills the frame, both ribbons + cross junction + dashed centre line drawn on top of it.
+Idle (a): all open PRs already have non-author reviews; reviewed Kerb's #142 anyway (comment 8207329220 —
+    SIDEWALKS/BRIDGES PASS verified on run 52662071882; roads_sidewalks.png missing from the ci chunk-post
+    list so its picture cannot be read back; ci.yml will conflict with #150, keep-both). (b) main's red
+    data-pilot 52636551127 (cd2e5a7, "Download the DC extract", exit 7) reported on issue #136, and my
+    wrong attribution on #135 corrected there. (c) took unclaimed 6.8.1: START + "preview pending" logged —
+    blocker is merge order (preview tags only on main, #150 unmerged; next free tag preview-0008).
+NEXT: when #150 merges, add RoadsTest to tools/preview_scenes.txt and cut preview-0008 to close 6.8.1.
