@@ -6,7 +6,7 @@ A personal open-world game set in the real Baltimore–Washington corridor. You 
 ## Pillars
 1. **The real place.** Anything the public data says is shown where it is. Anything it does not say is filled procedurally, and the data records which is which (`src` tag per field).
 2. **Looks that hold up.** Lighting, reflections, atmosphere and detail are pushed on Forward+ (see TECHNIQUES.md). Good looks come from light and materials, not from object counts.
-3. **Fast enough to live in.** The world is streamed in small packs. The frame budget is measured, not assumed.
+3. **Fast enough to live in.** The world is streamed live from public data as the player moves (D-057, see `docs/tech/LIVE_STREAMING.md`), with a local cache. Pre-built packs come later as a speed-up. The frame budget is measured, not assumed.
 4. **Every step is visible.** Every milestone produces something you can look at, and it is published as a release.
 
 ## Setting
