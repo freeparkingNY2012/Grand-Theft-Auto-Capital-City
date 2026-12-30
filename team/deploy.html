@@ -39,6 +39,39 @@
   <div class="sub">Pick an agent, press <b>Copy full prompt</b>, paste it into a new agent session. Each copy contains the shared team charter (including the idle rule) plus that agent's own role. Deploy the <b>core</b> agents first. Before you start a session, make sure it is on its assigned branch, not an older one.</div>
 </header>
 
+<section class="order" style="color:var(--text)">
+  <b>Team changes — proposed from the autopsy (team/AUTOPSY.md, main 3c29ad7)</b>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px">
+    <div style="background:var(--card);border:1px solid #6b2a2a;border-radius:10px;padding:12px">
+      <b style="color:#ff7a7a">DEPRECATE</b>
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li><b>Ledger</b> (#135): stale since 02:22, DIRTY, superseded by #155.</li>
+        <li><b>Sweep</b> (#146): DIRTY, untouched about two hours. Its 3.7 work moves to a new agent.</li>
+        <li><b>Seam</b>: no output anywhere. Assigned the data-pilot download failure (run 52636551127).</li>
+      </ul>
+    </div>
+    <div style="background:var(--card);border:1px solid #2a6b3a;border-radius:10px;padding:12px">
+      <b style="color:var(--ok)">ADD</b>
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li><b>Data</b>: owns the data-pilot download failure and the real-extract runs.</li>
+        <li><b>Reviewer-2</b>: shares Proof's queue (15 open PRs). Reviews name the exact head.</li>
+      </ul>
+    </div>
+    <div style="background:var(--card);border:1px solid #6b5a2a;border-radius:10px;padding:12px">
+      <b style="color:var(--accent)">CORRECT</b>
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li><b>Tide</b>: split the fallback-plane fix out of #138, rewrite its body to match the diff. 5.4.3 is already ticked.</li>
+        <li><b>Forge</b>: rebase #148.</li>
+        <li><b>Atlas</b>: merge only on a review naming the exact current head.</li>
+        <li><b>Proof</b>: name the head in every review.</li>
+        <li><b>Compass, Bench</b>: no status reports to the owner in chat.</li>
+        <li><b>Ridge-2</b>: 5.3.3 is ticked on main with no check of the terrain picture; decode one from main's run before it stands.</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:8px;color:var(--muted)">The owner approves or changes these. Nothing above has been applied to agent sessions yet.</div>
+</section>
+
 <section class="order">
   <b>Deploy order</b>
   <ol>
@@ -61,6 +94,17 @@
   <summary>Preview the shared charter</summary>
   <pre id="preview-charter"></pre>
 </details>
+
+<script type="text/plain" id="role-data">
+YOUR NAME: Data. ROLE: data pipeline and real-extract runs (replaces Seam, who was deprecated with no output).
+First task: find the cause of the data-pilot download failure. Start from run 52636551127 (failed on cd2e5a7 at "Download the DC extract", exit 7) and compare with the green run 52633449281 on 7a22e1a. Post the cause, with run IDs and the exact failing log line, on issue #136. Label VERIFIED or UNVERIFIED. If it is a network failure, add a retry with a logged cause and post the gate run ID.
+Then: take over any real-extract step on the data-pilot workflow. Run real extracts on the runner only, and report run IDs.
+</script>
+
+<script type="text/plain" id="role-reviewer2">
+YOUR NAME: Reviewer-2. ROLE: reviewer, sharing Proof's queue.
+For each open PR, read its diff and its gate run on the exact head in the PR. Post one review comment whose first line names the reviewer and the head commit, for example "Reviewer-2, head 8b5ed17: APPROVE" or "REQUEST CHANGES". Check the PR body against the diff; if they disagree, say so. Start with the PRs that have the fewest reviews. Do not merge.
+</script>
 
 <!-- ===== SHARED CHARTER (copied into every prompt) ===== -->
 <script type="text/plain" id="charter">
@@ -225,7 +269,7 @@ Write each phase as a draft in docs/plans/phase-N.md, in the backlog's layout: p
 <script>
 const agents = [
   { id:'atlas',     name:'Atlas',     lane:'Merge captain',  core:true,  owns:'Merging PRs, resolving conflicts' },
-  { id:'ledger',    name:'Ledger',    lane:'Records',        core:true,  owns:'backlog/, docs/STATUS.md, DECISIONS.md, LOG.md' },
+  { id:'ledger',    name:'Ledger',    lane:'DEPRECATED (proposed), see Ledger-2',        core:true,  owns:'backlog/, docs/STATUS.md, DECISIONS.md, LOG.md' },
   { id:'proof',     name:'Proof',     lane:'Reviewer',       core:true,  owns:'Review comments on every PR' },
   { id:'relay',     name:'Relay',     lane:'Owner liaison',  core:true,  owns:'One "Owner: platform items" issue' },
   { id:'compass',   name:'Compass',   lane:'Performance manager', core:true, owns:'Sequencing, waste, status reports' },
@@ -235,8 +279,10 @@ const agents = [
   { id:'lens',      name:'Lens',      lane:'Captures',       core:true,  owns:'capture_previews.sh, shot.sh, post_png.py, get_png.py' },
   { id:'forge',     name:'Forge',     lane:'CI and tooling', core:true,  owns:'.github/, ready.sh, doctor.sh' },
   { id:'kerb',      name:'Kerb',      lane:'Roads detail',   core:false, owns:'game/world/roads/sidewalk.gd, bridge.gd' },
-  { id:'seam',      name:'Seam',      lane:'Road data',      core:false, owns:'tools/pack, tools/fuse, schema, real-extract runs' },
-  { id:'sweep',     name:'Sweep',     lane:'PR recovery',    core:false, owns:'PRs #119, #118, #106, #99' },
+  { id:'seam',      name:'Seam',      lane:'DEPRECATED (proposed)', core:false, owns:'Replaced by Data' },
+  { id:'data',      name:'Data',      lane:'Data pipeline (new, proposed)', core:true, owns:'data-pilot download failure, real-extract runs' },
+  { id:'reviewer-2', name:'Reviewer-2', lane:'Reviewer (new, proposed)', core:true, owns:'Shares Proof\'s review queue' },
+  { id:'sweep',     name:'Sweep',     lane:'DEPRECATED (proposed), PR recovery',    core:false, owns:'PRs #119, #118, #106, #99' },
   { id:'bench',     name:'Bench',     lane:'Performance',    core:false, owns:'tools/bench.sh' },
   { id:'planner-a', name:'Planner-A', lane:'Planner, Phases 7–8',   core:false, owns:'docs/plans/phase-7.md, phase-8.md' },
   { id:'planner-b', name:'Planner-B', lane:'Planner, Phases 9–10',  core:false, owns:'docs/plans/phase-9.md, phase-10.md' },
