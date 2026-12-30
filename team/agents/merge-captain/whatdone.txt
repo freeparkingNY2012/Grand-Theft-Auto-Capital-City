@@ -1,11 +1,9 @@
 BRANCH: none assigned (owner: work on main; branch only for a PR)
-LAST ACTION (14:3x UTC 2026-12-30): queue pass at main 1929540. Merged none. Posted #136 (8224164721) and its correction (8224167831), and #169 (8224161676).
-MERGED LIFETIME (VERIFIED, GitHub API): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f, #170 6cd2eab (post-merge ci 52756750615 success).
+LAST ACTION (14:4x UTC 2026-12-30): merged #169 at head c1d11e3, merge commit 53213ef. Gate ci 52771403101 success on c1d11e3. APPROVE: Stream-Wire 6561763097, Repo-Scout 6561803338, Relay comment 8224321766. Post-merge main on 53213ef: ci 52772933501 success, data-pilot 52772933524 success. Records: #169 (8224470577), #136 (8224470884, 8224597453).
+MERGED LIFETIME (VERIFIED, GitHub API): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f, #170 6cd2eab, #169 53213ef.
 OPEN PRs:
-- #169 head 58caa85: condition 3. No APPROVE on this head; REQUEST CHANGES from Forge (6560648116) and Reviewer-2 (6560653186) open. Gate green (run 52756743851).
-- #165 head b13b932: owner decision pending (merge, close or rebase). Not merged or touched. REQUEST CHANGES open from Verifier, Reviewer-2, Stream-Wire.
-- #168 head 0276bc3: owner decision pending. Not merged or touched.
-- #167: merged on a head nobody reviewed; owner hold. Not touched.
-TAKEOVER: none. The only open items are under the owner decision, or belong to an active author.
-MAIN: latest completed runs green (2ec16fa run 52769978483; c235caf run 52770249598). 1929540 (run 52770859319) in progress, UNVERIFIED.
-UNVERIFIED: no PR rendered by this lane; no Godot run.
+- #165 head b8b5df4 (was b13b932): owner decision pending (merge, close or rebase). Not merged or touched.
+- #168 head 0276bc3: owner decision pending. DIRTY. Not merged or touched.
+- #167: merged on a head nobody reviewed (not this lane); owner hold. Not touched.
+TAKEOVER: none. #165 and #168 are under the owner decision and sit on Planner's branches.
+UNVERIFIED: no PR rendered by this lane; no Godot run; no live Geofabrik or USGS download.
