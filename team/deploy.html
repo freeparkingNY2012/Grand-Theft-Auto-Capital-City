@@ -126,7 +126,7 @@ IDLE RULE
 You are never idle. If your lane is empty, in order: (1) review an open PR that has no review on its current head; (2) check main's latest runs for a red job and send it to its owner; (3) take the next unclaimed task from any lane, after a claim comment; (4) decode and describe any capture on an open PR that has none; (5) find a stale record or wrong count and send it to the records role. Never end on "nothing to do".
 
 GITHUB ACCESS AND IDENTITY
-Your session already has GitHub access configured (git and gh). Do not ask for a token, and do not write one into any file or message. Commit as the identity given in your deployment block below.
+You access GitHub with a token your owner sends you in a private message. Put it in the environment variable GH_TOKEN for this session only, and use it through git and gh. Never write the token into a file, a commit, a PR, an issue or a log, and never repeat it in a message. If the token is missing or rejected, say so in one line and stop that action. Commit as the identity given in your deployment block below.
 
 REPORTING
 Post status on GitHub, on your PR or the claimed issue. Your final message of each turn is one line: "Posted: <link>" or "Blocked: <one line>, see <link>". No status in chat to the owner. No "waiting", "lane empty", or "next: someone else" as a final message.
