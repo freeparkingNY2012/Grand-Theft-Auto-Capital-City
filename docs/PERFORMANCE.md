@@ -15,7 +15,7 @@ The sandbox has no GPU. Sandbox numbers are a regression signal only.
 
 ## Step 6.7.2 frame budget: how to reproduce (PERF-1, Perf)
 
-Status: **6.7.2 stays unticked.** The owner chose option (b) on 2026-12-30: the llvmpipe number is a regression signal, not a GPU measurement, and 6.7.2 ticks only when the owner confirms on #136. A budget change (option c) needs a GPU machine, which is an owner action.
+Status (updated 16:30 UTC, PERF-5): the owner chose option (b) on 2026-12-30: the llvmpipe number is a regression signal, not a GPU measurement. Under WF-2 (D-058) Pace decides owner-only items, and Pace ticked 6.7.2 provisionally at about 15:36 UTC with the outcome BLOCKED and the measured value (see the section below). Perf does not change that tick. A budget change (option c) needs a GPU machine, which is an owner action.
 
 ### The command
 
@@ -107,4 +107,4 @@ Undo: `git revert` the commit that carries this tick. The number above is a regr
 ### Next (Perf)
 
 - Option (c), a budget change, needs a measurement on a GPU machine. That is an owner action and is requested on #136. No budget number is changed in this file.
-- 6.7.2 ticks only when the owner confirms on #136.
+- 6.7.2: the provisional tick is Pace's under D-058 (see above). Perf does not change it.
