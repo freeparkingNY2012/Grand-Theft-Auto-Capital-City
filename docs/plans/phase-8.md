@@ -90,6 +90,6 @@ Dependencies: Phase 7 gate (7.6) passed. Phase 8 needs the `schema 3` reader fro
 
 - [ ] **8.6** PHASE 8 GATE.
   - Do: confirm 8.1.1 to 8.5.2 are ticked. Update `docs/STATUS.md` to Phase 9 (lighting and atmosphere).
-  - Check: `grep -c "\[ \] \*\*8\.[1-5]" backlog/BACKLOG.md` prints `0` (the pattern stops at `8.5`, so it cannot count this gate's own line).
+  - Check: `grep -c "^- \[ \] \*\*8\.[1-5]" backlog/BACKLOG.md` prints `0` (the pattern stops at `8.5`, so it cannot count this gate's own line).
   - Done when: it prints `0`.
   - Log: `tools/log.sh DONE 8.6 "PHASE 8 GATE passed"`

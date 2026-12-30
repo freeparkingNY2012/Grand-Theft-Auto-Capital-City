@@ -90,6 +90,6 @@ Dependencies: Phase 6 gate (6.8) passed. Phase 7 uses the `schema 2` reader that
 
 - [ ] **7.6** PHASE 7 GATE.
   - Do: confirm 7.1.1 to 7.5.2 are ticked. Update `docs/STATUS.md` to Phase 8 (vegetation and street furniture).
-  - Check: `grep -c "\[ \] \*\*7\.[1-5]" backlog/BACKLOG.md` prints `0` (the pattern stops at `7.5`, so it cannot count this gate's own line).
+  - Check: `grep -c "^- \[ \] \*\*7\.[1-5]" backlog/BACKLOG.md` prints `0` (the pattern stops at `7.5`, so it cannot count this gate's own line).
   - Done when: it prints `0`.
   - Log: `tools/log.sh DONE 7.6 "PHASE 7 GATE passed"`
