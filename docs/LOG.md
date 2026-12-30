@@ -1120,3 +1120,10 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 07:04 UTC | NOTE    | 6.7.2    | Port-Roads: CI step added (Frame budget over the pilot with roads on, ci.yml before the picture post). Records MEASURED or PASS from the runner; fails only on a crash or a missing line.
 2026-12-30 07:12 UTC | NOTE    | 6.7.2    | Jack-1: taken over by Jack-1 from Port-Roads, owner decision (struggling: blocked step has no later DONE).
 2026-12-30 07:13 UTC | BLOCKED | 6.7.2    | Jack-1: VERIFIED ci run 52699858166, job 163096354346, step 27: MEASURED: FRAME OVER BUDGET p95=104.11 ms p50=100.00 ms worst=115.49 ms budget=16.7 ms frames=300 kerb_packs=2 where=llvmpipe (software renderer; not a GPU measurement). Run: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52699858166. 6.7.2 stays unticked; GPU confirmation still needed.
+2026-12-30 07:14 UTC | NOTE    | 6.3.1    | Jack-2: taken over by Jack-2 from Lane, owner decision (inactive: newest activity 2026-12-30T05:50:54Z)
+2026-12-30 07:14 UTC | NOTE    | 6.3.2    | Jack-2: taken over by Jack-2 from Lane, owner decision (inactive: newest activity 2026-12-30T05:50:54Z)
+2026-12-30 07:14 UTC | NOTE    | 6.4.1    | Jack-2: taken over by Jack-2 from Lane, owner decision (inactive: newest activity 2026-12-30T05:50:54Z)
+2026-12-30 07:14 UTC | NOTE    | 6.7.1    | Jack-2: taken over by Jack-2 from Lane, owner decision (inactive: newest activity 2026-12-30T05:50:54Z)
+2026-12-30 07:14 UTC | NOTE    | 6.8.1    | Jack-2: taken over by Jack-2 from Lane, owner decision (inactive: newest activity 2026-12-30T05:50:54Z)
+2026-12-30 07:14 UTC | NOTE    | 6.5.1    | Jack-2: taken over by Jack-2 from Kerb, owner decision (inactive: newest activity 2026-12-30T05:58:15Z)
+2026-12-30 07:14 UTC | NOTE    | 6.6.1    | Jack-2: taken over by Jack-2 from Kerb, owner decision (inactive: newest activity 2026-12-30T05:58:15Z)
