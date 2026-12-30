@@ -13,6 +13,7 @@ const KeepNear := preload("res://world/streaming/keep_near.gd")
 const OsmClient := preload("res://world/streaming/osm_client.gd")
 const TileCache := preload("res://world/streaming/tile_cache.gd")
 const WaterMesh := preload("res://world/water/water_mesh.gd")
+const Attribution := preload("res://world/streaming/attribution.gd")
 
 ## Water tile: a SYNTHETIC reply (hand-written here, not from OSM) with one closed
 ## natural=water way, so the water feed has something to build.
@@ -57,6 +58,7 @@ var _reloaded_pilot := false
 
 
 func _ready() -> void:
+	Attribution.add_to(self)  # OSM data is on screen: the credit must show (ODbL)
 	_label = $UI/Label
 	_view = $UI/View
 	_view.draw.connect(_draw_view)
