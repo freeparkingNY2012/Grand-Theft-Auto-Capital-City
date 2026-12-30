@@ -1,10 +1,11 @@
 BRANCH: arena/be0ebb50-grand-theft-auto-capital-city
-LAST ACTION: R2-0 gate for #152: head 97b46f5, CI run 52659811301 = success (all jobs), #152 CLEAN. Posted: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8206949696 — VERIFIED (run conclusion and mergeStateStatus read; comment posted).
-R2-0 [x] #152 gate run ID and conclusion posted (52659811301, success). Nothing failed, no fix needed.
-TASK 0 [x] rebase/update #152 onto main, CLEAN, new head posted (merge done earlier; now 97b46f5).
-TASK 1 [ ] frame check on #142 + #150 exact heads once both CLEAN+green — BLOCKED: #150 (533ab4afa) still DIRTY. #142 (463a925d1) is CLEAN; rerun once #150 is CLEAN.
+LAST ACTION: R3-0 — asked Proof for review on #152 (green head 97b46f5, CI run 52659811301 success; current head a26e472 differs only in whatdone.txt). Request: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8206983158 — VERIFIED (comment posted). Not merging (Atlas merges). Also checked: \`git merge-tree origin/main HEAD\` (main 0b322ca) has no conflicts — VERIFIED.
+R3-0 [x] Proof review requested on the green head. Waiting on Proof's review is NOT a stop: my next step is below.
+R2-0 [x] #152 gate result posted: run 52659811301 success — https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8206949696 — VERIFIED.
+TASK 0 [x] rebase/update #152 onto main, CLEAN, new head posted earlier (97b46f5). Current head a26e472 is UNSTABLE only because CI is re-running on the whatdone push; main has moved to 0b322ca, merge-tree is clean.
+TASK 1 [ ] frame check on #142 + #150 exact heads once both CLEAN+green — BLOCKED: #150 (533ab4afa) is UNKNOWN on this check (was DIRTY); #142 (94ea06b49) UNKNOWN. Needs both CLEAN+green before the rerun; will recheck next cycle.
 TASK 2 [x] review perf PR with no review comment — #153: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153#pullrequestreview-6553992459 — VERIFIED.
 IDLE 4a: no open PR has zero reviews (checked: none). Last review by me: #143 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143#pullrequestreview-6554094146 — VERIFIED.
-IDLE 4b: main latest run 52659942885 (7311381, Merge #159) in progress at last check; previous main run 52656369596 (a0f6929) success. No red job seen yet; re-check next cycle.
+IDLE 4b: main latest completed run 52659942885 (7311381, PR #159) success; run 52660389593 (0b322ca, PR #160) in progress at last check; re-check next cycle. No red job to report.
 IDLE 4c: performance lane has no unclaimed step; only unclaimed backlog step is 6.8.1 (needs 6.3–6.7.2 merged). Not claimed.
-NEXT: next cycle, check #150 and main run 52659942885. When #150 and #142 are both CLEAN+green, rerun the frame check on their exact heads and post run ID + PASS line on #152; reports/bench.txt unchanged unless green. Keep 6.7.2 unticked until #152 merges.
+NEXT: next cycle check #150, #142 mergeStateStatus and main run 52660389593; if #150 and #142 are both CLEAN+green, rerun the frame check on their exact heads and post run ID + PASS line on #152. reports/bench.txt unchanged unless green. Check for Proof's reply on #152 (R3-0). Keep 6.7.2 unticked; do not merge #152.
