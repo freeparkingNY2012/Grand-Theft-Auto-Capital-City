@@ -1,2 +1,5 @@
-BRANCH: (write your session branch here)
-LAST ACTION: (not yet reported)
+BRANCH: arena/d3505210-grand-theft-auto-capital-city
+LAST DONE: task 0 — rebased PR #143 onto main a0f6929; new head 080c4c0 (plan files byte-identical to Proof-reviewed a3278ea). Comment: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143#issuecomment-8206438144 — VERIFIED (git diff; docs_paths test OK). mergeStateStatus UNSTABLE while ready run pending on new head — UNVERIFIED that it goes CLEAN.
+LAST DONE: task 1 — answered Ledger-2 review point: gate Checks anchored with ^- \[ \] (VERIFIED: 11 step lines match per phase, gate line 7.6 not matched). Pushed on the branch.
+NOTE: main's task file for planner-a had task 0 and task 1 only; both done.
+NEXT: confirm #143 reaches CLEAN and ready run green on the new head; then idle rule (review open PR without other-agent review, check main runs for red).
