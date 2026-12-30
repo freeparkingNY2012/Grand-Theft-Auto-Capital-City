@@ -13,6 +13,10 @@ name: data-pilot
 # release assets, job logs and artifacts are all served from hosts the sandbox
 # cannot reach, but a release body is readable through api.github.com. So a
 # failure comes back as text an agent can read, instead of a silent red tick.
+# When a download step itself fails, no pipeline step runs and there is no
+# summary: the failing curl's stderr is written to logs/download_*.log, the
+# cause is appended to the release body by the compose step below, and the
+# log is posted to the pull request as a comment on pull_request runs.
 #
 # What it never does: commit data. data/ stays git-ignored (docs/WORKFLOW.md).
 
@@ -58,9 +62,33 @@ jobs:
 
       - name: Download the DC extract
         run: |
-          mkdir -p data/raw
-          curl -fsSL --retry 3 -o data/raw/district-of-columbia-latest.osm.pbf \
-            https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf
+          # Failures must print their own cause (docs/SANDBOX.md: job logs are
+          # unreadable from the sandbox). curl's stderr goes to
+          # logs/download_dc.log, the cause is appended to the release body by
+          # the compose step below, ::error:: annotations carry it, and on
+          # pull_request runs the PR-comment step posts the log.
+          # --retry-all-errors: --retry 3 alone does not retry HTTP errors
+          # (e.g. a 503), which is the known intermittent Geofabrik failure.
+          mkdir -p data/raw logs
+          rm -f logs/download_fail.md logs/download_dem.log
+          set +e
+          curl -fsSL --retry 3 --retry-all-errors -o data/raw/district-of-columbia-latest.osm.pbf \
+            https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf \
+            2> logs/download_dc.log
+          code=$?
+          set -e
+          cat logs/download_dc.log
+          if [ "$code" -ne 0 ]; then
+            {
+              echo "### DC extract download failed (curl exit $code)"
+              echo ""
+              echo '```'
+              cat logs/download_dc.log
+              echo '```'
+            } > logs/download_fail.md
+            head -8 logs/download_dc.log | while IFS= read -r line; do echo "::error::download dc_osm: $line"; done
+            exit "$code"
+          fi
           ls -l data/raw
           sha256sum data/raw/district-of-columbia-latest.osm.pbf | tee sha256.txt
           echo "bytes $(stat -c %s data/raw/district-of-columbia-latest.osm.pbf) data/raw/district-of-columbia-latest.osm.pbf" | tee -a sha256.txt
@@ -70,9 +98,28 @@ jobs:
 
       - name: Download the USGS DEM tile (step 5.2.2)
         run: |
-          mkdir -p data/raw
-          curl -fsSL --retry 3 -o data/raw/USGS_13_n39w078.tif \
-            https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n39w078/USGS_13_n39w078.tif
+          # Same failure contract as the DC extract above: the cause is
+          # appended to the release body and printed as ::error::, not left
+          # in a job log the sandbox cannot read.
+          mkdir -p data/raw logs
+          set +e
+          curl -fsSL --retry 3 --retry-all-errors -o data/raw/USGS_13_n39w078.tif \
+            https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n39w078/USGS_13_n39w078.tif \
+            2> logs/download_dem.log
+          code=$?
+          set -e
+          cat logs/download_dem.log
+          if [ "$code" -ne 0 ]; then
+            {
+              echo "### USGS DEM tile download failed (curl exit $code)"
+              echo ""
+              echo '```'
+              cat logs/download_dem.log
+              echo '```'
+            } >> logs/download_fail.md
+            head -8 logs/download_dem.log | while IFS= read -r line; do echo "::error::download usgs_dem: $line"; done
+            exit "$code"
+          fi
           ls -l data/raw/USGS_13_n39w078.tif
           DEM_SHA="$(sha256sum data/raw/USGS_13_n39w078.tif | cut -d' ' -f1)"
           printf '%s  %s\n' "$DEM_SHA" data/raw/USGS_13_n39w078.tif | tee sha256_dem.txt
@@ -117,7 +164,22 @@ jobs:
 
       - name: Compose the release body
         if: always()
-        run: python3 tools/data/make_report.py --logs logs --out body.md
+        run: |
+          mkdir -p logs
+          python3 tools/data/make_report.py --logs logs --out body.md
+          if [ -f logs/download_fail.md ]; then
+            # No pipeline step ran, so the report above carries no summary.
+            # The download failure is the whole story; append it so it is
+            # readable through api.github.com like the rest of the body
+            # (D-012/D-021).
+            {
+              echo ""
+              echo "## Download step failure — the pipeline never ran"
+              echo ""
+              cat logs/download_fail.md
+            } >> body.md
+            echo "::error::data-pilot: a download step failed; the cause is appended to the release body"
+          fi
 
       - name: Publish the data report as a pre-release
         if: always()
@@ -257,6 +319,10 @@ jobs:
       - name: Fail the job if a pipeline step failed
         if: always()
         run: |
+          if [ ! -f logs/summary.txt ]; then
+            echo "::error::no pipeline summary — an earlier step failed before the pipeline ran; the cause is appended to the release body and, on pull_request runs, in the PR comment"
+            exit 1
+          fi
           if grep -q '^FAIL' logs/summary.txt; then
             echo "::error::a pipeline step failed; the traceback is in the data-report release body for this run"
             exit 1
