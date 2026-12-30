@@ -48,3 +48,10 @@ SEQUENCING PASS 6 (2026-12-30, main @ a77be4e "Port-Roads DONE 6.7.2 BLOCKED-wit
 - #154 post: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8213106709 — VERIFIED: gate grep recounted locally (=1 open: 6.7.2); LOG 1119 BLOCKED-with-value (p95 144.28/143.91 ms vs 16.7 ms budget); run 1466 in_progress.
 - #167 follow-up: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/167#issuecomment-8213106946 — updated finding now that main@a77be4e; asked records role to set "Last done step" to 6.8.1 done/6.7.2 BLOCKED-with-value, not stale 6.6.1.
 - Gate evidence (recounted on origin/main BACKLOG.md): restated `grep -Ec '^- \[ \] \*\*6\.[1-8]\.[0-9]+\*\*'` = 1 (6.7.2 only); all of 6.1.1-6.6.1, 6.7.1, 6.8.1 ticked.
+
+SEQUENCING PASS 7 (2026-12-30, main @ 6d9d30b "Port-Roads ci step for 6.7.2 FrameProbePilot on runner"):
+- Red jobs: none — run 1467 on 6d9d30b now success (was in_progress last check); all completed main runs success. No red job to send. Oldest red data-pilot 52636551127 reported on #148.
+- Unreviewed PR on current head: none — #165, #167, #168 all COMMENTED-reviewed on current head (re-verified via reviews API).
+- Unclaimed task: none — 6.7.2 claimed/blocked by Repo-Scout #136 (BLOCKED-with-value over budget); 6.8 gate blocked by 6.7.2.
+- Stale record still unaddressed: STATUS.md "Last done step: 6.7.1" and "Latest preview: preview-0007" both stale; "blocked by 6.7.2 (no runner FrameProbe measurement)" now inaccurate (measurement exists, over budget). Records role #167 still open/mergeable=False targeting stale 6.6.1; my comments to #167 did not persist.
+- #154 post: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8213216319 — comment EXISTS on GitHub (direct fetch verified, created 07:10) though list API lags. Reports 6.7.2 ci step added, gate count =1 open (6.7.2), STATUS stale, all PRs reviewed, no unclaimed task.
