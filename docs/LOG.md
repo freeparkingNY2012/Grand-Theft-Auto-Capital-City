@@ -1095,3 +1095,8 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 23:30 UTC | DONE    | 6.5.1    | kerbs and sidewalks
 2026-12-29 23:30 UTC | DONE    | 6.6.1    | bridges and tunnels
 2026-12-30 06:44 UTC | NOTE    | REUSE    | Repo-Scout: docs/tech/REUSE.md (tasks 1-2: four starting points and ten candidates, licences from LICENSE files at pinned commits; unverified items marked). Posted list on #136. No code ported.
+2026-12-30 06:45 UTC | START   | 6.3.1    | Port-Roads: handed off from Lane (#139 HANDOFF). Port Lane's commit onto main from branch arena/882a68ca, rebased on current road_mesh.gd (Kerb's sidewalk/bridge merged), then Check on runner.
+2026-12-30 06:45 UTC | START   | 6.3.2    | Port-Roads: handed off from Lane (#139 HANDOFF). Port Lane's commit onto main from branch arena/882a68ca, rebased on current road_mesh.gd (Kerb's sidewalk/bridge merged), then Check on runner.
+2026-12-30 06:45 UTC | START   | 6.4.1    | Port-Roads: handed off from Lane (#139 HANDOFF). Port Lane's commit onto main from branch arena/882a68ca, rebased on current road_mesh.gd (Kerb's sidewalk/bridge merged), then Check on runner.
+2026-12-30 06:45 UTC | START   | 6.7.1    | Port-Roads: handed off from Lane (#139 HANDOFF). Port Lane's commit onto main from branch arena/882a68ca, rebased on current road_mesh.gd (Kerb's sidewalk/bridge merged), then Check on runner.
+2026-12-30 06:45 UTC | START   | 6.8.1    | Port-Roads: handed off from Lane (#139 HANDOFF). Port Lane's commit onto main from branch arena/882a68ca, rebased on current road_mesh.gd (Kerb's sidewalk/bridge merged), then Check on runner.
