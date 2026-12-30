@@ -52,6 +52,8 @@ Sandbox summary, 7 runs on f137570: p95 mean 144.12 ms, min 142.42, max 145.83, 
 
 ### CI spread on main (PERF-2, recounted with `tools/frame_ci_samples.py`)
 
+Window note (PERF-4, same tool, later window): the table above covers the runs from 13:08 to 14:48 UTC. A recount of the 29 successful ci runs on main from 14:50 to 15:42 UTC (`python3 tools/frame_ci_samples.py 30`, VERIFIED this session) gives min 69.44, median 116.38, mean 110.79, max 141.67 ms, stdev 20.17 ms; 29 of 29 over 16.7 ms. The newer window's max (141.67 ms, run 52779333617, commit 130cf43) is a CI value, not a sandbox one. The larger window is the one to quote.
+
 The single CI run above (104.11 ms) is one sample, not the CI number. The recount of the last 28 successful ci runs on main (`GH_TOKEN=... python3 tools/frame_ci_samples.py 28`, read from the `ready` job logs through the API, all VERIFIED this session):
 
 | Samples | min p95 | median p95 | mean p95 | max p95 | stdev | runs over 16.7 ms |
