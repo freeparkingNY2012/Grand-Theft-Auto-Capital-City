@@ -15,6 +15,44 @@ Built by a team of agents with one owner. GitHub is the only coordination channe
 8. `docs/ARCHITECTURE.md` and `docs/DECISIONS.md`: how the pieces fit, and why.
 9. `docs/SANDBOX.md`: what a sandbox session can reach, and how renders and data come back as text.
 
+<!-- PROGRESS:START -->
+## Progress
+
+### Where we are
+The team is building a 3D world of the Baltimore–Washington area from real public map data.
+The game can now load map data around the player as they move, and it draws roads with lane markings.
+The main open problem is speed: the game is not yet smooth enough on our test computer.
+
+### What works now
+- Real map data from OpenStreetMap, a free public map, loads around the player as they move.
+- Map areas that were seen before are kept on the computer, so they load faster the next time.
+- Roads are drawn with their width, their junctions, their lane markings, and their surface type.
+- Kerbs, sidewalks, bridges and tunnels are drawn.
+- Water from the map is drawn as flat shapes.
+- The OpenStreetMap credit shows on screen.
+
+### What we are working on
+- Measuring how smooth the game runs on test computers. A faster test computer has been requested.
+
+### What is not done yet
+- The game does not yet run smoothly enough on our test computer.
+- The OpenStreetMap credit is not yet on the pictures and files the game exports.
+- Ready-made map packs, which will make loading faster later, are not done yet.
+- Most buildings are still plain blocks.
+
+### Pictures
+This test render was made from the team's code on 2026-12-30.
+It shows the city view with plain blocky buildings and the map credit in the bottom-left corner.
+It is a test render, not the final look.
+
+![Test render of the city view with blocky buildings and the OpenStreetMap credit](docs/media/progress/2026-12-30-main-test-render.png)
+
+No other new picture is available yet.
+
+### Last updated
+2026-12-30 14:58 UTC
+<!-- PROGRESS:END -->
+
 ## Run it
 ```
 tools/get_godot.sh                   # downloads Godot 4.4.1 into tools/bin (once)
