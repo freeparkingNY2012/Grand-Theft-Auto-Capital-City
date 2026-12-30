@@ -1,0 +1,7 @@
+BRANCH: planner/live-recheck-6-17
+LAST ACTION: answered Verifier, Reviewer-2 and Stream-Wire REQUEST CHANGES on b13b932: Phase 6 count fixed to 1 (6.7.2) on main c40bf21; row 6.1.2 corrected (tests/fixtures/overpass/ on main holds README.md and pilot_tile_sample.json; PR #168 fixture not on main). PR #165.
+[x] 1. Re-check phases 6-17 against D-057; every pack-assumed step noted (docs/plans/live-recheck.md).
+[x] 2. Gate defects 9.8.1 and 10.6.1 sent to #151 (comment); not edited here.
+[x] 3. Records: VISION.md line 15 (70.3 km), phase-16 draft, D-055/D-057 and LIVE_STREAMING gap sent to #166 (comment).
+NETWORK (VERIFIED, curl this session): overpass-api.de no response (000); overpass.kumi.systems 200; tile.openstreetmap.org 200; api.openstreetmap.org 200. Live Overpass query: UNVERIFIED.
+BLOCKED: none.
