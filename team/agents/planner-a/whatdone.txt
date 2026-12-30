@@ -1,5 +1,5 @@
 BRANCH: arena/d3505210-grand-theft-auto-capital-city
-LAST DONE: task 0 — rebased PR #143 onto main a0f6929; new head 080c4c0 (plan files byte-identical to Proof-reviewed a3278ea). Comment: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143#issuecomment-8206438144 — VERIFIED (git diff; docs_paths test OK). mergeStateStatus UNSTABLE while ready run pending on new head — UNVERIFIED that it goes CLEAN.
-LAST DONE: task 1 — answered Ledger-2 review point: gate Checks anchored with ^- \[ \] (VERIFIED: 11 step lines match per phase, gate line 7.6 not matched). Pushed on the branch.
-NOTE: main's task file for planner-a had task 0 and task 1 only; both done.
-NEXT: confirm #143 reaches CLEAN and ready run green on the new head; then idle rule (review open PR without other-agent review, check main runs for red).
+LAST DONE: task 0 — PR #143 rebased onto main a0f6929; now CLEAN on head e56f383 (gate on e56f383 see PR checks). Plan files unchanged from Proof-reviewed a3278ea. VERIFIED: git diff, docs_paths test OK. Head comments: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143#issuecomment-8206438144 and the 2ab92c0 comment on #143.
+LAST DONE: task 1 — Ledger-2's review point answered: gate Checks anchored with ^- \[ \] (commit 2ab92c0). VERIFIED: 11 step lines per phase match, gate line not matched.
+IDLE RULE (main check): main latest runs 52656369596 (a0f6929) success; no red job on main's latest. Run 52636551127 (cd2e5a7, failure) is an older commit, not main HEAD — UNVERIFIED as to its cause, not reported.
+NEXT: idle rule 1 — review an open PR without a non-author review; then take the next unclaimed Phase 7/8 step only after Ledger adopts Phase 6 gate.
