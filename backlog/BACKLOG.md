@@ -409,6 +409,15 @@ Goal: one command turns the cleaned map data into finished packs, the same way e
   - Done when: it prints `0`.
   - Log: `tools/log.sh DONE 3.6 "PHASE 3 GATE passed"`
 
+### 3.7 — Count dropped records (issue #73)
+
+- [x] **3.7** Count the records the pack grid drops instead of dropping silently.
+  - Do: `tools/fuse/run.py` counts records whose `pack_id` is `UNASSIGNED` and prints `run: unassigned: N roads, M buildings`; `tools/pack/compile.py` counts records whose `pack_id` is not a grid row and writes `dropped` (counts and pack ids) into `manifest.json`; `tools/data/make_report.py` prints the dropped count in the manifest section of the data report.
+  - Check: `python3 -m unittest tools/tests/test_unassigned.py` prints `OK` (10 tests).
+  - Done when: unassigned count prints on every run and `dropped` is written into `manifest.json`.
+  - Log: `tools/log.sh DONE 3.7 "pack-drop counting (issue #73)"`
+  - Record: D-056 in `docs/DECISIONS.md`.
+
 ---
 
 ## PHASE 4 — Streaming and the first real city
