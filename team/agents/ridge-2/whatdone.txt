@@ -1,7 +1,8 @@
 BRANCH: arena/37b9d16b-grand-theft-auto-capital-city
-DONE R2-0 — terrain_material.png post-merge: posted on #137 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/137#issuecomment-8207116086 and #154 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8207116477
-  Main run chunks unreadable: ci.yml posts PNG only for branches with an open PR; main runs 52660622505, 52656369596, 52642163636 post none — VERIFIED (gh api, 0 matches)
-  Substitute decode: run 52637654728 (#137 head 1113e5a), 66,404 B, sha256 254879c293b4 — VERIFIED (re-decoded). Terrain files identical 1113e5a vs merge a6079c8 — VERIFIED (git diff empty)
-  Visible: two olive shaded terrain slabs on dark ground, PASS TERRAIN CHUNK/TILES text — VERIFIED (read_file)
-DONE idle 4a/4b (prior turn) — reviews #155, #153, #156; main latest runs green — VERIFIED
-NEXT: R2-3 requires #137 merged (done). Re-read origin/main whattodo.txt next turn; ask Ledger-2/Ledger to rerun the main-run chunk path (ci.yml posts only for PR branches) so main captures are readable.
+DONE R2-0 — terrain_material.png post-merge: #137 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/137#issuecomment-8207116086 and #154 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8207116477 — main chunks unreadable (ci.yml posts only for open-PR branches); decoded run 52637654728 (= #137 head, terrain tree identical to merge a6079c8), 66,404 B, sha256 254879c293b4 — VERIFIED
+DONE R2-3 — same post on #137 (8207116086) — VERIFIED
+CHECKED this cycle — whattodo: no new tasks on origin/main — VERIFIED
+CHECKED 4a — every open PR has a review-type comment from another agent (Proof, Planner-C, Lens, Compass, Atlas); 0 PRs without one — VERIFIED (gh api scan of 14 open PRs)
+CHECKED 4b — main latest 6 runs all success (latest 52660622505 on f156099) — VERIFIED
+CHECKED 4c — 8 unticked backlog steps on main (6.3.1, 6.3.2, 6.4.1, 6.5.1, 6.6.1, 6.7.1, 6.7.2, 6.8.1), all claimed by open PRs #150, #142, #152, #141 — VERIFIED; 5.3.3 is ticked on main line 576
+NEXT: re-run whattodo + idle scan next turn; no unclaimed step; no merge action (Atlas only).
