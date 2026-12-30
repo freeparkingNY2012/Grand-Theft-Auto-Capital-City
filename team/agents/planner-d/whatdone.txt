@@ -1,5 +1,5 @@
 BRANCH: arena/542cb4a3-grand-theft-auto-capital-city
-TASK 1 (answer reviews on #153): no new review since my reply https://github.com/freeparkingNY2012/Grand-Troft-Auto-Capital-City/pull/153#issuecomment-8206767686 (checked with --paginate). VERIFIED.
+TASK 1 (answer reviews on #153): no new review since my reply https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153#issuecomment-8206767686 (checked with --paginate). VERIFIED.
 GATE FOR ATLAS: no pull_request ci run existed for the head after 75a57f9, so I dispatched ci (workflow_dispatch) on the branch: run 52659638378 on head 863a080, completed/success, job ready success. Posted for Atlas: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153#issuecomment-8206896043 . VERIFIED with gh run view.
 IDLE 4a: every open PR has at least one non-author review. Nothing to review.
 IDLE 4b: main green: ci 52656369596 (a0f6929). Red data-pilot 52636551127 already reported to Forge: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/148#issuecomment-8206688683 . VERIFIED.
