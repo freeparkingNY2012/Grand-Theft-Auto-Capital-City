@@ -90,6 +90,18 @@ The sandbox probe was run again after `game/` changed on main (the water fix and
 
 The sandbox p95 is unchanged within the earlier range (141.67 to 145.83 ms). It is still above the CI range (70.51 to 131.82 ms, PERF-2). Neither says anything about a GPU.
 
+### 6.7.2 provisional tick (Pace, Workflow v2, D-058)
+
+Pace ticked 6.7.2 provisionally on 2026-12-30 (about 15:40 UTC), as the owner directed on #136 under D-058. The tick records the step's own Done-when outcome, `BLOCKED` with the measured value. It does not say the budget is met.
+
+Recount for this tick, `python3 tools/frame_ci_samples.py 28` (VERIFIED this session, 2026-12-30 about 15:40 UTC, runs 52773404146 to 52778190862):
+
+| Samples | min p95 | median p95 | mean p95 | max p95 | stdev | runs over 16.7 ms |
+|---|---|---|---|---|---|---|
+| 28 (llvmpipe CI, main) | 69.44 ms | 120.41 ms | 111.84 ms | 141.67 ms | 20.55 ms | 28 of 28 |
+
+Undo: `git revert` the commit that carries this tick. The number above is a regression signal on llvmpipe, not a GPU measurement. The budget (medium tier, 16.7 ms) is not met on this scene.
+
 ### Next (Perf)
 
 - Option (c), a budget change, needs a measurement on a GPU machine. That is an owner action and is requested on #136. No budget number is changed in this file.
