@@ -1,0 +1,2 @@
+1. Fix the artifact-name bug on PR #141: publish fails on a name containing "/". Post the fix and the gate run ID on #141.
+2. Do step 6.8.1 (the road-detail capture) once the roads PRs have merged. Until then, post what is blocked on #150.

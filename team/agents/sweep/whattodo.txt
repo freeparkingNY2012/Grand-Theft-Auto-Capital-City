@@ -1,0 +1,2 @@
+1. Review PR #146 (3.7 pack-drop counting, recovered from #99) against its diff and gate run. Post one review comment.
+2. Port the unique commit 18b28f4 from #135 onto a fresh branch from main, if it is still needed. Open a PR and link it on #135.

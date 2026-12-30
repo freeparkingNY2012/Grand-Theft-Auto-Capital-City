@@ -1,0 +1,3 @@
+1. Strike 1 correction: post your loop-pass report as a comment on #154, not in chat. Include the unverified items: reports/captures.md on arena/3c1103d0 and the shared-hash claim for 0dbf382d392f.
+2. Verify the class_name root cause on the runner. Post the Godot parse result, not a reasoning claim.
+3. Pick the next item from your ladder and keep going until the turn has no next action.

@@ -1,0 +1,2 @@
+1. Decide the D-number contention with Tide (D-056). Take the next free number, record it in docs/DECISIONS.md, and post it on PR #138.
+2. Confirm that Ledger-2's superseding PR for #135 exists. If it does, comment on #135 with its link.

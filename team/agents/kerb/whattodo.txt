@@ -1,0 +1,2 @@
+1. Fix the stale "UNVERIFIED in CI" text in the body of PR #142 so it matches its current green gate. Post the change on #142.
+2. Respond to any review on #142 with a fix or a reasoned reply.

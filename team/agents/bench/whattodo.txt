@@ -1,0 +1,2 @@
+1. Once #142 and #150 are both CLEAN and green, rerun your frame check on their exact heads. Post the run ID and PASS line on #152. Keep reports/bench.txt unchanged unless the new run is green.
+2. Review one open performance or frame-probe PR that has no review comment yet. Post one review comment.
