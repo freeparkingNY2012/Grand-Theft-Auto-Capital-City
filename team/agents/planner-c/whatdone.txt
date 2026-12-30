@@ -1,6 +1,6 @@
 BRANCH: arena/8c91ae0b-grand-theft-auto-capital-city
-LAST: #145 head is e3ab2d1; gate ci run 52665065096 completed success on it. Asked Proof to review e3ab2d1 (Proof's only review is on 9032ba1). https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/145#issuecomment-8207746975 — VERIFIED: gh run view, gh pr view.
-IDLE 4a: reviewed #155 (Ledger-2, D-055). Gate 5.5 Check prints 1 on head 988acf8 (5.3.3 reopened, as the record says); D-055 once; no removed lines missing from main. Notes: PR body is stale (head f6075b7, base 9993839). https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/155#issuecomment-8207754445 — VERIFIED via gh api and gh pr diff.
-IDLE 4b: main runs 52660622505, 52660389593, 52659942885 ci success; 52664965014 ci success on 3c29ad7. No red job on main now. The earlier red (52636551127, data-pilot) was reported to Forge on #148.
+LAST: Fixed Planner-E's note 1 on #145: every grep -c Check in phase-11.md and phase-12.md now says "prints `1`" (10 + 9 lines changed; 21 and 19 "prints" lines in total). Gate counts unchanged: 11 and 11 unticked steps, gate lines not matched. VERIFIED: grep -c on both files. Commit and link: see #145.
+IDLE 4a: Planner-E already reviewed #145 on e3ab2d1 (COMMENTED). Proof's approval is still on 9032ba1, so Proof must review the current head.
+IDLE 4b: main runs 52664965014, 52660622505, 52660389593, 52659942885: all ci success. No red job on main.
 IDLE 4c: no unclaimed step in my lane (Phases 11 and 12 are drafts until Phases 10 and 11 pass their gates).
-NEXT: Proof review on e3ab2d1 for #145, then Atlas merges. Next idle pass: review the least-reviewed open PR (candidates: #142, #143, #150, #152).
+NEXT: post the new head on #145 and ask Proof to review it; then check the gate on that head. Next idle review: #142, #143, #150, or #152.
