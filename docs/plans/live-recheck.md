@@ -37,7 +37,7 @@ Each gate's grep pattern was run over its own draft's step lines (script in this
 | 16 | `\[ \] \*\*16\.[1-2]` | 3 | 3 | OK |
 | 17 | `\[ \] \*\*17\.[1-2]` | 3 | 3 | OK |
 
-None of the gate patterns matches its own gate line.
+None of the gate patterns matches its own gate line. Tested directly, not inferred from counts: the exact text of each of the 11 gate lines was run through its own pattern, and none matched (VERIFIED, method in the appendix).
 Check lines: VERIFIED, all 129 Check lines in the 11 drafts contain PASS, a count, or MANUAL wording.
 
 Both defects are in drafts that have not been adopted yet. Fix before Ledger adopts them: 9 and 10 need the pattern widened to all three-part ids, as the 13 and 14 drafts already do: `^- \[ \] \*\*9\.[0-9]+\.[0-9]+\*\*` and `^- \[ \] \*\*10\.[0-9]+\.[0-9]+\*\*`.
@@ -50,6 +50,7 @@ VERIFIED with curl from the sandbox:
 - `https://tile.openstreetmap.org/0/0/0.png`: 200
 - `https://pypi.org/simple/`, `https://registry.npmjs.org/`: 200
 - `https://api.github.com` (no token): 403. With the session token the repo endpoint returns 200.
+- `https://api.openstreetmap.org/api/0.6/capabilities`: 200 (added in this revision).
 
 LIVE_STREAMING.md says the sandbox allows only github.com, npm and pypi. This session reached two other hosts, so the doc's statement is out of date or the allowlist differs. No Overpass query has been run. The live fetch check is UNVERIFIED until a run with access.
 
@@ -150,7 +151,7 @@ Every step here names packs, `compile.py --region`, `verify_manifest.py`, or `le
 | Step | What assumes a pack | Note |
 |---|---|---|
 | 16.1.1 | packs for the full corridor, `manifest.json` | NOTE: under D-057 packs are a later speed-up. Keep it as the pack path, and give the live path its own coverage check. |
-| Size | "~74.6 km × 70.3 km" | STALE: `config/region.yaml` gives 74.6 km × 70.5 km (computed in this session from the bounds). |
+| Size | "~74.6 km × 70.3 km" | STALE: the north-south figure is low. Recomputed in this session with pyproj `Geod` (WGS84) from the `config/region.yaml` bounds: 70.59 km north-south along the meridian, 74.70 km east-west at mid-latitude; UTM 18N grid 74.68 × 70.57 km. Use about 74.7 km × 70.6 km. The 20,148 tile count below does not change. |
 | Tile count | not stated | At 512 m, the box is 146 × 138 = 20,148 cells. This is a bounding-box count, before empty cells are removed. The live tile size is not decided in LIVE_STREAMING.md. Each first fetch is one Overpass request, so the rate limit (LIVE, Constraints) is the constraint. |
 | 16.1.2 seams | roads, water, terrain match across adjacent packs | NOTE: Overpass returns a way that crosses a bbox edge in full, so the same way can arrive in two tile responses. Dedupe by OSM id (`way/…`) and test the duplicate count is 0. The draft does not cover this. |
 | 16.2.x flyover | `loaded pack count`, `peak cache MB`, `leaked_packs=0` | NOTE: tile count, tile cache MB, and max outstanding requests = 1. |
@@ -169,10 +170,17 @@ Every step here names packs, `compile.py --region`, `verify_manifest.py`, or `le
 3. Terms to change in drafts: pack → tile (live); pilot → streamed area, or fixture set; pack cache → tile cache.
 4. Attribution appears in none of the drafts. Add it wherever a map or export shows OSM data (12, 17 at minimum).
 5. D-057 is not in main's `docs/DECISIONS.md`. Ledger-2's PR #155 says D-055 and D-056 are used by open PRs; D-057 is the number to be confirmed on merge.
-6. Stale number: phase 16 says 70.3 km; the config gives 70.5 km (section 4).
+6. Stale number: phase 16 draft and `docs/VISION.md` line 15 say 70.3 km. The config bounds give about 70.6 km north-south (section 4). VISION.md is on main, so the records role or the owner corrects it.
 
 ## 6. What is not done, and why
 
 - No edits to any other lane's files. Planner-A to Planner-E own the drafts 7 to 17 (open PRs #143, #151, #145, #153, #149). The two gate defects (9.8.1, 10.6.1) are for those lanes to fix; this file records them and does not edit their drafts.
 - No backlog, code or config changes. `tools/ready.sh` is not run, because this is a docs-only change.
 - Live Overpass queries: not run. UNVERIFIED.
+
+## Appendix: how the figures were produced (VERIFIED in this session)
+
+- Region size: `pyproj.Geod(ellps="WGS84")`, `inv()` between the `config/region.yaml` corners. N-S: 70.59 km on both the west and east meridians. E-W: 74.36 km (north edge), 75.03 km (south edge), 74.70 km (mid-latitude). UTM 18N (EPSG:32618, `Transformer.from_crs("EPSG:4326","EPSG:32618")`): width 74.68 km at mid-latitude, height 70.57 km along the west edge. Earlier hand figures (70.5, 70.7) are superseded.
+- Tile count: 74.68 / 0.512 -> 146 columns, 70.57 / 0.512 -> 138 rows, 146 x 138 = 20,148 cells (bounding box).
+- Gate self-match: for each draft, the gate line (for example `- [ ] **7.6** PHASE 7 GATE.`) was matched against that draft's gate pattern (for example `^- \[ \] \*\*7\.[1-5]`). Result: no match in all 11 drafts. Phase 6 on main (`6.8`, pattern `6\.[1-8]\.[0-9]+`): no match.
+- Gate counts: unticked three-part step ids in each draft, counted against the gate pattern (section 2).
