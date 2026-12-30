@@ -1,19 +1,19 @@
-BRANCH: arena/882a68ca-grand-theft-auto-capital-city  (Lane, roads core; 2026-12-30 04:30 UTC)
-LAST FINISHED: PR #150 rebased a second time onto main 3c29ad7 (PR #156 landed: engine gdcheck step,
-    tools/check_identifiers.py, reports/captures.md). Code head ce672d2, docs head = this commit.
-    VERIFIED: 4 road files sha256 identical to the reviewed head 150593a across BOTH rebases; only
-    docs/LOG.md conflicted (both lanes' lines kept, timestamp order); ci.yml auto-merged and keeps
-    #156's engine step + my roads steps + the merged chunk-post line; ready.sh READY; gdparse 21/21.
-    Also VERIFIED in-sandbox: tools/check_identifiers.py flags my own pre-fix file at road_mesh.gd:488
-    (exit 1) and 0 hits on this head — the D-052 gap #156 closed; gate run id for this head is in my
-    closing note on #150 (UNVERIFIED until that run finishes; the previous head 3c65681 was green,
-    run 52663089189, all four PASS lines).
-CORRECTION I posted: reports/captures.md's "PR #150 roads.png is a loading screen" was true only for
-    the broken head 61d6583 (decoded: 299149 B sha a0570c95cb85, "loading packs…" over flat blue —
-    VERIFIED) and is stale now; on the fixed head roads.png = 123238 B sha b0a93154c584 shows built
-    ground + roads, and it is byte-identical to roads_on_ground.png (same scene/frame, the ci naming
-    defect), so my earlier "ribbons on ground" wording is refined: road width/junction fill are NOT
-    resolvable there (camera at (0,750,700) → a 7 m road is ~3 px); they are shown by RoadsTest.
-NEXT: read back this head's gate run + the engine-parse notice on #150; then 6.8.1 stays blocked on
-    merge (preview tags only on main; next free tag preview-0008) — RoadsTest line goes into
-    tools/preview_scenes.txt as soon as #150 merges.
+BRANCH: arena/882a68ca-grand-theft-auto-capital-city  (Lane, roads core; 2026-12-30 04:42 UTC)
+LAST FINISHED: PR #150 rebased onto main 3c29ad7 (#156 landed). Head 03cbc19, code head ce672d2.
+    VERIFIED: gate run 52679514804 success; mergeStateStatus CLEAN / MERGEABLE; step 7 "GDScript parses,
+    checked by the engine" = success on this head (the engine accepted all 21 .gd — direct proof for task
+    1); four PASS lines re-read from check-run 163029926731; road files sha256-identical across both
+    rebases; only docs/LOG.md conflicted (both lanes kept, timestamp order); ready.sh READY;
+    check_identifiers.py flags my pre-fix file at road_mesh.gd:488 (exit 1), 0 hits on this head.
+POSTED: #150/8210002853 head+run+engine proof, incl. correcting my own wording — PilotStreamed frame
+    cannot show width/junction fill (camera (0,750,700) => 7 m road ~3 px), captures.md's "loading screen"
+    was only true for broken head 61d6583 (299149 B a0570c95cb85), and roads.png == roads_on_ground.png
+    (b0a93154c584). #156/8210007953 scanner control + gdcheck notice lost to the 10-annotation cap.
+    #141/8210036730 their hash guard returns 0 with 6 names = 2 pictures; their dispatch pr input is
+    what 6.8.1 needs to read preview PNGs in-sandbox.
+IDLE: (a) no open PR lacks an outside review — reviewed #141/#156 anyway; (b) main green at 3c29ad7
+    (run 52664965014); only red on main remains data-pilot 52636551127 (cd2e5a7), reported on #136;
+    (c) nothing unclaimed: 6.5.1/6.6.1=Kerb #142, 6.7.2=#152, 6.8.1=mine, BLOCKED on merge (tags on main
+    only; next free tag preview-0008).
+NEXT: on merge of #150 add `scenes/tests/RoadsTest.tscn roads_detail` to tools/preview_scenes.txt and cut
+    preview-0008 => 6.8.1; then 6.8 gate (needs 6.5.1/6.6.1/6.7.2 merged first).
