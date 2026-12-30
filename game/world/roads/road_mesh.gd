@@ -67,6 +67,70 @@ static func width_m_for(record: Dictionary) -> float:
 	if WIDTH_BY_CLASS_M.has(highway):
 		return clampf(float(WIDTH_BY_CLASS_M[highway]), MIN_WIDTH_M, MAX_WIDTH_M)
 	return DEFAULT_WIDTH_M
+## Procedural asphalt/gravel tint per highway class (step 6.7.1): darker
+## and smoother for the big roads, paler and rougher for service/track/
+## paths, no textures yet. Pure table; unknown classes get the residential
+## grey. The pack's `surface` tag is deliberately not consulted here —
+## one material per class is the step's contract.
+static func asphalt_colour_for(highway: String) -> Color:
+	match highway:
+		"motorway", "trunk":
+			return Color(0.20, 0.20, 0.21)
+		"primary":
+			return Color(0.24, 0.24, 0.25)
+		"secondary":
+			return Color(0.27, 0.27, 0.28)
+		"tertiary", "unclassified", "residential":
+			return Color(0.32, 0.32, 0.33)
+		"service":
+			return Color(0.38, 0.36, 0.33)
+		"track":
+			return Color(0.46, 0.41, 0.33)
+		"pedestrian":
+			return Color(0.42, 0.42, 0.42)
+		"cycleway":
+			return Color(0.36, 0.39, 0.37)
+		"footway", "path", "steps":
+			return Color(0.49, 0.46, 0.41)
+		_:
+			return Color(0.32, 0.32, 0.33)
+
+
+static func roughness_for(highway: String) -> float:
+	match highway:
+		"service", "track", "footway", "path", "steps":
+			return 1.0
+		_:
+			return 0.95
+
+
+static var _class_materials: Dictionary = {}
+
+
+## The one shared material for a highway class (6.7.1). Main thread only:
+## it creates/caches resources. Workers build arrays; _process and
+## build_mesh_sync call this when they make meshes.
+static func material_for_class(highway: String) -> StandardMaterial3D:
+	if _class_materials.has(highway):
+		return _class_materials[highway] as StandardMaterial3D
+	var material := StandardMaterial3D.new()
+	material.albedo_color = asphalt_colour_for(highway)
+	material.roughness = roughness_for(highway)
+	# Flat strips meant to be seen from above; their winding reads as a
+	# back face from that side (north is -Z), so cull must stay disabled.
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_class_materials[highway] = material
+	return material
+
+
+## materials_for_class map for make_mesh's per-surface materials.
+static func materials_for_classes(classes: Array) -> Dictionary:
+	var out := {}
+	for highway in classes:
+		out[String(highway)] = material_for_class(String(highway))
+	return out
+
+
 const LIFT_M := 0.15  # strip height above the ground plane, avoids z-fighting
 
 var _pending: Dictionary = {}  # task_id -> {"pack_id", "box"}
@@ -110,16 +174,10 @@ func _process(_delta: float) -> void:
 		var arrays: Dictionary = info["box"]["result"]
 		var mesh_instance := MeshInstance3D.new()
 		mesh_instance.name = "Roads_" + pack_id
-		mesh_instance.mesh = make_mesh(arrays)
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.32, 0.32, 0.33)
-		material.roughness = 0.95
-		# The strip is a flat surface meant to be seen from above. Its winding
-		# reads as a back face from that side (the Z axis is negated to put north
-		# up), so with the default culling the ribbons are invisible in a
-		# top-down shot - which is exactly what the first 4.4.1 picture showed.
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mesh_instance.material_override = material
+		# One surface per highway class, each wearing its class material
+		# (6.7.1); the strips' cull is disabled in material_for_class, as
+		# their winding reads as a back face from above (north is -Z).
+		mesh_instance.mesh = make_mesh(arrays, materials_for_classes(arrays.get("surface_classes", [])))
 		add_child(mesh_instance)
 		# Lane markings (6.4.1) share this pass but wear their own paint
 		# material, so they arrive as a sibling mesh, not a surface.
@@ -138,14 +196,8 @@ func _process(_delta: float) -> void:
 static func build_mesh_sync(records: Array, origin_mm: Array, terrain: Dictionary = {}) -> MeshInstance3D:
 	var arrays := build_road_arrays(records, origin_mm, terrain)
 	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.mesh = make_mesh(arrays)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.32, 0.32, 0.33)
-	material.roughness = 0.95
-	# Flat strip meant to be seen from above; its winding reads as a back face
-	# from that side, so the default culling hides it in a top-down shot.
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh_instance.material_override = material
+	# Per-class surfaces and materials (6.7.1), as in _process.
+	mesh_instance.mesh = make_mesh(arrays, materials_for_classes(arrays.get("surface_classes", [])))
 	# Markings (6.4.1) as a child so the synchronous path shows the same
 	# city as the streamed one; tests find it by the name "Markings".
 	var markings_arrays2: Dictionary = arrays.get("markings", {})
@@ -176,7 +228,9 @@ static func markings_material() -> StandardMaterial3D:
 ## "junction_gap_m2", "junctions", "points_by_road",
 ## "trimmed_points_by_road", "fully_trimmed_skipped", "half_widths",
 ## "widths_m", "markings", "marking_dashes", "marking_centre_roads",
-## "marking_centre_segments", "marked_roads"}.
+## "marking_centre_segments", "marked_roads", "surfaces",
+## "surface_classes"}. The flat "vertices"/"normals"/"indices" remain
+## the concatenation of every surface's roads plus junction fills.
 ## Ribbons are built from the trimmed centrelines (6.3.2) and markings
 ## from the same trimmed points (6.4.1, road_markings.gd).
 ## With no terrain dictionary the original flat LIFT_M
@@ -244,6 +298,11 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		else:
 			trimmed_points_by_road.append(trim_points)
 
+	# Per-road spans of the flat arrays, recorded so the same geometry can
+	# be regrouped into per-class surfaces below (6.7.1) without building
+	# two versions of every ribbon.
+	var road_segments: Array = []
+
 	for road_index in records.size():
 		var record: Dictionary = records[road_index]
 		var points: Array = trimmed_points_by_road[road_index]
@@ -253,6 +312,7 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		var half_width := float(half_widths[road_index])
 
 		var first_vertex := vertices.size()
+		var seg_index0 := indices.size()
 		var kept := 0
 		for i in points.size():
 			var dir: Vector2
@@ -300,25 +360,93 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		for i in range(first_vertex, vertices.size() - 2, 2):
 			indices.append_array(PackedInt32Array([i, i + 1, i + 2, i + 1, i + 3, i + 2]))
 		built += 1
+		road_segments.append({
+			"class_name": String(record.get("highway", "")),
+			"v0": first_vertex, "v1": vertices.size(),
+			"i0": seg_index0, "i1": indices.size(),
+		})
 
 	# Junction fills (6.3.1): one convex fan per junction, appended to the
-	# ribbon arrays so fills and ribbons share lift and material. The
-	# measures recompute, from the trimmed centrelines, what overlaps a
-	# fill and what gaps past its edge (6.3.2).
-	var fill := RoadJunctions.build_fill_arrays(junctions, terrain, LIFT_M)
-	var fill_base := vertices.size()
-	vertices.append_array(fill["vertices"])
-	normals.append_array(fill["normals"])
-	for fill_index in fill["indices"]:
-		indices.append(int(fill_index) + fill_base)
-	terrain_samples += int(fill["terrain_samples"])
-	terrain_misses += int(fill["terrain_misses"])
+	# ribbon arrays so fills and ribbons share lift and material. Each
+	# fill is also kept as its own chunk filed under its widest arm's
+	# class for the per-class surfaces (6.7.1). The measures recompute,
+	# from the trimmed centrelines, what overlaps a fill and what gaps
+	# past its edge (6.3.2).
+	var fill_chunks: Array = []
+	var fill_count := 0
+	for junction in junctions:
+		var fj: Dictionary = junction
+		var fill_one := RoadJunctions.build_fill_arrays_for(fj, terrain, LIFT_M)
+		if int(fill_one["vertex_count"]) == 0:
+			continue
+		var fill_class := ""
+		var fill_widest := -1.0
+		var fill_arms: Array = fj["arms"]
+		for farm in fill_arms:
+			var fm: Dictionary = farm
+			var fhw := float(fm["half_width"])
+			if fhw > fill_widest:
+				fill_widest = fhw
+				var fridx := int(fm["road_index"])
+				if fridx >= 0 and fridx < records.size():
+					var frec: Dictionary = records[fridx]
+					fill_class = String(frec.get("highway", ""))
+		var fill_base := vertices.size()
+		vertices.append_array(fill_one["vertices"])
+		normals.append_array(fill_one["normals"])
+		for fill_index in fill_one["indices"]:
+			indices.append(int(fill_index) + fill_base)
+		terrain_samples += int(fill_one["terrain_samples"])
+		terrain_misses += int(fill_one["terrain_misses"])
+		fill_chunks.append({"class_name": fill_class, "arrays": fill_one})
+		fill_count += 1
 	var measures := RoadJunctions.count_overlaps_gaps(junctions, points_by_road, trimmed_points_by_road, half_widths)
 
 	# Lane markings (6.4.1) ride on the same trimmed centrelines, in the
 	# same worker pass; road_markings.gd owns the paint rules and this
 	# builder hands its arrays back in the stats under "markings".
 	var markings := RoadMarkings.build_markings_arrays(records, trimmed_points_by_road, widths_m, terrain, LIFT_M)
+
+	# Per-class surfaces (6.7.1): regroup the flat ribbon spans and fill
+	# chunks by highway class. The flat arrays above stay untouched for
+	# existing callers; make_mesh prefers "surfaces" when present, so a
+	# pack renders with one material per class and markings keep theirs.
+	var surfaces_by_class := {}
+	var surface_classes: Array = []
+	for seg in road_segments:
+		var s: Dictionary = seg
+		var bucket: Dictionary = _class_bucket(surfaces_by_class, surface_classes, String(s["class_name"]))
+		var bucket_vertices: PackedVector3Array = bucket["vertices"]
+		var bucket_normals: PackedVector3Array = bucket["normals"]
+		var bucket_indices: PackedInt32Array = bucket["indices"]
+		var bucket_base := bucket_vertices.size()
+		bucket_vertices.append_array(vertices.slice(int(s["v0"]), int(s["v1"])))
+		bucket_normals.append_array(normals.slice(int(s["v0"]), int(s["v1"])))
+		for gi in range(int(s["i0"]), int(s["i1"])):
+			bucket_indices.append(indices[gi] - int(s["v0"]) + bucket_base)
+	for chunk in fill_chunks:
+		var fc: Dictionary = chunk
+		var chunk_bucket: Dictionary = _class_bucket(surfaces_by_class, surface_classes, String(fc["class_name"]))
+		var chunk_arrays: Dictionary = fc["arrays"]
+		var chunk_vertices: PackedVector3Array = chunk_bucket["vertices"]
+		var chunk_normals: PackedVector3Array = chunk_bucket["normals"]
+		var chunk_indices: PackedInt32Array = chunk_bucket["indices"]
+		var chunk_base := chunk_vertices.size()
+		chunk_vertices.append_array(chunk_arrays["vertices"])
+		chunk_normals.append_array(chunk_arrays["normals"])
+		for ci in chunk_arrays["indices"]:
+			chunk_indices.append(int(ci) + chunk_base)
+	var surfaces: Array = []
+	for surface_class in surface_classes:
+		var final_bucket: Dictionary = surfaces_by_class[surface_class]
+		var final_vertices: PackedVector3Array = final_bucket["vertices"]
+		surfaces.append({
+			"class_name": surface_class,
+			"vertices": final_bucket["vertices"],
+			"normals": final_bucket["normals"],
+			"indices": final_bucket["indices"],
+			"vertex_count": final_vertices.size(),
+		})
 
 	return {
 		"vertices": vertices,
@@ -330,7 +458,9 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 		"terrain_samples": terrain_samples,
 		"terrain_misses": terrain_misses,
 		"junction_count": junctions.size(),
-		"junction_fill_count": int(fill["junction_count"]),
+		"junction_fill_count": fill_count,
+		"surfaces": surfaces,
+		"surface_classes": surface_classes,
 		"junction_overlaps": int(measures["overlaps"]),
 		"junction_gaps": int(measures["gaps"]),
 		"junction_overlap_m2": float(measures["overlap_m2"]),
@@ -349,15 +479,48 @@ static func build_road_arrays(records: Array, origin_mm: Array, terrain: Diction
 	}
 
 
+## Get-or-create one class bucket ({vertices, normals, indices}) in a
+## build_road_arrays regrouping, recording first-appearance order in
+## `class_order` so surface order is deterministic for a given input.
+static func _class_bucket(buckets: Dictionary, class_order: Array, class_name: String) -> Dictionary:
+	if not buckets.has(class_name):
+		buckets[class_name] = {
+			"vertices": PackedVector3Array(),
+			"normals": PackedVector3Array(),
+			"indices": PackedInt32Array(),
+		}
+		class_order.append(class_name)
+	return buckets[class_name]
+
+
 ## Make an ArrayMesh from build_road_arrays output. Main thread only.
-static func make_mesh(arrays: Dictionary) -> ArrayMesh:
+## With "surfaces" in the arrays (6.7.1), builds one surface per highway
+## class and applies `materials_by_class` per surface when supplied;
+## markings and legacy flat arrays keep the single-surface path.
+static func make_mesh(arrays: Dictionary, materials_by_class: Dictionary = {}) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
+	var surfaces: Array = arrays.get("surfaces", [])
+	if not surfaces.is_empty():
+		for entry in surfaces:
+			var se: Dictionary = entry
+			if int(se.get("vertex_count", 0)) == 0:
+				continue
+			var surface_arrays: Array = []
+			surface_arrays.resize(Mesh.ARRAY_MAX)
+			surface_arrays[Mesh.ARRAY_VERTEX] = se["vertices"]
+			surface_arrays[Mesh.ARRAY_NORMAL] = se["normals"]
+			surface_arrays[Mesh.ARRAY_INDEX] = se["indices"]
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_arrays)
+			var surface_class := String(se.get("class_name", ""))
+			if materials_by_class.has(surface_class):
+				mesh.surface_set_material(mesh.get_surface_count() - 1, materials_by_class[surface_class])
+		return mesh
 	if int(arrays.get("vertex_count", 0)) == 0:
 		return mesh
-	var surface_arrays: Array = []
-	surface_arrays.resize(Mesh.ARRAY_MAX)
-	surface_arrays[Mesh.ARRAY_VERTEX] = arrays["vertices"]
-	surface_arrays[Mesh.ARRAY_NORMAL] = arrays["normals"]
-	surface_arrays[Mesh.ARRAY_INDEX] = arrays["indices"]
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_arrays)
+	var legacy_arrays: Array = []
+	legacy_arrays.resize(Mesh.ARRAY_MAX)
+	legacy_arrays[Mesh.ARRAY_VERTEX] = arrays["vertices"]
+	legacy_arrays[Mesh.ARRAY_NORMAL] = arrays["normals"]
+	legacy_arrays[Mesh.ARRAY_INDEX] = arrays["indices"]
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, legacy_arrays)
 	return mesh

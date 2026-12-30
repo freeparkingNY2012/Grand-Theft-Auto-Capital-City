@@ -482,36 +482,70 @@ static func _y_at(point: Vector2, terrain: Dictionary, lift_m: float, counters: 
 	return lift_m
 
 
-## Fan-triangulate one convex fill per junction into vertex/index arrays
+## Fan-triangulate one junction's convex fill into vertex/index arrays
 ## in the road_mesh.gd shape (metres, east = +X, north = -Z, up = +Y).
 ## Pure maths; safe on a worker thread. The fan centre is the polygon
 ## centroid, sampled like every other vertex so fills follow the ground.
-static func build_fill_arrays(junctions: Array, terrain: Dictionary, lift_m: float) -> Dictionary:
+## Empty arrays (vertex_count 0) for a degenerate polygon. Split out in
+## 6.7.1 so road_mesh.gd can file each fill under its widest arm's class
+## surface instead of one flat array.
+static func build_fill_arrays_for(junction: Dictionary, terrain: Dictionary, lift_m: float) -> Dictionary:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
 	var counters := {"samples": 0, "misses": 0}
+	var polygon: Array = junction.get("polygon", [])
+	if polygon.size() < 3:
+		return {
+			"vertices": vertices, "normals": normals, "indices": indices,
+			"vertex_count": 0, "terrain_samples": 0, "terrain_misses": 0,
+		}
+	var centroid := Vector2.ZERO
+	for point in polygon:
+		centroid += Vector2(point)
+	centroid /= float(polygon.size())
+	vertices.append(Vector3(centroid.x, _y_at(centroid, terrain, lift_m, counters), -centroid.y))
+	normals.append(Vector3.UP)
+	for point2 in polygon:
+		var corner: Vector2 = point2
+		vertices.append(Vector3(corner.x, _y_at(corner, terrain, lift_m, counters), -corner.y))
+		normals.append(Vector3.UP)
+	for i in polygon.size():
+		var a_idx := 1 + i
+		var b_idx := 1 + ((i + 1) % polygon.size())
+		indices.append_array(PackedInt32Array([0, a_idx, b_idx]))
+	return {
+		"vertices": vertices,
+		"normals": normals,
+		"indices": indices,
+		"vertex_count": vertices.size(),
+		"terrain_samples": int(counters["samples"]),
+		"terrain_misses": int(counters["misses"]),
+	}
+
+
+## All junctions' fills concatenated (the pre-6.7.1 shape, kept for any
+## caller that wants one flat array; road_mesh.gd uses the per-class
+## split via build_fill_arrays_for).
+static func build_fill_arrays(junctions: Array, terrain: Dictionary, lift_m: float) -> Dictionary:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var indices := PackedInt32Array()
+	var samples := 0
+	var misses := 0
 	var built := 0
 	for junction in junctions:
 		var j: Dictionary = junction
-		var polygon: Array = j["polygon"]
-		if polygon.size() < 3:
+		var one := build_fill_arrays_for(j, terrain, lift_m)
+		if int(one["vertex_count"]) == 0:
 			continue
-		var centroid := Vector2.ZERO
-		for point in polygon:
-			centroid += Vector2(point)
-		centroid /= float(polygon.size())
 		var base := vertices.size()
-		vertices.append(Vector3(centroid.x, _y_at(centroid, terrain, lift_m, counters), -centroid.y))
-		normals.append(Vector3.UP)
-		for point2 in polygon:
-			var corner: Vector2 = point2
-			vertices.append(Vector3(corner.x, _y_at(corner, terrain, lift_m, counters), -corner.y))
-			normals.append(Vector3.UP)
-		for i in polygon.size():
-			var a_idx := base + 1 + i
-			var b_idx := base + 1 + ((i + 1) % polygon.size())
-			indices.append_array(PackedInt32Array([base, a_idx, b_idx]))
+		vertices.append_array(one["vertices"])
+		normals.append_array(one["normals"])
+		for idx in one["indices"]:
+			indices.append(int(idx) + base)
+		samples += int(one["terrain_samples"])
+		misses += int(one["terrain_misses"])
 		built += 1
 	return {
 		"vertices": vertices,
@@ -519,6 +553,6 @@ static func build_fill_arrays(junctions: Array, terrain: Dictionary, lift_m: flo
 		"indices": indices,
 		"vertex_count": vertices.size(),
 		"junction_count": built,
-		"terrain_samples": int(counters["samples"]),
-		"terrain_misses": int(counters["misses"]),
+		"terrain_samples": samples,
+		"terrain_misses": misses,
 	}
