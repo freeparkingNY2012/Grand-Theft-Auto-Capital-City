@@ -1219,3 +1219,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 15:12 UTC | DECISION | 14.1.1   | Pace: 14.1.1 does not start before the Phase 6 gate is ticked (backlog line 13 rule). 6.7.2 stays unticked, so 6.8 is blocked. Owner may waive in the backlog.
 2026-12-30 15:10 UTC | START   | PERF-3   | Perf: re-measure the sandbox 6.7.2 probe (tools/frame_budget.sh 2 300) on current main, since game/ changed after PERF-1 (water fix, culling). Result goes into docs/PERFORMANCE.md with the commit.
 2026-12-30 15:13 UTC | DONE    | PERF-3   | Perf: re-measured the sandbox 6.7.2 probe on current main (tools/frame_budget.sh 2 300, commit 85f2d36, game/ tree equal to 82b1c90): p95 143.15 and 144.44 ms, llvmpipe, VERIFIED. Recorded in docs/PERFORMANCE.md. 6.7.2 stays UNTICKED.
+2026-12-30 15:19 UTC | NOTE    | 168      | STATUS open-PR list: #168 merged as 339f743 at 15:11 UTC; no open PRs on main 16ddbbb. Records, no code change.
