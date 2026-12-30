@@ -13,7 +13,7 @@ Repository state read: `origin/main` at `3c29ad7` (the clone was taken from `mai
 - `team/agents/repo-scout/whattodo.txt` does not exist on `origin/main`. The role text in the charter was used as the task list.
 - `docs/tech/LIVE_STREAMING.md` (named in the charter) is NOT in the tree. `docs/VISION.md` was read.
 - The project targets Godot 4.4.1 (`docs/START_HERE.md`, line 15). `game/project.godot` declares `4.4`.
-- Session branch: none was assigned in the session text. See the PR status in the final report.
+- Branch: none is assigned. The survey was committed straight to `main` (8f039b5, log d6ed3aa, 2026-12-30), as the owner's corrections allow. No PR was opened for it.
 
 ## Task 1: the four starting points
 
