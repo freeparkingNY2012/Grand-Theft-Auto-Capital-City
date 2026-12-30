@@ -12,7 +12,7 @@ A personal open-world game set in the real Baltimore–Washington corridor. You 
 ## Setting
 The box is fixed in `config/region.yaml`:
 - West −77.3932590 (Reston, VA), east −76.5296757 (Baltimore City, MD), north 39.4210052 (Towson, MD), south 38.7851837 (Alexandria, VA).
-- About 74.6 km by 70.3 km. Projection UTM 18N (EPSG:32618).
+- About 74.5 km by 70.7 km (recounted from config/region.yaml bounds, 2026-12-30). Projection UTM 18N (EPSG:32618).
 
 ## Technique reference
 The world-building method is modelled on how the BikeNYC project turns open data into a streamed city: sources become cleaned records, records are fused into tile packs, and the game streams packs near the player and builds geometry at runtime. We copy that method only. Our runtime, renderer and look are our own, in Godot.
