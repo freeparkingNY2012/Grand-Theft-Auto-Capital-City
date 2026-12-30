@@ -26,7 +26,12 @@ func _ready() -> void:
 
 func _build() -> void:
 	var label: Label = $UI/Label
-	_setup_camera()
+	# Camera and Sun are authored in TerrainTest.tscn (step 5.3.3 reopened,
+	# D-055): the camera sits at y=75 m, above the synthetic chunk's highest
+	# post (23.7 m at x=64, z=64), looking north-west across the ramp and
+	# pit, and the Sun DirectionalLight3D is copied from Main.tscn. They used
+	# to be set here at runtime, which left the authored camera at (0, 0, 5)
+	# — below the ground — and hid that fact from anyone reading the scene.
 	var main_thread_id := OS.get_thread_caller_id()
 
 	var box: Dictionary = {"result": null}
@@ -155,20 +160,6 @@ func _fail_tiles(label: Label, problems: Array) -> void:
 	label.text = "FAIL  TERRAIN TILES\n" + joined
 	label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
 	get_tree().quit(2)
-
-func _setup_camera() -> void:
-	var camera: Camera3D = $Camera
-	camera.fov = 55.0
-	# low south-east view across the ramp toward the pit in the north-east
-	camera.position = Vector3(150, 95, 165)
-	camera.look_at(Vector3(-10, 28, -20), Vector3.UP)
-
-	var light := DirectionalLight3D.new()
-	light.name = "Sun"
-	light.rotation_degrees = Vector3(-45, -40, 0)
-	light.light_energy = 1.3
-	add_child(light)
-
 
 func _fail(label: Label, problems: Array) -> void:
 	var joined := ""

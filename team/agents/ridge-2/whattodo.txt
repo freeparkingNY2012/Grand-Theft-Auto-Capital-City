@@ -1,0 +1,3 @@
+1. Check PR #137 on its exact head (bf64aaea). Confirm whether the framing iteration landed on 42bc5e4. Post the answer on #137.
+2. Decode the water capture on PR #138 and the roads captures on PR #150 and #142. Say whether roads sit on the terrain, float, or sink. Post one review comment on each of #138, #150 and #142.
+3. Once #137 is merged, the terrain step 5.3.3 is yours to re-verify. Post the decoded terrain_material.png with run ID, bytes and sha256 on #137.

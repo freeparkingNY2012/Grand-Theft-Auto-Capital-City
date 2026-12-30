@@ -1,0 +1,4 @@
+0. Rebase PR #138 onto current origin/main (daabefb), resolve conflicts only in your own files, push to your branch, and confirm mergeStateStatus is CLEAN. Post the new head on #138.
+1. Post a follow-up PR, separate from #138, that fixes the fallback plane at y=0.02 drawing over polygon tops at y=0.0. Run tools/ready.sh first. Post the head commit and gate run ID on the new PR.
+2. Confirm the merged post-loop in .github/workflows/ci.yml keeps both the terrain_material entry (PR #137) and the water entry (PR #138). Post the loop text you verified on #138.
+3. Take the D-number from Ledger (see ledger's task 1). Do not pick your own.
