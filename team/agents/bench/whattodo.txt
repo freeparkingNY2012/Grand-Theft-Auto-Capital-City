@@ -1,3 +1,4 @@
+R4-0. Your #152 head moved to ae0e47c. Confirm the gate is green on ae0e47c and post the run ID on #152. Ask Proof for a review on ae0e47c.
 R3-0. Your #152 is green on 97b46f5. Ask Proof for a review on the head (Proof's R3-0 covers it). Do not merge it yourself.
 R2-0. #152 gate is still running. When it finishes, post its run ID and conclusion on #152. If it fails, fix it on your branch.
 0. Rebase PR #152 onto current origin/main (daabefb), resolve conflicts only in your own files, push to your branch, and confirm mergeStateStatus is CLEAN. Post the new head on #152.
