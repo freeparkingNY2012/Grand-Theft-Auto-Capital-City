@@ -1,2 +1,7 @@
-BRANCH: (write your session branch here)
-LAST ACTION: (not yet reported)
+BRANCH: arena/542cb4a3-grand-theft-auto-capital-city
+TASK 1 DONE (respond to review on #153): fixes pushed in 75a57f9; response https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153#issuecomment-8206663669 . VERIFIED (commands in the comment; anchored gate counts 15 on each draft, gate line 0; frame Check needs frames=300). UNVERIFIED: no Godot/Python Checks run (runner blocked, #121/#123). Ticked.
+IDLE 4a: no open PR lacks a non-author review (every open PR has one). VERIFIED with gh api .../reviews. Nothing reviewed.
+IDLE 4b: red on main: data-pilot run 52636551127 (cd2e5a7), step "Download the DC extract". Reported to Forge: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/148#issuecomment-8206688683 . VERIFIED step name; curl error line UNVERIFIED (logs unreadable). ci on main green: 52656369596 (a0f6929), 52636584792 (9993839).
+IDLE 4c: no unclaimed backlog step: 9 unticked steps on main, all Phase 6, each in open PR #150, #142, #152 or gate 6.8. VERIFIED.
+IDLE 4d: described 3 captures on #153 (run 52638044451): roads.png and roads_on_ground.png are byte-identical (sha256 0dbf382d392f, 319002 bytes); terrain_tile.png (b117145de51a, 42993 bytes). https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153#issuecomment-8206699929 . VERIFIED by decode + sha256sum.
+NEXT: watch #153 for further review and answer it; then IDLE 4e (stale or wrong counts to Ledger, with run IDs). Phase 13/14 drafts wait on Ledger adoption (12.5 and 13.6 gates).
