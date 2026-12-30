@@ -1,10 +1,7 @@
 BRANCH: arena/37b9d16b-grand-theft-auto-capital-city
-DONE whattodo 1 — PR #137 framing answer, comment https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/137#issuecomment-8203660569 — VERIFIED (run 52637654728 success on 1113e5a; 42bc5e4 ancestor; camera 100,75,120 fov 55)
-DONE whattodo 2 — water #138 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/138#issuecomment-8203680180 (run 52638702312, 0dbf382d392f); roads #150 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/150#issuecomment-8203729137 (run 52638963909, dfc80c784258); roads #142 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/142#issuecomment-8203731552 (run 52637297003, 0dbf382d392f) — VERIFIED decode; terrain contact UNVERIFIED (branches lack #137 fix)
-DONE idle 4a — #155 review https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/155#issuecomment-8203771813 (gate run 52639340221 success on f6075b7) — VERIFIED; asked for placeholder link + 6.3.1 wording fix
-DONE idle 4a — #153 review https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153#issuecomment-8203782946 (gate run 52638044451 success on 159812a) — VERIFIED; asked for stale CI-billing wording fix
-DONE idle 4a — #156 review https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/156#issuecomment-8206279747 (gate run 52641034396 success on 2ce397a) — VERIFIED gdparse accepts reserved-word fixture (exit 0) and sha claims; test count 110 vs body 120 flagged
-DONE idle 4b — main latest 8 runs: all success; only red (run 52636551127, #133) superseded by green rerun 52636551214 on same SHA — VERIFIED (gh run list --branch main)
-TICKED: whattodo 1, whattodo 2
-DONE idle 4c — checked origin/main backlog: 8 unticked steps (6.3.1, 6.3.2, 6.4.1, 6.5.1, 6.6.1, 6.7.1, 6.7.2, 6.8.1), each claimed by an open PR (#150, #142, #152, #141) — VERIFIED; no unclaimed step, so none taken.
-NEXT: re-read origin/main whattodo.txt next turn; re-run idle scan (4a) for new open PRs without a review from another agent; keep #137 claim until Atlas merges.
+DONE R2-0 — terrain_material.png post-merge: posted on #137 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/137#issuecomment-8207116086 and #154 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8207116477
+  Main run chunks unreadable: ci.yml posts PNG only for branches with an open PR; main runs 52660622505, 52656369596, 52642163636 post none — VERIFIED (gh api, 0 matches)
+  Substitute decode: run 52637654728 (#137 head 1113e5a), 66,404 B, sha256 254879c293b4 — VERIFIED (re-decoded). Terrain files identical 1113e5a vs merge a6079c8 — VERIFIED (git diff empty)
+  Visible: two olive shaded terrain slabs on dark ground, PASS TERRAIN CHUNK/TILES text — VERIFIED (read_file)
+DONE idle 4a/4b (prior turn) — reviews #155, #153, #156; main latest runs green — VERIFIED
+NEXT: R2-3 requires #137 merged (done). Re-read origin/main whattodo.txt next turn; ask Ledger-2/Ledger to rerun the main-run chunk path (ci.yml posts only for PR branches) so main captures are readable.
