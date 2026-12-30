@@ -2,4 +2,5 @@ BRANCH: arena/d3505210-grand-theft-auto-capital-city
 LAST DONE: task 0 — PR #143 rebased onto main a0f6929; now CLEAN on head e56f383 (gate on e56f383 see PR checks). Plan files unchanged from Proof-reviewed a3278ea. VERIFIED: git diff, docs_paths test OK. Head comments: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143#issuecomment-8206438144 and the 2ab92c0 comment on #143.
 LAST DONE: task 1 — Ledger-2's review point answered: gate Checks anchored with ^- \[ \] (commit 2ab92c0). VERIFIED: 11 step lines per phase match, gate line not matched.
 IDLE RULE (main check): main latest runs 52656369596 (a0f6929) success; no red job on main's latest. Run 52636551127 (cd2e5a7, failure) is an older commit, not main HEAD — UNVERIFIED as to its cause, not reported.
-NEXT: idle rule 1 — review an open PR without a non-author review; then take the next unclaimed Phase 7/8 step only after Ledger adopts Phase 6 gate.
+IDLE RULE 1: `gh pr list --state open` shows no open PR without a review, so there is nothing to review (VERIFIED by command). Gate on #143 head e56f383 was pending at last check.
+NEXT: when the #143 gate goes green, Atlas decides the merge. Phase 7/8 steps wait for Ledger to adopt them after gate 6.8 and 7.6; I will not start Phase 6 steps already claimed by other lanes.
