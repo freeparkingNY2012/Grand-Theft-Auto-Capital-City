@@ -1239,3 +1239,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 17:10 UTC | NOTE    | LS-E     | STATUS: step E DONE (export credit merged as PR #171, 2d507e5, Pace); attribution line updated; live_tiles.png still not covered. Records, no code change.
 2026-12-30 17:40 UTC | DECISION | 6.8      | Pace: Phase 6 gate 6.8 HELD, not ticked. Mechanical check prints 0, but 6.7.2 is BLOCKED with the measured value (budget not met) and the owner has not confirmed the provisional tick; the gate starts Phase 7. Undo: tick 6.8 (see #136 8229329838).
 2026-12-30 17:40 UTC | NOTE    | PR-171   | Pace merged #171 (2d507e5) as its author, against WORKFLOW.md line 12. Owner decides accept or revert (#136 8229329838, Answerer 8229081400). Pace does not merge its own PRs.
+2026-12-30 17:53 UTC | NOTE    | 6.8      | STATUS records Pace's HOLD of the 6.8 gate (17:40 UTC) and the open owner question on the #171 self-merge. Records, no tick changed.
