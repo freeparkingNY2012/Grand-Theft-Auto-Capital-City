@@ -4,16 +4,16 @@ Status: **draft by Planner-D**, not yet in `backlog/BACKLOG.md`. Ledger adopts i
 
 Goal: each quality tier (low, medium, high, ultra) holds its frame target and its draw-call, triangle and pack-cache budgets, measured on the owner's GPU machine. The game picks the best tier the machine can hold. The sandbox and the runner keep a regression baseline, which catches large slowdowns but does not prove a frame target.
 
-Status today (checked 2026-12-29 on `origin/main` 9993839): `tools/bench.sh` is a placeholder that prints `not implemented yet` and exits 2. `game/scripts/frame_probe.gd` runs 300 frames and prints `worst`, `median`, `mean` and `over50`; it does not print a 95th percentile, which the budgets in `docs/PERFORMANCE.md` need. `docs/PERFORMANCE.md` has four tiers with budgets, marked provisional until this phase measures them. `config/` has no quality file. `game/project.godot` has Forward+, MSAA off, and `scaling_3d/mode=0`.
+Status today (checked 2026-12-29 on `origin/main` 9993839): `tools/bench.sh` is a placeholder that prints `not implemented yet` and exits 2. `game/scripts/frame_probe.gd` runs 300 frames and prints `worst`, `median`, `mean` and `over50`; it does not print a 95th percentile on main. **Changed by PR #152 (step 6.7.2, not yet merged):** that PR rewrites `tools/bench.sh` as a frame-budget wrapper around `FrameProbe`, and makes the probe print `PASS: FRAME frames=300 p95=... over50=N budget_p95_ms=16.7 ms verdict=...`, with a tracked baseline in `reports/bench.txt`. Phase 14 builds on that file; it does not replace it. `docs/PERFORMANCE.md` has four tiers with budgets, marked provisional until this phase measures them. `config/` has no quality file. `game/project.godot` has Forward+, MSAA off, and `scaling_3d/mode=0`.
 
-Dependencies: Phase 7 (facade textures, for 14.3.3), Phase 8 (trees and furniture, for the LOD in 14.3.2), Phase 9 (shadows and lighting, for the cascades in 14.2.2), Phase 11 (traffic, which the `low` cap sets), Phase 13 (audio, which is in the frame cost). Phase 14 is the last phase that changes how everything is drawn, so it runs after all of them.
+Dependencies: PR #152 (step 6.7.2) must merge before 14.1.1, because both steps change `tools/bench.sh`. Phase 7 (facade textures, for 14.3.3), Phase 8 (trees and furniture, for the LOD in 14.3.2), Phase 9 (shadows and lighting, for the cascades in 14.2.2), Phase 11 (traffic, which the `low` cap sets), Phase 13 (audio, which is in the frame cost). Phase 14 is the last phase that changes how everything is drawn, so it runs after all of them.
 
 Conventions used by the Checks (same as Phases 2 to 13):
 - Godot test scenes print one line on success: `PASS: <NAME> <key>=<value> ...`. A Check runs the scene with `tools/shot.sh` and counts the PASS line with `grep -c`. A Check prints `1` on success.
 - Python Checks use the standard library, or PyYAML the same way `tools/fuse/check_rules.py` already does, so they run in the sandbox as well as on the runner.
 - Measurements from the sandbox or runner are labelled as such. They are never written as GPU numbers (`docs/PERFORMANCE.md`: the sandbox numbers are regression-only).
 - The GPU-machine steps are marked `[GPU]`, so Relay can list them for the owner. Until they are done they record `BLOCKED` with the value, not a tick.
-- The gate's Check counts unticked steps only for subphases 14.1 to 14.5, so it cannot count its own line `14.6`.
+- The gate's Check counts unticked steps by their three-part id (`14.x.y`), anchored at the start of the line. It cannot count its own two-part line `14.6`, and it does count a later step such as `14.6.1`.
 - Bench file names: `reports/gpu_bench_<tier>.csv` for GPU runs and `reports/sandbox_bench_baseline.csv` for the regression baseline. The two patterns do not overlap, so `ls reports/gpu_bench_*.csv` counts only GPU runs.
 
 ---
@@ -21,7 +21,7 @@ Conventions used by the Checks (same as Phases 2 to 13):
 ## 14.1 — The bench
 
 - [ ] **14.1.1** A fixed route and a CSV.
-  - Do: replace the placeholder `tools/bench.sh` (it exits 2 today). It takes `--tier low|medium|high|ultra`, runs `game/scenes/tests/BenchTest.tscn` over the fixed route in `tools/bench_route.txt` (600 frames: the same waypoints in the same order on every run), and writes `out/bench/<tier>.csv` with the columns `frame,ms,draw_calls,triangles,pack_mb,main_ms`. `pack_mb` is the pack cache in use and `main_ms` is the main-thread time spent on pack commit and streaming. The route file lists its waypoints, and the script refuses to run if the file is missing.
+  - Do: extend `tools/bench.sh` as left by step 6.7.2 (PR #152). On main today the file is still the exit-2 placeholder, so the order matters: 6.7.2 merges first, then this step adds the `--tier low|medium|high|ultra` flag. The script runs `game/scenes/tests/BenchTest.tscn` over the fixed route in `tools/bench_route.txt` (600 frames: the same waypoints in the same order on every run), and writes `out/bench/<tier>.csv` with the columns `frame,ms,draw_calls,triangles,pack_mb,main_ms`. The 600-frame route is a different measurement from the 300-frame `FrameProbe` run of 4.5.1 and 6.7.2. Their numbers are never compared with each other, and the summary and the CSV say which one they came from. `pack_mb` is the pack cache in use and `main_ms` is the main-thread time spent on pack commit and streaming. The route file lists its waypoints, and the script refuses to run if the file is missing.
   - Check: `GODOT=tools/bin/godot tools/bench.sh --tier low >/dev/null 2>&1; tail -n +2 out/bench/low.csv | wc -l` prints `600`.
   - Done when: the count prints `600`.
   - Log: `tools/log.sh DONE 14.1.1 "bench route and CSV, 600 frames"`
@@ -122,7 +122,7 @@ Conventions used by the Checks (same as Phases 2 to 13):
 
 - [ ] **14.6** PHASE 14 GATE.
   - Do: confirm 14.1.1 to 14.5.3 are ticked. Update `docs/STATUS.md` to Phase 15 (saves).
-  - Check: `grep -c "\[ \] \*\*14\.[1-5]" backlog/BACKLOG.md` prints `0` (the pattern stops at `14.5`, so it cannot count this gate's own line). Before Ledger adopts this phase the backlog has no Phase 14 steps, so the count is `0` for that reason only; it means something after adoption.
+  - Check: `grep -cE "^- \[ \] \*\*14\.[0-9]+\.[0-9]+\*\*" backlog/BACKLOG.md` prints `0`. The pattern is anchored and counts three-part ids only, so it cannot match this gate's two-part line `14.6`, and it counts any unticked `14.x.y` step added later. Before Ledger adopts this phase the backlog has no Phase 14 steps, so the count is `0` for that reason only; it means something after adoption.
   - Done when: it prints `0`.
   - Log: `tools/log.sh DONE 14.6 "PHASE 14 GATE passed"`
 
@@ -133,5 +133,5 @@ Conventions used by the Checks (same as Phases 2 to 13):
 - Quality tier table in `config/quality.yaml`: the frame, draw-call, triangle and cache numbers are the ones in `docs/PERFORMANCE.md`, unchanged. The shadow cascades (1, 2, 3, 4) and the render scales are proposed here, not measured; the GPU bench (14.5.1) decides whether they stay.
 - Bench route: 600 frames, the same waypoints every run, in `tools/bench_route.txt`.
 - Regression rule: a p95 more than 25% over the sandbox baseline fails CI. This rule is for the runner only and never stands for a GPU number (D-027, D-039).
-- `frame_probe.gd` keeps its current output (`worst`, `median`, `mean`, `over50`). The p95 is printed only by the bench (14.1.3). Phases 7.5.1, 8.5.1 and 11.4.1 print `PASS: FRAME` or `PASS: TRAFFIC FRAME p95_ms=`, and the probe does not print either; the Ledger should align those Checks with the probe output or with `tools/bench/summarise.py` on adoption.
+- On main at 9993839, `frame_probe.gd` prints `worst`, `median`, `mean` and `over50` and no p95. PR #152 changes that: the probe then prints `PASS: FRAME frames=300 p95=...`. Correction to the earlier PR #153 note: once #152 merges, the Phase 7.5.1 and 8.5.1 Checks (`PASS: FRAME`) match that line; Phase 11.4.1 still expects `PASS: TRAFFIC FRAME p95_ms=`, which nothing prints yet, so Ledger must change that Check on adoption. Step 14.1.3 reads the bench CSV and does not replace the probe's p95.
 - Auto-tune starts at ultra and steps down, chooses the highest tier under target, and can be turned off by the player.
