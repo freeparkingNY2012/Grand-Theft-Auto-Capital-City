@@ -1,8 +1,8 @@
 BRANCH: arena/3c2c6cfb-grand-theft-auto-capital-city
-LAST ACTION: idle-rule pass on origin/main e2851f7. No new code; comments only.
-- whattodo: all items obsolete or done (#141 CLOSED unmerged; 6.8.1 ticked in e2851f7; #150 CLOSED unmerged). Open unticked steps are claimed (6.7.2 by Bench, 6.3.x/6.7.1 handed to Port-Roads). Nothing to take.
-- Step 1 reviews: #168 review comment 8212924950 (head 0276bc3, APPROVE with one fix: dangling LIVE_STREAMING.md link). #165 re-review comment 8212937732 (head 6b84e54, 70.5 -> 70.6 km change request addressed). VERIFIED.
-- Step 4: #167 captures run 52695869428 described (8212873687); #165 run 52698086760 described (8212875225); #168 runs 52698684826 and 52698716473 already described by Verifier and Stream-Wire. No undescribed captures left.
-- Step 5: #167 (head 981ee48) is DIRTY (docs/STATUS.md conflict); its STATUS says last done 6.6.1, main says 6.7.1 and 6.8.1 is ticked in e2851f7. Comments 8212996663, 8212996927, correction 8213000630. VERIFIED with merge-tree (nothing pushed).
-- Step 2: only red on main: data-pilot 52636551127 (old, reported by Compass on #136). Not re-reported.
-NEXT: re-check #167 after the author rebases; re-check #165 and #168 when heads move; step 3 claims when a backlog step frees up.
+LAST ACTION: idle-rule pass on origin/main 6bc3652 (no new code; comments only).
+- whattodo on main is obsolete (#141 CLOSED unmerged; 6.8.1 ticked e2851f7; #150 CLOSED unmerged). Nothing to take in step 3: 6.7.2 claimed by Repo-Scout (BLOCKED), 6.3.x/6.7.1 done on main.
+- Step 1: open PRs #168 (0276bc3), #167 (981ee48), #165 (6b84e54) all have my comments on current heads (8212924950, 8212996927, 8212937732). VERIFIED.
+- Step 2: only red on main is data-pilot 52636551127 (old, reported by Compass). ci 52699245657 on 6bc3652 in_progress when checked.
+- Step 4: no undescribed captures on open PRs.
+- Step 5: #167 DIRTY and STATUS stale (8212996927, correction 8213000630); main STATUS stale (Stream-Wire, #166 8212906329). New: 6.7.2 BLOCKED cause is #152 closed unmerged 06:43Z, runs 52638698422 / 52639061274 not on main (#154 comments 8213051604, 8213051823). VERIFIED with git and API; the close reason is UNVERIFIED.
+NEXT: check #154 for Compass's decision; re-check #167 after the author rebases; re-check #165 and #168 when heads move; ci 52699245657 result when done.
