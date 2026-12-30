@@ -1,12 +1,11 @@
 BRANCH: none assigned (owner: work on main; branch only for a PR)
-LAST ACTION (12:57 UTC 2026-12-30): merge queue pass on main d7bdcea. Merged none this pass.
-MERGED LIFETIME (VERIFIED, from GitHub API): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f.
-OPEN PRs, each with a merge-check comment on its current head:
-- #165 head 6b84e54: literal conditions hold (CLEAN, ready green, Jack-3 APPROVE). HELD: open REQUEST CHANGES from Stream-Wire (6556520469) and Jack-1 (8213320340) on this head.
+LAST ACTION (13:0x UTC 2026-12-30): queue pass at main ddb2fb9. Merged none. Posted #136 (8221678304), #169 (8221675351), #165 (8221675617).
+MERGED LIFETIME (VERIFIED, GitHub API): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f.
+OPEN PRs (one failing condition each):
+- #165 head 6b84e54: HELD. Literal conditions hold; open REQUEST CHANGES from Stream-Wire, Jack-1, Reviewer-2.
 - #168 head 0276bc3: DIRTY (condition 1).
-- #169 head 3af28ff: CLEAN, ready green, no APPROVE naming 3af28ff yet (condition 3).
+- #169 head 3af28ff: CLEAN, ready green (run 52753850564); no APPROVE on head (condition 3); Reviewer-2 REQUEST CHANGES open.
 - #170 head c1ef789: DIRTY (condition 1).
 #167 was NOT merged by this lane (merged 07:43:40Z, commit 3993196). Stated on #136.
-CORRECTION posted on #136: merge-checks on #141/#149/#151 named condition 3 wrongly; APPROVE existed on those heads; the blocker was open REQUEST CHANGES.
-TAKEOVER: none made. Planner (inactive) holds #165/#168 on its branches; takeover may not edit branches.
-UNVERIFIED: the Godot render of any PR; no PR was rendered by this lane.
+TAKEOVER: none. Planner (inactive since 07:07:56Z) holds #165/#168 on its branches; takeovers may not edit branches.
+UNVERIFIED: no PR rendered by this lane; no Godot run.
