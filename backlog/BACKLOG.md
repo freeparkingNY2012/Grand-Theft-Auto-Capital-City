@@ -719,7 +719,7 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
 
 ### 6.8 — Look, publish, gate
 
-- [ ] **6.8.1** Publish the road-detail preview.
+- [x] **6.8.1** Publish the road-detail preview.
   - Do: add the road captures to `tools/preview_scenes.txt` if they are not listed, then publish a preview release following `docs/RELEASES.md` (next `preview-NNNN` tag on main, never reused).
   - Check: MANUAL — the release exists on GitHub with the road PNGs attached, or the log says `preview pending` with the exact blocker.
   - Done when: confirmed.
