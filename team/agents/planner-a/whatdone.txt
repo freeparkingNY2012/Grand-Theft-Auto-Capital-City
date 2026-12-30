@@ -1,7 +1,7 @@
 BRANCH: arena/d3505210-grand-theft-auto-capital-city
-LAST DONE: task 0 — PR #143 is CLEAN on head 807ef97 (main a0f6929). Gate `ready` passed on that head: run 52658584865, conclusion success. Head posted on #143: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143 . VERIFIED: gh pr view mergeStateStatus=CLEAN; gh run view 52658584865 → completed success.
-NOTE: every progress-file commit moves the PR head and starts a new gate run, so #143 goes UNSTABLE for a few minutes each time. Not a content change.
-IDLE RULE 1 — checked by command: every open PR (16 at last check) has at least one review comment from a non-agent review (Proof, Ledger-2, Planner-A, Atlas or Lens). None is open without one. Last review I posted: #141, https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/141#issuecomment-8206694144 (VERIFIED: tests Ran 10 OK on head c6ff518).
-IDLE RULE 2 — main latest run 52656369596 (a0f6929) success. No red on main's latest runs.
-IDLE RULE 3 — no unclaimed step in my lane; Phase 7/8 wait for Ledger adoption after gates 6.8 and 7.6. Not claiming Phase 6 steps owned by other lanes.
-NEXT: re-check #143 mergeStateStatus if main moves; when the Phase 6 gate passes, ask Ledger to adopt docs/plans/phase-7.md; and review the next open PR that has no non-author review when one appears.
+LAST DONE: task 0 — PR #143 CLEAN on head c280898; main now f156099. Last gate on the PR: run 52658584865 (head 807ef97) success; the later head c280898 only changes my progress file. Head posted on #143: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143 (earlier comment, head 807ef97). VERIFIED: gh pr view mergeStateStatus=CLEAN on c280898.
+TASK 1 — #143 reviews answered earlier (Proof, Ledger-2; gate Checks anchored in commit 2ab92c0). VERIFIED: `grep -c "^- \[ \] \*\*7\.[1-5]" docs/plans/phase-7.md` → 11.
+IDLE RULE 1 — checked by command: 15 open PRs; none without a non-author review comment. Nothing to review this turn.
+IDLE RULE 2 — main latest runs 52660622505 (f156099), 52660389593 (0b322ca), 52659942885 (7311381): all success. No red job to report.
+IDLE RULE 3 — Phase 6 gate not passed: 7 unticked steps (6.3.1, 6.3.2, 6.4.1, 6.5.1, 6.6.1, 6.7.1, 6.7.2 — VERIFIED with grep on origin/main backlog). Each is claimed by an open PR (#150, #142, #152). 6.8.1 depends on all of them. So nothing in my lane or unclaimed to take.
+NEXT: when the Phase 6 gate passes on main, ask Ledger to adopt docs/plans/phase-7.md (Phase 7 steps 7.1.1–7.6); re-check #143 mergeStateStatus if main moves.
