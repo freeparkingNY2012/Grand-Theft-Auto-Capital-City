@@ -18,6 +18,12 @@ extends RefCounted
 const PackIndex := preload("res://world/streaming/pack_index.gd")
 const OsmClient := preload("res://world/streaming/osm_client.gd")
 const TileCache := preload("res://world/streaming/tile_cache.gd")
+const TileCacheEvict := preload("res://world/streaming/tile_cache_evict.gd")
+const LiveWaterFeed := preload("res://world/streaming/live_water_feed.gd")
+
+## Stream-Wire choice: the disk cache is trimmed to this after each store. A tile
+## reply is tens of KB, so this holds on the order of a thousand tiles (UNVERIFIED sizing).
+const CACHE_LIMIT_BYTES := 64 * 1024 * 1024
 
 const LOAD_MM := 420_000  # 420 m
 const DROP_MM := 520_000  # 520 m
@@ -33,6 +39,8 @@ var _tile_cached: Dictionary = {}  # tile_id -> disk reply text, read once at st
 var _queue: Array = []             # tile ids waiting for osm_client, in order
 var _osm = null                    # OsmClient, set by attach_live
 var _cache_dir := TileCache.ROOT
+var _water_parent: Node = null     # where live water meshes go (LiveWaterFeed), or null
+var _origin_m := Vector2.ZERO      # floating origin in metres (UTM 18N)
 
 
 ## Apply one camera position. Returns {"load", "unload", "loaded"}.
@@ -99,9 +107,11 @@ func unload_all() -> PackedStringArray:
 
 ## Stream-Wire, D-057 step C: wire osm_client and tile_cache into the streamer.
 ## Call once before update_live. Connects the client's signals.
-func attach_live(osm, cache_dir: String = TileCache.ROOT) -> void:
+func attach_live(osm, cache_dir: String = TileCache.ROOT, water_parent: Node = null, origin_m: Vector2 = Vector2.ZERO) -> void:
 	_osm = osm
 	_cache_dir = cache_dir
+	_water_parent = water_parent
+	_origin_m = origin_m
 	_osm.tile_ready.connect(_on_tile_ready)
 	_osm.reply_text.connect(_on_reply_text)
 
@@ -157,6 +167,8 @@ func _forget_tile(tile_id: String) -> void:
 	_tile_cached.erase(tile_id)
 	_queue.erase(tile_id)
 	_osm.forget(tile_id)
+	if _water_parent != null:
+		LiveWaterFeed.remove_tile(_water_parent, tile_id)
 
 
 ## Serves queued tiles. A cached reply is parsed synchronously (osm_client.fetch_now
@@ -179,7 +191,10 @@ func _pump(parent: Node) -> void:
 			var b: Array = _tile_bbox[tile_id]
 			var got: Dictionary = _osm.fetch_now(tile_id, b[0], b[1], b[2], b[3],
 				func(_url, _query): return {"code": 200, "text": text})
-			_tile_status[tile_id] = "ready" if bool(got.get("ok", false)) else "failed"
+			if bool(got.get("ok", false)):
+				_mark_ready(tile_id)
+			else:
+				_tile_status[tile_id] = "failed"
 			continue
 		if _osm.is_busy():
 			i += 1
@@ -196,9 +211,21 @@ func _on_reply_text(tile_key: String, text: String) -> void:
 	if not _tile_src.has(tile_key) or not bool(OsmClient.parse(text)["ok"]):
 		return
 	TileCache.store(_cache_dir, tile_key, String(_tile_src[tile_key]), text, int(Time.get_unix_time_from_system()))
+	TileCacheEvict.evict_to(_cache_dir, CACHE_LIMIT_BYTES)
 
 
 func _on_tile_ready(tile_key: String, ok: bool) -> void:
 	if not _tile_status.has(tile_key):
 		return  # dropped while the request was out; the reply is still cached above
-	_tile_status[tile_key] = "ready" if ok else "failed"
+	if ok:
+		_mark_ready(tile_key)
+	else:
+		_tile_status[tile_key] = "failed"
+
+
+## The tile is parsed: mark it ready and, when a water parent is attached, add its
+## water mesh (LiveWaterFeed replaces any mesh already there for this key).
+func _mark_ready(tile_id: String) -> void:
+	_tile_status[tile_id] = "ready"
+	if _water_parent != null:
+		LiveWaterFeed.apply_tile(_water_parent, tile_id, _osm.tile(tile_id), _origin_m)

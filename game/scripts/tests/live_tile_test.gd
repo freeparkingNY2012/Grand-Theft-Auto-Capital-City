@@ -12,6 +12,14 @@ extends Node3D
 const KeepNear := preload("res://world/streaming/keep_near.gd")
 const OsmClient := preload("res://world/streaming/osm_client.gd")
 const TileCache := preload("res://world/streaming/tile_cache.gd")
+const WaterMesh := preload("res://world/water/water_mesh.gd")
+
+## Water tile: a SYNTHETIC reply (hand-written here, not from OSM) with one closed
+## natural=water way, so the water feed has something to build.
+const WATER := "water_tile"
+const WATER_BBOX := [38.8900, -77.0420, 38.8960, -77.0340]
+const ORIGIN_LON := -77.0375
+const ORIGIN_LAT := 38.8935
 
 const FIXTURE_RELATIVE := "../tests/fixtures/overpass/pilot_tile_sample.json"
 const CACHE_DIR := "user://live_tile_test/"
@@ -26,6 +34,10 @@ const NET_MM := [600_000, 0, 1_000_000, 400_000]
 const NEAR := [200_000, 200_000]     # inside pilot, 400 m from the net tile
 const AWAY := [-700_000, 200_000]    # 700 m west of pilot: both past 520 m
 const NET_TIMEOUT_S := 60.0
+
+var _water_parent: Node3D
+var _water_on_load := false
+var _water_gone_on_drop := false
 
 var _keep: KeepNear
 var _osm: OsmClient
@@ -58,9 +70,15 @@ func _ready() -> void:
 	var err := TileCache.store(CACHE_DIR, PILOT, src, fixture, int(Time.get_unix_time_from_system()))
 	if err != OK:
 		_problems.append("could not seed the cache: %d" % err)
+	var water_src := TileCache.source_hash(OsmClient.build_query(WATER_BBOX[0], WATER_BBOX[1], WATER_BBOX[2], WATER_BBOX[3]))
+	TileCache.store(CACHE_DIR, WATER, water_src, _water_reply(), int(Time.get_unix_time_from_system()))
+	_water_parent = Node3D.new()
+	_water_parent.name = "Water"
+	add_child(_water_parent)
 	_osm = OsmClient.new()
 	_keep = KeepNear.new()
-	_keep.attach_live(_osm, CACHE_DIR)
+	var origin := WaterMesh.to_utm18n(ORIGIN_LON, ORIGIN_LAT)
+	_keep.attach_live(_osm, CACHE_DIR, _water_parent, origin)
 	_update(NEAR)
 	if _keep.tile_status(PILOT) == "ready":
 		_pilot_loaded_from_cache = true
@@ -79,10 +97,13 @@ func _process(delta: float) -> void:
 	match _phase:
 		0:  # wait for the net tile to settle (ready or failed), then walk away
 			_update(NEAR)
-			if _keep.tile_status(NET) != "loading" or _elapsed > NET_TIMEOUT_S:
+			if (_keep.tile_status(NET) != "loading" and _keep.tile_status(WATER) == "ready") or _elapsed > NET_TIMEOUT_S:
 				if _keep.tile_status(NET) == "loading":
 					_problems.append("net tile still loading after %.0f s; a fetch must end" % NET_TIMEOUT_S)
 				_lines.append("net after fetch: %s" % _keep.tile_status(NET))
+				_water_on_load = _water_parent.get_node_or_null("LiveWater_" + WATER) != null
+				if not _water_on_load:
+					_problems.append("water mesh not added for the water tile when it became ready")
 				_phase = 1
 		1:  # walk away: pilot drops (and its status is forgotten)
 			var change := _update(AWAY)
@@ -90,7 +111,10 @@ func _process(delta: float) -> void:
 				_dropped_pilot = true
 				if _keep.tile_status(PILOT) != "":
 					_problems.append("pilot status kept after unload")
-				_lines.append("away 700 m: pilot unloaded, net status='%s'" % _keep.tile_status(NET))
+				_water_gone_on_drop = _water_parent.get_node_or_null("LiveWater_" + WATER) == null
+				if not _water_gone_on_drop:
+					_problems.append("water mesh not removed when the water tile dropped")
+				_lines.append("away 700 m: pilot unloaded, water mesh removed=%s, net status='%s'" % [str(_water_gone_on_drop), _keep.tile_status(NET)])
 				_phase = 2
 				_phase_frames = 0
 			elif _phase_frames > 30:
@@ -114,6 +138,7 @@ func _update(camera: Array) -> Dictionary:
 	var change := _keep.update_live(camera, [
 		{"id": PILOT, "bounds_mm": PILOT_MM, "bbox_deg": PILOT_BBOX},
 		{"id": NET, "bounds_mm": NET_MM, "bbox_deg": NET_BBOX},
+		{"id": WATER, "bounds_mm": PILOT_MM, "bbox_deg": WATER_BBOX},
 	], self)
 	_max_update_ms = maxf(_max_update_ms, (Time.get_ticks_usec() - t0) / 1000.0)
 	return change
@@ -146,6 +171,16 @@ func _report() -> void:
 		print("FAIL: LIVE TILES %s" % "; ".join(PackedStringArray(_problems)))
 		_label.text = "FAIL  LIVE TILES\n" + "\n".join(PackedStringArray(_problems)) + "\n" + text
 		_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
+
+
+## A synthetic closed natural=water way around the water tile's box (see WATER_BBOX).
+func _water_reply() -> String:
+	var nodes := [[101, 38.8905, -77.0410], [102, 38.8905, -77.0350], [103, 38.8955, -77.0350], [104, 38.8955, -77.0410]]
+	var elements: Array = []
+	for n in nodes:
+		elements.append({"type": "node", "id": n[0], "lat": n[1], "lon": n[2]})
+	elements.append({"type": "way", "id": 201, "tags": {"natural": "water"}, "nodes": [101, 102, 103, 104, 101]})
+	return JSON.stringify({"elements": elements})
 
 
 func _read_fixture() -> String:
