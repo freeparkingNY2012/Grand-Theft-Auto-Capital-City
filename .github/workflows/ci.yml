@@ -218,7 +218,7 @@ jobs:
       - name: Streaming checks 4.1-4.3 (pack index, keep-near, floating origin)
         run: |
           set +e
-          for scene in PackIndexTest KeepNearTest OriginTest OsmClientTest; do
+          for scene in PackIndexTest KeepNearTest OriginTest OsmClientTest TileCacheTest; do
             GODOT=tools/bin/godot tools/shot.sh "game/scenes/tests/$scene.tscn" "out/preview/$scene.png" 5 > "/tmp/$scene.log" 2>&1
             echo "--- $scene ---"
             cat "/tmp/$scene.log"
