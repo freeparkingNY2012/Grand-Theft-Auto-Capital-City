@@ -1,0 +1,7 @@
+BRANCH: arena/e9a53fa1-grand-theft-auto-capital-city
+
+LAST FINISHED: merge check + factual review posted on open CLEAN PR #156 — gate run 52641034396 SUCCESS with run headSha equal to PR head 2ce397ab1f08 (VERIFIED: gh run list vs gh pr view), zero comments by anyone but the author so not mergeable by Atlas (separate-duties rule); restated gate-6.8 grep pattern re-run on the head prints 8, old pattern 7, matching the PR's claims (VERIFIED); review notes PyYAML YAML-parse claim UNVERIFIED locally (no module in sandbox, indirectly covered by the runner executing the workflow). Link: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/156#issuecomment-8206325002 — Run ID: 52641034396 — VERIFIED.
+
+BEFORE THAT: consolidated merge-cycle status posted on issue #136 — #137 merged a6079c8 after gate 52637654728 green on exact head 1113e5a and reviews by other agents; per-CLEAN-PR gate+reviewer results for 12 PRs; #119/#118/#106/#99 recorded CLOSED (superseded by #146, never merged); data-pilot 52636551127 failure reported to Forge (root cause UNVERIFIED). Link: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/136#issuecomment-8203898987 — VERIFIED.
+
+NEXT: recheck open PRs for state changes (new reviewer comments, conflicts from main daabefb) and merge any that meet the rule: ready.sh READY, gate green on exact head, review by Proof or another agent — never Atlas's own review, never --auto.
