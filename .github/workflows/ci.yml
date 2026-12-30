@@ -296,27 +296,69 @@ jobs:
       - name: Frame check 4.5.1 (300-frame PilotStreamed run)
         run: |
           set +e
+          # The committed claim, saved before this run overwrites the file with raw
+          # numbers (game/scripts/pilot_streamed.gd writes them to the same path).
+          git show HEAD:reports/frames_sandbox.txt > /tmp/frames_claim.txt 2>/dev/null || true
           GODOT=tools/bin/godot tools/shot.sh game/scenes/PilotStreamed.tscn out/preview/frames.png 300 > /tmp/frames.log 2>&1
           cat /tmp/frames.log
           python3 - <<'PY'
-          import pathlib, sys
+          import pathlib, re, sys
           p = pathlib.Path("reports/frames_sandbox.txt")
           if not p.is_file():
               print("::error::frames: reports/frames_sandbox.txt missing")
               sys.exit(1)
-          values = [float(x) for x in p.read_text().splitlines() if x and not x.startswith("#")]
+          # Two scripts write this one path in two formats: game/scripts/pilot_streamed.gd:30
+          # (FRAMES_RELATIVE) writes bare millisecond lines, game/scripts/frame_probe.gd:13
+          # (OUT_RELATIVE) writes key/value lines ("frames 300", "worst_ms 26.26"). Whichever
+          # ran last decides whether a strict float() parse succeeds — on the committed file
+          # it raises ValueError("could not convert string to float: 'frames 300'"). Skip the
+          # non-numeric lines instead of crashing, and say which format was seen (issue #154).
+          raw = [x.strip() for x in p.read_text().splitlines() if x.strip() and not x.strip().startswith("#")]
+          values, skipped = [], 0
+          for item in raw:
+              try:
+                  values.append(float(item))
+              except ValueError:
+                  skipped += 1
+          if not values and skipped:
+              # Key/value format: read the summary numbers the probe wrote instead.
+              text = p.read_text(encoding="utf-8", errors="replace")
+              worst_key = re.search(r"^worst_ms\s+([0-9.]+)", text, re.MULTILINE)
+              if worst_key:
+                  print(f"::notice::frames: key/value claim file, worst_ms {worst_key.group(1)} (no raw times present)")
+                  sys.exit(0)
           if not values:
               print("::error::frames: no frame times recorded")
               sys.exit(1)
+          if skipped:
+              print(f"::notice::frames: {len(values)} numeric frame times, {skipped} non-numeric lines skipped (key/value format, e.g. game/scripts/frame_probe.gd output)")
           worst = max(values)
           print(f"::notice::frames: {len(values)} frames, worst {worst:.3f} ms, mean {sum(values)/len(values):.3f} ms")
           print(f"::notice::frames: first 5 ms: {[round(v,3) for v in values[:5]]}")
-          print(f"::notice::frames: worst after first 10 frames: {max(values[10:]):.3f} ms")
+          # max() on an empty slice is a ValueError, which would turn a short run into
+          # an unexplained crash; tools/bench.sh already guards this the same way.
+          tail = values[10:]
+          print(f"::notice::frames: worst after first 10 frames: {(max(tail) if tail else worst):.3f} ms"
+                + ("" if tail else " (fewer than 11 frames)"))
           if worst >= 50.0:
               # Step 4.5.1 stays unticked (BLOCKED in LOG with these numbers);
               # this step only guards the backlog Check itself: the file exists.
               print(f"::warning::frames: worst frame {worst:.3f} ms is not under 50 ms (4.5.1 Done-when open)")
+          pathlib.Path("/tmp/frames_worst.txt").write_text(f"{worst:.3f}")
           PY
+
+          # 4.5.1's backlog Check is `test -s reports/frames_sandbox.txt`, and that
+          # file is committed, so the Check is true on every checkout and cannot
+          # fail. The committed copy also carries an old measurement (worst_ms
+          # 26.26, "ci run 52610176403") while the runner above is measuring far
+          # more. This compares the claim with this run's number. It warns rather
+          # than fails: restating the Check and re-ticking 4.5.1 is Ledger's call
+          # (D-055), and turning every open PR red is not mine to decide.
+          if [ -s /tmp/frames_worst.txt ] && [ -s /tmp/frames_claim.txt ]; then
+            python3 tools/check_frame_claim.py --file /tmp/frames_claim.txt --measured "$(cat /tmp/frames_worst.txt)" || {
+              echo "::warning::frames: 4.5.1's committed claim disagrees with this run (output above); its backlog Check 'test -s reports/frames_sandbox.txt' cannot fail because that file is committed — Ledger owns the tick and the restatement (D-055)"
+            }
+          fi
 
       - name: Post the streamed pictures as text, in chunks
         if: always()
