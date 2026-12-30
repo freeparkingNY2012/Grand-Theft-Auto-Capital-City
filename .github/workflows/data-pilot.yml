@@ -69,10 +69,13 @@ jobs:
           # pull_request runs the PR-comment step posts the log.
           # --retry-all-errors: --retry 3 alone does not retry HTTP errors
           # (e.g. a 503), which is the known intermittent Geofabrik failure.
+          # --retry 8 --retry-delay 30 --retry-max-time 900: run 52753213452
+          # (head 0c0d06b) got 4 connect refusals within ~4 s, so the default
+          # 1 s backoff gave up before the host came back. Up to ~15 min now.
           mkdir -p data/raw logs
           rm -f logs/download_fail.md logs/download_dem.log
           set +e
-          curl -fsSL --retry 3 --retry-all-errors -o data/raw/district-of-columbia-latest.osm.pbf \
+          curl -fsSL --retry 8 --retry-delay 30 --retry-max-time 900 --connect-timeout 30 --retry-all-errors -o data/raw/district-of-columbia-latest.osm.pbf \
             https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf \
             2> logs/download_dc.log
           code=$?
@@ -103,7 +106,7 @@ jobs:
           # in a job log the sandbox cannot read.
           mkdir -p data/raw logs
           set +e
-          curl -fsSL --retry 3 --retry-all-errors -o data/raw/USGS_13_n39w078.tif \
+          curl -fsSL --retry 8 --retry-delay 30 --retry-max-time 900 --connect-timeout 30 --retry-all-errors -o data/raw/USGS_13_n39w078.tif \
             https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n39w078/USGS_13_n39w078.tif \
             2> logs/download_dem.log
           code=$?
