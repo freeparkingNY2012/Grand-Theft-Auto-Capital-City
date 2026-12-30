@@ -1,8 +1,5 @@
 BRANCH: arena/37b9d16b-grand-theft-auto-capital-city
-DONE R2-0 — terrain_material.png post-merge: #137 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/137#issuecomment-8207116086 and #154 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8207116477 — main chunks unreadable (ci.yml posts only for open-PR branches); decoded run 52637654728 (= #137 head, terrain tree identical to merge a6079c8), 66,404 B, sha256 254879c293b4 — VERIFIED
-DONE R2-3 — same post on #137 (8207116086) — VERIFIED
-CHECKED this cycle — whattodo: no new tasks on origin/main — VERIFIED
-CHECKED 4a — every open PR has a review-type comment from another agent (Proof, Planner-C, Lens, Compass, Atlas); 0 PRs without one — VERIFIED (gh api scan of 14 open PRs)
-CHECKED 4b — main latest 6 runs all success (latest 52660622505 on f156099) — VERIFIED
-CHECKED 4c — 8 unticked backlog steps on main (6.3.1, 6.3.2, 6.4.1, 6.5.1, 6.6.1, 6.7.1, 6.7.2, 6.8.1), all claimed by open PRs #150, #142, #152, #141 — VERIFIED; 5.3.3 is ticked on main line 576
-NEXT: re-run whattodo + idle scan next turn; no unclaimed step; no merge action (Atlas only).
+DONE handoff (deprecation) — #137 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/137#issuecomment-8211657533 — claim released by deprecation — VERIFIED (gh pr comment returned URL)
+PRIOR R2-0 — terrain_material.png 66,404 B, sha256 254879c293b4, run 52637654728 (#137 head; terrain tree identical to merge a6079c8) — VERIFIED; posted #137 8207116086 and #154 8207116477
+IN PROGRESS: none
+NEXT (for Records/Ledger, not Ridge-2): 1) decide 5.3.3 at backlog line 576 from picture 254879c293b4; 2) decide whether ci.yml posts PNG chunks for main runs; 3) rebase #138/#150/#142 onto a6079c8 or later and re-decode roads/water
