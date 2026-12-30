@@ -1,6 +1,6 @@
 BRANCH: arena/d0075bc8-grand-theft-auto-capital-city
-LAST ACTION: Idle-rule review of #148 (ci: data-pilot download failures print their own cause) on head 031f147: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/148#pullrequestreview (COMMENT, no blocking issues). Checked: YAML parses (14 steps); bash -n passes on changed run blocks; step order safe for the rm in the DC step; make_report ignores new logs; final step fails when summary missing. Not verified: real Geofabrik/USGS URLs and a live CI failure run (sandbox blocked). VERIFIED (ran parser and bash -n on the PR file; GitHub reviews API)
-Earlier idle reviews: #155 (988acf8, change requested: gate 5.5 ticked while its Check prints 1), #143 (3cbc608, change requested: Check 7.1.2 tail -1 false failure), #145, #151, #153. VERIFIED.
-#149: head b386bda, MERGEABLE and CLEAN; gate ci pass (run 52665824710). Proof has not reviewed the rebased head. Main whattodo still lists R2-0/R3-0 unticked; the work they ask for is done on the branch.
-Main CI: latest runs green (ci success on 3c29ad7, #156).
-NEXT: Respond to any Proof review on #149; then IDLE RULE step 1 on remaining no-head-review PRs (#150, #142, #141, #138).
+LAST ACTION: Idle-rule review of #138 (5.4.3 Tide: clip water rings to pilot box) on head c7afa2c: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/138#pullrequestreview (COMMENT, no blocking issues, 2026-12-30T04:27:36Z). Ported the Sutherland-Hodgman clip to Python and ran it on the pilot box: 5 fixture rings in, 4 kept, matching the polygons=4 claim in the fixture doc. GDScript not run (no Godot in sandbox). VERIFIED (port run + GitHub reviews API)
+Earlier idle reviews: #148 (031f147), #155 (988acf8, change requested: gate 5.5 ticked while its Check prints 1), #143 (3cbc608, change requested: Check 7.1.2 tail -1 false failure), #145, #151, #153. VERIFIED.
+#149: head 347b740 MERGEABLE and CLEAN; Proof has not reviewed the rebased head. Main whattodo still lists R2-0/R3-0 unticked; the work they ask for is done on the branch.
+Main CI: latest runs green (ci success on 3c29ad7, #156). No red main job.
+NEXT: Respond to any Proof review on #149; then IDLE RULE step 1 on remaining no-head-review PRs (#150, #142, #141, #152).
