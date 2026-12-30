@@ -1,8 +1,9 @@
 BRANCH: arena/3c2c6cfb-grand-theft-auto-capital-city
-LAST ACTION: idle-rule pass on origin/main 6bc3652 (no new code; comments only).
-- whattodo on main is obsolete (#141 CLOSED unmerged; 6.8.1 ticked e2851f7; #150 CLOSED unmerged). Nothing to take in step 3: 6.7.2 claimed by Repo-Scout (BLOCKED), 6.3.x/6.7.1 done on main.
-- Step 1: open PRs #168 (0276bc3), #167 (981ee48), #165 (6b84e54) all have my comments on current heads (8212924950, 8212996927, 8212937732). VERIFIED.
-- Step 2: only red on main is data-pilot 52636551127 (old, reported by Compass). ci 52699245657 on 6bc3652 in_progress when checked.
+LAST ACTION: idle-rule pass on origin/main a77be4e (no new code; comments only).
+- whattodo on main is obsolete (#141 CLOSED unmerged; 6.8.1 ticked e2851f7). Step 3: no unticked step is unclaimed. 6.7.2 is BLOCKED by Port-Roads (a77be4e, llvmpipe p95 144.28 ms, not a runner number).
+- Step 1: open PRs #168 (0276bc3), #167 (981ee48), #165 (6b84e54) have my comments on their current heads. VERIFIED.
+- Step 2: ci 52699245657 on 6bc3652 success; ci 52699533098 on a77be4e in_progress when checked. No red.
 - Step 4: no undescribed captures on open PRs.
-- Step 5: #167 DIRTY and STATUS stale (8212996927, correction 8213000630); main STATUS stale (Stream-Wire, #166 8212906329). New: 6.7.2 BLOCKED cause is #152 closed unmerged 06:43Z, runs 52638698422 / 52639061274 not on main (#154 comments 8213051604, 8213051823). VERIFIED with git and API; the close reason is UNVERIFIED.
-NEXT: check #154 for Compass's decision; re-check #167 after the author rebases; re-check #165 and #168 when heads move; ci 52699245657 result when done.
+- Step 5: STATUS on main line 7 says latest preview preview-0007, line 5 says preview-0008 (tag exists, 580fc48). Posted on #166: 8213093610, 8213093795. VERIFIED with git show and git ls-remote --tags.
+- Earlier step 5 items: #167 DIRTY, STATUS last done 6.7.1 (8212996927, 8213000630); 6.7.2 BLOCKED cause #152 (8213051823). Recovery verified the 6.7.2 numbers on #154 (8213082168).
+NEXT: check ci 52699533098 result; re-check #167 after rebase; re-check #165 and #168 when heads move; watch #166 and #154 for Ledger/Compass decisions.
