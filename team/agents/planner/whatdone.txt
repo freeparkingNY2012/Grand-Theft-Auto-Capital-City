@@ -2,6 +2,6 @@ BRANCH: planner/live-recheck-6-17
 LAST ACTION: fixed the two REQUEST CHANGES on e32f99e (region figure now 70.6 km N-S / 74.7 km E-W, WGS84 geodesic; gate self-match tested). Rebased on origin/main 8333cc1. PR #165.
 [x] 1. Re-check phases 6-17 against D-057; every pack-assumed step noted (docs/plans/live-recheck.md).
 [x] 2. Gate defects 9.8.1 and 10.6.1 sent to #151 (comment); not edited here.
-[ ] 3. Records: VISION.md line 15 and phase-16 draft say 70.3 km; the config gives 70.6 km. Sent to the records role via PR #165 body.
+[x] 3. Records: VISION.md line 15 (70.3 km), phase-16 draft, D-055/D-057 and LIVE_STREAMING gap sent to #166 (comment).
 NETWORK (VERIFIED, curl this session): overpass-api.de no response (000); overpass.kumi.systems 200; tile.openstreetmap.org 200; api.openstreetmap.org 200. Live Overpass query: UNVERIFIED.
 BLOCKED: none.
