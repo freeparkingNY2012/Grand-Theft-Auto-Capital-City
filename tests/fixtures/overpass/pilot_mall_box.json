@@ -1,0 +1,8299 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-30T06:54:34Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  ,
+    "note": "Served by backend: Overpass3"},
+  "elements": [
+
+{
+  "type": "way",
+  "id": 6052181,
+  "nodes": [
+    638210736,
+    3003933546,
+    9128444337,
+    49727482,
+    49727481,
+    49720079,
+    49727480,
+    3003932726,
+    4015288161,
+    49734087
+  ],
+  "tags": {
+    "foot": "yes",
+    "highway": "primary_link",
+    "lanes": "1",
+    "lit": "yes",
+    "maxspeed": "25 mph",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 6057626,
+  "nodes": [
+    8325310264,
+    12372750306,
+    8325310261
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "hgv": "no",
+    "highway": "primary",
+    "lanes": "4",
+    "lanes:backward": "2",
+    "lanes:forward": "2",
+    "lit": "yes",
+    "name": "17th Street Southwest",
+    "sidewalk:both": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 6057629,
+  "nodes": [
+    49734087,
+    49801124,
+    49801125,
+    49801127,
+    49801129,
+    49801131,
+    49801135,
+    49801137,
+    3301680173,
+    49801142
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "25 mph",
+    "name": "17th Street Southwest",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)"
+  }
+},
+{
+  "type": "way",
+  "id": 26551525,
+  "nodes": [
+    8343277557,
+    9560524874,
+    1937144694,
+    291019207,
+    9560465105,
+    9560465104,
+    9560465103,
+    291021860,
+    9560465102,
+    9560465109
+  ],
+  "tags": {
+    "foot": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 50202335,
+  "nodes": [
+    638210736,
+    638210738,
+    4015288164,
+    9128444336,
+    638210739,
+    638210740,
+    1937144703,
+    8325310264
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "25 mph",
+    "name": "17th Street Southwest",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 66418608,
+  "nodes": [
+    804640404,
+    804642656,
+    804640644,
+    804640386,
+    804640404
+  ],
+  "tags": {
+    "building": "yes",
+    "dataset": "buildings",
+    "dcgis:captureyear": "19990331",
+    "dcgis:lot": "0000",
+    "dcgis:square": "0000",
+    "source": "dcgis"
+  }
+},
+{
+  "type": "way",
+  "id": 66418633,
+  "nodes": [
+    804642521,
+    804638232,
+    804639657,
+    804642486,
+    804642521
+  ],
+  "tags": {
+    "building": "yes",
+    "dataset": "buildings",
+    "dcgis:captureyear": "19990331",
+    "source": "dcgis"
+  }
+},
+{
+  "type": "way",
+  "id": 66418723,
+  "nodes": [
+    804639468,
+    804642950,
+    9540456388,
+    12372727782,
+    9535840436,
+    804641200,
+    804641932,
+    9535840437,
+    9540456393,
+    804639468
+  ],
+  "tags": {
+    "addr:state": "DC",
+    "building": "detached",
+    "building:levels": "1",
+    "building:material": "stone",
+    "dataset": "buildings",
+    "dcgis:captureyear": "19990331",
+    "ele": "4",
+    "gnis:feature_id": "530258",
+    "historic": "building",
+    "name": "Lockkeeper's House",
+    "roof:levels": "1",
+    "roof:shape": "gabled",
+    "source": "dcgis;USGS Geonames",
+    "start_date": "1837-01-01",
+    "tourism": "attraction",
+    "wikidata": "Q6665686",
+    "wikipedia": "en:Lockkeeper's House, C & O Canal Extension"
+  }
+},
+{
+  "type": "way",
+  "id": 66418782,
+  "nodes": [
+    804642587,
+    804641039,
+    804639676,
+    804639763,
+    804642587
+  ],
+  "tags": {
+    "building": "yes",
+    "dataset": "buildings",
+    "dcgis:captureyear": "19990331",
+    "dcgis:lot": "0000",
+    "dcgis:square": "0000",
+    "source": "dcgis"
+  }
+},
+{
+  "type": "way",
+  "id": 66418825,
+  "nodes": [
+    804640899,
+    8313442747,
+    8313442748,
+    8313442755,
+    8313442749,
+    8313442750,
+    8313442759,
+    804640899
+  ],
+  "tags": {
+    "addr:state": "DC",
+    "amenity": "theatre",
+    "building": "yes",
+    "dataset": "buildings",
+    "dcgis:captureyear": "19990331",
+    "dcgis:lot": "0000",
+    "dcgis:square": "0000",
+    "ele": "5",
+    "gnis:feature_id": "528932",
+    "name": "Sylvan Theatre",
+    "source": "dcgis;USGS Geonames",
+    "wikidata": "Q6978790"
+  }
+},
+{
+  "type": "way",
+  "id": 66418901,
+  "nodes": [
+    804639445,
+    804639060,
+    804640058,
+    804641465,
+    804639445
+  ],
+  "tags": {
+    "building": "yes",
+    "dataset": "buildings",
+    "dcgis:captureyear": "19990331",
+    "source": "dcgis"
+  }
+},
+{
+  "type": "way",
+  "id": 131240436,
+  "nodes": [
+    1444897307,
+    4015288160,
+    1937144702,
+    1937144701,
+    1444897306,
+    10989959687,
+    10989959690,
+    1444897296,
+    10989959693,
+    10989959696,
+    10989959699,
+    1937144696,
+    1444897294,
+    1444897292,
+    1444897285,
+    4015288159,
+    1444897284,
+    13265764305,
+    1444897283,
+    8343277566
+  ],
+  "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "name": "Home Front Drive",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "traffic_signals:direction": "both"
+  }
+},
+{
+  "type": "way",
+  "id": 132577709,
+  "nodes": [
+    1458176047,
+    1714806840,
+    9560509397,
+    2178941556,
+    8345578298,
+    291368424,
+    2594739357,
+    10656504772,
+    4015257328,
+    560229999,
+    8326360858,
+    291368947,
+    8326360862,
+    611172591,
+    291022264,
+    8392915028,
+    1592920323
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "segregated": "no",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 163754671,
+  "nodes": [
+    8385873452,
+    9540537566,
+    1937144704,
+    291019231,
+    4015288153,
+    10989959686,
+    4015288152,
+    10989959689,
+    10989959692,
+    10989959695,
+    10989959698,
+    1937144700,
+    9560539134,
+    282700383,
+    291021680,
+    262546553
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 163754676,
+  "nodes": [
+    8320995931,
+    1877865137,
+    4015257456,
+    1592920323
+  ],
+  "tags": {
+    "foot": "yes",
+    "footway": "sidewalk",
+    "highway": "footway",
+    "lit": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 243040524,
+  "nodes": [
+    8263033485,
+    291016457,
+    8254134608
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "crossing:markings": "yes",
+    "foot": "yes",
+    "footway": "crossing",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 257776960,
+  "nodes": [
+    2632479251,
+    2632479248,
+    13093094303,
+    13093078098,
+    2632479268,
+    13093094304,
+    2632479246,
+    2632479274,
+    13093078094,
+    13093078096,
+    13093094306,
+    13093094305,
+    13093094323,
+    13093094310,
+    13093094312,
+    2632479273,
+    2632479251
+  ],
+  "tags": {
+    "access": "yes",
+    "addr:housenumber": "1515",
+    "addr:street": "Independence Avenue Southwest",
+    "amenity": "toilets",
+    "building": "yes",
+    "name": "Sylvan Theatre Comfort Station",
+    "operator": "National Park Service",
+    "operator:short": "NPS",
+    "operator:wikidata": "Q308439",
+    "toilets:disposal": "flush",
+    "website": "https://www.nps.gov/places/000/restroom-sylvan-theater.htm",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 274416422,
+  "nodes": [
+    8325310258,
+    1754324469,
+    2998921272
+  ],
+  "tags": {
+    "crossing:markings": "yes",
+    "foot": "yes",
+    "footway": "crossing",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 274416455,
+  "nodes": [
+    8320995932,
+    8325310261,
+    8313402756
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "crossing:markings": "ladder",
+    "crossing:signals": "yes",
+    "footway": "crossing",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 274416459,
+  "nodes": [
+    9540456348,
+    1713642336,
+    8402714220
+  ],
+  "tags": {
+    "crossing:markings": "ladder",
+    "crossing:signals": "yes",
+    "foot": "yes",
+    "footway": "crossing",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 274416472,
+  "nodes": [
+    8313442410,
+    1713642334,
+    8402702382
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "crossing:markings": "ladder",
+    "crossing:signals": "yes",
+    "footway": "crossing",
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 274416502,
+  "nodes": [
+    8325310264,
+    8313402755,
+    8319509329
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "crossing:markings": "ladder",
+    "crossing:signals": "yes",
+    "footway": "crossing",
+    "highway": "footway",
+    "lit": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 274416516,
+  "nodes": [
+    8319508967,
+    7888042050,
+    1334058676,
+    7573461350
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "crossing:markings": "yes",
+    "footway": "crossing",
+    "highway": "footway",
+    "segregated": "no",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 274416523,
+  "nodes": [
+    638198365,
+    638198366,
+    8402714629
+  ],
+  "tags": {
+    "crossing:markings": "ladder",
+    "crossing:signals": "yes",
+    "foot": "yes",
+    "footway": "crossing",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 302405646,
+  "nodes": [
+    3831193898,
+    3003933539,
+    3003932699,
+    49720081,
+    9128444340,
+    3003932695,
+    291021811,
+    638198366,
+    3003962403,
+    3003962408,
+    3003962405,
+    49801142
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "hgv": "no",
+    "highway": "primary",
+    "lanes": "3",
+    "lit": "yes",
+    "maxspeed": "25 mph",
+    "name": "Independence Avenue Southwest",
+    "name:etymology:wikidata": "Q37055",
+    "oneway": "yes",
+    "sidewalk:left": "separate",
+    "sidewalk:right": "no",
+    "source:HFCS": "District of Columbia (DC GIS)",
+    "surface": "asphalt",
+    "turn:lanes": "left|left;through|"
+  }
+},
+{
+  "type": "way",
+  "id": 397277245,
+  "nodes": [
+    3831193898,
+    9128444339,
+    3003932684
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "25 mph",
+    "name": "17th Street Southwest",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)",
+    "surface": "asphalt",
+    "turn:lanes": "through|through"
+  }
+},
+{
+  "type": "way",
+  "id": 397277246,
+  "nodes": [
+    3003932684,
+    638210735,
+    4015288163,
+    4015288162
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "25 mph",
+    "name": "17th Street Southwest",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 397277247,
+  "nodes": [
+    4000848163,
+    1334058676
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "hgv": "no",
+    "highway": "primary",
+    "lanes": "4",
+    "lit": "yes",
+    "name": "17th Street Southwest",
+    "sidewalk:both": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 397277248,
+  "nodes": [
+    8325310264,
+    1444897307
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "yes",
+    "name": "17th Street Southwest",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)"
+  }
+},
+{
+  "type": "way",
+  "id": 398788082,
+  "nodes": [
+    1877865137,
+    4015257449,
+    4015257460
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 423630952,
+  "nodes": [
+    8325310261,
+    12372750305,
+    4000848163
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "hgv": "no",
+    "highway": "primary",
+    "lanes": "4",
+    "lanes:backward": "2",
+    "lanes:forward": "2",
+    "lit": "yes",
+    "name": "17th Street Southwest",
+    "sidewalk:both": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 450559714,
+  "nodes": [
+    1444897307,
+    49801115,
+    9128444335,
+    49801116,
+    49801118,
+    49727477,
+    49734087
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "25 mph",
+    "name": "17th Street Southwest",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 469172785,
+  "nodes": [
+    4015288162,
+    9128444338,
+    638210736
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "highway": "primary",
+    "lanes": "3",
+    "lit": "yes",
+    "maxspeed": "25 mph",
+    "name": "17th Street Southwest",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)",
+    "surface": "asphalt",
+    "turn:lanes": "left||"
+  }
+},
+{
+  "type": "way",
+  "id": 552993228,
+  "nodes": [
+    5338531180,
+    5338531181,
+    5338531182,
+    5338531183,
+    5338531184,
+    5338531185,
+    5338531186,
+    5338531187,
+    5338531165,
+    5338531166,
+    5338531173,
+    5338531174,
+    5338531175,
+    5338531176,
+    5338531177,
+    5338531178,
+    5338531179,
+    5338531167,
+    5338531168,
+    5338531180
+  ],
+  "tags": {
+    "amenity": "fountain",
+    "natural": "water",
+    "water": "basin"
+  }
+},
+{
+  "type": "way",
+  "id": 552993229,
+  "nodes": [
+    5338531195,
+    5338531196,
+    5338531197,
+    5338531198,
+    5338531199,
+    5338531200,
+    5338531201,
+    5338531202,
+    5338531169,
+    5338531170,
+    5338531188,
+    5338531189,
+    5338531190,
+    5338531191,
+    5338531192,
+    5338531193,
+    5338531194,
+    5338531171,
+    5338531172,
+    5338531195
+  ],
+  "tags": {
+    "amenity": "fountain",
+    "natural": "water",
+    "water": "basin"
+  }
+},
+{
+  "type": "way",
+  "id": 564678090,
+  "nodes": [
+    3003932713,
+    8313561163,
+    291016962,
+    560229354,
+    8313552649,
+    8313552650,
+    8313552651,
+    8313552652,
+    8313552653,
+    8313552654,
+    8313552655,
+    8313552656,
+    8313552657,
+    8313552658,
+    8313561093,
+    8313552659,
+    8313552660,
+    8313552661,
+    8313552662,
+    8313552663,
+    8313552664,
+    8313552665,
+    8313552666,
+    291016728,
+    8313552667,
+    8313552668,
+    3003906699
+  ],
+  "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "lit": "yes",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 658565908,
+  "nodes": [
+    6166879260,
+    6166879261,
+    6166879262,
+    6166879263,
+    8313561034,
+    8313561035,
+    6166879264,
+    6166879265,
+    8313561052,
+    8319509430,
+    8313561053,
+    6166879260
+  ],
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "dataset": "buildings",
+    "dcgis:captureyear": "19990331",
+    "dcgis:lot": "0000",
+    "dcgis:square": "0000",
+    "name": "Survey Lodge Ranger Station",
+    "operator": "National Park Service",
+    "source": "dcgis"
+  }
+},
+{
+  "type": "way",
+  "id": 658567961,
+  "nodes": [
+    6166892698,
+    6166892699,
+    6166892700,
+    6166892701,
+    6166892698
+  ],
+  "tags": {
+    "building": "yes",
+    "dcgis:captureyear": "19990331",
+    "ele": "2",
+    "gnis:feature_id": "530763",
+    "historic": "memorial",
+    "layer": "1",
+    "name": "John Paul Jones Memorial",
+    "name:en": "John Paul Jones Memorial",
+    "name:it": "Memoriale a John Paul Jones",
+    "wikidata": "Q6252237",
+    "wikipedia": "en:John Paul Jones Memorial"
+  }
+},
+{
+  "type": "way",
+  "id": 658567962,
+  "nodes": [
+    8418706475,
+    6166892702,
+    6166892703,
+    6166892704,
+    6166892705,
+    6166892706,
+    6166892707,
+    6166892708,
+    6166892709,
+    6166892710,
+    8418706474,
+    8418706475
+  ],
+  "tags": {
+    "amenity": "fountain",
+    "natural": "water"
+  }
+},
+{
+  "type": "way",
+  "id": 658567963,
+  "nodes": [
+    8418706477,
+    6166892711,
+    6166892712,
+    6166892713,
+    6166892714,
+    6166892715,
+    6166892716,
+    6166892717,
+    6166892718,
+    6166892719,
+    8418706476,
+    8418706477
+  ],
+  "tags": {
+    "amenity": "fountain",
+    "natural": "water"
+  }
+},
+{
+  "type": "way",
+  "id": 766761337,
+  "nodes": [
+    8314975202,
+    8314975203,
+    2577035912,
+    2577035913,
+    2577035919,
+    8318644117,
+    8314975202
+  ],
+  "tags": {
+    "3dmr": "113",
+    "access": "yes",
+    "addr:city": "Washington",
+    "addr:housenumber": "2",
+    "addr:postcode": "20024",
+    "addr:state": "DC",
+    "addr:street": "15th Street Northwest",
+    "building": "civic",
+    "building:material": "stone",
+    "charge:conditional": "USD 1 @ (online; phone)",
+    "check_date": "2025-11-04",
+    "description": "Square base about 55ft per side; height 555ft 5⅛in.",
+    "fee": "yes",
+    "fee:conditional": "yes @ (online; phone)",
+    "gnis:feature_id": "2828977",
+    "height": "169.294",
+    "historic": "monument",
+    "inscription": "Laus Deo",
+    "man_made": "obelisk",
+    "mapillary": "169019195017241",
+    "material": "marble;granite",
+    "name": "Washington Monument",
+    "name:br": "Monumant Washington",
+    "name:en": "Washington Monument",
+    "name:hr": "Washingtononov obelisk",
+    "name:pt": "Monumento a Washington",
+    "name:vi": "Tượng đài Washington",
+    "note": "Interior access with timed-entry tickets",
+    "opening_hours:description": "Timed-entry tickets required. Availability varies by date",
+    "operator": "National Park Service",
+    "operator:wikidata": "Q308439",
+    "reservation": "yes",
+    "roof:colour": "white",
+    "roof:height": "16.76",
+    "roof:shape": "pyramidal",
+    "start_date": "1884-12-06",
+    "stone": "marble;granite",
+    "subject:wikidata": "Q23",
+    "tourism": "attraction",
+    "website": "https://www.nps.gov/wamo/index.htm",
+    "wheelchair": "yes",
+    "wheelchair:description": "Elevator access to observation level when open;security screening and timed-entry tickets required",
+    "wikidata": "Q178114",
+    "wikimedia_commons": "File:Washington_Monument_2022.jpg",
+    "wikipedia": "en:Washington Monument",
+    "windows": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 845482665,
+  "nodes": [
+    4015257439,
+    4015257454,
+    4015257455,
+    7888042046,
+    7888042045,
+    7888042047,
+    7888042044,
+    7888042049,
+    10315723069
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 894439273,
+  "nodes": [
+    8313561092,
+    8313561093,
+    8313561094
+  ],
+  "tags": {
+    "crossing:markings": "no",
+    "footway": "crossing",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 894439292,
+  "nodes": [
+    8313561161,
+    291016962,
+    8313561162
+  ],
+  "tags": {
+    "crossing:markings": "no",
+    "footway": "crossing",
+    "highway": "footway",
+    "lit": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 894589599,
+  "nodes": [
+    8315114283,
+    8315114284,
+    8315114285,
+    8315147132,
+    8315114286,
+    8315114283
+  ],
+  "tags": {
+    "building": "yes",
+    "height": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 894589600,
+  "nodes": [
+    8315114287,
+    8315114288,
+    8315114289,
+    8315147129,
+    8315114290,
+    8315114287
+  ],
+  "tags": {
+    "building": "yes",
+    "height": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 895025339,
+  "nodes": [
+    8313552670,
+    11946333852,
+    8319508946,
+    8319509404,
+    8319508947,
+    8319508948,
+    8319508949,
+    8313561162
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025340,
+  "nodes": [
+    8313561161,
+    8319508950,
+    8319508951,
+    8319508952,
+    8319508953,
+    8319508954,
+    8319508955,
+    8319508956,
+    8319508957,
+    8319508958,
+    8319508959,
+    8319508960,
+    8319508961,
+    8319508962,
+    8319508963,
+    8319509329,
+    8319508964,
+    8319509328,
+    8319508965,
+    8319509330,
+    8319508966
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "footway": "sidewalk",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025341,
+  "nodes": [
+    8319508966,
+    8319509300,
+    8319508975,
+    9540456339,
+    8319509315,
+    8319508976,
+    9540456343,
+    8319508977
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "footway": "sidewalk",
+    "highway": "footway",
+    "lit": "yes",
+    "segregated": "no",
+    "smoothness": "excellent",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025342,
+  "nodes": [
+    8319509027,
+    8319509028,
+    8319509029,
+    8319509091,
+    8319509030,
+    8319509031,
+    8319509032,
+    8319509033,
+    8319509034,
+    8319509035,
+    8319509036,
+    8319509037,
+    8319509038,
+    8319509039,
+    8319509040
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 895025343,
+  "nodes": [
+    8319509049,
+    8319509050,
+    8319509051,
+    8319509052,
+    8319509053,
+    8319509054,
+    8319509055,
+    8319509056,
+    13093086845,
+    13093086846
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 895025344,
+  "nodes": [
+    8319509040,
+    8319509041,
+    8319509042,
+    8319509043,
+    8319509044,
+    8319509045,
+    8319509046,
+    8319509047,
+    8319509048,
+    8319509049,
+    8319509068,
+    8319509067,
+    8319509066,
+    8319509065,
+    8319509064,
+    8319509069,
+    8319509063,
+    8319509062,
+    8319509061,
+    8319509060,
+    8319509059,
+    8319509058,
+    8319509040
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 895025345,
+  "nodes": [
+    8319509069,
+    2793142573
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 895025348,
+  "nodes": [
+    8313402753,
+    8319509072,
+    8319509073,
+    8319509074,
+    8319509075,
+    8319509076,
+    8319509077,
+    8319509078,
+    8319509079,
+    8319509080,
+    8319509081,
+    8319509082,
+    8319509083
+  ],
+  "tags": {
+    "check_date:surface": "2023-11-08",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 895025349,
+  "nodes": [
+    8319509083,
+    8319509084,
+    8319509085,
+    8319509086,
+    8319509087,
+    8319509088,
+    8319509089,
+    8319509090,
+    8319509091
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 895025350,
+  "nodes": [
+    8319509009,
+    8319509247,
+    8319509246,
+    8319509245,
+    8319509244,
+    8319509025,
+    8319509026,
+    8319509027,
+    8319509092,
+    8319509093,
+    8319509094,
+    8319509095,
+    8319509096,
+    8319509097,
+    8319509098,
+    8319509099,
+    8319509100,
+    8319509101,
+    8319509102,
+    8319509103,
+    8319509104,
+    8319509105,
+    8319509106,
+    8319509107,
+    8319509108,
+    8319509109,
+    8319509110,
+    8319509111,
+    8319509168,
+    8319509112,
+    8319509113,
+    8319509114,
+    8319509115,
+    8319509116,
+    8319509117
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 895025351,
+  "nodes": [
+    8319509130,
+    8319509144,
+    8319509131,
+    8319509145,
+    8319509132,
+    8319509162,
+    8319509133,
+    8319509134,
+    8319509146,
+    8319509135,
+    8319509147,
+    13724119950,
+    8319509117,
+    8319509118,
+    8319509119,
+    8319509120,
+    8319509126,
+    8319509127,
+    8319509136,
+    8319509128,
+    8319509137,
+    8319509156,
+    8319509129,
+    8319509138,
+    8319509121,
+    8319509139,
+    8319509122,
+    8319509140,
+    8319509123,
+    8319509142,
+    8319509124,
+    8319509141,
+    8319509125,
+    8319509143,
+    8319509130
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 895025352,
+  "nodes": [
+    8319509238,
+    8319509237,
+    8319509236,
+    8319509235,
+    8319509234,
+    8319509233,
+    8319509232,
+    8319509231,
+    8319509230,
+    8319509229,
+    8319509228,
+    8319509227,
+    8319509226,
+    8319509225,
+    8319509224,
+    8319509223,
+    8319509222,
+    8319509221,
+    8319509220,
+    8319509219,
+    8319509149,
+    8319509150,
+    8319509151,
+    8319509152,
+    8319509153,
+    8319509154,
+    8319509155,
+    8319509156
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 895025353,
+  "nodes": [
+    8319509123,
+    8319509161,
+    8319509160,
+    8319509159,
+    8319509158,
+    8319509157,
+    8319509149,
+    8319509218,
+    8319509217,
+    8319509216,
+    8319509215,
+    8319509214,
+    8319509213,
+    8319509212,
+    8319509211,
+    8319509210,
+    8319509209,
+    8319509208,
+    8319509207,
+    8319509206,
+    8319509205,
+    8319509204,
+    8319509203,
+    8319509202,
+    8319509201,
+    13874345822,
+    8319509200,
+    8319509199,
+    8319509198,
+    8319509197,
+    8319509196,
+    8319509195,
+    8319509194,
+    8319509193,
+    8319509192,
+    8319509191,
+    8319509190,
+    8319509189,
+    8319509188,
+    8319509187,
+    8319509186,
+    8319509185,
+    8319509184,
+    8319509378,
+    8319509183,
+    8319509182,
+    8319509181,
+    8319509180,
+    8319509179,
+    8319509178,
+    8319509177,
+    8319509176,
+    8319509175,
+    8319509174,
+    8319509173,
+    8319509172,
+    8319509171,
+    8319509170,
+    8319509169,
+    8319509168,
+    8319509167,
+    8319509166,
+    8319509165,
+    8319509164,
+    8319509163,
+    8319509162
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "smoothness": "good",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 895025357,
+  "nodes": [
+    8319509238,
+    8319509252,
+    8319509253,
+    8319509254,
+    8319509377,
+    8319509255,
+    8319509256,
+    8319509257,
+    8319509258,
+    8319509259,
+    8319509260,
+    8319509261,
+    8319509262,
+    8319509263,
+    8319509264,
+    8319509265,
+    8319509266,
+    8319509324,
+    8319509267,
+    8319509268,
+    8319509269,
+    8319509270,
+    8319509271,
+    8319509275,
+    8319509272,
+    8319509273,
+    8319509360,
+    8319509274,
+    8319509325
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 895025358,
+  "nodes": [
+    8319509275,
+    8319509276,
+    8319509277,
+    8319509278,
+    8319509279,
+    8319509280,
+    8319509281,
+    8319509282,
+    8319509283,
+    8319509316,
+    8319509284,
+    8319509285,
+    8319509286,
+    8319509287,
+    8319509288,
+    8319509289,
+    8319509290,
+    8319509291,
+    8319509292,
+    8319509293,
+    8319509294,
+    8319509295
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025359,
+  "nodes": [
+    9540456348,
+    9540456349,
+    8319508975
+  ],
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025360,
+  "nodes": [
+    8319508975,
+    8319509302,
+    8319509296,
+    8319509311,
+    8319509297,
+    8319509298,
+    8319509299,
+    8319509301,
+    8319509300
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025361,
+  "nodes": [
+    8319509301,
+    8319509303,
+    8319509302
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025362,
+  "nodes": [
+    8319509303,
+    8319509304,
+    8319509305,
+    8319509306,
+    8319509307,
+    8319509308,
+    8319509309,
+    8319509310,
+    8319509311
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025363,
+  "nodes": [
+    8319509296,
+    8319509295,
+    9540456340,
+    9540456358,
+    8319509312,
+    8319509313,
+    8319509314,
+    9540456342,
+    8319509315
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025364,
+  "nodes": [
+    8319509316,
+    8319509317,
+    8319509318,
+    8319509319,
+    8319509320,
+    8319509321,
+    8319509322,
+    8319509323,
+    8319509324
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025365,
+  "nodes": [
+    8319509325,
+    8319509326,
+    8319509327,
+    8319509328
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "smoothness": "good",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025366,
+  "nodes": [
+    8319509330,
+    8319509331,
+    8319509332,
+    8319509333,
+    8319509334,
+    8319509335,
+    8319509336,
+    8319509337,
+    8319509338,
+    8319509339,
+    8319509340,
+    8319509341,
+    8319509342,
+    8319509343,
+    8319509344,
+    8319509345,
+    8319509346,
+    8319509347,
+    8319509348,
+    8319509349,
+    8319509350,
+    8319509351,
+    8319509352,
+    8319509353,
+    8319509354,
+    8319509355,
+    8319509356,
+    8319509357,
+    8319509358,
+    8319509359,
+    8319509360,
+    13874345822
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "smoothness": "good",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025368,
+  "nodes": [
+    8319509365,
+    8319509366,
+    8319509367,
+    8319509368,
+    8319509369,
+    8319509370,
+    8319509259
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025370,
+  "nodes": [
+    8319509329,
+    11565476196,
+    8319509379,
+    8319509378
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "smoothness": "good",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 895025371,
+  "nodes": [
+    8319509379,
+    8319509380,
+    8319509381,
+    8319509382,
+    8319509383,
+    8319509384,
+    8319509385,
+    8319509386,
+    8319509387,
+    8319509388,
+    8319509389,
+    8319509390,
+    8319509391,
+    8319509392,
+    8319509393,
+    8319509394,
+    8319509395,
+    8319509396,
+    8313561094
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025373,
+  "nodes": [
+    8319509404,
+    8319509405,
+    8319509406,
+    8319509407,
+    8319509429,
+    8319509408,
+    8319509409,
+    8319509410,
+    8319509411,
+    8319509412,
+    8319509413,
+    8319509414,
+    8319509415,
+    8319509416,
+    8319509417,
+    8319509418,
+    8319509419,
+    8319509427,
+    8319509420,
+    8319509421,
+    8319509422,
+    8319509423,
+    8319509424,
+    8319509425,
+    8319509426
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025374,
+  "nodes": [
+    8319509427,
+    8319509428
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895025375,
+  "nodes": [
+    8319509429,
+    8319509430
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895194740,
+  "nodes": [
+    8320995931,
+    8321053575,
+    291020359,
+    8321053570,
+    8321053571,
+    8321053572,
+    8321053546,
+    8321017007,
+    8321017008,
+    8385873452
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 895194741,
+  "nodes": [
+    8320995933,
+    8321017008,
+    8321017009,
+    8321017010,
+    8321017011,
+    8321017012,
+    8321017013,
+    8321053474,
+    8321017014,
+    8321017015,
+    8321017016,
+    8321053473,
+    8321053417,
+    8321053418,
+    8321053419,
+    8321053420,
+    8321053421,
+    8321053422,
+    8321053423,
+    8321053470,
+    8321053424,
+    8321053425,
+    8321053469,
+    8321053444
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "name": "Elm Walk",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 895194777,
+  "nodes": [
+    8321053468,
+    9011477932,
+    8321053526,
+    8321053527,
+    8321053528,
+    8321053529,
+    8321053530,
+    8321053531,
+    8321053532,
+    8321053548,
+    8321053533,
+    8321053534,
+    8321053535,
+    8321053536,
+    8321053537,
+    8321053538,
+    8321053539,
+    8321053547,
+    8321053540,
+    8321053541,
+    8321053542,
+    8321053543,
+    8321053544,
+    8321053545,
+    8321053546
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 895194780,
+  "nodes": [
+    8321053549,
+    8315209968,
+    8321053550,
+    8321053551,
+    8321053552,
+    8321053553,
+    8321053554,
+    8321053555,
+    8321053556,
+    8321053574,
+    8321053557,
+    8321053558,
+    8321053559,
+    8321053560,
+    8321053561,
+    8321053562,
+    8321053563,
+    8321053564,
+    8321053573,
+    8321053565,
+    8321053566,
+    8321053567,
+    8321053568,
+    8321053569,
+    8321053570
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 895194781,
+  "nodes": [
+    8321053481,
+    8321053571
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 895194782,
+  "nodes": [
+    8321053480,
+    8321053572
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 895194785,
+  "nodes": [
+    8320995932,
+    8321053575,
+    8321053576,
+    8321053577,
+    8321053578,
+    8321053579,
+    8321053580,
+    8321053583,
+    8321053581,
+    8321053582,
+    8321053584,
+    8321053613,
+    8321053585,
+    8321053586,
+    8321053587,
+    8321053588,
+    8321053589,
+    8321053612,
+    8321053590,
+    8321053591,
+    8321053592,
+    8321053471,
+    8321053610,
+    8321053615,
+    8321053456,
+    9540499697,
+    8320995952
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "name": "Elm Walk",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 895641513,
+  "nodes": [
+    1754324465,
+    8325310258
+  ],
+  "tags": {
+    "foot": "yes",
+    "footway": "sidewalk",
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895641515,
+  "nodes": [
+    7573461350,
+    1754324465
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "footway": "sidewalk",
+    "highway": "footway",
+    "segregated": "no",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895641517,
+  "nodes": [
+    8320995933,
+    8325310264
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "crossing:markings": "ladder",
+    "crossing:signals": "yes",
+    "footway": "crossing",
+    "highway": "footway",
+    "lit": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 897141356,
+  "nodes": [
+    8314975202,
+    8314975203,
+    4838792674,
+    13092584528,
+    12372750307,
+    4838792673,
+    8314975202
+  ],
+  "tags": {
+    "building": "government",
+    "building:levels": "1",
+    "building:material": "glass",
+    "description": "Ancillary structure attached to the Washington Monument; hosts the main entrance",
+    "operator": "National Park Service",
+    "roof:shape": "flat"
+  }
+},
+{
+  "type": "way",
+  "id": 897715325,
+  "nodes": [
+    8343277559,
+    291021846,
+    1937144699,
+    1937144698,
+    291019208,
+    291021845,
+    9560465106,
+    9560465107,
+    291019207,
+    8343277555
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "foot": "yes",
+    "footway": "sidewalk",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 897715330,
+  "nodes": [
+    291019231,
+    8343277558
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "foot": "yes",
+    "footway": "sidewalk",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 897715331,
+  "nodes": [
+    8343277558,
+    1937144701,
+    8343277559
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "crossing:markings": "yes",
+    "foot": "yes",
+    "footway": "crossing",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 903669073,
+  "nodes": [
+    8326360863,
+    8392915023,
+    8392915024,
+    8325310258
+  ],
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 903669075,
+  "nodes": [
+    8392915028,
+    8392915029
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 903669111,
+  "nodes": [
+    9560465108,
+    8392915208,
+    8392915209,
+    8392915210,
+    8392915211,
+    9560493264,
+    8392915212,
+    8392915213,
+    9560493263,
+    9560493262,
+    8392915214,
+    8392915215,
+    9560493261,
+    8392915216,
+    9560493260,
+    8392915217,
+    9560493265,
+    8392915208
+  ],
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 904344279,
+  "nodes": [
+    8319508967,
+    8319508969,
+    8319508970,
+    9540456347,
+    9540456349
+  ],
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 904344280,
+  "nodes": [
+    8319508966,
+    8319508967
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "footway": "sidewalk",
+    "highway": "footway",
+    "segregated": "no",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1022810670,
+  "nodes": [
+    1334058676,
+    2504794158
+  ],
+  "tags": {
+    "HFCS": "Principal Arterial",
+    "NHS": "yes",
+    "hgv": "no",
+    "highway": "primary",
+    "lanes": "4",
+    "lit": "yes",
+    "name": "17th Street Southwest",
+    "sidewalk:both": "separate",
+    "source:HFCS": "District of Columbia (DC GIS)",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1028543550,
+  "nodes": [
+    1592920323,
+    1754324465
+  ],
+  "tags": {
+    "foot": "yes",
+    "footway": "sidewalk",
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1035206381,
+  "nodes": [
+    8313402756,
+    8319509328
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1035599722,
+  "nodes": [
+    9540456339,
+    9540456341,
+    9540456340
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1035599723,
+  "nodes": [
+    9540456341,
+    9540456350,
+    9540456342
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1035599724,
+  "nodes": [
+    9540456343,
+    9540456344,
+    9540456345
+  ],
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1035599725,
+  "nodes": [
+    9540456347,
+    8263033485
+  ],
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "surface": "ground"
+  }
+},
+{
+  "type": "way",
+  "id": 1035599728,
+  "nodes": [
+    9540456350,
+    9540456351,
+    9540456352,
+    9540456353,
+    9540456354,
+    9540456355,
+    9540456356,
+    9540456357,
+    9540456358
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1035599737,
+  "nodes": [
+    9540456410,
+    9540456402,
+    9540456403,
+    9540472720,
+    9540456404,
+    9540456405,
+    9540472721,
+    9540456406,
+    9540456407,
+    8326360950,
+    9540456416,
+    9540472724,
+    9540456412,
+    9540456410
+  ],
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 1035599741,
+  "nodes": [
+    9540472722,
+    9540472724,
+    9540472723
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 1037983491,
+  "nodes": [
+    8402714850,
+    9560493241,
+    9560493240,
+    9560465108,
+    638198365
+  ],
+  "tags": {
+    "foot": "yes",
+    "footway": "sidewalk",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1037983492,
+  "nodes": [
+    9560465109,
+    1937144693,
+    291021844,
+    1937144695,
+    291021845
+  ],
+  "tags": {
+    "foot": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1037983493,
+  "nodes": [
+    288051270,
+    9560465109
+  ],
+  "tags": {
+    "foot": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1037983496,
+  "nodes": [
+    288051270,
+    49801129,
+    8402714850
+  ],
+  "tags": {
+    "crossing:markings": "ladder",
+    "crossing:signals": "yes",
+    "foot": "yes",
+    "footway": "crossing",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1104188448,
+  "nodes": [
+    8319509378,
+    10104480178,
+    10104480179,
+    10104480180,
+    10104480181,
+    10104480182,
+    10104480183,
+    10104480184,
+    10104480185,
+    10104480186,
+    10104480187,
+    10104480188,
+    10104480189,
+    10104480190,
+    10104480191,
+    10104480192,
+    10104480193,
+    10104480194,
+    10104480195,
+    10104480196,
+    10104480197,
+    10104480198,
+    10104480199,
+    10104480200,
+    10104480201,
+    10104480202,
+    10104480203,
+    10104480204,
+    10104480205,
+    10104480206,
+    8319509083
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "no",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1128331205,
+  "nodes": [
+    10315723069,
+    12372727781,
+    9540472722,
+    8392915029,
+    4015257456
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 1337616359,
+  "nodes": [
+    12372727781,
+    12372727782
+  ],
+  "tags": {
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1421495845,
+  "nodes": [
+    8319509325,
+    8319509199
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "smoothness": "good",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1465502197,
+  "nodes": [
+    8313442410,
+    9540456345,
+    9540456339
+  ],
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 291368424,
+  "lat": 38.8918946,
+  "lon": -77.0449488
+},
+{
+  "type": "node",
+  "id": 1458176047,
+  "lat": 38.8918965,
+  "lon": -77.0479251
+},
+{
+  "type": "node",
+  "id": 1714806840,
+  "lat": 38.8918957,
+  "lon": -77.0466706
+},
+{
+  "type": "node",
+  "id": 2178941556,
+  "lat": 38.8918915,
+  "lon": -77.0457690
+},
+{
+  "type": "node",
+  "id": 2594739357,
+  "lat": 38.8918947,
+  "lon": -77.0448260
+},
+{
+  "type": "node",
+  "id": 8320995952,
+  "lat": 38.8897882,
+  "lon": -77.0485617
+},
+{
+  "type": "node",
+  "id": 8321053444,
+  "lat": 38.8888044,
+  "lon": -77.0482690
+},
+{
+  "type": "node",
+  "id": 8321053456,
+  "lat": 38.8897887,
+  "lon": -77.0482628
+},
+{
+  "type": "node",
+  "id": 8321053615,
+  "lat": 38.8898291,
+  "lon": -77.0453906
+},
+{
+  "type": "node",
+  "id": 8345578298,
+  "lat": 38.8918929,
+  "lon": -77.0453867
+},
+{
+  "type": "node",
+  "id": 9540499697,
+  "lat": 38.8897885,
+  "lon": -77.0484101
+},
+{
+  "type": "node",
+  "id": 9560509397,
+  "lat": 38.8918961,
+  "lon": -77.0465766
+},
+{
+  "type": "node",
+  "id": 49720079,
+  "lat": 38.8884154,
+  "lon": -77.0395156
+},
+{
+  "type": "node",
+  "id": 49720081,
+  "lat": 38.8880161,
+  "lon": -77.0393324
+},
+{
+  "type": "node",
+  "id": 49727477,
+  "lat": 38.8884429,
+  "lon": -77.0396716
+},
+{
+  "type": "node",
+  "id": 49727480,
+  "lat": 38.8884082,
+  "lon": -77.0395701
+},
+{
+  "type": "node",
+  "id": 49727481,
+  "lat": 38.8884156,
+  "lon": -77.0394530
+},
+{
+  "type": "node",
+  "id": 49727482,
+  "lat": 38.8884058,
+  "lon": -77.0393970
+},
+{
+  "type": "node",
+  "id": 49734087,
+  "lat": 38.8883181,
+  "lon": -77.0397579
+},
+{
+  "type": "node",
+  "id": 49801115,
+  "lat": 38.8887830,
+  "lon": -77.0395390
+},
+{
+  "type": "node",
+  "id": 49801116,
+  "lat": 38.8886293,
+  "lon": -77.0395869
+},
+{
+  "type": "node",
+  "id": 49801118,
+  "lat": 38.8885323,
+  "lon": -77.0396255
+},
+{
+  "type": "node",
+  "id": 49801124,
+  "lat": 38.8882590,
+  "lon": -77.0398074
+},
+{
+  "type": "node",
+  "id": 49801125,
+  "lat": 38.8882121,
+  "lon": -77.0398486
+},
+{
+  "type": "node",
+  "id": 49801127,
+  "lat": 38.8881700,
+  "lon": -77.0398935
+},
+{
+  "type": "node",
+  "id": 49801129,
+  "lat": 38.8881463,
+  "lon": -77.0399202
+},
+{
+  "type": "node",
+  "id": 49801131,
+  "lat": 38.8881049,
+  "lon": -77.0399771
+},
+{
+  "type": "node",
+  "id": 49801135,
+  "lat": 38.8880567,
+  "lon": -77.0400508
+},
+{
+  "type": "node",
+  "id": 49801137,
+  "lat": 38.8880146,
+  "lon": -77.0401194
+},
+{
+  "type": "node",
+  "id": 49801142,
+  "lat": 38.8879295,
+  "lon": -77.0403099
+},
+{
+  "type": "node",
+  "id": 262546553,
+  "lat": 38.8881263,
+  "lon": -77.0412210
+},
+{
+  "type": "node",
+  "id": 282700383,
+  "lat": 38.8884239,
+  "lon": -77.0404813
+},
+{
+  "type": "node",
+  "id": 288051270,
+  "lat": 38.8881724,
+  "lon": -77.0399513
+},
+{
+  "type": "node",
+  "id": 291016457,
+  "lat": 38.8921046,
+  "lon": -77.0393267
+},
+{
+  "type": "node",
+  "id": 291016962,
+  "lat": 38.8880770,
+  "lon": -77.0381290
+},
+{
+  "type": "node",
+  "id": 291019207,
+  "lat": 38.8882623,
+  "lon": -77.0402767
+},
+{
+  "type": "node",
+  "id": 291019208,
+  "lat": 38.8884800,
+  "lon": -77.0398825
+},
+{
+  "type": "node",
+  "id": 291019231,
+  "lat": 38.8887917,
+  "lon": -77.0397647
+},
+{
+  "type": "node",
+  "id": 291020359,
+  "lat": 38.8897713,
+  "lon": -77.0396232
+},
+{
+  "type": "node",
+  "id": 291021680,
+  "lat": 38.8883151,
+  "lon": -77.0407673
+},
+{
+  "type": "node",
+  "id": 291021811,
+  "lat": 38.8880091,
+  "lon": -77.0397517
+},
+{
+  "type": "node",
+  "id": 291021844,
+  "lat": 38.8883135,
+  "lon": -77.0400134
+},
+{
+  "type": "node",
+  "id": 291021845,
+  "lat": 38.8884056,
+  "lon": -77.0399958
+},
+{
+  "type": "node",
+  "id": 291021846,
+  "lat": 38.8886139,
+  "lon": -77.0397575
+},
+{
+  "type": "node",
+  "id": 291021860,
+  "lat": 38.8882417,
+  "lon": -77.0401072
+},
+{
+  "type": "node",
+  "id": 291022264,
+  "lat": 38.8918848,
+  "lon": -77.0405781
+},
+{
+  "type": "node",
+  "id": 291368947,
+  "lat": 38.8918887,
+  "lon": -77.0417197
+},
+{
+  "type": "node",
+  "id": 560229354,
+  "lat": 38.8882216,
+  "lon": -77.0380769
+},
+{
+  "type": "node",
+  "id": 560229999,
+  "lat": 38.8918902,
+  "lon": -77.0434832
+},
+{
+  "type": "node",
+  "id": 611172591,
+  "lat": 38.8918901,
+  "lon": -77.0410002
+},
+{
+  "type": "node",
+  "id": 638198365,
+  "lat": 38.8880503,
+  "lon": -77.0398241
+},
+{
+  "type": "node",
+  "id": 638198366,
+  "lat": 38.8880050,
+  "lon": -77.0398143
+},
+{
+  "type": "node",
+  "id": 638210735,
+  "lat": 38.8880897,
+  "lon": -77.0389816
+},
+{
+  "type": "node",
+  "id": 638210736,
+  "lat": 38.8883301,
+  "lon": -77.0392277
+},
+{
+  "type": "node",
+  "id": 638210738,
+  "lat": 38.8884051,
+  "lon": -77.0392783
+},
+{
+  "type": "node",
+  "id": 638210739,
+  "lat": 38.8886447,
+  "lon": -77.0393967
+},
+{
+  "type": "node",
+  "id": 638210740,
+  "lat": 38.8887434,
+  "lon": -77.0394271
+},
+{
+  "type": "node",
+  "id": 804639468,
+  "lat": 38.8918535,
+  "lon": -77.0398260
+},
+{
+  "type": "node",
+  "id": 804641200,
+  "lat": 38.8918033,
+  "lon": -77.0399335
+},
+{
+  "type": "node",
+  "id": 804641932,
+  "lat": 38.8918537,
+  "lon": -77.0399333
+},
+{
+  "type": "node",
+  "id": 804642950,
+  "lat": 38.8918032,
+  "lon": -77.0398260
+},
+{
+  "type": "node",
+  "id": 1334058676,
+  "lat": 38.8919389,
+  "lon": -77.0394761
+},
+{
+  "type": "node",
+  "id": 1444897283,
+  "lat": 38.8878056,
+  "lon": -77.0413558
+},
+{
+  "type": "node",
+  "id": 1444897284,
+  "lat": 38.8880196,
+  "lon": -77.0412006
+},
+{
+  "type": "node",
+  "id": 1444897285,
+  "lat": 38.8880789,
+  "lon": -77.0411190
+},
+{
+  "type": "node",
+  "id": 1444897292,
+  "lat": 38.8882103,
+  "lon": -77.0408168
+},
+{
+  "type": "node",
+  "id": 1444897294,
+  "lat": 38.8883311,
+  "lon": -77.0404710
+},
+{
+  "type": "node",
+  "id": 1444897296,
+  "lat": 38.8884710,
+  "lon": -77.0401253
+},
+{
+  "type": "node",
+  "id": 1444897306,
+  "lat": 38.8885960,
+  "lon": -77.0398912
+},
+{
+  "type": "node",
+  "id": 1444897307,
+  "lat": 38.8888445,
+  "lon": -77.0395240
+},
+{
+  "type": "node",
+  "id": 1592920323,
+  "lat": 38.8918900,
+  "lon": -77.0396206
+},
+{
+  "type": "node",
+  "id": 1754324465,
+  "lat": 38.8919388,
+  "lon": -77.0396150
+},
+{
+  "type": "node",
+  "id": 1754324469,
+  "lat": 38.8921062,
+  "lon": -77.0396149
+},
+{
+  "type": "node",
+  "id": 1877865137,
+  "lat": 38.8903485,
+  "lon": -77.0396227
+},
+{
+  "type": "node",
+  "id": 1937144693,
+  "lat": 38.8882758,
+  "lon": -77.0400078
+},
+{
+  "type": "node",
+  "id": 1937144694,
+  "lat": 38.8882912,
+  "lon": -77.0403228
+},
+{
+  "type": "node",
+  "id": 1937144695,
+  "lat": 38.8883543,
+  "lon": -77.0400078
+},
+{
+  "type": "node",
+  "id": 1937144696,
+  "lat": 38.8883680,
+  "lon": -77.0403788
+},
+{
+  "type": "node",
+  "id": 1937144698,
+  "lat": 38.8885293,
+  "lon": -77.0398219
+},
+{
+  "type": "node",
+  "id": 1937144699,
+  "lat": 38.8885775,
+  "lon": -77.0397787
+},
+{
+  "type": "node",
+  "id": 1937144700,
+  "lat": 38.8884729,
+  "lon": -77.0403685
+},
+{
+  "type": "node",
+  "id": 1937144701,
+  "lat": 38.8886810,
+  "lon": -77.0397541
+},
+{
+  "type": "node",
+  "id": 1937144702,
+  "lat": 38.8887485,
+  "lon": -77.0396342
+},
+{
+  "type": "node",
+  "id": 1937144703,
+  "lat": 38.8888443,
+  "lon": -77.0394503
+},
+{
+  "type": "node",
+  "id": 1937144704,
+  "lat": 38.8888727,
+  "lon": -77.0396419
+},
+{
+  "type": "node",
+  "id": 2504794158,
+  "lat": 38.8921049,
+  "lon": -77.0394769
+},
+{
+  "type": "node",
+  "id": 2998921272,
+  "lat": 38.8922421,
+  "lon": -77.0396148
+},
+{
+  "type": "node",
+  "id": 3003932684,
+  "lat": 38.8880403,
+  "lon": -77.0389002
+},
+{
+  "type": "node",
+  "id": 3003932695,
+  "lat": 38.8880155,
+  "lon": -77.0396203
+},
+{
+  "type": "node",
+  "id": 3003932699,
+  "lat": 38.8880101,
+  "lon": -77.0392005
+},
+{
+  "type": "node",
+  "id": 3003932713,
+  "lat": 38.8878417,
+  "lon": -77.0382042
+},
+{
+  "type": "node",
+  "id": 3003932726,
+  "lat": 38.8883940,
+  "lon": -77.0396229
+},
+{
+  "type": "node",
+  "id": 3003933539,
+  "lat": 38.8879981,
+  "lon": -77.0390527
+},
+{
+  "type": "node",
+  "id": 3003933546,
+  "lat": 38.8883678,
+  "lon": -77.0392923
+},
+{
+  "type": "node",
+  "id": 3003962403,
+  "lat": 38.8879952,
+  "lon": -77.0399084
+},
+{
+  "type": "node",
+  "id": 3003962405,
+  "lat": 38.8879584,
+  "lon": -77.0401758
+},
+{
+  "type": "node",
+  "id": 3003962408,
+  "lat": 38.8879797,
+  "lon": -77.0400410
+},
+{
+  "type": "node",
+  "id": 3301680173,
+  "lat": 38.8879805,
+  "lon": -77.0401929
+},
+{
+  "type": "node",
+  "id": 3831193898,
+  "lat": 38.8879496,
+  "lon": -77.0386735
+},
+{
+  "type": "node",
+  "id": 4000848163,
+  "lat": 38.8909507,
+  "lon": -77.0394785
+},
+{
+  "type": "node",
+  "id": 4015257328,
+  "lat": 38.8918908,
+  "lon": -77.0436541
+},
+{
+  "type": "node",
+  "id": 4015257439,
+  "lat": 38.8912861,
+  "lon": -77.0405625
+},
+{
+  "type": "node",
+  "id": 4015257449,
+  "lat": 38.8908486,
+  "lon": -77.0402677
+},
+{
+  "type": "node",
+  "id": 4015257454,
+  "lat": 38.8914284,
+  "lon": -77.0404607
+},
+{
+  "type": "node",
+  "id": 4015257455,
+  "lat": 38.8914850,
+  "lon": -77.0404154
+},
+{
+  "type": "node",
+  "id": 4015257456,
+  "lat": 38.8917401,
+  "lon": -77.0396183
+},
+{
+  "type": "node",
+  "id": 4015257460,
+  "lat": 38.8908694,
+  "lon": -77.0402834
+},
+{
+  "type": "node",
+  "id": 4015288152,
+  "lat": 38.8885554,
+  "lon": -77.0401824
+},
+{
+  "type": "node",
+  "id": 4015288153,
+  "lat": 38.8886493,
+  "lon": -77.0400025
+},
+{
+  "type": "node",
+  "id": 4015288159,
+  "lat": 38.8880487,
+  "lon": -77.0411665
+},
+{
+  "type": "node",
+  "id": 4015288160,
+  "lat": 38.8887839,
+  "lon": -77.0395806
+},
+{
+  "type": "node",
+  "id": 4015288161,
+  "lat": 38.8883721,
+  "lon": -77.0396735
+},
+{
+  "type": "node",
+  "id": 4015288162,
+  "lat": 38.8881938,
+  "lon": -77.0391103
+},
+{
+  "type": "node",
+  "id": 4015288163,
+  "lat": 38.8881355,
+  "lon": -77.0390442
+},
+{
+  "type": "node",
+  "id": 4015288164,
+  "lat": 38.8884744,
+  "lon": -77.0393176
+},
+{
+  "type": "node",
+  "id": 6166892698,
+  "lat": 38.8882328,
+  "lon": -77.0394606
+},
+{
+  "type": "node",
+  "id": 6166892699,
+  "lat": 38.8882326,
+  "lon": -77.0395109
+},
+{
+  "type": "node",
+  "id": 6166892700,
+  "lat": 38.8882631,
+  "lon": -77.0395111
+},
+{
+  "type": "node",
+  "id": 6166892701,
+  "lat": 38.8882633,
+  "lon": -77.0394608
+},
+{
+  "type": "node",
+  "id": 6166892702,
+  "lat": 38.8882627,
+  "lon": -77.0395176
+},
+{
+  "type": "node",
+  "id": 6166892703,
+  "lat": 38.8882607,
+  "lon": -77.0395237
+},
+{
+  "type": "node",
+  "id": 6166892704,
+  "lat": 38.8882573,
+  "lon": -77.0395285
+},
+{
+  "type": "node",
+  "id": 6166892705,
+  "lat": 38.8882528,
+  "lon": -77.0395317
+},
+{
+  "type": "node",
+  "id": 6166892706,
+  "lat": 38.8882477,
+  "lon": -77.0395328
+},
+{
+  "type": "node",
+  "id": 6166892707,
+  "lat": 38.8882427,
+  "lon": -77.0395317
+},
+{
+  "type": "node",
+  "id": 6166892708,
+  "lat": 38.8882382,
+  "lon": -77.0395285
+},
+{
+  "type": "node",
+  "id": 6166892709,
+  "lat": 38.8882348,
+  "lon": -77.0395236
+},
+{
+  "type": "node",
+  "id": 6166892710,
+  "lat": 38.8882329,
+  "lon": -77.0395175
+},
+{
+  "type": "node",
+  "id": 6166892711,
+  "lat": 38.8882331,
+  "lon": -77.0394539
+},
+{
+  "type": "node",
+  "id": 6166892712,
+  "lat": 38.8882351,
+  "lon": -77.0394479
+},
+{
+  "type": "node",
+  "id": 6166892713,
+  "lat": 38.8882386,
+  "lon": -77.0394430
+},
+{
+  "type": "node",
+  "id": 6166892714,
+  "lat": 38.8882431,
+  "lon": -77.0394399
+},
+{
+  "type": "node",
+  "id": 6166892715,
+  "lat": 38.8882481,
+  "lon": -77.0394389
+},
+{
+  "type": "node",
+  "id": 6166892716,
+  "lat": 38.8882532,
+  "lon": -77.0394401
+},
+{
+  "type": "node",
+  "id": 6166892717,
+  "lat": 38.8882576,
+  "lon": -77.0394433
+},
+{
+  "type": "node",
+  "id": 6166892718,
+  "lat": 38.8882610,
+  "lon": -77.0394482
+},
+{
+  "type": "node",
+  "id": 6166892719,
+  "lat": 38.8882629,
+  "lon": -77.0394543
+},
+{
+  "type": "node",
+  "id": 7573461350,
+  "lat": 38.8919388,
+  "lon": -77.0395529
+},
+{
+  "type": "node",
+  "id": 7888042044,
+  "lat": 38.8917382,
+  "lon": -77.0400538
+},
+{
+  "type": "node",
+  "id": 7888042045,
+  "lat": 38.8916786,
+  "lon": -77.0402048
+},
+{
+  "type": "node",
+  "id": 7888042046,
+  "lat": 38.8915788,
+  "lon": -77.0403280
+},
+{
+  "type": "node",
+  "id": 7888042047,
+  "lat": 38.8917274,
+  "lon": -77.0401241
+},
+{
+  "type": "node",
+  "id": 7888042049,
+  "lat": 38.8917419,
+  "lon": -77.0400057
+},
+{
+  "type": "node",
+  "id": 7888042050,
+  "lat": 38.8919389,
+  "lon": -77.0393953
+},
+{
+  "type": "node",
+  "id": 8254134608,
+  "lat": 38.8922497,
+  "lon": -77.0393237
+},
+{
+  "type": "node",
+  "id": 8263033485,
+  "lat": 38.8919955,
+  "lon": -77.0393290
+},
+{
+  "type": "node",
+  "id": 8313402755,
+  "lat": 38.8889256,
+  "lon": -77.0393982
+},
+{
+  "type": "node",
+  "id": 8313402756,
+  "lat": 38.8899082,
+  "lon": -77.0394036
+},
+{
+  "type": "node",
+  "id": 8313552649,
+  "lat": 38.8882975,
+  "lon": -77.0380372
+},
+{
+  "type": "node",
+  "id": 8313552650,
+  "lat": 38.8883478,
+  "lon": -77.0379864
+},
+{
+  "type": "node",
+  "id": 8313552651,
+  "lat": 38.8883862,
+  "lon": -77.0379217
+},
+{
+  "type": "node",
+  "id": 8313552652,
+  "lat": 38.8884102,
+  "lon": -77.0378670
+},
+{
+  "type": "node",
+  "id": 8313552653,
+  "lat": 38.8884258,
+  "lon": -77.0378000
+},
+{
+  "type": "node",
+  "id": 8313552654,
+  "lat": 38.8884294,
+  "lon": -77.0377268
+},
+{
+  "type": "node",
+  "id": 8313552655,
+  "lat": 38.8884192,
+  "lon": -77.0376359
+},
+{
+  "type": "node",
+  "id": 8313561161,
+  "lat": 38.8880867,
+  "lon": -77.0381766
+},
+{
+  "type": "node",
+  "id": 8313561162,
+  "lat": 38.8880659,
+  "lon": -77.0380770
+},
+{
+  "type": "node",
+  "id": 8313561163,
+  "lat": 38.8879828,
+  "lon": -77.0381591
+},
+{
+  "type": "node",
+  "id": 8315114283,
+  "lat": 38.8896426,
+  "lon": -77.0396800
+},
+{
+  "type": "node",
+  "id": 8315114284,
+  "lat": 38.8896174,
+  "lon": -77.0396796
+},
+{
+  "type": "node",
+  "id": 8315114285,
+  "lat": 38.8896171,
+  "lon": -77.0397119
+},
+{
+  "type": "node",
+  "id": 8315114286,
+  "lat": 38.8896422,
+  "lon": -77.0397123
+},
+{
+  "type": "node",
+  "id": 8315114287,
+  "lat": 38.8892090,
+  "lon": -77.0396694
+},
+{
+  "type": "node",
+  "id": 8315114288,
+  "lat": 38.8891839,
+  "lon": -77.0396690
+},
+{
+  "type": "node",
+  "id": 8315114289,
+  "lat": 38.8891836,
+  "lon": -77.0397012
+},
+{
+  "type": "node",
+  "id": 8315114290,
+  "lat": 38.8892087,
+  "lon": -77.0397017
+},
+{
+  "type": "node",
+  "id": 8315147129,
+  "lat": 38.8892007,
+  "lon": -77.0397015
+},
+{
+  "type": "node",
+  "id": 8315147132,
+  "lat": 38.8896239,
+  "lon": -77.0397120
+},
+{
+  "type": "node",
+  "id": 8315209968,
+  "lat": 38.8896612,
+  "lon": -77.0410679
+},
+{
+  "type": "node",
+  "id": 8319508948,
+  "lat": 38.8880129,
+  "lon": -77.0378239
+},
+{
+  "type": "node",
+  "id": 8319508949,
+  "lat": 38.8880439,
+  "lon": -77.0379724
+},
+{
+  "type": "node",
+  "id": 8319508950,
+  "lat": 38.8881353,
+  "lon": -77.0383455
+},
+{
+  "type": "node",
+  "id": 8319508951,
+  "lat": 38.8882519,
+  "lon": -77.0386922
+},
+{
+  "type": "node",
+  "id": 8319508952,
+  "lat": 38.8883196,
+  "lon": -77.0388506
+},
+{
+  "type": "node",
+  "id": 8319508953,
+  "lat": 38.8883751,
+  "lon": -77.0389714
+},
+{
+  "type": "node",
+  "id": 8319508954,
+  "lat": 38.8884200,
+  "lon": -77.0390522
+},
+{
+  "type": "node",
+  "id": 8319508955,
+  "lat": 38.8884600,
+  "lon": -77.0391029
+},
+{
+  "type": "node",
+  "id": 8319508956,
+  "lat": 38.8884984,
+  "lon": -77.0391472
+},
+{
+  "type": "node",
+  "id": 8319508957,
+  "lat": 38.8885633,
+  "lon": -77.0392080
+},
+{
+  "type": "node",
+  "id": 8319508958,
+  "lat": 38.8886129,
+  "lon": -77.0392429
+},
+{
+  "type": "node",
+  "id": 8319508959,
+  "lat": 38.8886756,
+  "lon": -77.0392771
+},
+{
+  "type": "node",
+  "id": 8319508960,
+  "lat": 38.8887255,
+  "lon": -77.0392969
+},
+{
+  "type": "node",
+  "id": 8319508961,
+  "lat": 38.8887705,
+  "lon": -77.0393101
+},
+{
+  "type": "node",
+  "id": 8319508962,
+  "lat": 38.8888316,
+  "lon": -77.0393259
+},
+{
+  "type": "node",
+  "id": 8319508963,
+  "lat": 38.8888945,
+  "lon": -77.0393286
+},
+{
+  "type": "node",
+  "id": 8319508964,
+  "lat": 38.8889953,
+  "lon": -77.0393290
+},
+{
+  "type": "node",
+  "id": 8319508965,
+  "lat": 38.8914297,
+  "lon": -77.0393243
+},
+{
+  "type": "node",
+  "id": 8319508966,
+  "lat": 38.8919260,
+  "lon": -77.0393231
+},
+{
+  "type": "node",
+  "id": 8319508967,
+  "lat": 38.8919389,
+  "lon": -77.0393747
+},
+{
+  "type": "node",
+  "id": 8319508969,
+  "lat": 38.8919573,
+  "lon": -77.0393648
+},
+{
+  "type": "node",
+  "id": 8319508970,
+  "lat": 38.8919779,
+  "lon": -77.0393415
+},
+{
+  "type": "node",
+  "id": 8319509327,
+  "lat": 38.8899175,
+  "lon": -77.0386711
+},
+{
+  "type": "node",
+  "id": 8319509328,
+  "lat": 38.8899084,
+  "lon": -77.0393240
+},
+{
+  "type": "node",
+  "id": 8319509329,
+  "lat": 38.8889266,
+  "lon": -77.0393282
+},
+{
+  "type": "node",
+  "id": 8319509330,
+  "lat": 38.8918491,
+  "lon": -77.0393233
+},
+{
+  "type": "node",
+  "id": 8319509331,
+  "lat": 38.8918374,
+  "lon": -77.0392556
+},
+{
+  "type": "node",
+  "id": 8319509332,
+  "lat": 38.8918178,
+  "lon": -77.0391657
+},
+{
+  "type": "node",
+  "id": 8319509333,
+  "lat": 38.8917812,
+  "lon": -77.0390403
+},
+{
+  "type": "node",
+  "id": 8319509334,
+  "lat": 38.8917453,
+  "lon": -77.0389307
+},
+{
+  "type": "node",
+  "id": 8319509335,
+  "lat": 38.8917190,
+  "lon": -77.0388537
+},
+{
+  "type": "node",
+  "id": 8319509336,
+  "lat": 38.8916845,
+  "lon": -77.0387855
+},
+{
+  "type": "node",
+  "id": 8319509337,
+  "lat": 38.8916373,
+  "lon": -77.0387033
+},
+{
+  "type": "node",
+  "id": 8319509338,
+  "lat": 38.8915603,
+  "lon": -77.0385655
+},
+{
+  "type": "node",
+  "id": 8319509339,
+  "lat": 38.8914932,
+  "lon": -77.0384640
+},
+{
+  "type": "node",
+  "id": 8319509340,
+  "lat": 38.8914355,
+  "lon": -77.0383824
+},
+{
+  "type": "node",
+  "id": 8319509341,
+  "lat": 38.8913598,
+  "lon": -77.0382854
+},
+{
+  "type": "node",
+  "id": 8319509342,
+  "lat": 38.8912733,
+  "lon": -77.0381833
+},
+{
+  "type": "node",
+  "id": 8319509343,
+  "lat": 38.8911419,
+  "lon": -77.0380448
+},
+{
+  "type": "node",
+  "id": 8319509344,
+  "lat": 38.8910239,
+  "lon": -77.0379267
+},
+{
+  "type": "node",
+  "id": 8319509345,
+  "lat": 38.8909280,
+  "lon": -77.0378451
+},
+{
+  "type": "node",
+  "id": 8319509346,
+  "lat": 38.8908196,
+  "lon": -77.0377702
+},
+{
+  "type": "node",
+  "id": 8319509347,
+  "lat": 38.8907079,
+  "lon": -77.0376928
+},
+{
+  "type": "node",
+  "id": 8319509348,
+  "lat": 38.8905758,
+  "lon": -77.0376145
+},
+{
+  "type": "node",
+  "id": 8319509420,
+  "lat": 38.8883231,
+  "lon": -77.0375725
+},
+{
+  "type": "node",
+  "id": 8319509421,
+  "lat": 38.8882982,
+  "lon": -77.0375814
+},
+{
+  "type": "node",
+  "id": 8319509422,
+  "lat": 38.8882808,
+  "lon": -77.0375812
+},
+{
+  "type": "node",
+  "id": 8319509423,
+  "lat": 38.8882643,
+  "lon": -77.0375786
+},
+{
+  "type": "node",
+  "id": 8319509424,
+  "lat": 38.8882376,
+  "lon": -77.0375732
+},
+{
+  "type": "node",
+  "id": 8320995931,
+  "lat": 38.8899318,
+  "lon": -77.0396217
+},
+{
+  "type": "node",
+  "id": 8320995932,
+  "lat": 38.8899084,
+  "lon": -77.0395542
+},
+{
+  "type": "node",
+  "id": 8320995933,
+  "lat": 38.8889236,
+  "lon": -77.0395601
+},
+{
+  "type": "node",
+  "id": 8321017007,
+  "lat": 38.8890570,
+  "lon": -77.0396254
+},
+{
+  "type": "node",
+  "id": 8321017008,
+  "lat": 38.8889242,
+  "lon": -77.0396278
+},
+{
+  "type": "node",
+  "id": 8321017009,
+  "lat": 38.8889158,
+  "lon": -77.0399532
+},
+{
+  "type": "node",
+  "id": 8321017010,
+  "lat": 38.8889062,
+  "lon": -77.0400110
+},
+{
+  "type": "node",
+  "id": 8321017011,
+  "lat": 38.8888840,
+  "lon": -77.0400603
+},
+{
+  "type": "node",
+  "id": 8321017012,
+  "lat": 38.8888408,
+  "lon": -77.0401250
+},
+{
+  "type": "node",
+  "id": 8321017013,
+  "lat": 38.8887947,
+  "lon": -77.0401927
+},
+{
+  "type": "node",
+  "id": 8321017014,
+  "lat": 38.8887611,
+  "lon": -77.0402659
+},
+{
+  "type": "node",
+  "id": 8321017015,
+  "lat": 38.8887317,
+  "lon": -77.0403653
+},
+{
+  "type": "node",
+  "id": 8321017016,
+  "lat": 38.8887227,
+  "lon": -77.0404577
+},
+{
+  "type": "node",
+  "id": 8321053417,
+  "lat": 38.8887203,
+  "lon": -77.0405047
+},
+{
+  "type": "node",
+  "id": 8321053418,
+  "lat": 38.8887263,
+  "lon": -77.0405933
+},
+{
+  "type": "node",
+  "id": 8321053419,
+  "lat": 38.8887431,
+  "lon": -77.0406926
+},
+{
+  "type": "node",
+  "id": 8321053420,
+  "lat": 38.8887821,
+  "lon": -77.0408005
+},
+{
+  "type": "node",
+  "id": 8321053421,
+  "lat": 38.8888378,
+  "lon": -77.0409037
+},
+{
+  "type": "node",
+  "id": 8321053422,
+  "lat": 38.8888822,
+  "lon": -77.0409823
+},
+{
+  "type": "node",
+  "id": 8321053423,
+  "lat": 38.8888978,
+  "lon": -77.0410423
+},
+{
+  "type": "node",
+  "id": 8321053424,
+  "lat": 38.8889032,
+  "lon": -77.0410824
+},
+{
+  "type": "node",
+  "id": 8321053425,
+  "lat": 38.8889044,
+  "lon": -77.0411417
+},
+{
+  "type": "node",
+  "id": 8321053468,
+  "lat": 38.8891316,
+  "lon": -77.0410762
+},
+{
+  "type": "node",
+  "id": 8321053469,
+  "lat": 38.8888968,
+  "lon": -77.0416824
+},
+{
+  "type": "node",
+  "id": 8321053470,
+  "lat": 38.8889019,
+  "lon": -77.0410728
+},
+{
+  "type": "node",
+  "id": 8321053471,
+  "lat": 38.8898894,
+  "lon": -77.0410932
+},
+{
+  "type": "node",
+  "id": 8321053473,
+  "lat": 38.8887206,
+  "lon": -77.0404985
+},
+{
+  "type": "node",
+  "id": 8321053474,
+  "lat": 38.8887824,
+  "lon": -77.0402195
+},
+{
+  "type": "node",
+  "id": 8321053480,
+  "lat": 38.8892239,
+  "lon": -77.0401262
+},
+{
+  "type": "node",
+  "id": 8321053481,
+  "lat": 38.8895851,
+  "lon": -77.0401295
+},
+{
+  "type": "node",
+  "id": 8321053526,
+  "lat": 38.8891284,
+  "lon": -77.0410126
+},
+{
+  "type": "node",
+  "id": 8321053527,
+  "lat": 38.8891143,
+  "lon": -77.0409482
+},
+{
+  "type": "node",
+  "id": 8321053528,
+  "lat": 38.8891022,
+  "lon": -77.0409095
+},
+{
+  "type": "node",
+  "id": 8321053529,
+  "lat": 38.8890767,
+  "lon": -77.0408825
+},
+{
+  "type": "node",
+  "id": 8321053530,
+  "lat": 38.8890433,
+  "lon": -77.0408597
+},
+{
+  "type": "node",
+  "id": 8321053531,
+  "lat": 38.8890125,
+  "lon": -77.0408343
+},
+{
+  "type": "node",
+  "id": 8321053532,
+  "lat": 38.8889723,
+  "lon": -77.0407947
+},
+{
+  "type": "node",
+  "id": 8321053533,
+  "lat": 38.8889436,
+  "lon": -77.0407565
+},
+{
+  "type": "node",
+  "id": 8321053534,
+  "lat": 38.8889139,
+  "lon": -77.0407008
+},
+{
+  "type": "node",
+  "id": 8321053535,
+  "lat": 38.8888961,
+  "lon": -77.0406552
+},
+{
+  "type": "node",
+  "id": 8321053536,
+  "lat": 38.8888841,
+  "lon": -77.0406009
+},
+{
+  "type": "node",
+  "id": 8321053537,
+  "lat": 38.8888659,
+  "lon": -77.0405035
+},
+{
+  "type": "node",
+  "id": 8321053538,
+  "lat": 38.8888794,
+  "lon": -77.0404393
+},
+{
+  "type": "node",
+  "id": 8321053539,
+  "lat": 38.8888977,
+  "lon": -77.0403615
+},
+{
+  "type": "node",
+  "id": 8321053540,
+  "lat": 38.8889170,
+  "lon": -77.0403112
+},
+{
+  "type": "node",
+  "id": 8321053541,
+  "lat": 38.8889478,
+  "lon": -77.0402569
+},
+{
+  "type": "node",
+  "id": 8321053542,
+  "lat": 38.8889922,
+  "lon": -77.0402053
+},
+{
+  "type": "node",
+  "id": 8321053543,
+  "lat": 38.8890376,
+  "lon": -77.0401684
+},
+{
+  "type": "node",
+  "id": 8321053544,
+  "lat": 38.8891034,
+  "lon": -77.0401288
+},
+{
+  "type": "node",
+  "id": 8321053545,
+  "lat": 38.8891728,
+  "lon": -77.0400960
+},
+{
+  "type": "node",
+  "id": 8321053546,
+  "lat": 38.8891796,
+  "lon": -77.0396250
+},
+{
+  "type": "node",
+  "id": 8321053547,
+  "lat": 38.8889148,
+  "lon": -77.0403171
+},
+{
+  "type": "node",
+  "id": 8321053548,
+  "lat": 38.8889534,
+  "lon": -77.0407695
+},
+{
+  "type": "node",
+  "id": 8321053549,
+  "lat": 38.8896596,
+  "lon": -77.0410880
+},
+{
+  "type": "node",
+  "id": 8321053550,
+  "lat": 38.8896660,
+  "lon": -77.0410176
+},
+{
+  "type": "node",
+  "id": 8321053551,
+  "lat": 38.8896737,
+  "lon": -77.0409797
+},
+{
+  "type": "node",
+  "id": 8321053552,
+  "lat": 38.8896860,
+  "lon": -77.0409418
+},
+{
+  "type": "node",
+  "id": 8321053553,
+  "lat": 38.8897132,
+  "lon": -77.0409021
+},
+{
+  "type": "node",
+  "id": 8321053554,
+  "lat": 38.8897500,
+  "lon": -77.0408758
+},
+{
+  "type": "node",
+  "id": 8321053555,
+  "lat": 38.8897927,
+  "lon": -77.0408449
+},
+{
+  "type": "node",
+  "id": 8321053556,
+  "lat": 38.8898300,
+  "lon": -77.0408087
+},
+{
+  "type": "node",
+  "id": 8321053557,
+  "lat": 38.8898636,
+  "lon": -77.0407637
+},
+{
+  "type": "node",
+  "id": 8321053558,
+  "lat": 38.8898959,
+  "lon": -77.0407024
+},
+{
+  "type": "node",
+  "id": 8321053559,
+  "lat": 38.8899172,
+  "lon": -77.0406324
+},
+{
+  "type": "node",
+  "id": 8321053560,
+  "lat": 38.8899299,
+  "lon": -77.0405728
+},
+{
+  "type": "node",
+  "id": 8321053561,
+  "lat": 38.8899322,
+  "lon": -77.0405272
+},
+{
+  "type": "node",
+  "id": 8321053562,
+  "lat": 38.8899318,
+  "lon": -77.0404835
+},
+{
+  "type": "node",
+  "id": 8321053563,
+  "lat": 38.8899222,
+  "lon": -77.0404269
+},
+{
+  "type": "node",
+  "id": 8321053564,
+  "lat": 38.8899031,
+  "lon": -77.0403557
+},
+{
+  "type": "node",
+  "id": 8321053565,
+  "lat": 38.8898709,
+  "lon": -77.0402897
+},
+{
+  "type": "node",
+  "id": 8321053566,
+  "lat": 38.8898341,
+  "lon": -77.0402372
+},
+{
+  "type": "node",
+  "id": 8321053567,
+  "lat": 38.8897873,
+  "lon": -77.0401934
+},
+{
+  "type": "node",
+  "id": 8321053568,
+  "lat": 38.8897323,
+  "lon": -77.0401519
+},
+{
+  "type": "node",
+  "id": 8321053569,
+  "lat": 38.8896419,
+  "lon": -77.0401052
+},
+{
+  "type": "node",
+  "id": 8321053570,
+  "lat": 38.8896501,
+  "lon": -77.0396236
+},
+{
+  "type": "node",
+  "id": 8321053571,
+  "lat": 38.8895946,
+  "lon": -77.0396237
+},
+{
+  "type": "node",
+  "id": 8321053572,
+  "lat": 38.8892329,
+  "lon": -77.0396249
+},
+{
+  "type": "node",
+  "id": 8321053573,
+  "lat": 38.8898890,
+  "lon": -77.0403267
+},
+{
+  "type": "node",
+  "id": 8321053574,
+  "lat": 38.8898466,
+  "lon": -77.0407865
+},
+{
+  "type": "node",
+  "id": 8321053575,
+  "lat": 38.8899076,
+  "lon": -77.0396219
+},
+{
+  "type": "node",
+  "id": 8321053576,
+  "lat": 38.8899037,
+  "lon": -77.0399594
+},
+{
+  "type": "node",
+  "id": 8321053577,
+  "lat": 38.8899116,
+  "lon": -77.0400265
+},
+{
+  "type": "node",
+  "id": 8321053578,
+  "lat": 38.8899322,
+  "lon": -77.0400865
+},
+{
+  "type": "node",
+  "id": 8321053579,
+  "lat": 38.8899630,
+  "lon": -77.0401363
+},
+{
+  "type": "node",
+  "id": 8321053580,
+  "lat": 38.8900089,
+  "lon": -77.0401962
+},
+{
+  "type": "node",
+  "id": 8321053581,
+  "lat": 38.8900421,
+  "lon": -77.0402664
+},
+{
+  "type": "node",
+  "id": 8321053582,
+  "lat": 38.8900706,
+  "lon": -77.0403619
+},
+{
+  "type": "node",
+  "id": 8321053583,
+  "lat": 38.8900252,
+  "lon": -77.0402306
+},
+{
+  "type": "node",
+  "id": 8321053584,
+  "lat": 38.8900825,
+  "lon": -77.0404656
+},
+{
+  "type": "node",
+  "id": 8321053585,
+  "lat": 38.8900848,
+  "lon": -77.0405743
+},
+{
+  "type": "node",
+  "id": 8321053586,
+  "lat": 38.8900714,
+  "lon": -77.0406678
+},
+{
+  "type": "node",
+  "id": 8321053587,
+  "lat": 38.8900405,
+  "lon": -77.0407593
+},
+{
+  "type": "node",
+  "id": 8321053588,
+  "lat": 38.8900026,
+  "lon": -77.0408528
+},
+{
+  "type": "node",
+  "id": 8321053589,
+  "lat": 38.8899717,
+  "lon": -77.0409006
+},
+{
+  "type": "node",
+  "id": 8321053590,
+  "lat": 38.8899298,
+  "lon": -77.0409687
+},
+{
+  "type": "node",
+  "id": 8321053591,
+  "lat": 38.8899068,
+  "lon": -77.0410093
+},
+{
+  "type": "node",
+  "id": 8321053592,
+  "lat": 38.8898918,
+  "lon": -77.0410490
+},
+{
+  "type": "node",
+  "id": 8321053610,
+  "lat": 38.8898808,
+  "lon": -77.0417057
+},
+{
+  "type": "node",
+  "id": 8321053612,
+  "lat": 38.8899557,
+  "lon": -77.0409265
+},
+{
+  "type": "node",
+  "id": 8321053613,
+  "lat": 38.8900871,
+  "lon": -77.0405312
+},
+{
+  "type": "node",
+  "id": 8325310258,
+  "lat": 38.8919906,
+  "lon": -77.0396150
+},
+{
+  "type": "node",
+  "id": 8325310261,
+  "lat": 38.8899071,
+  "lon": -77.0394822
+},
+{
+  "type": "node",
+  "id": 8325310264,
+  "lat": 38.8889260,
+  "lon": -77.0394797
+},
+{
+  "type": "node",
+  "id": 8326360858,
+  "lat": 38.8918920,
+  "lon": -77.0422119
+},
+{
+  "type": "node",
+  "id": 8326360862,
+  "lat": 38.8918895,
+  "lon": -77.0413248
+},
+{
+  "type": "node",
+  "id": 8326360863,
+  "lat": 38.8919408,
+  "lon": -77.0412551
+},
+{
+  "type": "node",
+  "id": 8326360950,
+  "lat": 38.8917199,
+  "lon": -77.0397154
+},
+{
+  "type": "node",
+  "id": 8343277555,
+  "lat": 38.8877522,
+  "lon": -77.0413423
+},
+{
+  "type": "node",
+  "id": 8343277557,
+  "lat": 38.8883431,
+  "lon": -77.0403624
+},
+{
+  "type": "node",
+  "id": 8343277558,
+  "lat": 38.8887159,
+  "lon": -77.0397553
+},
+{
+  "type": "node",
+  "id": 8343277559,
+  "lat": 38.8886503,
+  "lon": -77.0397540
+},
+{
+  "type": "node",
+  "id": 8343277566,
+  "lat": 38.8877737,
+  "lon": -77.0413709
+},
+{
+  "type": "node",
+  "id": 8385873452,
+  "lat": 38.8888997,
+  "lon": -77.0396282
+},
+{
+  "type": "node",
+  "id": 8392915023,
+  "lat": 38.8919841,
+  "lon": -77.0411827
+},
+{
+  "type": "node",
+  "id": 8392915024,
+  "lat": 38.8919912,
+  "lon": -77.0411489
+},
+{
+  "type": "node",
+  "id": 8392915028,
+  "lat": 38.8918887,
+  "lon": -77.0397705
+},
+{
+  "type": "node",
+  "id": 8392915029,
+  "lat": 38.8917408,
+  "lon": -77.0397733
+},
+{
+  "type": "node",
+  "id": 8392915208,
+  "lat": 38.8880709,
+  "lon": -77.0396870
+},
+{
+  "type": "node",
+  "id": 8392915209,
+  "lat": 38.8880762,
+  "lon": -77.0395413
+},
+{
+  "type": "node",
+  "id": 8392915210,
+  "lat": 38.8880760,
+  "lon": -77.0393710
+},
+{
+  "type": "node",
+  "id": 8392915211,
+  "lat": 38.8880727,
+  "lon": -77.0392817
+},
+{
+  "type": "node",
+  "id": 8392915212,
+  "lat": 38.8882724,
+  "lon": -77.0393181
+},
+{
+  "type": "node",
+  "id": 8392915213,
+  "lat": 38.8882842,
+  "lon": -77.0393262
+},
+{
+  "type": "node",
+  "id": 8392915214,
+  "lat": 38.8883016,
+  "lon": -77.0393732
+},
+{
+  "type": "node",
+  "id": 8392915215,
+  "lat": 38.8883020,
+  "lon": -77.0395730
+},
+{
+  "type": "node",
+  "id": 8392915216,
+  "lat": 38.8882925,
+  "lon": -77.0396206
+},
+{
+  "type": "node",
+  "id": 8392915217,
+  "lat": 38.8882644,
+  "lon": -77.0396483
+},
+{
+  "type": "node",
+  "id": 8402714629,
+  "lat": 38.8879592,
+  "lon": -77.0398044
+},
+{
+  "type": "node",
+  "id": 8402714850,
+  "lat": 38.8881049,
+  "lon": -77.0398710
+},
+{
+  "type": "node",
+  "id": 8418706474,
+  "lat": 38.8882325,
+  "lon": -77.0395116
+},
+{
+  "type": "node",
+  "id": 8418706475,
+  "lat": 38.8882629,
+  "lon": -77.0395120
+},
+{
+  "type": "node",
+  "id": 8418706476,
+  "lat": 38.8882632,
+  "lon": -77.0394599
+},
+{
+  "type": "node",
+  "id": 8418706477,
+  "lat": 38.8882327,
+  "lon": -77.0394597
+},
+{
+  "type": "node",
+  "id": 9011477932,
+  "lat": 38.8891314,
+  "lon": -77.0410564
+},
+{
+  "type": "node",
+  "id": 9128444335,
+  "lat": 38.8887028,
+  "lon": -77.0395617
+},
+{
+  "type": "node",
+  "id": 9128444336,
+  "lat": 38.8885541,
+  "lon": -77.0393583
+},
+{
+  "type": "node",
+  "id": 9128444337,
+  "lat": 38.8883896,
+  "lon": -77.0393443
+},
+{
+  "type": "node",
+  "id": 9128444338,
+  "lat": 38.8882642,
+  "lon": -77.0391740
+},
+{
+  "type": "node",
+  "id": 9128444339,
+  "lat": 38.8879949,
+  "lon": -77.0387973
+},
+{
+  "type": "node",
+  "id": 9128444340,
+  "lat": 38.8880176,
+  "lon": -77.0394750
+},
+{
+  "type": "node",
+  "id": 9535840436,
+  "lat": 38.8918033,
+  "lon": -77.0399034
+},
+{
+  "type": "node",
+  "id": 9535840437,
+  "lat": 38.8918536,
+  "lon": -77.0398938
+},
+{
+  "type": "node",
+  "id": 9540456347,
+  "lat": 38.8919880,
+  "lon": -77.0393284
+},
+{
+  "type": "node",
+  "id": 9540456388,
+  "lat": 38.8918032,
+  "lon": -77.0398617
+},
+{
+  "type": "node",
+  "id": 9540456393,
+  "lat": 38.8918535,
+  "lon": -77.0398653
+},
+{
+  "type": "node",
+  "id": 9540456402,
+  "lat": 38.8916736,
+  "lon": -77.0399053
+},
+{
+  "type": "node",
+  "id": 9540456403,
+  "lat": 38.8916736,
+  "lon": -77.0398368
+},
+{
+  "type": "node",
+  "id": 9540456404,
+  "lat": 38.8916465,
+  "lon": -77.0398368
+},
+{
+  "type": "node",
+  "id": 9540456405,
+  "lat": 38.8916466,
+  "lon": -77.0397830
+},
+{
+  "type": "node",
+  "id": 9540456406,
+  "lat": 38.8916742,
+  "lon": -77.0397831
+},
+{
+  "type": "node",
+  "id": 9540456407,
+  "lat": 38.8916743,
+  "lon": -77.0397154
+},
+{
+  "type": "node",
+  "id": 9540456410,
+  "lat": 38.8917198,
+  "lon": -77.0399054
+},
+{
+  "type": "node",
+  "id": 9540456412,
+  "lat": 38.8917198,
+  "lon": -77.0398917
+},
+{
+  "type": "node",
+  "id": 9540456416,
+  "lat": 38.8917198,
+  "lon": -77.0397257
+},
+{
+  "type": "node",
+  "id": 9540472720,
+  "lat": 38.8916561,
+  "lon": -77.0398368
+},
+{
+  "type": "node",
+  "id": 9540472721,
+  "lat": 38.8916559,
+  "lon": -77.0397830
+},
+{
+  "type": "node",
+  "id": 9540472722,
+  "lat": 38.8917410,
+  "lon": -77.0398064
+},
+{
+  "type": "node",
+  "id": 9540472723,
+  "lat": 38.8916697,
+  "lon": -77.0398067
+},
+{
+  "type": "node",
+  "id": 9540472724,
+  "lat": 38.8917198,
+  "lon": -77.0398065
+},
+{
+  "type": "node",
+  "id": 9540537566,
+  "lat": 38.8888841,
+  "lon": -77.0396305
+},
+{
+  "type": "node",
+  "id": 9560465102,
+  "lat": 38.8882161,
+  "lon": -77.0400320
+},
+{
+  "type": "node",
+  "id": 9560465103,
+  "lat": 38.8882490,
+  "lon": -77.0401476
+},
+{
+  "type": "node",
+  "id": 9560465104,
+  "lat": 38.8882533,
+  "lon": -77.0401917
+},
+{
+  "type": "node",
+  "id": 9560465105,
+  "lat": 38.8882547,
+  "lon": -77.0402449
+},
+{
+  "type": "node",
+  "id": 9560465106,
+  "lat": 38.8883583,
+  "lon": -77.0400861
+},
+{
+  "type": "node",
+  "id": 9560465107,
+  "lat": 38.8882869,
+  "lon": -77.0402275
+},
+{
+  "type": "node",
+  "id": 9560465108,
+  "lat": 38.8880614,
+  "lon": -77.0398296
+},
+{
+  "type": "node",
+  "id": 9560465109,
+  "lat": 38.8881939,
+  "lon": -77.0399756
+},
+{
+  "type": "node",
+  "id": 9560493240,
+  "lat": 38.8880758,
+  "lon": -77.0398398
+},
+{
+  "type": "node",
+  "id": 9560493241,
+  "lat": 38.8880907,
+  "lon": -77.0398545
+},
+{
+  "type": "node",
+  "id": 9560493260,
+  "lat": 38.8882800,
+  "lon": -77.0396371
+},
+{
+  "type": "node",
+  "id": 9560493261,
+  "lat": 38.8882987,
+  "lon": -77.0396015
+},
+{
+  "type": "node",
+  "id": 9560493262,
+  "lat": 38.8882989,
+  "lon": -77.0393560
+},
+{
+  "type": "node",
+  "id": 9560493263,
+  "lat": 38.8882944,
+  "lon": -77.0393414
+},
+{
+  "type": "node",
+  "id": 9560493264,
+  "lat": 38.8882550,
+  "lon": -77.0393133
+},
+{
+  "type": "node",
+  "id": 9560493265,
+  "lat": 38.8882504,
+  "lon": -77.0396524
+},
+{
+  "type": "node",
+  "id": 9560524874,
+  "lat": 38.8883242,
+  "lon": -77.0403522
+},
+{
+  "type": "node",
+  "id": 9560539134,
+  "lat": 38.8884420,
+  "lon": -77.0404397
+},
+{
+  "type": "node",
+  "id": 10315723069,
+  "lat": 38.8917416,
+  "lon": -77.0399288
+},
+{
+  "type": "node",
+  "id": 10656504772,
+  "lat": 38.8918909,
+  "lon": -77.0436960
+},
+{
+  "type": "node",
+  "id": 10989959686,
+  "lat": 38.8885738,
+  "lon": -77.0401471
+},
+{
+  "type": "node",
+  "id": 10989959687,
+  "lat": 38.8885194,
+  "lon": -77.0400347
+},
+{
+  "type": "node",
+  "id": 10989959689,
+  "lat": 38.8885493,
+  "lon": -77.0401962
+},
+{
+  "type": "node",
+  "id": 10989959690,
+  "lat": 38.8884871,
+  "lon": -77.0400952
+},
+{
+  "type": "node",
+  "id": 10989959692,
+  "lat": 38.8885239,
+  "lon": -77.0402534
+},
+{
+  "type": "node",
+  "id": 10989959693,
+  "lat": 38.8884606,
+  "lon": -77.0401509
+},
+{
+  "type": "node",
+  "id": 10989959695,
+  "lat": 38.8885007,
+  "lon": -77.0403059
+},
+{
+  "type": "node",
+  "id": 10989959696,
+  "lat": 38.8884375,
+  "lon": -77.0402077
+},
+{
+  "type": "node",
+  "id": 10989959698,
+  "lat": 38.8884767,
+  "lon": -77.0403600
+},
+{
+  "type": "node",
+  "id": 10989959699,
+  "lat": 38.8884137,
+  "lon": -77.0402662
+},
+{
+  "type": "node",
+  "id": 12372727781,
+  "lat": 38.8917414,
+  "lon": -77.0398827
+},
+{
+  "type": "node",
+  "id": 12372727782,
+  "lat": 38.8918032,
+  "lon": -77.0398825
+},
+{
+  "type": "node",
+  "id": 12372750305,
+  "lat": 38.8899856,
+  "lon": -77.0394819
+},
+{
+  "type": "node",
+  "id": 12372750306,
+  "lat": 38.8898402,
+  "lon": -77.0394820
+},
+{
+  "type": "node",
+  "id": 13265764305,
+  "lat": 38.8878363,
+  "lon": -77.0413335
+},
+{
+  "type": "node",
+  "id": 291016728,
+  "lat": 38.8878852,
+  "lon": -77.0370281
+},
+{
+  "type": "node",
+  "id": 804638232,
+  "lat": 38.8882829,
+  "lon": -77.0343004
+},
+{
+  "type": "node",
+  "id": 804639060,
+  "lat": 38.8881406,
+  "lon": -77.0345291
+},
+{
+  "type": "node",
+  "id": 804639445,
+  "lat": 38.8881711,
+  "lon": -77.0344982
+},
+{
+  "type": "node",
+  "id": 804639657,
+  "lat": 38.8883047,
+  "lon": -77.0343266
+},
+{
+  "type": "node",
+  "id": 804639676,
+  "lat": 38.8881815,
+  "lon": -77.0346960
+},
+{
+  "type": "node",
+  "id": 804639763,
+  "lat": 38.8882193,
+  "lon": -77.0346389
+},
+{
+  "type": "node",
+  "id": 804640058,
+  "lat": 38.8881700,
+  "lon": -77.0345769
+},
+{
+  "type": "node",
+  "id": 804640386,
+  "lat": 38.8884526,
+  "lon": -77.0342818
+},
+{
+  "type": "node",
+  "id": 804640404,
+  "lat": 38.8883729,
+  "lon": -77.0341948
+},
+{
+  "type": "node",
+  "id": 804640644,
+  "lat": 38.8884153,
+  "lon": -77.0343382
+},
+{
+  "type": "node",
+  "id": 804640899,
+  "lat": 38.8883437,
+  "lon": -77.0343801
+},
+{
+  "type": "node",
+  "id": 804641039,
+  "lat": 38.8881012,
+  "lon": -77.0346081
+},
+{
+  "type": "node",
+  "id": 804641465,
+  "lat": 38.8882004,
+  "lon": -77.0345461
+},
+{
+  "type": "node",
+  "id": 804642486,
+  "lat": 38.8883325,
+  "lon": -77.0342885
+},
+{
+  "type": "node",
+  "id": 804642521,
+  "lat": 38.8883107,
+  "lon": -77.0342622
+},
+{
+  "type": "node",
+  "id": 804642587,
+  "lat": 38.8881390,
+  "lon": -77.0345510
+},
+{
+  "type": "node",
+  "id": 804642656,
+  "lat": 38.8883356,
+  "lon": -77.0342512
+},
+{
+  "type": "node",
+  "id": 1713642334,
+  "lat": 38.8921067,
+  "lon": -77.0364260
+},
+{
+  "type": "node",
+  "id": 1713642336,
+  "lat": 38.8921071,
+  "lon": -77.0366752
+},
+{
+  "type": "node",
+  "id": 2577035912,
+  "lat": 38.8893984,
+  "lon": -77.0351439
+},
+{
+  "type": "node",
+  "id": 2577035913,
+  "lat": 38.8893989,
+  "lon": -77.0353406
+},
+{
+  "type": "node",
+  "id": 2577035919,
+  "lat": 38.8895517,
+  "lon": -77.0353412
+},
+{
+  "type": "node",
+  "id": 2632479246,
+  "lat": 38.8880527,
+  "lon": -77.0342777
+},
+{
+  "type": "node",
+  "id": 2632479248,
+  "lat": 38.8881070,
+  "lon": -77.0342007
+},
+{
+  "type": "node",
+  "id": 2632479251,
+  "lat": 38.8880996,
+  "lon": -77.0341833
+},
+{
+  "type": "node",
+  "id": 2632479268,
+  "lat": 38.8880814,
+  "lon": -77.0342676
+},
+{
+  "type": "node",
+  "id": 2632479273,
+  "lat": 38.8880873,
+  "lon": -77.0341688
+},
+{
+  "type": "node",
+  "id": 2632479274,
+  "lat": 38.8880399,
+  "lon": -77.0342719
+},
+{
+  "type": "node",
+  "id": 2793142573,
+  "lat": 38.8879393,
+  "lon": -77.0340698
+},
+{
+  "type": "node",
+  "id": 3003906699,
+  "lat": 38.8877442,
+  "lon": -77.0371316
+},
+{
+  "type": "node",
+  "id": 4838792673,
+  "lat": 38.8895169,
+  "lon": -77.0350215
+},
+{
+  "type": "node",
+  "id": 4838792674,
+  "lat": 38.8894343,
+  "lon": -77.0350211
+},
+{
+  "type": "node",
+  "id": 5338531165,
+  "lat": 38.8917697,
+  "lon": -77.0370429
+},
+{
+  "type": "node",
+  "id": 5338531166,
+  "lat": 38.8917619,
+  "lon": -77.0370504
+},
+{
+  "type": "node",
+  "id": 5338531167,
+  "lat": 38.8917289,
+  "lon": -77.0369937
+},
+{
+  "type": "node",
+  "id": 5338531168,
+  "lat": 38.8917358,
+  "lon": -77.0369868
+},
+{
+  "type": "node",
+  "id": 5338531169,
+  "lat": 38.8917713,
+  "lon": -77.0361051
+},
+{
+  "type": "node",
+  "id": 5338531170,
+  "lat": 38.8917637,
+  "lon": -77.0361130
+},
+{
+  "type": "node",
+  "id": 5338531171,
+  "lat": 38.8917287,
+  "lon": -77.0360581
+},
+{
+  "type": "node",
+  "id": 5338531172,
+  "lat": 38.8917354,
+  "lon": -77.0360508
+},
+{
+  "type": "node",
+  "id": 5338531173,
+  "lat": 38.8917526,
+  "lon": -77.0370540
+},
+{
+  "type": "node",
+  "id": 5338531174,
+  "lat": 38.8917429,
+  "lon": -77.0370533
+},
+{
+  "type": "node",
+  "id": 5338531175,
+  "lat": 38.8917340,
+  "lon": -77.0370483
+},
+{
+  "type": "node",
+  "id": 5338531176,
+  "lat": 38.8917269,
+  "lon": -77.0370398
+},
+{
+  "type": "node",
+  "id": 5338531177,
+  "lat": 38.8917225,
+  "lon": -77.0370287
+},
+{
+  "type": "node",
+  "id": 5338531178,
+  "lat": 38.8917214,
+  "lon": -77.0370163
+},
+{
+  "type": "node",
+  "id": 5338531179,
+  "lat": 38.8917236,
+  "lon": -77.0370041
+},
+{
+  "type": "node",
+  "id": 5338531180,
+  "lat": 38.8917441,
+  "lon": -77.0369830
+},
+{
+  "type": "node",
+  "id": 5338531181,
+  "lat": 38.8917528,
+  "lon": -77.0369826
+},
+{
+  "type": "node",
+  "id": 5338531182,
+  "lat": 38.8917612,
+  "lon": -77.0369858
+},
+{
+  "type": "node",
+  "id": 5338531183,
+  "lat": 38.8917685,
+  "lon": -77.0369921
+},
+{
+  "type": "node",
+  "id": 5338531184,
+  "lat": 38.8917738,
+  "lon": -77.0370010
+},
+{
+  "type": "node",
+  "id": 5338531185,
+  "lat": 38.8917768,
+  "lon": -77.0370115
+},
+{
+  "type": "node",
+  "id": 5338531186,
+  "lat": 38.8917771,
+  "lon": -77.0370228
+},
+{
+  "type": "node",
+  "id": 5338531187,
+  "lat": 38.8917746,
+  "lon": -77.0370336
+},
+{
+  "type": "node",
+  "id": 5338531188,
+  "lat": 38.8917545,
+  "lon": -77.0361172
+},
+{
+  "type": "node",
+  "id": 5338531189,
+  "lat": 38.8917448,
+  "lon": -77.0361170
+},
+{
+  "type": "node",
+  "id": 5338531190,
+  "lat": 38.8917357,
+  "lon": -77.0361126
+},
+{
+  "type": "node",
+  "id": 5338531191,
+  "lat": 38.8917283,
+  "lon": -77.0361045
+},
+{
+  "type": "node",
+  "id": 5338531192,
+  "lat": 38.8917235,
+  "lon": -77.0360935
+},
+{
+  "type": "node",
+  "id": 5338531193,
+  "lat": 38.8917219,
+  "lon": -77.0360812
+},
+{
+  "type": "node",
+  "id": 5338531194,
+  "lat": 38.8917237,
+  "lon": -77.0360689
+},
+{
+  "type": "node",
+  "id": 5338531195,
+  "lat": 38.8917435,
+  "lon": -77.0360465
+},
+{
+  "type": "node",
+  "id": 5338531196,
+  "lat": 38.8917522,
+  "lon": -77.0360456
+},
+{
+  "type": "node",
+  "id": 5338531197,
+  "lat": 38.8917608,
+  "lon": -77.0360483
+},
+{
+  "type": "node",
+  "id": 5338531198,
+  "lat": 38.8917683,
+  "lon": -77.0360542
+},
+{
+  "type": "node",
+  "id": 5338531199,
+  "lat": 38.8917739,
+  "lon": -77.0360628
+},
+{
+  "type": "node",
+  "id": 5338531200,
+  "lat": 38.8917773,
+  "lon": -77.0360733
+},
+{
+  "type": "node",
+  "id": 5338531201,
+  "lat": 38.8917779,
+  "lon": -77.0360845
+},
+{
+  "type": "node",
+  "id": 5338531202,
+  "lat": 38.8917759,
+  "lon": -77.0360955
+},
+{
+  "type": "node",
+  "id": 6166879260,
+  "lat": 38.8880451,
+  "lon": -77.0374360
+},
+{
+  "type": "node",
+  "id": 6166879261,
+  "lat": 38.8881652,
+  "lon": -77.0375305
+},
+{
+  "type": "node",
+  "id": 6166879262,
+  "lat": 38.8881711,
+  "lon": -77.0375182
+},
+{
+  "type": "node",
+  "id": 6166879263,
+  "lat": 38.8882094,
+  "lon": -77.0375484
+},
+{
+  "type": "node",
+  "id": 6166879264,
+  "lat": 38.8882670,
+  "lon": -77.0374277
+},
+{
+  "type": "node",
+  "id": 6166879265,
+  "lat": 38.8881087,
+  "lon": -77.0373029
+},
+{
+  "type": "node",
+  "id": 8313402753,
+  "lat": 38.8877262,
+  "lon": -77.0347472
+},
+{
+  "type": "node",
+  "id": 8313442410,
+  "lat": 38.8919871,
+  "lon": -77.0364261
+},
+{
+  "type": "node",
+  "id": 8313442747,
+  "lat": 38.8882558,
+  "lon": -77.0345122
+},
+{
+  "type": "node",
+  "id": 8313442748,
+  "lat": 38.8882390,
+  "lon": -77.0345374
+},
+{
+  "type": "node",
+  "id": 8313442749,
+  "lat": 38.8883075,
+  "lon": -77.0346127
+},
+{
+  "type": "node",
+  "id": 8313442750,
+  "lat": 38.8884122,
+  "lon": -77.0344554
+},
+{
+  "type": "node",
+  "id": 8313442755,
+  "lat": 38.8882595,
+  "lon": -77.0345600
+},
+{
+  "type": "node",
+  "id": 8313442759,
+  "lat": 38.8884030,
+  "lon": -77.0344453
+},
+{
+  "type": "node",
+  "id": 8313552656,
+  "lat": 38.8884018,
+  "lon": -77.0375258
+},
+{
+  "type": "node",
+  "id": 8313552657,
+  "lat": 38.8883628,
+  "lon": -77.0373715
+},
+{
+  "type": "node",
+  "id": 8313552658,
+  "lat": 38.8883335,
+  "lon": -77.0373054
+},
+{
+  "type": "node",
+  "id": 8313552659,
+  "lat": 38.8882821,
+  "lon": -77.0372332
+},
+{
+  "type": "node",
+  "id": 8313552660,
+  "lat": 38.8882196,
+  "lon": -77.0371570
+},
+{
+  "type": "node",
+  "id": 8313552661,
+  "lat": 38.8881405,
+  "lon": -77.0370808
+},
+{
+  "type": "node",
+  "id": 8313552662,
+  "lat": 38.8880511,
+  "lon": -77.0370076
+},
+{
+  "type": "node",
+  "id": 8313552663,
+  "lat": 38.8880234,
+  "lon": -77.0369934
+},
+{
+  "type": "node",
+  "id": 8313552664,
+  "lat": 38.8879997,
+  "lon": -77.0369913
+},
+{
+  "type": "node",
+  "id": 8313552665,
+  "lat": 38.8879586,
+  "lon": -77.0369985
+},
+{
+  "type": "node",
+  "id": 8313552666,
+  "lat": 38.8879119,
+  "lon": -77.0370127
+},
+{
+  "type": "node",
+  "id": 8313552667,
+  "lat": 38.8878249,
+  "lon": -77.0370716
+},
+{
+  "type": "node",
+  "id": 8313552668,
+  "lat": 38.8877900,
+  "lon": -77.0370950
+},
+{
+  "type": "node",
+  "id": 8313552670,
+  "lat": 38.8878888,
+  "lon": -77.0370558
+},
+{
+  "type": "node",
+  "id": 8313561034,
+  "lat": 38.8882328,
+  "lon": -77.0374994
+},
+{
+  "type": "node",
+  "id": 8313561035,
+  "lat": 38.8882417,
+  "lon": -77.0374808
+},
+{
+  "type": "node",
+  "id": 8313561052,
+  "lat": 38.8880815,
+  "lon": -77.0373597
+},
+{
+  "type": "node",
+  "id": 8313561053,
+  "lat": 38.8880731,
+  "lon": -77.0373774
+},
+{
+  "type": "node",
+  "id": 8313561092,
+  "lat": 38.8882901,
+  "lon": -77.0372964
+},
+{
+  "type": "node",
+  "id": 8313561093,
+  "lat": 38.8883238,
+  "lon": -77.0372918
+},
+{
+  "type": "node",
+  "id": 8313561094,
+  "lat": 38.8883676,
+  "lon": -77.0372859
+},
+{
+  "type": "node",
+  "id": 8314975202,
+  "lat": 38.8895166,
+  "lon": -77.0351445
+},
+{
+  "type": "node",
+  "id": 8314975203,
+  "lat": 38.8894341,
+  "lon": -77.0351441
+},
+{
+  "type": "node",
+  "id": 8318644117,
+  "lat": 38.8895521,
+  "lon": -77.0351447
+},
+{
+  "type": "node",
+  "id": 8319508946,
+  "lat": 38.8879524,
+  "lon": -77.0374317
+},
+{
+  "type": "node",
+  "id": 8319508947,
+  "lat": 38.8879596,
+  "lon": -77.0375141
+},
+{
+  "type": "node",
+  "id": 8319508975,
+  "lat": 38.8919213,
+  "lon": -77.0367050
+},
+{
+  "type": "node",
+  "id": 8319508976,
+  "lat": 38.8919213,
+  "lon": -77.0357785
+},
+{
+  "type": "node",
+  "id": 8319508977,
+  "lat": 38.8919247,
+  "lon": -77.0338874
+},
+{
+  "type": "node",
+  "id": 8319509009,
+  "lat": 38.8892926,
+  "lon": -77.0332539
+},
+{
+  "type": "node",
+  "id": 8319509025,
+  "lat": 38.8890401,
+  "lon": -77.0335403
+},
+{
+  "type": "node",
+  "id": 8319509026,
+  "lat": 38.8890200,
+  "lon": -77.0335929
+},
+{
+  "type": "node",
+  "id": 8319509027,
+  "lat": 38.8889829,
+  "lon": -77.0336545
+},
+{
+  "type": "node",
+  "id": 8319509028,
+  "lat": 38.8889466,
+  "lon": -77.0336836
+},
+{
+  "type": "node",
+  "id": 8319509029,
+  "lat": 38.8889199,
+  "lon": -77.0337026
+},
+{
+  "type": "node",
+  "id": 8319509030,
+  "lat": 38.8888912,
+  "lon": -77.0337144
+},
+{
+  "type": "node",
+  "id": 8319509031,
+  "lat": 38.8888478,
+  "lon": -77.0337170
+},
+{
+  "type": "node",
+  "id": 8319509032,
+  "lat": 38.8888040,
+  "lon": -77.0337172
+},
+{
+  "type": "node",
+  "id": 8319509033,
+  "lat": 38.8887484,
+  "lon": -77.0337240
+},
+{
+  "type": "node",
+  "id": 8319509034,
+  "lat": 38.8886981,
+  "lon": -77.0337372
+},
+{
+  "type": "node",
+  "id": 8319509035,
+  "lat": 38.8886434,
+  "lon": -77.0337523
+},
+{
+  "type": "node",
+  "id": 8319509036,
+  "lat": 38.8885987,
+  "lon": -77.0337708
+},
+{
+  "type": "node",
+  "id": 8319509037,
+  "lat": 38.8885434,
+  "lon": -77.0337965
+},
+{
+  "type": "node",
+  "id": 8319509038,
+  "lat": 38.8884934,
+  "lon": -77.0338285
+},
+{
+  "type": "node",
+  "id": 8319509039,
+  "lat": 38.8884325,
+  "lon": -77.0338742
+},
+{
+  "type": "node",
+  "id": 8319509040,
+  "lat": 38.8881166,
+  "lon": -77.0341755
+},
+{
+  "type": "node",
+  "id": 8319509041,
+  "lat": 38.8881241,
+  "lon": -77.0341979
+},
+{
+  "type": "node",
+  "id": 8319509042,
+  "lat": 38.8881261,
+  "lon": -77.0342221
+},
+{
+  "type": "node",
+  "id": 8319509043,
+  "lat": 38.8881224,
+  "lon": -77.0342460
+},
+{
+  "type": "node",
+  "id": 8319509044,
+  "lat": 38.8881134,
+  "lon": -77.0342675
+},
+{
+  "type": "node",
+  "id": 8319509045,
+  "lat": 38.8880998,
+  "lon": -77.0342846
+},
+{
+  "type": "node",
+  "id": 8319509046,
+  "lat": 38.8880829,
+  "lon": -77.0342957
+},
+{
+  "type": "node",
+  "id": 8319509047,
+  "lat": 38.8880642,
+  "lon": -77.0343000
+},
+{
+  "type": "node",
+  "id": 8319509048,
+  "lat": 38.8880454,
+  "lon": -77.0342970
+},
+{
+  "type": "node",
+  "id": 8319509049,
+  "lat": 38.8880281,
+  "lon": -77.0342869
+},
+{
+  "type": "node",
+  "id": 8319509050,
+  "lat": 38.8880137,
+  "lon": -77.0343102
+},
+{
+  "type": "node",
+  "id": 8319509051,
+  "lat": 38.8879917,
+  "lon": -77.0343397
+},
+{
+  "type": "node",
+  "id": 8319509052,
+  "lat": 38.8879595,
+  "lon": -77.0343682
+},
+{
+  "type": "node",
+  "id": 8319509053,
+  "lat": 38.8878860,
+  "lon": -77.0344369
+},
+{
+  "type": "node",
+  "id": 8319509054,
+  "lat": 38.8878653,
+  "lon": -77.0344548
+},
+{
+  "type": "node",
+  "id": 8319509055,
+  "lat": 38.8878163,
+  "lon": -77.0344786
+},
+{
+  "type": "node",
+  "id": 8319509056,
+  "lat": 38.8878054,
+  "lon": -77.0344808
+},
+{
+  "type": "node",
+  "id": 8319509058,
+  "lat": 38.8881058,
+  "lon": -77.0341586
+},
+{
+  "type": "node",
+  "id": 8319509059,
+  "lat": 38.8880919,
+  "lon": -77.0341460
+},
+{
+  "type": "node",
+  "id": 8319509060,
+  "lat": 38.8880759,
+  "lon": -77.0341386
+},
+{
+  "type": "node",
+  "id": 8319509061,
+  "lat": 38.8880589,
+  "lon": -77.0341370
+},
+{
+  "type": "node",
+  "id": 8319509062,
+  "lat": 38.8880422,
+  "lon": -77.0341412
+},
+{
+  "type": "node",
+  "id": 8319509063,
+  "lat": 38.8880270,
+  "lon": -77.0341509
+},
+{
+  "type": "node",
+  "id": 8319509064,
+  "lat": 38.8880047,
+  "lon": -77.0341850
+},
+{
+  "type": "node",
+  "id": 8319509065,
+  "lat": 38.8879997,
+  "lon": -77.0342072
+},
+{
+  "type": "node",
+  "id": 8319509066,
+  "lat": 38.8879998,
+  "lon": -77.0342302
+},
+{
+  "type": "node",
+  "id": 8319509067,
+  "lat": 38.8880049,
+  "lon": -77.0342524
+},
+{
+  "type": "node",
+  "id": 8319509068,
+  "lat": 38.8880146,
+  "lon": -77.0342718
+},
+{
+  "type": "node",
+  "id": 8319509069,
+  "lat": 38.8880143,
+  "lon": -77.0341655
+},
+{
+  "type": "node",
+  "id": 8319509072,
+  "lat": 38.8878395,
+  "lon": -77.0347796
+},
+{
+  "type": "node",
+  "id": 8319509073,
+  "lat": 38.8878972,
+  "lon": -77.0347953
+},
+{
+  "type": "node",
+  "id": 8319509074,
+  "lat": 38.8879517,
+  "lon": -77.0348024
+},
+{
+  "type": "node",
+  "id": 8319509075,
+  "lat": 38.8880519,
+  "lon": -77.0348124
+},
+{
+  "type": "node",
+  "id": 8319509076,
+  "lat": 38.8881648,
+  "lon": -77.0348169
+},
+{
+  "type": "node",
+  "id": 8319509077,
+  "lat": 38.8882512,
+  "lon": -77.0348157
+},
+{
+  "type": "node",
+  "id": 8319509078,
+  "lat": 38.8882876,
+  "lon": -77.0348108
+},
+{
+  "type": "node",
+  "id": 8319509079,
+  "lat": 38.8883145,
+  "lon": -77.0347959
+},
+{
+  "type": "node",
+  "id": 8319509080,
+  "lat": 38.8883391,
+  "lon": -77.0347731
+},
+{
+  "type": "node",
+  "id": 8319509081,
+  "lat": 38.8883732,
+  "lon": -77.0347148
+},
+{
+  "type": "node",
+  "id": 8319509082,
+  "lat": 38.8884345,
+  "lon": -77.0345976
+},
+{
+  "type": "node",
+  "id": 8319509083,
+  "lat": 38.8884930,
+  "lon": -77.0344918
+},
+{
+  "type": "node",
+  "id": 8319509084,
+  "lat": 38.8885327,
+  "lon": -77.0343694
+},
+{
+  "type": "node",
+  "id": 8319509085,
+  "lat": 38.8885714,
+  "lon": -77.0342696
+},
+{
+  "type": "node",
+  "id": 8319509086,
+  "lat": 38.8886219,
+  "lon": -77.0341513
+},
+{
+  "type": "node",
+  "id": 8319509087,
+  "lat": 38.8886652,
+  "lon": -77.0340627
+},
+{
+  "type": "node",
+  "id": 8319509088,
+  "lat": 38.8887300,
+  "lon": -77.0339541
+},
+{
+  "type": "node",
+  "id": 8319509089,
+  "lat": 38.8887977,
+  "lon": -77.0338546
+},
+{
+  "type": "node",
+  "id": 8319509090,
+  "lat": 38.8888744,
+  "lon": -77.0337500
+},
+{
+  "type": "node",
+  "id": 8319509091,
+  "lat": 38.8889134,
+  "lon": -77.0337053
+},
+{
+  "type": "node",
+  "id": 8319509092,
+  "lat": 38.8889398,
+  "lon": -77.0337398
+},
+{
+  "type": "node",
+  "id": 8319509093,
+  "lat": 38.8889227,
+  "lon": -77.0337759
+},
+{
+  "type": "node",
+  "id": 8319509094,
+  "lat": 38.8888878,
+  "lon": -77.0338457
+},
+{
+  "type": "node",
+  "id": 8319509095,
+  "lat": 38.8888541,
+  "lon": -77.0339256
+},
+{
+  "type": "node",
+  "id": 8319509096,
+  "lat": 38.8888398,
+  "lon": -77.0339656
+},
+{
+  "type": "node",
+  "id": 8319509097,
+  "lat": 38.8888202,
+  "lon": -77.0340312
+},
+{
+  "type": "node",
+  "id": 8319509098,
+  "lat": 38.8888024,
+  "lon": -77.0341003
+},
+{
+  "type": "node",
+  "id": 8319509099,
+  "lat": 38.8887865,
+  "lon": -77.0341858
+},
+{
+  "type": "node",
+  "id": 8319509100,
+  "lat": 38.8887740,
+  "lon": -77.0342671
+},
+{
+  "type": "node",
+  "id": 8319509101,
+  "lat": 38.8887630,
+  "lon": -77.0343678
+},
+{
+  "type": "node",
+  "id": 8319509102,
+  "lat": 38.8887565,
+  "lon": -77.0344464
+},
+{
+  "type": "node",
+  "id": 8319509103,
+  "lat": 38.8887592,
+  "lon": -77.0345814
+},
+{
+  "type": "node",
+  "id": 8319509104,
+  "lat": 38.8887647,
+  "lon": -77.0346715
+},
+{
+  "type": "node",
+  "id": 8319509105,
+  "lat": 38.8887719,
+  "lon": -77.0347278
+},
+{
+  "type": "node",
+  "id": 8319509106,
+  "lat": 38.8887873,
+  "lon": -77.0348111
+},
+{
+  "type": "node",
+  "id": 8319509107,
+  "lat": 38.8888017,
+  "lon": -77.0348874
+},
+{
+  "type": "node",
+  "id": 8319509108,
+  "lat": 38.8888325,
+  "lon": -77.0349880
+},
+{
+  "type": "node",
+  "id": 8319509109,
+  "lat": 38.8888555,
+  "lon": -77.0350403
+},
+{
+  "type": "node",
+  "id": 8319509110,
+  "lat": 38.8888833,
+  "lon": -77.0351003
+},
+{
+  "type": "node",
+  "id": 8319509111,
+  "lat": 38.8889552,
+  "lon": -77.0352196
+},
+{
+  "type": "node",
+  "id": 8319509112,
+  "lat": 38.8890266,
+  "lon": -77.0353105
+},
+{
+  "type": "node",
+  "id": 8319509113,
+  "lat": 38.8890691,
+  "lon": -77.0353545
+},
+{
+  "type": "node",
+  "id": 8319509114,
+  "lat": 38.8891342,
+  "lon": -77.0354070
+},
+{
+  "type": "node",
+  "id": 8319509115,
+  "lat": 38.8891770,
+  "lon": -77.0354324
+},
+{
+  "type": "node",
+  "id": 8319509116,
+  "lat": 38.8892077,
+  "lon": -77.0354519
+},
+{
+  "type": "node",
+  "id": 8319509117,
+  "lat": 38.8892564,
+  "lon": -77.0354756
+},
+{
+  "type": "node",
+  "id": 8319509118,
+  "lat": 38.8892951,
+  "lon": -77.0355256
+},
+{
+  "type": "node",
+  "id": 8319509119,
+  "lat": 38.8893406,
+  "lon": -77.0355649
+},
+{
+  "type": "node",
+  "id": 8319509120,
+  "lat": 38.8893913,
+  "lon": -77.0355920
+},
+{
+  "type": "node",
+  "id": 8319509121,
+  "lat": 38.8897498,
+  "lon": -77.0352873
+},
+{
+  "type": "node",
+  "id": 8319509122,
+  "lat": 38.8897406,
+  "lon": -77.0351507
+},
+{
+  "type": "node",
+  "id": 8319509123,
+  "lat": 38.8896921,
+  "lon": -77.0350285
+},
+{
+  "type": "node",
+  "id": 8319509124,
+  "lat": 38.8896211,
+  "lon": -77.0349462
+},
+{
+  "type": "node",
+  "id": 8319509125,
+  "lat": 38.8895326,
+  "lon": -77.0348996
+},
+{
+  "type": "node",
+  "id": 8319509126,
+  "lat": 38.8894451,
+  "lon": -77.0356058
+},
+{
+  "type": "node",
+  "id": 8319509127,
+  "lat": 38.8894999,
+  "lon": -77.0356058
+},
+{
+  "type": "node",
+  "id": 8319509128,
+  "lat": 38.8896044,
+  "lon": -77.0355650
+},
+{
+  "type": "node",
+  "id": 8319509129,
+  "lat": 38.8897183,
+  "lon": -77.0354184
+},
+{
+  "type": "node",
+  "id": 8319509130,
+  "lat": 38.8894370,
+  "lon": -77.0348941
+},
+{
+  "type": "node",
+  "id": 8319509131,
+  "lat": 38.8893457,
+  "lon": -77.0349304
+},
+{
+  "type": "node",
+  "id": 8319509132,
+  "lat": 38.8892692,
+  "lon": -77.0350042
+},
+{
+  "type": "node",
+  "id": 8319509133,
+  "lat": 38.8892161,
+  "lon": -77.0351088
+},
+{
+  "type": "node",
+  "id": 8319509134,
+  "lat": 38.8892008,
+  "lon": -77.0351693
+},
+{
+  "type": "node",
+  "id": 8319509135,
+  "lat": 38.8891961,
+  "lon": -77.0352960
+},
+{
+  "type": "node",
+  "id": 8319509136,
+  "lat": 38.8895537,
+  "lon": -77.0355920
+},
+{
+  "type": "node",
+  "id": 8319509137,
+  "lat": 38.8896499,
+  "lon": -77.0355257
+},
+{
+  "type": "node",
+  "id": 8319509138,
+  "lat": 38.8897390,
+  "lon": -77.0353548
+},
+{
+  "type": "node",
+  "id": 8319509139,
+  "lat": 38.8897503,
+  "lon": -77.0352185
+},
+{
+  "type": "node",
+  "id": 8319509140,
+  "lat": 38.8897209,
+  "lon": -77.0350866
+},
+{
+  "type": "node",
+  "id": 8319509141,
+  "lat": 38.8895784,
+  "lon": -77.0349180
+},
+{
+  "type": "node",
+  "id": 8319509142,
+  "lat": 38.8896593,
+  "lon": -77.0349834
+},
+{
+  "type": "node",
+  "id": 8319509143,
+  "lat": 38.8894850,
+  "lon": -77.0348915
+},
+{
+  "type": "node",
+  "id": 8319509144,
+  "lat": 38.8893901,
+  "lon": -77.0349072
+},
+{
+  "type": "node",
+  "id": 8319509145,
+  "lat": 38.8893050,
+  "lon": -77.0349631
+},
+{
+  "type": "node",
+  "id": 8319509146,
+  "lat": 38.8891940,
+  "lon": -77.0352324
+},
+{
+  "type": "node",
+  "id": 8319509147,
+  "lat": 38.8892069,
+  "lon": -77.0353582
+},
+{
+  "type": "node",
+  "id": 8319509149,
+  "lat": 38.8899808,
+  "lon": -77.0352399
+},
+{
+  "type": "node",
+  "id": 8319509150,
+  "lat": 38.8899488,
+  "lon": -77.0352825
+},
+{
+  "type": "node",
+  "id": 8319509151,
+  "lat": 38.8899147,
+  "lon": -77.0353201
+},
+{
+  "type": "node",
+  "id": 8319509152,
+  "lat": 38.8898634,
+  "lon": -77.0353741
+},
+{
+  "type": "node",
+  "id": 8319509153,
+  "lat": 38.8898300,
+  "lon": -77.0354056
+},
+{
+  "type": "node",
+  "id": 8319509154,
+  "lat": 38.8898107,
+  "lon": -77.0354189
+},
+{
+  "type": "node",
+  "id": 8319509155,
+  "lat": 38.8897372,
+  "lon": -77.0354515
+},
+{
+  "type": "node",
+  "id": 8319509156,
+  "lat": 38.8896886,
+  "lon": -77.0354757
+},
+{
+  "type": "node",
+  "id": 8319509157,
+  "lat": 38.8899351,
+  "lon": -77.0351837
+},
+{
+  "type": "node",
+  "id": 8319509158,
+  "lat": 38.8898938,
+  "lon": -77.0351352
+},
+{
+  "type": "node",
+  "id": 8319509159,
+  "lat": 38.8898406,
+  "lon": -77.0350863
+},
+{
+  "type": "node",
+  "id": 8319509160,
+  "lat": 38.8897985,
+  "lon": -77.0350564
+},
+{
+  "type": "node",
+  "id": 8319509161,
+  "lat": 38.8897421,
+  "lon": -77.0350379
+},
+{
+  "type": "node",
+  "id": 8319509162,
+  "lat": 38.8892395,
+  "lon": -77.0350526
+},
+{
+  "type": "node",
+  "id": 8319509163,
+  "lat": 38.8891760,
+  "lon": -77.0350540
+},
+{
+  "type": "node",
+  "id": 8319509164,
+  "lat": 38.8891452,
+  "lon": -77.0350578
+},
+{
+  "type": "node",
+  "id": 8319509165,
+  "lat": 38.8891166,
+  "lon": -77.0350732
+},
+{
+  "type": "node",
+  "id": 8319509166,
+  "lat": 38.8890711,
+  "lon": -77.0351145
+},
+{
+  "type": "node",
+  "id": 8319509167,
+  "lat": 38.8890039,
+  "lon": -77.0351869
+},
+{
+  "type": "node",
+  "id": 8319509168,
+  "lat": 38.8889684,
+  "lon": -77.0352359
+},
+{
+  "type": "node",
+  "id": 8319509169,
+  "lat": 38.8889286,
+  "lon": -77.0352888
+},
+{
+  "type": "node",
+  "id": 8319509170,
+  "lat": 38.8888876,
+  "lon": -77.0353645
+},
+{
+  "type": "node",
+  "id": 8319509171,
+  "lat": 38.8888582,
+  "lon": -77.0354337
+},
+{
+  "type": "node",
+  "id": 8319509172,
+  "lat": 38.8888337,
+  "lon": -77.0355020
+},
+{
+  "type": "node",
+  "id": 8319509173,
+  "lat": 38.8888110,
+  "lon": -77.0355846
+},
+{
+  "type": "node",
+  "id": 8319509174,
+  "lat": 38.8887838,
+  "lon": -77.0357136
+},
+{
+  "type": "node",
+  "id": 8319509175,
+  "lat": 38.8887712,
+  "lon": -77.0358096
+},
+{
+  "type": "node",
+  "id": 8319509176,
+  "lat": 38.8887679,
+  "lon": -77.0359043
+},
+{
+  "type": "node",
+  "id": 8319509177,
+  "lat": 38.8887748,
+  "lon": -77.0360386
+},
+{
+  "type": "node",
+  "id": 8319509178,
+  "lat": 38.8887832,
+  "lon": -77.0361119
+},
+{
+  "type": "node",
+  "id": 8319509179,
+  "lat": 38.8887974,
+  "lon": -77.0362015
+},
+{
+  "type": "node",
+  "id": 8319509180,
+  "lat": 38.8888177,
+  "lon": -77.0362819
+},
+{
+  "type": "node",
+  "id": 8319509181,
+  "lat": 38.8888399,
+  "lon": -77.0363549
+},
+{
+  "type": "node",
+  "id": 8319509182,
+  "lat": 38.8888893,
+  "lon": -77.0364803
+},
+{
+  "type": "node",
+  "id": 8319509183,
+  "lat": 38.8889477,
+  "lon": -77.0365977
+},
+{
+  "type": "node",
+  "id": 8319509184,
+  "lat": 38.8889897,
+  "lon": -77.0366752
+},
+{
+  "type": "node",
+  "id": 8319509185,
+  "lat": 38.8890380,
+  "lon": -77.0367297
+},
+{
+  "type": "node",
+  "id": 8319509186,
+  "lat": 38.8890832,
+  "lon": -77.0367787
+},
+{
+  "type": "node",
+  "id": 8319509187,
+  "lat": 38.8891505,
+  "lon": -77.0368359
+},
+{
+  "type": "node",
+  "id": 8319509188,
+  "lat": 38.8892183,
+  "lon": -77.0368808
+},
+{
+  "type": "node",
+  "id": 8319509189,
+  "lat": 38.8892742,
+  "lon": -77.0369070
+},
+{
+  "type": "node",
+  "id": 8319509190,
+  "lat": 38.8893366,
+  "lon": -77.0369265
+},
+{
+  "type": "node",
+  "id": 8319509191,
+  "lat": 38.8894012,
+  "lon": -77.0369423
+},
+{
+  "type": "node",
+  "id": 8319509192,
+  "lat": 38.8894586,
+  "lon": -77.0369491
+},
+{
+  "type": "node",
+  "id": 8319509193,
+  "lat": 38.8895088,
+  "lon": -77.0369479
+},
+{
+  "type": "node",
+  "id": 8319509194,
+  "lat": 38.8895487,
+  "lon": -77.0369442
+},
+{
+  "type": "node",
+  "id": 8319509195,
+  "lat": 38.8896109,
+  "lon": -77.0369286
+},
+{
+  "type": "node",
+  "id": 8319509196,
+  "lat": 38.8896797,
+  "lon": -77.0369030
+},
+{
+  "type": "node",
+  "id": 8319509197,
+  "lat": 38.8897435,
+  "lon": -77.0368687
+},
+{
+  "type": "node",
+  "id": 8319509198,
+  "lat": 38.8898140,
+  "lon": -77.0368214
+},
+{
+  "type": "node",
+  "id": 8319509199,
+  "lat": 38.8898908,
+  "lon": -77.0367563
+},
+{
+  "type": "node",
+  "id": 8319509200,
+  "lat": 38.8899340,
+  "lon": -77.0366945
+},
+{
+  "type": "node",
+  "id": 8319509201,
+  "lat": 38.8899861,
+  "lon": -77.0366231
+},
+{
+  "type": "node",
+  "id": 8319509202,
+  "lat": 38.8900169,
+  "lon": -77.0365674
+},
+{
+  "type": "node",
+  "id": 8319509203,
+  "lat": 38.8900493,
+  "lon": -77.0364973
+},
+{
+  "type": "node",
+  "id": 8319509204,
+  "lat": 38.8900971,
+  "lon": -77.0363793
+},
+{
+  "type": "node",
+  "id": 8319509205,
+  "lat": 38.8901286,
+  "lon": -77.0362747
+},
+{
+  "type": "node",
+  "id": 8319509206,
+  "lat": 38.8901498,
+  "lon": -77.0361968
+},
+{
+  "type": "node",
+  "id": 8319509207,
+  "lat": 38.8901575,
+  "lon": -77.0361422
+},
+{
+  "type": "node",
+  "id": 8319509208,
+  "lat": 38.8901670,
+  "lon": -77.0360710
+},
+{
+  "type": "node",
+  "id": 8319509209,
+  "lat": 38.8901742,
+  "lon": -77.0359882
+},
+{
+  "type": "node",
+  "id": 8319509210,
+  "lat": 38.8901768,
+  "lon": -77.0359029
+},
+{
+  "type": "node",
+  "id": 8319509211,
+  "lat": 38.8901705,
+  "lon": -77.0358050
+},
+{
+  "type": "node",
+  "id": 8319509212,
+  "lat": 38.8901583,
+  "lon": -77.0357045
+},
+{
+  "type": "node",
+  "id": 8319509213,
+  "lat": 38.8901429,
+  "lon": -77.0356127
+},
+{
+  "type": "node",
+  "id": 8319509214,
+  "lat": 38.8901275,
+  "lon": -77.0355505
+},
+{
+  "type": "node",
+  "id": 8319509215,
+  "lat": 38.8901042,
+  "lon": -77.0354805
+},
+{
+  "type": "node",
+  "id": 8319509216,
+  "lat": 38.8900678,
+  "lon": -77.0353909
+},
+{
+  "type": "node",
+  "id": 8319509217,
+  "lat": 38.8900256,
+  "lon": -77.0353031
+},
+{
+  "type": "node",
+  "id": 8319509218,
+  "lat": 38.8899985,
+  "lon": -77.0352638
+},
+{
+  "type": "node",
+  "id": 8319509219,
+  "lat": 38.8900173,
+  "lon": -77.0351862
+},
+{
+  "type": "node",
+  "id": 8319509220,
+  "lat": 38.8900559,
+  "lon": -77.0351209
+},
+{
+  "type": "node",
+  "id": 8319509221,
+  "lat": 38.8900857,
+  "lon": -77.0350698
+},
+{
+  "type": "node",
+  "id": 8319509222,
+  "lat": 38.8901082,
+  "lon": -77.0350157
+},
+{
+  "type": "node",
+  "id": 8319509223,
+  "lat": 38.8901240,
+  "lon": -77.0349611
+},
+{
+  "type": "node",
+  "id": 8319509224,
+  "lat": 38.8901488,
+  "lon": -77.0348743
+},
+{
+  "type": "node",
+  "id": 8319509225,
+  "lat": 38.8901624,
+  "lon": -77.0348082
+},
+{
+  "type": "node",
+  "id": 8319509226,
+  "lat": 38.8901797,
+  "lon": -77.0346384
+},
+{
+  "type": "node",
+  "id": 8319509227,
+  "lat": 38.8901865,
+  "lon": -77.0345633
+},
+{
+  "type": "node",
+  "id": 8319509228,
+  "lat": 38.8901872,
+  "lon": -77.0345121
+},
+{
+  "type": "node",
+  "id": 8319509229,
+  "lat": 38.8901867,
+  "lon": -77.0344171
+},
+{
+  "type": "node",
+  "id": 8319509230,
+  "lat": 38.8901804,
+  "lon": -77.0343274
+},
+{
+  "type": "node",
+  "id": 8319509231,
+  "lat": 38.8901713,
+  "lon": -77.0342494
+},
+{
+  "type": "node",
+  "id": 8319509232,
+  "lat": 38.8901639,
+  "lon": -77.0341834
+},
+{
+  "type": "node",
+  "id": 8319509233,
+  "lat": 38.8901444,
+  "lon": -77.0340969
+},
+{
+  "type": "node",
+  "id": 8319509234,
+  "lat": 38.8901117,
+  "lon": -77.0339845
+},
+{
+  "type": "node",
+  "id": 8319509235,
+  "lat": 38.8900955,
+  "lon": -77.0339285
+},
+{
+  "type": "node",
+  "id": 8319509236,
+  "lat": 38.8900342,
+  "lon": -77.0337786
+},
+{
+  "type": "node",
+  "id": 8319509237,
+  "lat": 38.8900029,
+  "lon": -77.0337174
+},
+{
+  "type": "node",
+  "id": 8319509238,
+  "lat": 38.8899820,
+  "lon": -77.0336655
+},
+{
+  "type": "node",
+  "id": 8319509244,
+  "lat": 38.8890529,
+  "lon": -77.0334971
+},
+{
+  "type": "node",
+  "id": 8319509245,
+  "lat": 38.8890974,
+  "lon": -77.0334382
+},
+{
+  "type": "node",
+  "id": 8319509246,
+  "lat": 38.8891625,
+  "lon": -77.0333634
+},
+{
+  "type": "node",
+  "id": 8319509247,
+  "lat": 38.8892299,
+  "lon": -77.0332966
+},
+{
+  "type": "node",
+  "id": 8319509252,
+  "lat": 38.8900249,
+  "lon": -77.0336896
+},
+{
+  "type": "node",
+  "id": 8319509253,
+  "lat": 38.8900822,
+  "lon": -77.0337464
+},
+{
+  "type": "node",
+  "id": 8319509254,
+  "lat": 38.8901771,
+  "lon": -77.0338629
+},
+{
+  "type": "node",
+  "id": 8319509255,
+  "lat": 38.8902267,
+  "lon": -77.0339510
+},
+{
+  "type": "node",
+  "id": 8319509256,
+  "lat": 38.8903024,
+  "lon": -77.0340861
+},
+{
+  "type": "node",
+  "id": 8319509257,
+  "lat": 38.8903818,
+  "lon": -77.0342672
+},
+{
+  "type": "node",
+  "id": 8319509258,
+  "lat": 38.8904218,
+  "lon": -77.0343781
+},
+{
+  "type": "node",
+  "id": 8319509259,
+  "lat": 38.8904587,
+  "lon": -77.0344730
+},
+{
+  "type": "node",
+  "id": 8319509260,
+  "lat": 38.8904775,
+  "lon": -77.0345451
+},
+{
+  "type": "node",
+  "id": 8319509261,
+  "lat": 38.8905241,
+  "lon": -77.0348018
+},
+{
+  "type": "node",
+  "id": 8319509262,
+  "lat": 38.8905422,
+  "lon": -77.0349305
+},
+{
+  "type": "node",
+  "id": 8319509263,
+  "lat": 38.8905531,
+  "lon": -77.0350610
+},
+{
+  "type": "node",
+  "id": 8319509264,
+  "lat": 38.8905541,
+  "lon": -77.0352261
+},
+{
+  "type": "node",
+  "id": 8319509265,
+  "lat": 38.8905439,
+  "lon": -77.0353877
+},
+{
+  "type": "node",
+  "id": 8319509266,
+  "lat": 38.8905147,
+  "lon": -77.0355968
+},
+{
+  "type": "node",
+  "id": 8319509267,
+  "lat": 38.8904812,
+  "lon": -77.0357673
+},
+{
+  "type": "node",
+  "id": 8319509268,
+  "lat": 38.8904310,
+  "lon": -77.0359193
+},
+{
+  "type": "node",
+  "id": 8319509269,
+  "lat": 38.8903647,
+  "lon": -77.0360926
+},
+{
+  "type": "node",
+  "id": 8319509270,
+  "lat": 38.8902967,
+  "lon": -77.0362390
+},
+{
+  "type": "node",
+  "id": 8319509271,
+  "lat": 38.8902093,
+  "lon": -77.0363904
+},
+{
+  "type": "node",
+  "id": 8319509272,
+  "lat": 38.8901224,
+  "lon": -77.0365180
+},
+{
+  "type": "node",
+  "id": 8319509273,
+  "lat": 38.8900247,
+  "lon": -77.0366445
+},
+{
+  "type": "node",
+  "id": 8319509274,
+  "lat": 38.8899502,
+  "lon": -77.0367240
+},
+{
+  "type": "node",
+  "id": 8319509275,
+  "lat": 38.8901449,
+  "lon": -77.0364851
+},
+{
+  "type": "node",
+  "id": 8319509276,
+  "lat": 38.8902152,
+  "lon": -77.0364517
+},
+{
+  "type": "node",
+  "id": 8319509277,
+  "lat": 38.8903502,
+  "lon": -77.0363890
+},
+{
+  "type": "node",
+  "id": 8319509278,
+  "lat": 38.8904491,
+  "lon": -77.0363545
+},
+{
+  "type": "node",
+  "id": 8319509279,
+  "lat": 38.8905218,
+  "lon": -77.0363373
+},
+{
+  "type": "node",
+  "id": 8319509280,
+  "lat": 38.8905594,
+  "lon": -77.0363330
+},
+{
+  "type": "node",
+  "id": 8319509281,
+  "lat": 38.8906129,
+  "lon": -77.0363316
+},
+{
+  "type": "node",
+  "id": 8319509282,
+  "lat": 38.8906836,
+  "lon": -77.0363323
+},
+{
+  "type": "node",
+  "id": 8319509283,
+  "lat": 38.8907572,
+  "lon": -77.0363411
+},
+{
+  "type": "node",
+  "id": 8319509284,
+  "lat": 38.8908164,
+  "lon": -77.0363619
+},
+{
+  "type": "node",
+  "id": 8319509285,
+  "lat": 38.8909298,
+  "lon": -77.0364271
+},
+{
+  "type": "node",
+  "id": 8319509286,
+  "lat": 38.8909937,
+  "lon": -77.0364606
+},
+{
+  "type": "node",
+  "id": 8319509287,
+  "lat": 38.8910559,
+  "lon": -77.0364890
+},
+{
+  "type": "node",
+  "id": 8319509288,
+  "lat": 38.8911043,
+  "lon": -77.0365060
+},
+{
+  "type": "node",
+  "id": 8319509289,
+  "lat": 38.8911612,
+  "lon": -77.0365225
+},
+{
+  "type": "node",
+  "id": 8319509290,
+  "lat": 38.8912252,
+  "lon": -77.0365377
+},
+{
+  "type": "node",
+  "id": 8319509291,
+  "lat": 38.8912913,
+  "lon": -77.0365464
+},
+{
+  "type": "node",
+  "id": 8319509292,
+  "lat": 38.8913664,
+  "lon": -77.0365521
+},
+{
+  "type": "node",
+  "id": 8319509293,
+  "lat": 38.8914205,
+  "lon": -77.0365535
+},
+{
+  "type": "node",
+  "id": 8319509294,
+  "lat": 38.8916350,
+  "lon": -77.0365477
+},
+{
+  "type": "node",
+  "id": 8319509295,
+  "lat": 38.8917063,
+  "lon": -77.0365472
+},
+{
+  "type": "node",
+  "id": 8319509296,
+  "lat": 38.8917072,
+  "lon": -77.0367051
+},
+{
+  "type": "node",
+  "id": 8319509297,
+  "lat": 38.8917073,
+  "lon": -77.0370788
+},
+{
+  "type": "node",
+  "id": 8319509298,
+  "lat": 38.8917613,
+  "lon": -77.0370787
+},
+{
+  "type": "node",
+  "id": 8319509299,
+  "lat": 38.8917614,
+  "lon": -77.0372689
+},
+{
+  "type": "node",
+  "id": 8319509300,
+  "lat": 38.8919209,
+  "lon": -77.0372688
+},
+{
+  "type": "node",
+  "id": 8319509301,
+  "lat": 38.8918450,
+  "lon": -77.0372689
+},
+{
+  "type": "node",
+  "id": 8319509302,
+  "lat": 38.8918425,
+  "lon": -77.0367050
+},
+{
+  "type": "node",
+  "id": 8319509303,
+  "lat": 38.8918438,
+  "lon": -77.0369923
+},
+{
+  "type": "node",
+  "id": 8319509304,
+  "lat": 38.8918241,
+  "lon": -77.0369732
+},
+{
+  "type": "node",
+  "id": 8319509305,
+  "lat": 38.8918064,
+  "lon": -77.0369640
+},
+{
+  "type": "node",
+  "id": 8319509306,
+  "lat": 38.8917942,
+  "lon": -77.0369586
+},
+{
+  "type": "node",
+  "id": 8319509307,
+  "lat": 38.8917812,
+  "lon": -77.0369553
+},
+{
+  "type": "node",
+  "id": 8319509308,
+  "lat": 38.8917672,
+  "lon": -77.0369543
+},
+{
+  "type": "node",
+  "id": 8319509309,
+  "lat": 38.8917556,
+  "lon": -77.0369537
+},
+{
+  "type": "node",
+  "id": 8319509310,
+  "lat": 38.8917407,
+  "lon": -77.0369537
+},
+{
+  "type": "node",
+  "id": 8319509311,
+  "lat": 38.8917073,
+  "lon": -77.0369621
+},
+{
+  "type": "node",
+  "id": 8319509312,
+  "lat": 38.8917033,
+  "lon": -77.0360132
+},
+{
+  "type": "node",
+  "id": 8319509313,
+  "lat": 38.8917586,
+  "lon": -77.0360127
+},
+{
+  "type": "node",
+  "id": 8319509314,
+  "lat": 38.8917575,
+  "lon": -77.0358273
+},
+{
+  "type": "node",
+  "id": 8319509315,
+  "lat": 38.8919213,
+  "lon": -77.0358257
+},
+{
+  "type": "node",
+  "id": 8319509316,
+  "lat": 38.8907867,
+  "lon": -77.0363515
+},
+{
+  "type": "node",
+  "id": 8319509317,
+  "lat": 38.8907414,
+  "lon": -77.0363013
+},
+{
+  "type": "node",
+  "id": 8319509318,
+  "lat": 38.8906833,
+  "lon": -77.0362363
+},
+{
+  "type": "node",
+  "id": 8319509319,
+  "lat": 38.8906309,
+  "lon": -77.0361701
+},
+{
+  "type": "node",
+  "id": 8319509320,
+  "lat": 38.8905922,
+  "lon": -77.0360997
+},
+{
+  "type": "node",
+  "id": 8319509321,
+  "lat": 38.8905580,
+  "lon": -77.0360202
+},
+{
+  "type": "node",
+  "id": 8319509322,
+  "lat": 38.8905339,
+  "lon": -77.0359440
+},
+{
+  "type": "node",
+  "id": 8319509323,
+  "lat": 38.8905112,
+  "lon": -77.0358238
+},
+{
+  "type": "node",
+  "id": 8319509324,
+  "lat": 38.8904943,
+  "lon": -77.0357006
+},
+{
+  "type": "node",
+  "id": 8319509325,
+  "lat": 38.8899356,
+  "lon": -77.0367319
+},
+{
+  "type": "node",
+  "id": 8319509326,
+  "lat": 38.8899357,
+  "lon": -77.0370731
+},
+{
+  "type": "node",
+  "id": 8319509349,
+  "lat": 38.8904962,
+  "lon": -77.0375637
+},
+{
+  "type": "node",
+  "id": 8319509350,
+  "lat": 38.8904314,
+  "lon": -77.0375123
+},
+{
+  "type": "node",
+  "id": 8319509351,
+  "lat": 38.8903582,
+  "lon": -77.0374435
+},
+{
+  "type": "node",
+  "id": 8319509352,
+  "lat": 38.8903003,
+  "lon": -77.0373828
+},
+{
+  "type": "node",
+  "id": 8319509353,
+  "lat": 38.8902424,
+  "lon": -77.0373160
+},
+{
+  "type": "node",
+  "id": 8319509354,
+  "lat": 38.8901859,
+  "lon": -77.0372370
+},
+{
+  "type": "node",
+  "id": 8319509355,
+  "lat": 38.8901293,
+  "lon": -77.0371456
+},
+{
+  "type": "node",
+  "id": 8319509356,
+  "lat": 38.8900732,
+  "lon": -77.0370466
+},
+{
+  "type": "node",
+  "id": 8319509357,
+  "lat": 38.8900022,
+  "lon": -77.0368996
+},
+{
+  "type": "node",
+  "id": 8319509358,
+  "lat": 38.8899779,
+  "lon": -77.0368376
+},
+{
+  "type": "node",
+  "id": 8319509359,
+  "lat": 38.8899667,
+  "lon": -77.0367824
+},
+{
+  "type": "node",
+  "id": 8319509360,
+  "lat": 38.8899671,
+  "lon": -77.0367060
+},
+{
+  "type": "node",
+  "id": 8319509365,
+  "lat": 38.8906003,
+  "lon": -77.0339771
+},
+{
+  "type": "node",
+  "id": 8319509366,
+  "lat": 38.8905729,
+  "lon": -77.0340315
+},
+{
+  "type": "node",
+  "id": 8319509367,
+  "lat": 38.8905361,
+  "lon": -77.0341102
+},
+{
+  "type": "node",
+  "id": 8319509368,
+  "lat": 38.8904977,
+  "lon": -77.0342116
+},
+{
+  "type": "node",
+  "id": 8319509369,
+  "lat": 38.8904765,
+  "lon": -77.0343070
+},
+{
+  "type": "node",
+  "id": 8319509370,
+  "lat": 38.8904650,
+  "lon": -77.0343968
+},
+{
+  "type": "node",
+  "id": 8319509377,
+  "lat": 38.8901955,
+  "lon": -77.0338957
+},
+{
+  "type": "node",
+  "id": 8319509378,
+  "lat": 38.8889683,
+  "lon": -77.0366479
+},
+{
+  "type": "node",
+  "id": 8319509379,
+  "lat": 38.8889608,
+  "lon": -77.0370113
+},
+{
+  "type": "node",
+  "id": 8319509380,
+  "lat": 38.8889243,
+  "lon": -77.0370568
+},
+{
+  "type": "node",
+  "id": 8319509381,
+  "lat": 38.8888946,
+  "lon": -77.0371135
+},
+{
+  "type": "node",
+  "id": 8319509382,
+  "lat": 38.8888670,
+  "lon": -77.0371643
+},
+{
+  "type": "node",
+  "id": 8319509383,
+  "lat": 38.8888475,
+  "lon": -77.0371908
+},
+{
+  "type": "node",
+  "id": 8319509384,
+  "lat": 38.8888155,
+  "lon": -77.0372238
+},
+{
+  "type": "node",
+  "id": 8319509385,
+  "lat": 38.8887782,
+  "lon": -77.0372591
+},
+{
+  "type": "node",
+  "id": 8319509386,
+  "lat": 38.8887439,
+  "lon": -77.0372843
+},
+{
+  "type": "node",
+  "id": 8319509387,
+  "lat": 38.8887115,
+  "lon": -77.0373053
+},
+{
+  "type": "node",
+  "id": 8319509388,
+  "lat": 38.8886793,
+  "lon": -77.0373201
+},
+{
+  "type": "node",
+  "id": 8319509389,
+  "lat": 38.8886403,
+  "lon": -77.0373328
+},
+{
+  "type": "node",
+  "id": 8319509390,
+  "lat": 38.8885993,
+  "lon": -77.0373403
+},
+{
+  "type": "node",
+  "id": 8319509391,
+  "lat": 38.8885653,
+  "lon": -77.0373419
+},
+{
+  "type": "node",
+  "id": 8319509392,
+  "lat": 38.8885365,
+  "lon": -77.0373430
+},
+{
+  "type": "node",
+  "id": 8319509393,
+  "lat": 38.8885052,
+  "lon": -77.0373398
+},
+{
+  "type": "node",
+  "id": 8319509394,
+  "lat": 38.8884719,
+  "lon": -77.0373318
+},
+{
+  "type": "node",
+  "id": 8319509395,
+  "lat": 38.8884442,
+  "lon": -77.0373221
+},
+{
+  "type": "node",
+  "id": 8319509396,
+  "lat": 38.8884074,
+  "lon": -77.0373025
+},
+{
+  "type": "node",
+  "id": 8319509404,
+  "lat": 38.8879549,
+  "lon": -77.0374611
+},
+{
+  "type": "node",
+  "id": 8319509405,
+  "lat": 38.8879757,
+  "lon": -77.0374434
+},
+{
+  "type": "node",
+  "id": 8319509406,
+  "lat": 38.8880006,
+  "lon": -77.0374068
+},
+{
+  "type": "node",
+  "id": 8319509407,
+  "lat": 38.8880250,
+  "lon": -77.0373516
+},
+{
+  "type": "node",
+  "id": 8319509408,
+  "lat": 38.8880468,
+  "lon": -77.0373105
+},
+{
+  "type": "node",
+  "id": 8319509409,
+  "lat": 38.8880715,
+  "lon": -77.0372931
+},
+{
+  "type": "node",
+  "id": 8319509410,
+  "lat": 38.8881079,
+  "lon": -77.0372777
+},
+{
+  "type": "node",
+  "id": 8319509411,
+  "lat": 38.8881374,
+  "lon": -77.0372700
+},
+{
+  "type": "node",
+  "id": 8319509412,
+  "lat": 38.8881612,
+  "lon": -77.0372691
+},
+{
+  "type": "node",
+  "id": 8319509413,
+  "lat": 38.8882124,
+  "lon": -77.0372783
+},
+{
+  "type": "node",
+  "id": 8319509414,
+  "lat": 38.8882543,
+  "lon": -77.0373014
+},
+{
+  "type": "node",
+  "id": 8319509415,
+  "lat": 38.8882734,
+  "lon": -77.0373212
+},
+{
+  "type": "node",
+  "id": 8319509416,
+  "lat": 38.8882919,
+  "lon": -77.0373493
+},
+{
+  "type": "node",
+  "id": 8319509417,
+  "lat": 38.8883084,
+  "lon": -77.0373926
+},
+{
+  "type": "node",
+  "id": 8319509418,
+  "lat": 38.8883457,
+  "lon": -77.0375246
+},
+{
+  "type": "node",
+  "id": 8319509419,
+  "lat": 38.8883508,
+  "lon": -77.0375538
+},
+{
+  "type": "node",
+  "id": 8319509425,
+  "lat": 38.8882154,
+  "lon": -77.0375612
+},
+{
+  "type": "node",
+  "id": 8319509426,
+  "lat": 38.8881728,
+  "lon": -77.0375272
+},
+{
+  "type": "node",
+  "id": 8319509427,
+  "lat": 38.8883343,
+  "lon": -77.0375650
+},
+{
+  "type": "node",
+  "id": 8319509428,
+  "lat": 38.8882417,
+  "lon": -77.0374931
+},
+{
+  "type": "node",
+  "id": 8319509429,
+  "lat": 38.8880370,
+  "lon": -77.0373290
+},
+{
+  "type": "node",
+  "id": 8319509430,
+  "lat": 38.8880770,
+  "lon": -77.0373693
+},
+{
+  "type": "node",
+  "id": 8402702382,
+  "lat": 38.8922161,
+  "lon": -77.0364259
+},
+{
+  "type": "node",
+  "id": 8402714220,
+  "lat": 38.8922161,
+  "lon": -77.0366763
+},
+{
+  "type": "node",
+  "id": 9540456339,
+  "lat": 38.8919213,
+  "lon": -77.0363852
+},
+{
+  "type": "node",
+  "id": 9540456340,
+  "lat": 38.8917054,
+  "lon": -77.0363859
+},
+{
+  "type": "node",
+  "id": 9540456341,
+  "lat": 38.8918425,
+  "lon": -77.0363855
+},
+{
+  "type": "node",
+  "id": 9540456342,
+  "lat": 38.8918415,
+  "lon": -77.0358265
+},
+{
+  "type": "node",
+  "id": 9540456343,
+  "lat": 38.8919227,
+  "lon": -77.0350126
+},
+{
+  "type": "node",
+  "id": 9540456344,
+  "lat": 38.8919815,
+  "lon": -77.0350125
+},
+{
+  "type": "node",
+  "id": 9540456345,
+  "lat": 38.8919833,
+  "lon": -77.0364237
+},
+{
+  "type": "node",
+  "id": 9540456348,
+  "lat": 38.8919929,
+  "lon": -77.0366741
+},
+{
+  "type": "node",
+  "id": 9540456349,
+  "lat": 38.8919881,
+  "lon": -77.0366844
+},
+{
+  "type": "node",
+  "id": 9540456350,
+  "lat": 38.8918420,
+  "lon": -77.0360959
+},
+{
+  "type": "node",
+  "id": 9540456351,
+  "lat": 38.8918225,
+  "lon": -77.0361187
+},
+{
+  "type": "node",
+  "id": 9540456352,
+  "lat": 38.8918056,
+  "lon": -77.0361300
+},
+{
+  "type": "node",
+  "id": 9540456353,
+  "lat": 38.8917938,
+  "lon": -77.0361369
+},
+{
+  "type": "node",
+  "id": 9540456354,
+  "lat": 38.8917811,
+  "lon": -77.0361417
+},
+{
+  "type": "node",
+  "id": 9540456355,
+  "lat": 38.8917673,
+  "lon": -77.0361444
+},
+{
+  "type": "node",
+  "id": 9540456356,
+  "lat": 38.8917558,
+  "lon": -77.0361464
+},
+{
+  "type": "node",
+  "id": 9540456357,
+  "lat": 38.8917409,
+  "lon": -77.0361482
+},
+{
+  "type": "node",
+  "id": 9540456358,
+  "lat": 38.8917040,
+  "lon": -77.0361438
+},
+{
+  "type": "node",
+  "id": 10104480178,
+  "lat": 38.8889203,
+  "lon": -77.0366119
+},
+{
+  "type": "node",
+  "id": 10104480179,
+  "lat": 38.8888947,
+  "lon": -77.0365875
+},
+{
+  "type": "node",
+  "id": 10104480180,
+  "lat": 38.8888624,
+  "lon": -77.0365522
+},
+{
+  "type": "node",
+  "id": 10104480181,
+  "lat": 38.8888216,
+  "lon": -77.0364973
+},
+{
+  "type": "node",
+  "id": 10104480182,
+  "lat": 38.8887732,
+  "lon": -77.0364315
+},
+{
+  "type": "node",
+  "id": 10104480183,
+  "lat": 38.8887334,
+  "lon": -77.0363681
+},
+{
+  "type": "node",
+  "id": 10104480184,
+  "lat": 38.8886897,
+  "lon": -77.0362986
+},
+{
+  "type": "node",
+  "id": 10104480185,
+  "lat": 38.8886594,
+  "lon": -77.0362413
+},
+{
+  "type": "node",
+  "id": 10104480186,
+  "lat": 38.8886280,
+  "lon": -77.0361791
+},
+{
+  "type": "node",
+  "id": 10104480187,
+  "lat": 38.8885958,
+  "lon": -77.0361096
+},
+{
+  "type": "node",
+  "id": 10104480188,
+  "lat": 38.8885711,
+  "lon": -77.0360535
+},
+{
+  "type": "node",
+  "id": 10104480189,
+  "lat": 38.8885512,
+  "lon": -77.0359987
+},
+{
+  "type": "node",
+  "id": 10104480190,
+  "lat": 38.8885227,
+  "lon": -77.0359194
+},
+{
+  "type": "node",
+  "id": 10104480191,
+  "lat": 38.8885047,
+  "lon": -77.0358658
+},
+{
+  "type": "node",
+  "id": 10104480192,
+  "lat": 38.8884866,
+  "lon": -77.0358097
+},
+{
+  "type": "node",
+  "id": 10104480193,
+  "lat": 38.8884667,
+  "lon": -77.0357365
+},
+{
+  "type": "node",
+  "id": 10104480194,
+  "lat": 38.8884496,
+  "lon": -77.0356573
+},
+{
+  "type": "node",
+  "id": 10104480195,
+  "lat": 38.8884335,
+  "lon": -77.0355683
+},
+{
+  "type": "node",
+  "id": 10104480196,
+  "lat": 38.8884221,
+  "lon": -77.0355000
+},
+{
+  "type": "node",
+  "id": 10104480197,
+  "lat": 38.8884126,
+  "lon": -77.0354256
+},
+{
+  "type": "node",
+  "id": 10104480198,
+  "lat": 38.8884050,
+  "lon": -77.0353306
+},
+{
+  "type": "node",
+  "id": 10104480199,
+  "lat": 38.8884022,
+  "lon": -77.0352330
+},
+{
+  "type": "node",
+  "id": 10104480200,
+  "lat": 38.8884003,
+  "lon": -77.0351379
+},
+{
+  "type": "node",
+  "id": 10104480201,
+  "lat": 38.8884022,
+  "lon": -77.0350611
+},
+{
+  "type": "node",
+  "id": 10104480202,
+  "lat": 38.8884079,
+  "lon": -77.0349758
+},
+{
+  "type": "node",
+  "id": 10104480203,
+  "lat": 38.8884183,
+  "lon": -77.0348758
+},
+{
+  "type": "node",
+  "id": 10104480204,
+  "lat": 38.8884316,
+  "lon": -77.0347709
+},
+{
+  "type": "node",
+  "id": 10104480205,
+  "lat": 38.8884506,
+  "lon": -77.0346661
+},
+{
+  "type": "node",
+  "id": 10104480206,
+  "lat": 38.8884667,
+  "lon": -77.0345929
+},
+{
+  "type": "node",
+  "id": 11565476196,
+  "lat": 38.8889527,
+  "lon": -77.0375591
+},
+{
+  "type": "node",
+  "id": 11946333852,
+  "lat": 38.8878946,
+  "lon": -77.0370938
+},
+{
+  "type": "node",
+  "id": 12372750307,
+  "lat": 38.8894998,
+  "lon": -77.0350214
+},
+{
+  "type": "node",
+  "id": 13092584528,
+  "lat": 38.8894517,
+  "lon": -77.0350212
+},
+{
+  "type": "node",
+  "id": 13093078094,
+  "lat": 38.8880272,
+  "lon": -77.0342581
+},
+{
+  "type": "node",
+  "id": 13093078096,
+  "lat": 38.8880204,
+  "lon": -77.0342399
+},
+{
+  "type": "node",
+  "id": 13093078098,
+  "lat": 38.8881023,
+  "lon": -77.0342374
+},
+{
+  "type": "node",
+  "id": 13093086845,
+  "lat": 38.8877959,
+  "lon": -77.0344792
+},
+{
+  "type": "node",
+  "id": 13093086846,
+  "lat": 38.8877848,
+  "lon": -77.0344767
+},
+{
+  "type": "node",
+  "id": 13093094303,
+  "lat": 38.8881072,
+  "lon": -77.0342201
+},
+{
+  "type": "node",
+  "id": 13093094304,
+  "lat": 38.8880669,
+  "lon": -77.0342767
+},
+{
+  "type": "node",
+  "id": 13093094305,
+  "lat": 38.8880267,
+  "lon": -77.0341991
+},
+{
+  "type": "node",
+  "id": 13093094306,
+  "lat": 38.8880199,
+  "lon": -77.0342186
+},
+{
+  "type": "node",
+  "id": 13093094310,
+  "lat": 38.8880634,
+  "lon": -77.0341627
+},
+{
+  "type": "node",
+  "id": 13093094312,
+  "lat": 38.8880753,
+  "lon": -77.0341623
+},
+{
+  "type": "node",
+  "id": 13093094323,
+  "lat": 38.8880485,
+  "lon": -77.0341701
+},
+{
+  "type": "node",
+  "id": 13724119950,
+  "lat": 38.8892261,
+  "lon": -77.0354169
+},
+{
+  "type": "node",
+  "id": 13874345822,
+  "lat": 38.8899665,
+  "lon": -77.0366499
+}
+
+  ]
+}
