@@ -6,11 +6,12 @@ Goal: the city has sound. Cars have engines and tyres, the wind moves with speed
 
 Status today (checked 2026-12-29 on `origin/main` 9993839): there is no audio code and no audio file in the repo. `docs/ARCHITECTURE.md` puts audio in `game/play/`, which does not exist yet. `config/sources.yaml` has no audio source. The only audio mention in the repo is a PulseAudio error filter in `tools/shot.sh`, because the runner has no sound driver.
 
-Dependencies: Phase 10 (the Phase 10 vehicle: speed and engine state), Phase 11 (traffic and police: sirens and the wanted level), Phase 12 (the `user://settings.cfg` keys for volumes, which Phase 12 names as a contract), and PR #152 (step 6.7.2), which makes `FrameProbe` print the `PASS: FRAME frames=N ... over50=N` line that step 13.5.2 counts. Phase 13 does not need a GPU; its Godot Checks run on the CI runner with a dummy audio driver.
+Dependencies: Phase 10 (the Phase 10 vehicle: speed and engine state), Phase 11 (traffic and police: sirens and the wanted level), Phase 12 (the `user://settings.cfg` keys for volumes, which Phase 12 names as a contract), and PR #152 (step 6.7.2), whose frame-timing code (`game/scripts/frame_probe.gd`) step 13.5.2 reuses. Phase 13 does not need a GPU; its Godot Checks run on the CI runner with a dummy audio driver.
 
 Conventions used by the Checks (same as Phases 2 to 12):
 - Godot test scenes print one line on success: `PASS: <NAME> <key>=<value> ...`. A Check runs the scene with `tools/shot.sh` and counts the PASS line with `grep -c`. A Check prints `1` on success.
 - Godot Checks need the dummy audio driver (`AUDIO_DRIVER=Dummy`, see step 13.2.2) so that the runner, which has no sound card, can run them.
+- **No lowercase `audio` in a PASS line.** `tools/shot.sh` line 13 drops every output line that contains `ALSA`, `snd_`, `audio`, `SSAO`, `SSIL`, `Forward+` or starts with spaces and `at:` (the `grep -v` is case-sensitive). Checked on main: `PASS: buses audio=ok` is dropped, `PASS: AUDIO BUSES buses=5 saved=1` survives. So every PASS payload in this phase uses an uppercase label and words such as `sounds=`, never `audio_players=`. `tools/shot.sh` is Forge's file; 13.2.2 needs Forge's claim before it changes the script.
 - Python Checks use the standard library only (`wave`, `json`, `math`, `random`) so they run in the sandbox as well as on the runner.
 - The gate's Check counts unticked steps by their three-part id (`13.x.y`), anchored at the start of the line. It cannot count its own two-part line `13.6`, and it does count a later step such as `13.6.1` (a two-part pattern `13.[1-5]` would miss `13.6.1`).
 
@@ -107,8 +108,8 @@ Licence rule for every sound (added to `docs/ASSETS.md` by 13.1.3): a clip is ei
   - Log: `tools/log.sh DONE 13.5.1 "32-voice cap holds"`
 
 - [ ] **13.5.2** Hold the frame budget with sound on.
-  - Do: run `FrameProbe` on the pilot with the audio scripts on and the Phase 11 traffic at the `low` cap. The probe prints `over50=N`; N must be 0 (the rule in `docs/PERFORMANCE.md`: no frame over 50 ms in normal driving). The sandbox has no GPU, so the run is on the runner. Record the printed line in `docs/LOG.md`.
-  - Check: `AUDIO_DRIVER=Dummy GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/FrameProbe.tscn out/preview/audio_frame.png 300 | grep -cE "PASS: FRAME frames=300 .*over50=0 "` prints `1`. The `frames=300` part matters: before PR #152, the probe could print `over50=0 frames=0` (CI run 52635863651), which a bare `over50=0` grep counts as a pass.
+  - Do: create `game/scenes/tests/AudioFrameProbe.tscn` and its script. It is not `FrameProbe.tscn`: on main that scene is an empty `Node3D` with a camera and a label, so timing it says nothing about the city. `AudioFrameProbe.tscn` loads the pilot streaming set (as `game/scenes/PilotStreamed.tscn` does), the Phase 11 traffic at the `low` cap, and every sound node from 13.3 and 13.4. It times 300 frames with the timing code in `game/scripts/frame_probe.gd` (as changed by PR #152), and prints one line `PASS: SOUND FRAME packs=<n> sounds=<n> frames=300 over50=<n>`. `packs` is the number of packs loaded and `sounds` the number of sound players in the tree. If `packs` or `sounds` is 0, it prints `FAIL: SOUND FRAME` instead. The sandbox has no GPU, so the run is on the runner. Record the printed line in `docs/LOG.md`.
+  - Check: `AUDIO_DRIVER=Dummy GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/AudioFrameProbe.tscn out/preview/audio_frame.png 300 | grep -cE "PASS: SOUND FRAME packs=[1-9][0-9]* sounds=[1-9][0-9]* frames=300 over50=0 "` prints `1`. The `packs` and `sounds` counts are what stop an empty scene from passing: a bare `over50=0` grep passes a scene with nothing in it.
   - Done when: the count prints `1`. If it prints `0`, the step records `BLOCKED` with the printed `worst=` value, and is not ticked.
   - Log: `tools/log.sh DONE 13.5.2 "sound inside the frame budget: <worst> ms worst"`
 
