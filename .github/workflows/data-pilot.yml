@@ -69,9 +69,11 @@ jobs:
           # pull_request runs the PR-comment step posts the log.
           # --retry-all-errors: --retry 3 alone does not retry HTTP errors
           # (e.g. a 503), which is the known intermittent Geofabrik failure.
-          # --retry 8 --retry-delay 30 --retry-max-time 900: run 52753213452
-          # (head 0c0d06b) got 4 connect refusals within ~4 s, so the default
-          # 1 s backoff gave up before the host came back. Up to ~15 min now.
+          # Run 52753213452 (head 0c0d06b): the old --retry 3 made 4 attempts,
+          # each refused after about 1 s, with a default backoff of 1, 2, 4 s
+          # (about 7 s in total, measured with curl 8.14.1). The outage was
+          # longer than that. --retry 8 --retry-delay 30 --retry-max-time 900
+          # waits up to about 15 min. Whether it returns in time is UNVERIFIED.
           mkdir -p data/raw logs
           rm -f logs/download_fail.md logs/download_dem.log
           set +e
