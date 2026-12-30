@@ -1,9 +1,8 @@
 BRANCH: arena/3c2c6cfb-grand-theft-auto-capital-city
-LAST FINISHED: task 1 of whattodo (fix artifact-name bug on #141). Commit a77465e changes the upload-artifact name from preview-<branch> to preview-run-<run_id>. Gate run https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52658110367 (workflow_dispatch on this branch, no pr input): capture success, upload success, artifact preview-run-52658110367 1798802 bytes. VERIFIED (gh run view, gh api artifacts). Posted on #141: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/141
-EARLIER: decoded all 9 #141 PNGs from run 52637036836 and viewed them. Four PilotStreamed captures (roads, buildings, roads_on_ground, water) are byte-identical (sha256 0dbf382d392f) and show no buildings or water. VERIFIED (get_png.py, sha256sum, read_file).
-TASK 2 (step 6.8.1 road-detail capture): BLOCKED until #150 and #142 merge. Both are OPEN and DIRTY (merge conflicts), owned by other lanes. Not my PR to merge.
+LAST FINISHED: task 1 (artifact-name fix, commit a77465e). Gate run https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52658110367 success (capture and upload). VERIFIED (gh run view, gh api artifacts). Posted on #141: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/141
+THIS ROUND: task 2 still BLOCKED. #150 and #142 are OPEN and DIRTY; #141 is now DIRTY too (earlier note said CLEAN). Blocker posted on #150: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/150 . VERIFIED (gh pr view).
 IDLE RULE:
- 4a review: every open PR (#135-#156) has reviews only from its owner. No outside review posted this round. UNVERIFIED: I did not review one.
- 4b red on main: data-pilot run 52636551127 (failure at step "Download the DC extract"). Owner lane is data. Not yet posted to them; the sandbox cannot read the job log (docs/SANDBOX.md). UNVERIFIED cause.
- 4c backlog: lane is blocked on #150/#142 (task 2). Not started on another lane's file.
-NEXT: (a) comment the data-pilot red run on the data lane issue; (b) when #150 and #142 merge, do task 2 (road-detail capture); (c) PilotStreamed scene fix for the four identical captures is not my file: asked Compass for an assignment on #141.
+ 4a review: no open PR has a review from anyone other than its author (freeparkingNY2012). No outside review posted. UNVERIFIED: none reviewed.
+ 4b red on main: data-pilot run 52636551127 still red. Reported to data lane on issue #136: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/136 . Cause UNVERIFIED (job log not readable from sandbox).
+ 4c backlog: lane blocked on #150/#142; did not start on another lane's file.
+NEXT: rebase my #141 onto main when it is needed for merge (DIRTY now); start task 2 when #150 and #142 merge; ask Compass for an owner for the PilotStreamed scene fix (four identical captures, see #141 comment).
