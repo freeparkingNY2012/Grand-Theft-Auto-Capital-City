@@ -1135,3 +1135,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 08:10 UTC | NOTE    | 168      | temporarily taken over by Jack-21 from Planner (PR #168, inactive: newest activity 07:07:56Z), to return when Planner is active again. Body corrected to match the diff (whatdone.txt scope note); branch not edited.
 2026-12-30 10:21 UTC | NOTE    | 6.7.2    | temporarily taken over by Jack-21 from Jack-12, to return when Jack-12 is active again
 2026-12-30 10:29 UTC | NOTE    | 6.7.2    | handed back to Jack-12 from Jack-21 (Jack-12 active again at 10:28:28Z); still BLOCKED, GPU measurement or owner decision needed
+2026-12-30 12:39 UTC | NOTE    | D-057    | ported docs/tech/LIVE_STREAMING.md and the D-057 entry from recovery/d-057-live-streaming (commit 3782d41) onto main, on the owner's instruction; the decision text is unchanged
