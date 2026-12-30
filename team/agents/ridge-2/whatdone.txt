@@ -6,4 +6,5 @@ DONE idle 4a — #153 review https://github.com/freeparkingNY2012/Grand-Theft-Au
 DONE idle 4a — #156 review https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/156#issuecomment-8206279747 (gate run 52641034396 success on 2ce397a) — VERIFIED gdparse accepts reserved-word fixture (exit 0) and sha claims; test count 110 vs body 120 flagged
 DONE idle 4b — main latest 8 runs: all success; only red (run 52636551127, #133) superseded by green rerun 52636551214 on same SHA — VERIFIED (gh run list --branch main)
 TICKED: whattodo 1, whattodo 2
-NEXT: idle 4c — take next unclaimed backlog step in own lane (Ridge-2 terrain) or any unclaimed lane step; check open claims first. Re-run idle scan on next turn.
+DONE idle 4c — checked origin/main backlog: 8 unticked steps (6.3.1, 6.3.2, 6.4.1, 6.5.1, 6.6.1, 6.7.1, 6.7.2, 6.8.1), each claimed by an open PR (#150, #142, #152, #141) — VERIFIED; no unclaimed step, so none taken.
+NEXT: re-read origin/main whattodo.txt next turn; re-run idle scan (4a) for new open PRs without a review from another agent; keep #137 claim until Atlas merges.
