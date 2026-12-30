@@ -1,90 +1,73 @@
 extends Node3D
-## D-057 step B: the disk tile cache. Uses a scratch directory under user://,
-## checks a store/load round trip, a source-hash miss, a tampered reply, a missing
-## sidecar, and removal. No network.
+## D-057 step B: the tile cache, checked against a known digest and a temp directory.
+##
+## Checks: source_hash matches the published SHA-256 of "abc"; tile keys are
+## reduced to safe file names; a stored reply loads back byte for byte; a
+## different query (source) is a miss; an overwrite replaces the old text; removal
+## works. The test directory under user:// is deleted at the end.
 
 const TileCache := preload("res://world/streaming/tile_cache.gd")
-const OsmClient := preload("res://world/streaming/osm_client.gd")
 
-const FIXTURE_RELATIVE := "../tests/fixtures/overpass/pilot_tile_sample.json"
-const DIR := "user://cache_test/"
-const KEY := "pilot_tile"
+const TEST_DIR := "user://tile_cache_test"
+const ABC_SHA256 := "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+
 
 func _ready() -> void:
 	var label: Label = $UI/Label
 	var problems: Array = []
 	var lines: Array = []
 
-	var path := ProjectSettings.globalize_path("res://").path_join(FIXTURE_RELATIVE).simplify_path()
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null:
-		problems.append("fixture not found: " + path)
-		_report(label, problems, lines)
-		return
-	var reply := f.get_as_text()
-	f.close()
+	# 1. the hash is SHA-256 (published test vector) and depends on the query
+	var h_abc := TileCache.source_hash("abc")
+	var h_q := TileCache.source_hash("[out:json];way[highway];out;")
+	var h_q2 := TileCache.source_hash("[out:json];way[building];out;")
+	lines.append("sha256(abc) %s" % h_abc.substr(0, 12))
+	if h_abc != ABC_SHA256:
+		problems.append("source_hash('abc') is not the published SHA-256")
+	if h_q == h_q2:
+		problems.append("two different queries hashed the same")
+	if h_q.length() != 64:
+		problems.append("hash is not 64 hex characters")
 
-	var src := TileCache.source_hash(OsmClient.build_query(38.892, -77.04, 38.895, -77.035))
-	_clear()
+	# 2. tile keys become safe file names
+	var fname := TileCache.file_name("../evil/12_34", h_q)
+	if fname.contains("/") or fname.contains(".."):
+		problems.append("file name not sanitised: " + fname)
+	if not fname.begins_with("___evil_12_34__"):
+		problems.append("unexpected file name: " + fname)
 
-	# 1. empty cache misses
-	var miss0 := TileCache.load_entry(DIR, KEY, src)
-	if bool(miss0["hit"]):
-		problems.append("hit on an empty cache")
+	# 3-6. store, load, miss, overwrite, remove
+	var cache := TileCache.new()
+	cache.cache_dir = TEST_DIR
+	var reply := "{\"elements\":[{\"type\":\"node\",\"id\":1}]}"
+	var stored := cache.store_tile("tile_12_34", h_q, reply)
+	lines.append("stored %s" % str(stored))
+	if not stored:
+		problems.append("store_tile failed")
+	if not cache.has_tile("tile_12_34", h_q):
+		problems.append("has_tile false right after store")
+	if cache.load_tile("tile_12_34", h_q) != reply:
+		problems.append("loaded text differs from stored text")
+	if cache.has_tile("tile_12_34", h_q2) or cache.load_tile("tile_12_34", h_q2) != "":
+		problems.append("a different query matched the cached tile")
+	cache.store_tile("tile_12_34", h_q, "{\"elements\":[]}")
+	if cache.load_tile("tile_12_34", h_q) != "{\"elements\":[]}":
+		problems.append("overwrite did not replace the stored text")
+	if not cache.remove_tile("tile_12_34", h_q) or cache.has_tile("tile_12_34", h_q):
+		problems.append("remove_tile did not remove the entry")
+	lines.append("miss ok, overwrite ok, removed ok")
 
-	# 2. store, then load returns the same bytes
-	var err := TileCache.store(DIR, KEY, src, reply, 1767100000)
-	if err != OK:
-		problems.append("store failed: %d" % err)
-	var hit := TileCache.load_entry(DIR, KEY, src)
-	lines.append("round trip hit=%s" % str(hit["hit"]))
-	if not bool(hit["hit"]) or String(hit["text"]) != reply:
-		problems.append("round trip did not return the stored reply (%s)" % String(hit["reason"]))
-
-	# 3. the parsed reply is still valid after the round trip
-	var parsed := OsmClient.parse(String(hit["text"]))
-	if not bool(parsed["ok"]) or parsed["nodes"].size() != 5:
-		problems.append("cached reply no longer parses to 5 nodes")
-
-	# 4. a different query (source hash) misses
-	var other := TileCache.load_entry(DIR, KEY, TileCache.source_hash("changed query"))
-	if bool(other["hit"]):
-		problems.append("hit for a different source hash")
-	lines.append("other source: %s" % String(other["reason"]))
-
-	# 5. a tampered reply is a miss, not data
-	var tile_file := DIR.path_join(TileCache.entry_name(KEY, src)) + ".json"
-	var w := FileAccess.open(ProjectSettings.globalize_path(tile_file), FileAccess.WRITE)
-	w.store_string(reply + " ")
-	w.close()
-	var tampered := TileCache.load_entry(DIR, KEY, src)
-	lines.append("tampered: %s" % String(tampered["reason"]))
-	if bool(tampered["hit"]) or String(tampered["reason"]) != "hash mismatch":
-		problems.append("tampered reply was not rejected by hash")
-
-	# 6. a missing sidecar is a miss
-	TileCache.store(DIR, KEY, src, reply, 1767100000)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR.path_join(TileCache.entry_name(KEY, src)) + ".meta.json"))
-	var no_meta := TileCache.load_entry(DIR, KEY, src)
-	if bool(no_meta["hit"]):
-		problems.append("hit with the sidecar missing")
-
-	# 7. remove clears the entry
-	TileCache.store(DIR, KEY, src, reply, 1767100000)
-	var removed := TileCache.remove_entry(DIR, KEY, src)
-	if not removed or bool(TileCache.load_entry(DIR, KEY, src)["hit"]):
-		problems.append("remove_entry left the entry behind")
-
-	_clear()
+	_cleanup()
 	_report(label, problems, lines)
 
 
-func _clear() -> void:
-	var d := DirAccess.open(DIR)
-	if d == null:
+func _cleanup() -> void:
+	var dir := DirAccess.open(TEST_DIR)
+	if dir == null:
 		return
-	for name in d.get_files():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR.path_join(name)))
+	for f in dir.get_files():
+		dir.remove(f)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DIR))
 
 
 func _report(label: Label, problems: Array, lines: Array) -> void:
