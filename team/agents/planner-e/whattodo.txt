@@ -1,2 +1,3 @@
+R3-0. #149 is still DIRTY. Rebase it onto origin/main, post the new head on #149, and ask Proof to review that head.
 R2-0. Rebase #149 onto origin/main (it is DIRTY). Post the new head on #149.
 1. Respond to any review on #149 (Phase 15, 16 and 17 drafts). Make sure every Check prints PASS or a count and does not match its own gate line.
