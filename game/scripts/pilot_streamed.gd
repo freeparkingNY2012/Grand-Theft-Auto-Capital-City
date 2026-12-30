@@ -21,6 +21,7 @@ const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
 const Heightfield := preload("res://world/terrain/heightfield.gd")
 const WaterMesh := preload("res://world/water/water_mesh.gd")
 const Sidewalk := preload("res://world/roads/sidewalk.gd")
+const Attribution := preload("res://world/streaming/attribution.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const WATER_GEOJSON_RELATIVE := "../data/clean/water.geojson"
@@ -58,6 +59,7 @@ signal streamed_ready
 
 func _ready() -> void:
 	_label = $UI/Label
+	Attribution.add_to(self)
 	_setup_camera()
 
 	var packs_dir := ProjectSettings.globalize_path("res://").path_join(PACKS_RELATIVE).simplify_path()
