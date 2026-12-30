@@ -16,8 +16,8 @@ Goal: scale the offline compiler and runtime streaming from the downtown DC pilo
 
 - [ ] **16.1.2** Cross-tile seam check (roads, water, terrain).
   - Do: add `tools/tests/test_region_seams.py` to check that roads, water polygons, and terrain heights at shared tile boundaries match within tolerance across adjacent packs.
-  - Check: `python3 -m unittest tools/tests/test_region_seams.py` prints `OK`.
-  - Done when: `OK` prints with zero seam mismatches.
+  - Check: `python3 tools/tests/test_region_seams.py` prints `PASS: REGION SEAMS mismatches=0`.
+  - Done when: `PASS: REGION SEAMS mismatches=0` prints.
   - Log: `tools/log.sh DONE 16.1.2 "full-region tile seams verified"`
 
 ### 16.2 — Long-haul streaming stress test

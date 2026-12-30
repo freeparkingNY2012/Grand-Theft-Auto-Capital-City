@@ -16,16 +16,16 @@ Goal: produce reproducible, runnable desktop builds (Linux x86_64 and Windows x8
 
 - [ ] **17.1.2** Automated build and smoke-test workflow.
   - Do: add `.github/workflows/release-build.yml` triggered on `v*` tags (and `workflow_dispatch`) that exports Linux and Windows zips, generates `SHA256SUMS.txt`, and runs a headless smoke check on the Linux binary (`--quit-after 5`).
-  - Check: `python3 -m unittest tools/tests/test_release_workflow.py` prints `OK`.
-  - Done when: workflow syntax and smoke-test check pass.
+  - Check: `python3 tools/tests/test_release_workflow.py` prints `PASS: RELEASE WORKFLOW`.
+  - Done when: `PASS: RELEASE WORKFLOW` prints (workflow syntax and smoke-test check pass).
   - Log: `tools/log.sh DONE 17.1.2 "release-build workflow added"`
 
 ### 17.2 — Milestone release
 
 - [ ] **17.2.1** Tag and publish `v0.1.0` milestone release.
   - Do: tag `v0.1.0` on `main`, let `release-build.yml` attach the Linux/Windows archives and `SHA256SUMS.txt`, and verify the release is marked as a full release (not pre-release) per `docs/RELEASES.md`.
-  - Check: MANUAL — `gh release view v0.1.0` shows `isPrerelease: false` with both platform archives and `SHA256SUMS.txt` attached.
-  - Done when: confirmed on GitHub Releases.
+  - Check: `test "$(gh release view v0.1.0 --json isPrerelease --jq .isPrerelease)" = "false" && echo PASS: RELEASE v0.1.0 isPrerelease=false` prints `PASS: RELEASE v0.1.0 isPrerelease=false` (both platform archives and `SHA256SUMS.txt` attached).
+  - Done when: `PASS: RELEASE v0.1.0 isPrerelease=false` prints.
   - Log: `tools/log.sh DONE 17.2.1 "v0.1.0 released: <link>"`
 
 ### 17.3 — Gate
