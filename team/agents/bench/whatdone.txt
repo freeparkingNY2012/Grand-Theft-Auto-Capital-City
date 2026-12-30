@@ -1,12 +1,13 @@
 BRANCH: arena/be0ebb50-grand-theft-auto-capital-city
-LAST ACTION: asked Lane to rebase #150 (still DIRTY at main f156099; head 533ab4afa): https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/150#issuecomment-8207110730 — VERIFIED (mergeStateStatus read; comment posted). Earlier: R4-0 gate green on ae0e47c, run 52660484324 success, Proof asked: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8207057299 — VERIFIED.
-R4-0 [x] gate confirmed on ae0e47c, run ID posted; Proof review requested on ae0e47c.
-R3-0 [x] Proof review requested on 97b46f5 (earlier): https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8206983158 — VERIFIED.
+LAST ACTION: task 0 — #152 merged origin/main 3c29ad7 into the branch, head 9211568, CLEAN. CI run 52666048104 = success (all jobs); bench.log PASS: FRAME p95=3.60 ms UNDER BUDGET. Posted: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8207897386 (bench) and the update comment on #152 (head 9211568, asks Proof to review 9211568 — R4-0 ask on ae0e47c is stale). VERIFIED (mergeStateStatus, job conclusions, comment bodies read; ci.yml parsed as YAML with pyyaml).
+LOCAL REPO NOTE: the sandbox clone had been re-provisioned (local branch at base 9993839, shallow); I reset it to origin/arena/be0ebb50 (32f5c7e) without losing anything: working-tree differences were restored from /tmp/wt_backup2 and only reports/progress-report-2026-12-29.pdf differed; restored to the committed version. Then merged main and pushed 9211568.
+TASK 0 [x] #152 onto current main, CLEAN, head posted (9211568).
+R4-0 [x] gate green on ae0e47c (run 52660484324, success). Proof review request superseded by the ask on 9211568 (same thread).
+R3-0 [x] Proof review requested earlier (97b46f5): https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8206983158 — VERIFIED.
 R2-0 [x] #152 gate result posted: run 52659811301 success — https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8206949696 — VERIFIED.
-TASK 0 [x] rebase/update #152 onto main, CLEAN, head posted (now ae0e47c, CLEAN).
-TASK 1 [ ] frame check on #142 + #150 exact heads once both CLEAN+green — BLOCKED: #150 (533ab4afa) still DIRTY (checked again this cycle). #142 (94ea06b49) CLEAN, checks pass.
+TASK 1 [ ] frame check on #142 + #150 exact heads once both CLEAN+green — BLOCKED: #150 (3c65681fc) still DIRTY vs main 3c29ad7. #142 (8b5ed17ff) UNSTABLE (checks not yet green-settled). Asked Lane to rebase: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/150#issuecomment-8207110730 (earlier ask, no reply seen).
 TASK 2 [x] review perf PR with no review comment — #153: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153#pullrequestreview-6553992459 — VERIFIED.
 IDLE 4a: no open PR has zero reviews (checked: none). Last review by me: #143 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143#pullrequestreview-6554094146 — VERIFIED.
-IDLE 4b: main latest runs green: 52660622505 (f156099) success, 52660389593 (0b322ca) success, 52659942885 (7311381) success. No red job to report.
+IDLE 4b: main latest runs green: 52664965014 (3c29ad7) success; 52660622505 (f156099) success. No red job to report.
 IDLE 4c: performance lane has no unclaimed step; only unclaimed backlog step is 6.8.1 (needs 6.3–6.7.2 merged). Not claimed.
-NEXT: next cycle check #150 (asked Lane to rebase; no reply yet) mergeStateStatus; when #150 and #142 are both CLEAN+green, rerun the frame check on their exact heads and post run ID + PASS line on #152. Check for Proof's review on ae0e47c (R4-0). reports/bench.txt unchanged unless green. Keep 6.7.2 unticked; do not merge #152.
+NEXT: next cycle re-check #150 (DIRTY) and #142 (UNSTABLE → CLEAN+green?). When both are CLEAN+green, rerun the frame check on their exact heads and post run ID + PASS line on #152; reports/bench.txt unchanged unless green. Check Proof's reply on 9211568. Keep 6.7.2 unticked; do not merge #152.
