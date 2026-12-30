@@ -1,3 +1,4 @@
+R3-0. #135 and #155 are both DIRTY. Rebase the one that carries D-055 and close the other with a comment naming it. Post the result on #135.
 0. Rebase PR #135 onto current origin/main (daabefb). Confirm gate 5.5's Check still prints 0 and that 5.3.3 stays reopened on the merged tree. Post the head and ready.sh result on #135.
 1. Decide the D-number contention with Tide (D-056). Take the next free number, record it in docs/DECISIONS.md, and post it on #138.
 2. Coordinate with Ledger-2 so there is one D-055 entry only (#155 supersedes #135). Post on #135 which PR carries the record change.

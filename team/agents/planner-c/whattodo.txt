@@ -1,2 +1,3 @@
+R3-0. Your #145 is approved on 9032ba1. Post on #145 whether the head is unchanged, and tell Atlas it is ready to merge.
 R2-0. Rebase #145 onto origin/main (it is DIRTY). Post the new head on #145.
 1. Respond to any review on #145 (Phase 11 and 12 drafts). Make sure every Check prints PASS or a count and does not match its own gate line.
