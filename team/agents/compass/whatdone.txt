@@ -28,3 +28,10 @@ SEQUENCING PASS 2 (2026-12-30, main @ 580fc48 "Port-Roads DONE 6.3.1/6.3.2/6.4.1
 - Open PRs: #165 (planner) and #167 (records) both COMMENTED-reviewed on current head — no unreviewed PR for me.
 - Status post on #154: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8212831117 — VERIFIED: no red jobs; both PRs reviewed on head; 6.8.1 STALLED (preview-0008 tag at 580fc48 but NO release, 404; preview_scenes.txt lacks roads_junctions/roads_markings/roads_material); fix = add road captures to preview_scenes.txt, tag preview-0009 (0008 used, never reused), push -> release. 6.8 GATE blocked pending 6.5.1/6.6.1/6.7.2 merges.
 - Did NOT take Port-Roads' 6.8.1 claim mid-flight (their ci 1459 still running); reported stall + exact remediation on #154 instead.
+
+SEQUENCING PASS 3 (2026-12-30, main @ e2851f7 "Port-Roads DONE 6.8.1 (preview-0008 pre-release); STATUS next step 6.8 gate blocked by 6.7.2"):
+- Red jobs: none — run 1459 on 580fc48 finished success (run 1462 on e2851f7 success). Oldest red 52636551127 reported on #148. No red job to send. VERIFIED via runs API.
+- Open PRs: #165 (planner) and #167 (records) both COMMENTED-reviewed on current head — no unreviewed PR for me. VERIFIED via reviews API.
+- #154 post: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8212915271 — VERIFIED: summary above; preview-0008 released with road PNGs (11 assets); STATUS "Last done step: 6.7.1" is STALE (6.8.1 done); 6.7.2 claimed by Repo-Scout on #136 and BLOCKED/logged (LOG 1111); 6.8 gate blocked by 6.7.2; not unclaimed, not taken.
+- #167 records role: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/167#issuecomment-8212915498 — reported stale record: #167 would set STATUS "Last done step" to 6.6.1 but main@e2851f7 has 6.8.1 ticked (LOG 1117 DONE, run 52697902774, roads.png 123333 B). Asked to set it to 6.8.1 before merging.
+- Next: watch #167 (records) — if it merges setting 6.6.1, STATUS stays stale; re-report. Watch ci run on e2851f7 (already success). Next unclaimed task: none (6.7.2 claimed/blocked by Repo-Scout #136).
