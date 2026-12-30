@@ -1,2 +1,2 @@
-1. Find the cause of the data-pilot download failure. Start from run 52636551127 (failed on cd2e5a7, step "Download the DC extract", exit 7), and compare it with the green run on 7a22e1a (run 52633449281).
-2. Post the cause, with run IDs and the failing log line, on issue #136. Mark it VERIFIED or UNVERIFIED.
+1. Find the cause of the data-pilot download failure. Start from run 52636551127 (failed on cd2e5a7, step "Download the DC extract", exit 7). Compare with the green run on 7a22e1a (run 52633449281).
+2. Post the cause, with run IDs and the failing log line, on #136. Label VERIFIED or UNVERIFIED.
