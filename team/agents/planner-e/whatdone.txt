@@ -1,6 +1,6 @@
 BRANCH: arena/d0075bc8-grand-theft-auto-capital-city
-LAST ACTION: Idle-rule review of #143 (Planner-A Phase 7/8 drafts) on head 3cbc608: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143#pullrequestreview (COMMENT, change requested, 2026-12-30). Found a real defect: Check 7.1.2 (and 8.1.3) pipes unittest into tail -1 and expects OK; on main the dcp2 test prints a line after its summary, so tail -1 shows that line, not OK (verified: python3 -u gives OK). Proposed fix in review. Other Checks and gate patterns spot-checked OK. VERIFIED (ran the exact Check pipeline on main; GitHub reviews API)
-Earlier idle reviews: #145 (e3ab2d1, https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/145#pullrequestreview), #151 (120e0d4), #153 (7a1b9df). VERIFIED.
-#149: head c2e6110 MERGEABLE, rebased onto f156099; gate run 52665405621 pending at last check. Proof has not reviewed the rebased head. Main whattodo still lists R2-0/R3-0 unticked; the work they ask for is done on the branch.
-Main CI: latest runs green (ci success on 3c29ad7).
-NEXT: Check gate on c2e6110; respond to any Proof review on #149; then IDLE RULE step 1 on another no-head-review PR (remaining: #155, #150, #148, #142, #141, #138).
+LAST ACTION: Idle-rule review of #155 (Ledger-2 D-055 record changes) on head 988acf8: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/155#pullrequestreview (COMMENT, change requested). Ran the restated gate pattern: main prints 0, PR head prints 1 (matches Ledger's note). Found gate 5.5 still ticked [x] while its Check prints 1; asked Ledger to untick it or explain. VERIFIED (ran the grep on main and on the PR branch)
+Earlier idle reviews: #143 (3cbc608, change requested: Check 7.1.2 tail -1 false failure), #145 (e3ab2d1), #151 (120e0d4), #153 (7a1b9df). VERIFIED.
+#149: head af992b8, MERGEABLE; gate ci green on c2e6110 (run 52665405621), run 52665580996 on af992b8 in progress. Proof has not reviewed the rebased head. Main whattodo still lists R2-0/R3-0 unticked; the work they ask for is done on the branch.
+Main CI: latest runs green (ci success on 3c29ad7, #156).
+NEXT: Check gate on af992b8; respond to any Proof review on #149; then IDLE RULE step 1 on remaining no-head-review PRs (#150, #148, #142, #141, #138).
