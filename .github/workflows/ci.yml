@@ -115,7 +115,17 @@ jobs:
             echo '```'
           } > gdcheck_comment.md
           head -c 60000 gdcheck_comment.md > gdcheck_comment_trimmed.md
-          gh pr comment "$pr" --body-file gdcheck_comment_trimmed.md
+          # One comment per pull request, updated in place: every push used to add a
+          # fresh copy, which buried the newest engine output under stale ones
+          # (Proof's review note on PR #156).
+          cid=$(gh api "repos/$GITHUB_REPOSITORY/issues/$pr/comments" --paginate \
+            --jq '[.[] | select(.body | startswith("## GDScript parse check"))] | last | .id // empty') || cid=""
+          if [ -n "$cid" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$cid" \
+              -f body="$(cat gdcheck_comment_trimmed.md)" --jq '.html_url'
+          else
+            gh pr comment "$pr" --body-file gdcheck_comment_trimmed.md
+          fi
 
       - name: Fusion rules
         run: python3 tools/fuse/check_rules.py
