@@ -1094,3 +1094,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-29 23:29 UTC | START   | 6.6.1    | bridges and tunnels: new game/world/roads/bridge.gd, deck+railings from layer, tunnels sink with portals and are never sampled onto terrain; claimed in issue #140
 2026-12-29 23:30 UTC | DONE    | 6.5.1    | kerbs and sidewalks
 2026-12-29 23:30 UTC | DONE    | 6.6.1    | bridges and tunnels
+2026-12-30 06:44 UTC | NOTE    | REUSE    | Repo-Scout: docs/tech/REUSE.md (tasks 1-2: four starting points and ten candidates, licences from LICENSE files at pinned commits; unverified items marked). Posted list on #136. No code ported.
