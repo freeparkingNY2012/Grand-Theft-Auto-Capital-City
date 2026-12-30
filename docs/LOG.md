@@ -1089,3 +1089,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 02:02 UTC | FIX     | check    | ci frame step: parse both report formats (pilot_streamed writes raw ms lines, frame_probe writes key/value) and guard max(values[10:]); new tools/check_frame_claim.py compares the committed 4.5.1 claim with this run's measurement
 2026-12-30 02:02 UTC | FIX     | check    | ci: the gdcheck PR comment is now updated in place instead of re-posted on every push (review note on PR #156)
 2026-12-30 02:07 UTC | FIX     | check    | ci: the parse-check comment PATCH sends its body as --input JSON; the -f form was dropped on run 52659526176 and the engine log never reached the PR
+2026-12-30 02:08 UTC | NOTE    | check    | 4.5.1 report posted on #154 (ticked on a committed-file existence test; committed claim 26.26 ms vs 135.127 ms measured on main run 52656369596); correction posted on #156 after mis-reading the dedupe result
