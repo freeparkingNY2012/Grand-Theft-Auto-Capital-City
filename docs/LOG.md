@@ -1187,3 +1187,5 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 14:33 UTC | START   | PERF-1   | Perf: make the 6.7.2 frame-budget run reproducible on main (FrameProbePilot, roads and kerbs on); record the command, scene, frame count and numbers in docs/PERFORMANCE.md. Owner-assigned to Perf on 2026-12-30; 6.7.2 itself stays unticked until the owner confirms.
 2026-12-30 14:34 UTC | NOTE    | LS-C     | STATUS: step C is DONE on main (Stream-Wire, 77b2eec, DONE 13:13 UTC); Records updated STATUS to match, no code change.
 2026-12-30 14:34 UTC | NOTE    | LS-E     | STATUS: step E on-screen render VERIFIED on main 7998020 (team state 13:17 UTC); export credit still open. Records updated STATUS, no code change.
+2026-12-30 14:42 UTC | START   | PW-CULL  | Port-Water: water mesh culling fix in live_water_feed.gd _material (CULL_DISABLED). Claimed on #136 comment 8224428141.
+2026-12-30 14:46 UTC | DONE    | PW-CULL  | Port-Water: CULL_DISABLED on water material; LiveWaterTest PASS headless locally (VERIFIED). Top-down probe before fix: culled from above (VERIFIED, one run).

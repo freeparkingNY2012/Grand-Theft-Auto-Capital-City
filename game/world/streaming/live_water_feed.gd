@@ -45,4 +45,6 @@ static func _material() -> StandardMaterial3D:
 	mat.albedo_color = Color(0.10, 0.30, 0.55, 0.7)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.roughness = 0.2
+	# Water is seen from above; the ring winding can face away from the camera.
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return mat
