@@ -268,6 +268,9 @@ def centroid(points):
 # ------------------------------------------------------------------ pack grid
 
 
+UNASSIGNED = "UNASSIGNED"
+
+
 def load_grid(path: Path):
     cells = []
     if not path.is_file():
@@ -287,7 +290,7 @@ def pack_for(cells, lon: float, lat: float) -> str:
         pack_id, west, south, east, north = cells[-1]
         if west <= lon <= east and south <= lat <= north:
             return pack_id
-    return "UNASSIGNED"
+    return UNASSIGNED
 
 
 # ------------------------------------------------------------------ fusion
@@ -538,7 +541,14 @@ def fuse(clean_dir: Path, out_dir: Path, rules: dict, grid_path: Path):
             "records": len(records),
             "synthetic": synthetic,
             "src_counts": _count_src(records),
+            # Issue #73: pack_for() returns UNASSIGNED for a feature whose
+            # centroid is outside every cell, and tools/pack/compile.py writes
+            # only the packs named in the grid, so these records are dropped
+            # there. Count them here so the loss is a number, not a silence.
+            "unassigned": sum(1 for r in records if r.get("pack_id") == UNASSIGNED),
         }
+    report["unassigned"] = {"roads": report["roads"]["unassigned"],
+                            "buildings": report["buildings"]["unassigned"]}
     report["skipped"] = skipped
     return report, None
 
@@ -579,6 +589,9 @@ def main(argv=None) -> int:
               f"(src counts {info['src_counts']})" + (" [synthetic]" if info["synthetic"] else ""))
     for line in report["skipped"]:
         print(f"run: skipped {line}")
+    print(f"run: unassigned: {report['unassigned']['roads']} roads, "
+          f"{report['unassigned']['buildings']} buildings whose centroid is outside every cell of "
+          f"{Path(args.grid).name} (tools/pack/compile.py drops these; issue #73)")
     print(f"run: wrote {Path(args.out_dir)}/roads.json and buildings.json")
 
     if args.twice:
