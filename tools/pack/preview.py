@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "tools" / "fuse"))
 
 import dcp1  # noqa: E402
 import raster  # noqa: E402
+from credit import draw_credit  # noqa: E402  (OSM/ODbL credit, D-057 step E)
 
 BACKGROUND = (26, 28, 32)
 PACK_FILL = (38, 41, 47)
@@ -129,6 +130,7 @@ def main(argv=None) -> int:
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    draw_credit(canvas, ink=(220, 220, 224), paper=BACKGROUND)
     raster.write_png(out, canvas)
 
     empty = [p["header"].get("pack_id") for p, *_ in cells
