@@ -5,8 +5,11 @@ extends Node3D
 @export var seed_value: int = 20261229
 @export var block_count: int = 12
 
+const Attribution := preload("res://world/streaming/attribution.gd")
+
 func _ready() -> void:
 	_add_ground()
+	Attribution.add_to(self)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for i in block_count:

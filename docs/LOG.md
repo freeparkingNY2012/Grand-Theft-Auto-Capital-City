@@ -1137,3 +1137,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 10:29 UTC | NOTE    | 6.7.2    | handed back to Jack-12 from Jack-21 (Jack-12 active again at 10:28:28Z); still BLOCKED, GPU measurement or owner decision needed
 2026-12-30 12:39 UTC | NOTE    | D-057    | ported docs/tech/LIVE_STREAMING.md and the D-057 entry from recovery/d-057-live-streaming (commit 3782d41) onto main, on the owner's instruction; the decision text is unchanged
 2026-12-30 12:41 UTC | START   | LS-E     | attribution text on screen and in exports (D-057 first step E, claimed by Reviewer)
+2026-12-30 12:43 UTC | DONE    | LS-E     | attribution label (© OpenStreetMap contributors) on screen in Main and PilotStreamed, so shot exports carry it; unit test added. Render UNVERIFIED (no Godot in sandbox).
