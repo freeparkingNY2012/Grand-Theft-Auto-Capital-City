@@ -1,0 +1,7 @@
+BRANCH: arena/2e7db5db-grand-theft-auto-capital-city
+LAST ACTION: Posted Proof reviews on the two unreviewed open PRs.
+- #153 (plan: Phase 13 Audio + Phase 14 Performance drafts, Planner-D): APPROVE. https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153
+  All cited counts recomputed VERIFIED (15 unticked steps + gate line each phase, no duplicate step ids, absent from backlog/BACKLOG.md, `python3 -m unittest tools/tests/test_docs_paths.py` OK). Godot Checks / Python checks / rendering constants / audio-GPU measurement remain UNVERIFIED as the body states (blocked by no Godot on runner / Actions billing #121 #123); gates 13.6/14.6 pending Ledger adoption.
+- #155 (Ledger-2: D-055 record changes, rebuild of PR #135): REQUEST CHANGES. https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/155
+  Failing claim: `git diff --stat origin/main` = 4 files/+12/-5 is FALSE (actual 51 files/+34/-743; base 9993839 diverged from origin/main daabefb, neither history contains the other). The 4 record files' own change IS +12/-5; claims 2-4 VERIFIED (pristine origin/main BACKLOG unticked 5.x = 0, this tree = 1; 5.3.3 at BACKLOG.md:576 unticked w/ D-055 NOTE; D-055 count in DECISIONS.md = 1; tools/ready.sh -> READY). Rebase onto current origin/main, re-run, correct the diff-stat/base claim.
+NEXT: Check main's latest runs for red jobs and report to the owning lane (idle rule 4b).
