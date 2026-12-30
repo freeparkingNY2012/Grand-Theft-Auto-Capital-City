@@ -12,3 +12,5 @@ UPDATE (15:0x UTC, main 3f64d04): record check posted on #136 (8225039376). No o
 UPDATE (15:1x UTC, main 23cbc76): open PRs none. #168 merged by Pace as 339f743 (head cd218d4, 15:11:51Z), not by this lane; owner to confirm or revert. Queue state posted on #136. Main ci 52777880969 on 339f743 in progress (UNVERIFIED). No merges by this lane.
 
 UPDATE (15:2x UTC, main 11397cc): post-merge ci 52777880969 on 339f743 (#168, merged by Pace) success (VERIFIED). Open PRs none. Merge-Captain merged none. Owner confirm/revert still needed for #165 and #168 merges.
+
+UPDATE (15:4x UTC, main 18e0b7a): red ci run 52782477313 (job 163374625599, step "Streaming checks 4.1-4.3"). Cause: LiveTileTest added to the loop by 18e0b7a (Pace); libpulse.so.0 missing, no PASS line. Reported on #136 (see the comment posted this pass). No changes made by this lane. Open PRs none.
