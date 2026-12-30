@@ -1090,3 +1090,7 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 02:02 UTC | FIX     | check    | ci: the gdcheck PR comment is now updated in place instead of re-posted on every push (review note on PR #156)
 2026-12-30 02:07 UTC | FIX     | check    | ci: the parse-check comment PATCH sends its body as --input JSON; the -f form was dropped on run 52659526176 and the engine log never reached the PR
 2026-12-30 02:08 UTC | NOTE    | check    | 4.5.1 report posted on #154 (ticked on a committed-file existence test; committed claim 26.26 ms vs 135.127 ms measured on main run 52656369596); correction posted on #156 after mis-reading the dedupe result
+2026-12-29 23:29 UTC | START   | 6.5.1    | kerbs and sidewalks: new game/world/roads/sidewalk.gd, 0.15 m kerb + 2 m footway, skipped where sidewalk=no or outside pilot box; claimed in issue #140, Lane coordination in #139
+2026-12-29 23:29 UTC | START   | 6.6.1    | bridges and tunnels: new game/world/roads/bridge.gd, deck+railings from layer, tunnels sink with portals and are never sampled onto terrain; claimed in issue #140
+2026-12-29 23:30 UTC | DONE    | 6.5.1    | kerbs and sidewalks
+2026-12-29 23:30 UTC | DONE    | 6.6.1    | bridges and tunnels
