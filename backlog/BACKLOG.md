@@ -670,11 +670,12 @@ Status on 2026-12-29: `game/world/roads/road_mesh.gd` (4.4.1) draws one flat rib
   - Log: `tools/log.sh DONE 6.3.1 "junction polygons"`
   - Done: `road_junctions.gd` clusters endpoints (grid hash, 1 m) into junctions of at least two arms from at least two roads and emits one convex fill per junction — the hull of a square per arm sized by the widest incoming road, fan-triangulated in `road_mesh.gd`'s arrays. `RoadsTest` asserts exactly 2 junctions (cross + T; the 2 m-apart stubs must not cluster) and arm trims of 5.25 m / 5.5 m. Ribbon trimming is 6.3.2, next.
 
-- [ ] **6.3.2** Stop the ribbons at the junction edge, so nothing overlaps and nothing gaps.
+- [x] **6.3.2** Stop the ribbons at the junction edge, so nothing overlaps and nothing gaps.
   - Do: trim each ribbon to its junction polygon, keep the strips contiguous, and count both the overlaps and the gaps in the test scene.
   - Check: the same capture prints `PASS: JUNCTIONS overlaps=0 gaps=0`.
   - Done when: the counts are zero.
   - Log: `tools/log.sh DONE 6.3.2 "ribbons trimmed at junctions"`
+  - Done: `build_road_arrays` cuts every centreline to its junction hull exit (`trim_polyline`, interpolated cut points keep the strip contiguous) and a road swallowed by two junctions is skipped and counted (`fully_trimmed_skipped`). `RoadJunctions.count_overlaps_gaps` recomputes overlaps (ribbon quad clipped against the fill) and gaps (centreline overshoot past the hull exit) from the trimmed output; `RoadsTest` asserts both counts are zero on the cross + T layout and that the east arm physically starts at centre + (5.25, 0) m. Fills are sized by the widest arm, which is what makes the orthogonal trims exact; acute junctions can still leave small wedges, measured by the same counters (see `road_junctions.gd` header).
 
 ### 6.4 — Markings
 

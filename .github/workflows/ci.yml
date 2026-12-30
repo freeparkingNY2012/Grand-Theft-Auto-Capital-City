@@ -283,6 +283,17 @@ jobs:
             exit 1
           fi
           grep -E "^PASS: (SIDEWALKS|BRIDGES)|screenshot saved" /tmp/sidewalk_bridge.log | while IFS= read -r line; do echo "::notice::sidewalks/bridges: $line"; done
+      - name: Road junctions (6.3.1/6.3.2)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/RoadsTest.tscn out/preview/roads_junctions.png 10 > /tmp/roads_junctions.log 2>&1
+          code=$?
+          cat /tmp/roads_junctions.log
+          if [ "$code" -ne 0 ] || ! grep -q "^PASS: JUNCTIONS junctions=" /tmp/roads_junctions.log || ! grep -q "overlaps=0 gaps=0" /tmp/roads_junctions.log; then
+            head -40 /tmp/roads_junctions.log | while IFS= read -r line; do echo "::error::roads junctions: $line"; done
+            exit 1
+          fi
+          grep -E "^PASS: JUNCTIONS|screenshot saved" /tmp/roads_junctions.log | while IFS= read -r line; do echo "::notice::roads junctions: $line"; done
 
       - name: PilotStreamed water polygons (5.4.3)
         run: |
