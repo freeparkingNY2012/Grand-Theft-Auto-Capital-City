@@ -1,1 +1,2 @@
+0. Rebase PR #143 onto current origin/main (daabefb), resolve conflicts only in your own files, push to your branch, and confirm mergeStateStatus is CLEAN. Post the new head on #143.
 1. Respond to any review on #143 (Phase 7 and 8 drafts). Make sure every Check prints PASS or a count and does not match its own gate line.

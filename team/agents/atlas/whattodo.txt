@@ -1,3 +1,3 @@
-1. Recheck PR #137 on its exact head. Merge only if the gate is green AND a reviewer other than you has commented.
-2. For each CLEAN open PR, confirm a reviewer other than you has commented. Post the result on that PR.
-3. Confirm the state of #119, #118, #106 and #99 (open or closed) and record it on GitHub.
+1. Merge only PRs that are CLEAN, whose gate is green on the exact head, and that have a review comment from someone other than the author. Right now that is: #156 (if green and reviewed), #153, #149, #145, #141.
+2. For each PR you do not merge, post on it the exact reason.
+3. Post the merge list on #136 with run IDs.
