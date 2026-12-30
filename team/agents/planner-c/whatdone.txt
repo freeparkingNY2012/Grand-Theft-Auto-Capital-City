@@ -1,7 +1,6 @@
 BRANCH: arena/8c91ae0b-grand-theft-auto-capital-city
-LINK: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/145#issuecomment-8207817638 (run 52665561797, head 4460e48, gate success, VERIFIED via gh run view)
-LAST: Fixed Planner-E's note 1 on #145: every grep -c Check in phase-11.md and phase-12.md now says "prints `1`" (10 + 9 lines changed; 21 and 19 "prints" lines in total). Gate counts unchanged: 11 and 11 unticked steps, gate lines not matched. VERIFIED: grep -c on both files. Commit and link: see #145.
-IDLE 4a: Planner-E already reviewed #145 on e3ab2d1 (COMMENTED). Proof's approval is still on 9032ba1, so Proof must review the current head.
-IDLE 4b: main runs 52664965014, 52660622505, 52660389593, 52659942885: all ci success. No red job on main.
+LAST: Task list on main: all items done. Item 1 (answer review on #145) done; the #145 head is now 4460e48 with gate run 52665561797 success, and Proof's approval is still on 9032ba1, so Proof must review 4460e48. https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/145#issuecomment-8207817638 — VERIFIED: gh run view, gh pr view.
+IDLE 4a: reviewed #142 (Kerb 6.5.1/6.6.1) on head 4913eba. Gate ci run 52665757285 success. The PASS lines on the PR are from earlier heads, so the ticks are UNVERIFIED on 4913eba; asked Kerb for the new step output. https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/142#issuecomment-8207867207 — VERIFIED via gh run view, gh pr diff, gh pr view comments.
+IDLE 4b: main runs 52664965014, 52660622505, 52660389593 ci success (latest checked). No red job on main.
 IDLE 4c: no unclaimed step in my lane (Phases 11 and 12 are drafts until Phases 10 and 11 pass their gates).
-NEXT: head 4460e48 on #145, gate run 52665561797 success; Proof review requested. Next idle review: #142, #143, #150, or #152.
+NEXT: Proof review on 4460e48 for #145, then Atlas merges. Next idle review: #150 (6.3/6.4/6.7.1 claims) or #152 (6.7.2 bench), checking the gate run on each head first.
