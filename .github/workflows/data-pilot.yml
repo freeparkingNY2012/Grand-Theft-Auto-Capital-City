@@ -72,12 +72,14 @@ jobs:
           # Run 52753213452 (head 0c0d06b): the old --retry 3 made 4 attempts,
           # each refused after about 1 s, with a default backoff of 1, 2, 4 s
           # (about 7 s in total, measured with curl 8.14.1). The outage was
-          # longer than that. --retry 8 --retry-delay 30 --retry-max-time 900
-          # waits up to about 15 min. Whether it returns in time is UNVERIFIED.
+          # longer than that. --retry-delay is a fixed wait (measured: 3 retries
+          # at 2 s took 6.0 s), so --retry 30 --retry-delay 30 waits 30 x 30 s =
+          # 15 min. --retry-max-time 900 is the ceiling. Whether the host returns
+          # in that time is UNVERIFIED.
           mkdir -p data/raw logs
           rm -f logs/download_fail.md logs/download_dem.log
           set +e
-          curl -fsSL --retry 8 --retry-delay 30 --retry-max-time 900 --connect-timeout 30 --retry-all-errors -o data/raw/district-of-columbia-latest.osm.pbf \
+          curl -fsSL --retry 30 --retry-delay 30 --retry-max-time 900 --connect-timeout 30 --retry-all-errors -o data/raw/district-of-columbia-latest.osm.pbf \
             https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf \
             2> logs/download_dc.log
           code=$?
@@ -108,7 +110,7 @@ jobs:
           # in a job log the sandbox cannot read.
           mkdir -p data/raw logs
           set +e
-          curl -fsSL --retry 8 --retry-delay 30 --retry-max-time 900 --connect-timeout 30 --retry-all-errors -o data/raw/USGS_13_n39w078.tif \
+          curl -fsSL --retry 30 --retry-delay 30 --retry-max-time 900 --connect-timeout 30 --retry-all-errors -o data/raw/USGS_13_n39w078.tif \
             https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n39w078/USGS_13_n39w078.tif \
             2> logs/download_dem.log
           code=$?
