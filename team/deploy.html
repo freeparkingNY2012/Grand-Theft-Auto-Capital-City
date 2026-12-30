@@ -125,6 +125,9 @@ If something needs the owner (a GPU, a display, an account, a service that will 
 IDLE RULE
 You are never idle. If your lane is empty, in order: (1) review an open PR that has no review on its current head; (2) check main's latest runs for a red job and send it to its owner; (3) take the next unclaimed task from any lane, after a claim comment; (4) decode and describe any capture on an open PR that has none; (5) find a stale record or wrong count and send it to the records role. Never end on "nothing to do".
 
+GITHUB ACCESS AND IDENTITY
+Your session already has GitHub access configured (git and gh). Do not ask for a token, and do not write one into any file or message. Commit as the identity given in your deployment block below.
+
 REPORTING
 Post status on GitHub, on your PR or the claimed issue. Your final message of each turn is one line: "Posted: <link>" or "Blocked: <one line>, see <link>". No status in chat to the owner. No "waiting", "lane empty", or "next: someone else" as a final message.
 </script>
@@ -240,6 +243,17 @@ DEPRECATION. You are being replaced. Do this now, then stop.
 A status report in chat is not a substitute for the handoff comments.
 </script>
 
+<!-- ===================== BACK-TO-WORK PASTE (any agent, any time it goes idle) ===================== -->
+<script type="text/plain" id="backtowork">
+BACK TO WORK. You may have stopped. Start again now, in this turn.
+1. Read origin/main. Note its commit. Read your task list: git show origin/main:team/agents/<your-name>/whattodo.txt
+2. Do the first unticked task. If none, do the IDLE RULE from the charter, in order, and do the first item that applies.
+3. Post what you did on GitHub (your PR or the claimed issue), with links and run IDs, and VERIFIED or UNVERIFIED.
+4. Your next action follows in this same turn. A report is not the end of a turn.
+5. Final message: "Posted: <link>" or "Blocked: <one line>, see <link>".
+If GitHub is unreachable from your session, say so in one line on the owner-desk issue, then do the work that does not need GitHub and record it locally.
+</script>
+
 <!-- ===================== PAGE LOGIC ===================== -->
 <script>
 // status: 'deprecate' (current agent) or 'new' (deploy). 'hand' = the handoff specifics for deprecation; 'role' = deployment role id.
@@ -301,7 +315,9 @@ function fullPrompt(a) {
     const specifics = `\n\nYOUR HANDOFF (${a.name}):\n${a.hand}`;
     return text('dep-template') + specifics;
   }
-  return charter() + '\n\n---\n\n' + text(a.role);
+  const slug = a.name.toLowerCase().replace(/\s+/g,'-');
+  const ident = `\n\n---\nYOUR GIT IDENTITY: ${a.name} <${slug}@noreploy.com>. Set it with: git config user.name "${a.name}" && git config user.email "${slug}@noreploy.com"`;
+  return charter() + ident + '\n\n---\n\n' + text(a.role);
 }
 
 function fallbackCopy(s) {
@@ -315,6 +331,15 @@ function fallbackCopy(s) {
 }
 
 const labelFor = a => a.status === 'deprecate' ? 'Copy deprecation paste' : 'Copy deployment paste';
+const backFor = a => a.status === 'deprecate' ? '' : '\n\n---\n\n' + text('backtowork');
+
+async function copyText(s, btn, label) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(s); ok = true; } catch (e) { ok = fallbackCopy(s); }
+  btn.textContent = ok ? 'Copied ✓' : 'Copy failed — select preview';
+  btn.classList.toggle('done', ok);
+  setTimeout(() => { btn.textContent = label; btn.classList.remove('done'); }, 1800);
+}
 
 async function copyPrompt(a, btn) {
   const s = fullPrompt(a);
@@ -339,8 +364,11 @@ function render() {
       <div class="lane">${a.lane}</div>
       <div class="owns">${a.owns}</div>
       <span class="tag ${dep ? 'st-deprecate' : 'st-new'}">${dep ? 'Deprecate' : 'Deploy'}</span>
-      <button>${labelFor(a)}</button>`;
+      <button>${labelFor(a)}</button>
+      ${dep ? '' : '<button class="back">Copy back-to-work paste</button>'}`;
     card.querySelector('button').onclick = e => copyPrompt(a, e.target);
+    const bb = card.querySelector('button.back');
+    if (bb) bb.onclick = e => copyText(text('backtowork'), e.target, 'Copy back-to-work paste');
     grid.appendChild(card);
   });
   document.getElementById('preview-charter').textContent = charter();
