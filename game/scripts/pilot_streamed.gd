@@ -20,6 +20,7 @@ const FloatingOrigin := preload("res://world/streaming/floating_origin.gd")
 const BuildingMesh := preload("res://world/buildings/building_mesh.gd")
 const Heightfield := preload("res://world/terrain/heightfield.gd")
 const WaterMesh := preload("res://world/water/water_mesh.gd")
+const Sidewalk := preload("res://world/roads/sidewalk.gd")
 # Roads node ($Roads in the scene) carries world/roads/road_mesh.gd.
 
 const WATER_GEOJSON_RELATIVE := "../data/clean/water.geojson"
@@ -47,6 +48,12 @@ var _total_terrain_samples := 0
 var _total_terrain_misses := 0
 var _frame_times_ms: Array = []
 var _problems: Array = []
+## Off by default. The frame probe (6.7.2) turns it on so kerbs and footways
+## are part of the measured frame; the pilot picture is unchanged when it is off.
+var kerbs_on := false
+var _kerb_nodes := 0
+## Emitted once PASS: ROADS is printed (every pack built and checked).
+signal streamed_ready
 
 
 func _ready() -> void:
@@ -129,6 +136,11 @@ func _ready() -> void:
 		if roads_node.request_roads(String(pack_id), records, origin.origin_mm, _terrain) < 0:
 			_fail("WorkerThreadPool refused roads for " + String(pack_id))
 			return
+		if kerbs_on:
+			var kerb_node := Sidewalk.build_mesh_sync(records, origin.origin_mm, _terrain)
+			kerb_node.name = "Kerbs_" + String(pack_id)
+			add_child(kerb_node)
+			_kerb_nodes += 1
 
 	if _total_buildings > 0:
 		print("PASS: BUILDINGS packs=%d buildings=%d" % [_building_packs, _total_buildings])
@@ -166,6 +178,9 @@ func _on_roads_finished(pack_id: String, _mesh_instance: MeshInstance3D, stats: 
 		return
 	print("PASS: TERRAIN tiles=%d vertices=%d road_samples=%d source=%s" % [_terrain_tiles, _terrain_vertices, _total_terrain_samples, _terrain_source])
 	print("PASS: ROADS packs=%d roads=%d vertices=%d" % [_expected, _total_roads, _total_vertices])
+	if kerbs_on:
+		print("KERBS packs=%d" % _kerb_nodes)
+	streamed_ready.emit()
 	_label.text = "PASS  ROADS + TERRAIN\npacks built: %d\nroads: %d\nvertices: %d\nterrain tiles: %d\nroad samples: %d" % [_expected, _total_roads, _total_vertices, _terrain_tiles, _total_terrain_samples]
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
 
