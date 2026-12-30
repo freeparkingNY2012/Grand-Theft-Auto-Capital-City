@@ -6,3 +6,5 @@ OPEN: #168 head 1fe3324: CLEAN, ready success; Stream-Wire REQUEST CHANGES 65620
 #167: owner hold. Not touched.
 TAKEOVER: none.
 UNVERIFIED: main runs 52774868662, 52774758631, 52774723401, 52774567484 (in progress at last read).
+
+UPDATE (15:0x UTC, main 3f64d04): record check posted on #136 (8225039376). No owner-authored "decision 15" on the thread; Pace's delegation claim is self-asserted and is not used as merge authority. #168 (1fe3324) still blocked by Stream-Wire REQUEST CHANGES 6562039108. No merges by this lane. Takeover: none (Lane/Kerb claims released by Pace 14:53Z).
