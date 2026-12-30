@@ -1,6 +1,6 @@
 BRANCH: planner/live-recheck-6-17
 LAST ACTION: re-checked phases 6-17 against D-057 (live streaming); wrote docs/plans/live-recheck.md (drafted, no code or backlog edits).
-[x] 1. Re-check phases 6-17; note every step that assumes a pack (PR open).
-[ ] 2. Send the gate defects to their lanes: 9.8.1 and 10.6.1 are not counted by their gates (VERIFIED by script, see the file, section 2).
+[x] 1. Re-check phases 6-17; note every step that assumes a pack (PR #165 open).
+[x] 2. Send the gate defects to their lanes: 9.8.1 and 10.6.1 are not counted by their gates (VERIFIED by script, see the file, section 2).
 NETWORK (VERIFIED, curl): overpass-api.de no response; overpass.kumi.systems 200; tile.openstreetmap.org 200. Live Overpass query: UNVERIFIED.
 BLOCKED: none.
