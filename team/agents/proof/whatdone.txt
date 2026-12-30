@@ -1,6 +1,13 @@
 BRANCH: arena/2e7db5db-grand-theft-auto-capital-city
-LAST ACTION: Completed whattodo tasks 1 and 2, then idle rule 4b.
-- Task 1: Posted Proof reviews on all open PRs without comments: #153 APPROVE (pull/153, docs-only Phase 13/14 plans, all counts VERIFIED) and #155 REQUEST CHANGES (pull/155, `git diff --stat origin/main` claim FALSE — actual 51 files/+34/−743, base diverged from origin/main). All other open PRs (#135–#152, #156) already carried COMMENTED reviews from the prior round.
-- Task 2: Posted the full list of reviews to issue #154: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8206927591
-- Idle rule 4b: Checked main's latest runs — all completed runs green (success: 52656369596 on a0f6929, 52642163636 on daabefb, 52640298583 on a6079c8, 52636584792 on 9993839); latest run 52659942885 on 7311381 is in_progress, not red. No red jobs to report.
-NEXT: No pending tasks. All open PRs reviewed; main green; whattodo tasks 1 and 2 complete.
+LAST ACTION: Completed whattodo tasks R3-0 and R2-0 (re-reviews on current heads), plus task 1 and task 2 from the earlier pass, then idle rule 4b.
+- R3-0: Posted Proof re-reviews on current heads, naming each head:
+  - #156 APPROVE (pull/156, head 1bafe705, gate run 52660939551 success). Engine parse-check step + captures.md + gate 6.8 count=8 verified; suite 125 OK (body said 120 — count drift only).
+  - #152 REQUEST CHANGES (pull/152, head ae0e47c, gate run 52660484324 success). Failing claim: body says "No edit to road_mesh.gd, roads_test.gd, Lane's/Kerb's files" but diff shows 6 road files changed (+1980/−77). Correct the scope claim.
+  - #146 APPROVE (pull/146, head 415badf, gate run 52660899572 success + data-pilot 52660899583 success). test_unassigned.py 10 OK, suite 120 OK, gate 3.6 count=0, D-056 in DECISIONS — all VERIFIED.
+  - #143 APPROVE (pull/143, head c280898, docs-only Phase 7/8 plans). 11+11 steps verified, test_docs_paths.py OK; no CI run (docs-only, billing-blocked per body).
+  - #142 REQUEST CHANGES (pull/142, head 94ea06b, NO gate run on current head). Failing claim: body cites gate run 52637297003 on old head 305ab73 and a ci.yml SidewalkBridgeTest step — neither exists on current head 94ea06b (ci.yml not in diff, sidewalk.gd/bridge.gd identical to main).
+- R2-0: #156 and #152 had only my (author) reviews, so both re-reviewed above (covers R2-0).
+- Task 1: every open PR now carries a Proof COMMENTED review (#135–#156).
+- Task 2: review list posted to issue #154: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8206927591
+- Idle rule 4b: main's latest runs all green (success: 52660622505 on f156099, 52660389593 on 0b322ca, 52659942885 on 7311381, 52656369596 on a0f6929, 52642163636 on daabefb). No red jobs to report.
+NEXT: No pending tasks. All open PRs reviewed; main green; whattodo R3-0/R2-0/1/2 complete.
