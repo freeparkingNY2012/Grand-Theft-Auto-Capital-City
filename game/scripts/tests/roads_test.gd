@@ -16,8 +16,14 @@ extends Node3D
 ## sized by its widest arm, 10.5 m wide, so every arm trims 5.25 m; the T
 ## by its 11 m primary arm, so every arm trims 5.5 m).
 ##
+## 6.4.1: markings ride the trimmed centrelines — a solid centre strip
+## on two-way roads, 3 m dashes on 12 m centres at every other lane
+## divider, 2 cm above the ribbon. Counts are asserted exactly (see the
+## 6.4.1 verdict below for the hand derivation).
+##
 ## Rendered by tools/shot.sh, so the PASS lines and the picture
-## (roads_width.png / roads_junctions.png) are the same run.
+## (roads_width.png / roads_junctions.png / roads_markings.png) are the
+## same run.
 
 const RoadMesh := preload("res://world/roads/road_mesh.gd")
 
@@ -195,6 +201,26 @@ func _build() -> void:
 		junction_count, overlaps, gaps,
 		float(arrays.get("junction_overlap_m2", -1.0)), float(arrays.get("junction_gap_m2", -1.0))])
 	problems.append_array(junction_problems)
+
+	# 6.4.1 verdict. Expected counts are hand-derived from the layout
+	# above: dashes = width cases 40 + 40 + 140 (one-way, 7 dividers) +
+	# 80, cross east arm 2 dividers x 5, T north arm 2 x 5; centre lines
+	# on the ten two-way roads wide enough to mark, 20 strip segments.
+	var markings_problems: Array = []
+	var dashes := int(arrays.get("marking_dashes", -1))
+	var centre_roads := int(arrays.get("marking_centre_roads", -1))
+	var centre_segments := int(arrays.get("marking_centre_segments", -1))
+	if dashes != 320:
+		markings_problems.append("expected 320 dashes, got %d" % dashes)
+	if centre_roads != 10:
+		markings_problems.append("expected 10 centre-lined roads, got %d" % centre_roads)
+	if centre_segments != 20:
+		markings_problems.append("expected 20 centre segments, got %d" % centre_segments)
+	if instance != null and not instance.has_node("Markings"):
+		markings_problems.append("no Markings child mesh was built")
+	if markings_problems.is_empty():
+		pass_lines.append("PASS: MARKINGS dashes=%d centre_roads=%d centre_segments=%d" % [dashes, centre_roads, centre_segments])
+	problems.append_array(markings_problems)
 
 	# The class table must agree with tools/fuse/run.py and config/fusion.yaml.
 	for highway in ["motorway", "primary", "footway"]:
