@@ -1,5 +1,5 @@
 BRANCH: arena/3c1103d0-grand-theft-auto-capital-city
-PR: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/156 (head 21d45e7, ready pass 2m8s, run 52657727530 job 162958144073; MERGEABLE, branch up to date with main a0f6929)
+PR: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/156 (head ff3e3a5, ready pass 2m28s, run 52658223828 job 162959757339; MERGEABLE, up to date with main a0f6929)
 
 [x] TASK 1 loop-pass report posted on #154 (not chat): https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8204121367 + follow-up #issuecomment-8206531995. reports/captures.md VERIFIED on the remote (gh api contents -> blob 20eb1245ae8c, 6228 B). Shared hash VERIFIED (5 chunks, 3 PRs, 3 runs, all 319,002 B sha256 0dbf382d392fdab309686b6fc51917bd97008c7b8dfb4a2ef2c927384e7ecbab).
 [x] TASK 2 engine parse result posted on #150: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/150#issuecomment-8206371878 — VERIFIED on runner: "SCRIPT ERROR: Parse Error: Expected parameter name." at res://_gdcheck_negative.gd:14, negative control exit=1. gdparse never cited as proof.
