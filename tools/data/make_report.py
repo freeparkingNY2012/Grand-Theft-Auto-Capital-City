@@ -21,6 +21,9 @@ import json
 import pathlib
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from credit import credit_text_block  # noqa: E402  (OSM/ODbL credit, D-057 step E)
+
 TAIL_LINES = 40
 
 # A runner can have a non-UTF-8 locale; printing an em dash there raises
@@ -188,6 +191,8 @@ def main() -> int:
                   "```", tail(logs / f"{name}.log"), "```"]
 
     lines += [
+        "",
+        *credit_text_block(),
         "",
         "What you are looking at: pilot_map.png when the plot step passed, drawn by",
         "tools/data/plot_pilot.py. Buildings are filled light grey, roads are grey lines,",

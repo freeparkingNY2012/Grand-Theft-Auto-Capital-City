@@ -30,8 +30,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "pack"))
 sys.path.insert(0, str(ROOT / "tools" / "fuse"))
 
+sys.path.insert(0, str(ROOT / "tools" / "data"))
+
 import dcp1  # noqa: E402
 import utm  # noqa: E402
+from credit import CREDIT_TEXT, CREDIT_URL  # noqa: E402  (OSM/ODbL credit, D-057 step E)
 
 FUSED_DIR = ROOT / "data" / "fused"
 GRID = ROOT / "config" / "pack_grid.csv"
@@ -203,6 +206,7 @@ def compile_packs(grid_path: Path, fused_dir: Path, out_dir: Path, force: bool =
                         "corners, so neighbours overlap by a few metres at the edges; "
                         "bounds_wgs84 is exact"),
         "synthetic": synthetic,
+        "attribution": {"text": CREDIT_TEXT, "url": CREDIT_URL},
         "grid": grid_path.name,
         "inputs": {"roads.json": roads_sha, "buildings.json": buildings_sha},
         "pack_count": len(rows),

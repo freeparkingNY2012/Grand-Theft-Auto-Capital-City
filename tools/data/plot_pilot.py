@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "tools" / "data"))
 
 from check_pilot import load_pilot  # noqa: E402
 from raster import Canvas, write_png  # noqa: E402
+from credit import draw_credit  # noqa: E402  (OSM/ODbL credit, D-057 step E)
 
 BACKGROUND = (246, 246, 242)
 BUILDING_FILL = (203, 199, 192)
@@ -111,6 +112,8 @@ def main() -> int:
         canvas.line(0, h - 1 - i, w - 1, h - 1 - i, BORDER)
         canvas.line(i, 0, i, h - 1, BORDER)
         canvas.line(w - 1 - i, 0, w - 1 - i, h - 1, BORDER)
+
+    draw_credit(canvas, ink=(40, 40, 40), paper=BACKGROUND)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
