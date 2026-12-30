@@ -4,7 +4,7 @@ Status: **draft by Planner-D**, not yet in `backlog/BACKLOG.md`. Ledger adopts i
 
 Goal: each quality tier (low, medium, high, ultra) holds its frame target and its draw-call, triangle and pack-cache budgets, measured on the owner's GPU machine. The game picks the best tier the machine can hold. The sandbox and the runner keep a regression baseline, which catches large slowdowns but does not prove a frame target.
 
-Status today (checked 2026-12-29 on `origin/main` 9993839): `tools/bench.sh` is a placeholder that prints `not implemented yet` and exits 2. `game/scripts/frame_probe.gd` runs 300 frames and prints `worst`, `median`, `mean` and `over50`; it does not print a 95th percentile on main. **Changed by PR #152 (step 6.7.2, not yet merged):** that PR rewrites `tools/bench.sh` as a frame-budget wrapper around `FrameProbe`, and makes the probe print `PASS: FRAME frames=300 p95=... over50=N budget_p95_ms=16.7 ms verdict=...`, with a tracked baseline in `reports/bench.txt`. Phase 14 builds on that file; it does not replace it. `docs/PERFORMANCE.md` has four tiers with budgets, marked provisional until this phase measures them. `config/` has no quality file. `game/project.godot` has Forward+, MSAA off, and `scaling_3d/mode=0`.
+Status today (checked 2026-12-29 on `origin/main` `f156099`, PR #161): `tools/bench.sh` is a placeholder that prints `not implemented yet` and exits 2. `game/scripts/frame_probe.gd` runs 300 frames and prints `FRAME PROBE` with `worst`, `median`, `mean` and `over50`; it does not print a 95th percentile on main. **Changed by PR #152 (step 6.7.2, OPEN, not merged; checked at head `32f5c7e`):** that PR rewrites `tools/bench.sh` as a frame-budget wrapper around `FrameProbe`, and the probe prints `PASS: FRAME frames=300 p95=… ms worst=… ms mean=… ms median=… ms over50=N budget_p95_ms=16.7 ms verdict=…`, with a tracked baseline in `reports/bench.txt`. Phase 14 builds on that file; it does not replace it. `docs/PERFORMANCE.md` has four tiers with budgets, marked provisional until this phase measures them. `config/` has no quality file. `game/project.godot` has Forward+, MSAA off, and `scaling_3d/mode=0`.
 
 Dependencies: PR #152 (step 6.7.2) must merge before 14.1.1, because both steps change `tools/bench.sh`. Phase 7 (facade textures, for 14.3.3), Phase 8 (trees and furniture, for the LOD in 14.3.2), Phase 9 (shadows and lighting, for the cascades in 14.2.2), Phase 11 (traffic, which the `low` cap sets), Phase 13 (audio, which is in the frame cost). Phase 14 is the last phase that changes how everything is drawn, so it runs after all of them.
 
@@ -21,7 +21,7 @@ Conventions used by the Checks (same as Phases 2 to 13):
 ## 14.1 — The bench
 
 - [ ] **14.1.1** A fixed route and a CSV.
-  - Do: extend `tools/bench.sh` as left by step 6.7.2 (PR #152). On main today the file is still the exit-2 placeholder, so the order matters: 6.7.2 merges first, then this step adds the `--tier low|medium|high|ultra` flag. The script runs `game/scenes/tests/BenchTest.tscn` over the fixed route in `tools/bench_route.txt` (600 frames: the same waypoints in the same order on every run), and writes `out/bench/<tier>.csv` with the columns `frame,ms,draw_calls,triangles,pack_mb,main_ms`. The 600-frame route is a different measurement from the 300-frame `FrameProbe` run of 4.5.1 and 6.7.2. Their numbers are never compared with each other, and the summary and the CSV say which one they came from. `pack_mb` is the pack cache in use and `main_ms` is the main-thread time spent on pack commit and streaming. The route file lists its waypoints, and the script refuses to run if the file is missing.
+  - Do: start only after PR #152 (step 6.7.2) has merged. This step edits the `tools/bench.sh` that #152 leaves; it does not rewrite it. On main today the file is still the exit-2 placeholder, so 6.7.2 merges first, then this step adds the `--tier low|medium|high|ultra` flag. The script runs `game/scenes/tests/BenchTest.tscn` over the fixed route in `tools/bench_route.txt` (600 frames: the same waypoints in the same order on every run), and writes `out/bench/<tier>.csv` with the columns `frame,ms,draw_calls,triangles,pack_mb,main_ms`. The 600-frame route is a different measurement from the 300-frame `FrameProbe` run of 4.5.1 and 6.7.2. Their numbers are never compared with each other, and the summary and the CSV say which one they came from. `pack_mb` is the pack cache in use and `main_ms` is the main-thread time spent on pack commit and streaming. The route file lists its waypoints, and the script refuses to run if the file is missing.
   - Check: `GODOT=tools/bin/godot tools/bench.sh --tier low >/dev/null 2>&1; tail -n +2 out/bench/low.csv | wc -l` prints `600`.
   - Done when: the count prints `600`.
   - Log: `tools/log.sh DONE 14.1.1 "bench route and CSV, 600 frames"`
@@ -47,7 +47,7 @@ Conventions used by the Checks (same as Phases 2 to 13):
 ## 14.2 — Quality tiers
 
 - [ ] **14.2.1** The tier table as config.
-  - Do: create `config/quality.yaml` with four tiers, `low`, `medium`, `high` and `ultra`. Each has the frame target, the draw-call cap, the triangle cap, the pack-cache size in MB, the number of shadow cascades (low 1, medium 2, high 3, ultra 4), the render scale and whether TAA is on. The frame, draw-call, triangle and cache numbers are copied from `docs/PERFORMANCE.md` as written. Create `tools/bench/check_tiers.py`, which parses the table in `docs/PERFORMANCE.md` and the YAML and prints the number of values that differ.
+  - Do: create `config/quality.yaml` with four tiers, `low`, `medium`, `high` and `ultra`. Each has the frame target, the draw-call cap, the triangle cap, the pack-cache size in MB, the number of shadow cascades (low 1, medium 2, high 3, ultra 4), the render scale and whether TAA is on. The frame, draw-call, triangle and cache numbers are copied from `docs/PERFORMANCE.md` as written; the table writes them as `2,500`, `2 M`, `512 MB` and `1 GB`, and the YAML stores them as plain numbers (`2500`, `2000000`, `512`, `1024`). Create `tools/bench/check_tiers.py`, which parses the table in `docs/PERFORMANCE.md`, converts the units (`,` removed; `M` times 1,000,000; `GB` times 1024 MB), compares it with the YAML and prints the number of values that differ.
   - Check: `python3 tools/bench/check_tiers.py` prints `0`.
   - Done when: it prints `0`.
   - Log: `tools/log.sh DONE 14.2.1 "quality tiers in config, match PERFORMANCE.md"`
@@ -94,7 +94,7 @@ Conventions used by the Checks (same as Phases 2 to 13):
 
 - [ ] **14.4.2** `[GPU]` Look at upscaling on the GPU machine.
   - Do: the owner's GPU machine renders ultra with TAA and FSR 2 and at native resolution from the same camera spot. Post one sentence per picture on the PR, with the run ID and byte size of each file, saying whether the upscaled picture shows artefacts on road edges and tree leaves. This is GPU-only and cannot be judged in the sandbox (`docs/TECHNIQUES.md`).
-  - Check: MANUAL — the PR has one sentence per picture, with run ID, filename and byte size.
+  - Check: `gh pr view <PR> --json comments --jq '[.comments[] | select(.body | startswith("GPU PICTURE ")) ] | length'` prints `2`, where `<PR>` is the PR that carries this step. Each picture comment starts `GPU PICTURE <ultra-taa-fsr2|ultra-native> run=<id> file=<name> bytes=<n>` and then one sentence, so the count is the number of pictures described. The two pictures are the upscaled and the native frame from the same camera spot.
   - Done when: confirmed. Until then the step is `BLOCKED` (owner GPU), and one line goes to Relay.
   - Log: `tools/log.sh DONE 14.4.2 "upscaling checked on the GPU machine"`
 
@@ -107,14 +107,14 @@ Conventions used by the Checks (same as Phases 2 to 13):
   - Log: `tools/log.sh DONE 14.5.1 "GPU bench: low <p95>, medium <p95>, high <p95>, ultra <p95> ms"`
 
 - [ ] **14.5.2** `[GPU]` Budget held on each tier.
-  - Do: `tools/bench/summarise.py` writes `reports/gpu_bench_summary.md` with one line per tier: `PASS <tier>` when the p95 is at or under the frame target and the draw calls, triangles and pack cache are at or under their caps; otherwise `FAIL <tier>` with the value that failed. A tier that fails keeps its place in the table. It is not moved to a lower budget to pass.
+  - Do: `tools/bench/tier_budgets.py` (a separate script from the `summarise.py` of 14.1.3, which only reads one CSV) writes `reports/gpu_bench_summary.md` with one line per tier: `PASS <tier>` when the p95 is at or under the frame target and the draw calls, triangles and pack cache are at or under their caps; otherwise `FAIL <tier>` with the value that failed. A tier that fails keeps its place in the table. It is not moved to a lower budget to pass.
   - Check: `grep -c "^PASS " reports/gpu_bench_summary.md` prints `4`.
   - Done when: it prints `4`. A `FAIL` line means the step is not ticked; the fix goes into a new step under 14.5, and the numbers are not changed to pass.
   - Log: `tools/log.sh DONE 14.5.2 "all four tiers inside their budgets"`
 
 - [ ] **14.5.3** Publish the performance preview.
   - Do: add `BenchTest` captures and `reports/gpu_bench_summary.md` to `tools/preview_scenes.txt` and the release. Publish the next `preview-NNNN` per `docs/RELEASES.md`. The release notes give the table of tiers and say what is known to be over budget, if anything; "none known" only if it is true.
-  - Check: MANUAL — the release exists on GitHub with the PNGs and the summary attached, or the log says `preview pending` with the exact blocker.
+  - Check: `gh release view "$TAG" --json assets --jq '[.assets[].name | select(. == "gpu_bench_summary.md")] | length'` prints `1`, where `$TAG` is the `preview-NNNN` published by this step. The PNG captures are attached too, but the summary is the count that gates. If the release is not published, the log says `preview pending` with the exact blocker and the count is not run.
   - Done when: confirmed.
   - Log: `tools/log.sh DONE 14.5.3 "performance preview released: <link>"`
 
@@ -132,6 +132,6 @@ Conventions used by the Checks (same as Phases 2 to 13):
 
 - Quality tier table in `config/quality.yaml`: the frame, draw-call, triangle and cache numbers are the ones in `docs/PERFORMANCE.md`, unchanged. The shadow cascades (1, 2, 3, 4) and the render scales are proposed here, not measured; the GPU bench (14.5.1) decides whether they stay.
 - Bench route: 600 frames, the same waypoints every run, in `tools/bench_route.txt`.
-- Regression rule: a p95 more than 25% over the sandbox baseline fails CI. This rule is for the runner only and never stands for a GPU number (D-027, D-039).
-- On main at 9993839, `frame_probe.gd` prints `worst`, `median`, `mean` and `over50` and no p95. PR #152 changes that: the probe then prints `PASS: FRAME frames=300 p95=...`. Correction to the earlier PR #153 note: once #152 merges, the Phase 7.5.1 and 8.5.1 Checks (`PASS: FRAME`) match that line; Phase 11.4.1 still expects `PASS: TRAFFIC FRAME p95_ms=`, which nothing prints yet, so Ledger must change that Check on adoption. Step 14.1.3 reads the bench CSV and does not replace the probe's p95.
+- Regression rule: a p95 more than 25% over the sandbox baseline fails CI. This rule is for the runner only and never stands for a GPU number (`docs/PERFORMANCE.md`: the sandbox numbers are a regression signal only). It is a new rule proposed here, not an existing decision.
+- On main at `f156099`, `frame_probe.gd` prints `worst`, `median`, `mean` and `over50` and no p95. PR #152 (open at `32f5c7e`) changes that: the probe then prints `PASS: FRAME frames=300 p95=…`. Cross-references outside this draft are UNVERIFIED here: the Phase 7.5.1 and 8.5.1 Checks that match `PASS: FRAME`, and the Phase 11.4.1 Check that expects `PASS: TRAFFIC FRAME p95_ms=`, live in drafts or backlog sections not on main (`backlog/BACKLOG.md` has Phases 0 to 6 broken down; 7 to 17 are "not yet broken down"). Ledger checks each of them on adoption. Step 14.1.3 reads the bench CSV and does not replace the probe's p95.
 - Auto-tune starts at ultra and steps down, chooses the highest tier under target, and can be turned off by the player.
