@@ -9,6 +9,7 @@ extends Node3D
 const OsmClient := preload("res://world/streaming/osm_client.gd")
 const LiveWater := preload("res://world/streaming/live_water.gd")
 const WaterMesh := preload("res://world/water/water_mesh.gd")
+const LiveWaterFeed := preload("res://world/streaming/live_water_feed.gd")
 
 const ORIGIN_LON := -77.0400
 const ORIGIN_LAT := 38.8920
@@ -69,6 +70,23 @@ func _ready() -> void:
 				problems.append("ring size off: %.1f x %.1f m (expected about 87 x 122)" % [width, depth])
 			if absf(min_x) > 200.0 or absf(min_z) > 200.0:
 				problems.append("ring is not near the origin")
+
+	# 5. the feed: one mesh per tile key, replaced not duplicated, removed on request
+	var host := Node3D.new()
+	add_child(host)
+	var first := LiveWaterFeed.apply_tile(host, "T1", parsed, origin)
+	var second := LiveWaterFeed.apply_tile(host, "T1", parsed, origin)
+	lines.append("feed children %d" % host.get_child_count())
+	if first == null or second == null:
+		problems.append("apply_tile returned null for a tile with water")
+	elif host.get_child_count() != 1 or host.get_node_or_null("LiveWater_T1") == null:
+		problems.append("expected one LiveWater_T1 child after two applies, got %d" % host.get_child_count())
+	LiveWaterFeed.remove_tile(host, "T1")
+	if host.get_child_count() != 0:
+		problems.append("remove_tile left %d children" % host.get_child_count())
+	var none := LiveWaterFeed.apply_tile(host, "T2", {"nodes": {}, "ways": []}, origin)
+	if none != null or host.get_child_count() != 0:
+		problems.append("a tile with no water made a mesh")
 
 	_report(label, problems, lines)
 
