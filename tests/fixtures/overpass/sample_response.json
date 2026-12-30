@@ -1,0 +1,99 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-30T06:00:00Z",
+    "timestamp_areas_base": "2026-12-30T06:00:00Z"
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 486275966,
+      "lat": 38.8959399,
+      "lon": -77.0196338
+    },
+    {
+      "type": "node",
+      "id": 486275967,
+      "lat": 38.8959899,
+      "lon": -77.0196338
+    },
+    {
+      "type": "node",
+      "id": 486275968,
+      "lat": 38.8959899,
+      "lon": -77.0195838
+    },
+    {
+      "type": "node",
+      "id": 486275969,
+      "lat": 38.8959399,
+      "lon": -77.0195838
+    },
+    {
+      "type": "node",
+      "id": 486275970,
+      "lat": 38.8960399,
+      "lon": -77.0196338
+    },
+    {
+      "type": "node",
+      "id": 486275971,
+      "lat": 38.8960399,
+      "lon": -77.0195838
+    },
+    {
+      "type": "node",
+      "id": 486275972,
+      "lat": 38.8958899,
+      "lon": -77.0196338
+    },
+    {
+      "type": "node",
+      "id": 486275973,
+      "lat": 38.8958899,
+      "lon": -77.0195838
+    },
+    {
+      "type": "way",
+      "id": 910111213,
+      "nodes": [486275966, 486275967, 486275968, 486275969, 486275966],
+      "tags": {
+        "building": "yes",
+        "name": "Example Building",
+        "building:levels": "5",
+        "osm_id": "910111213"
+      }
+    },
+    {
+      "type": "way",
+      "id": 910111214,
+      "nodes": [486275970, 486275971, 486275972, 486275973, 486275970],
+      "tags": {
+        "natural": "water",
+        "waterway": "riverbank"
+      }
+    },
+    {
+      "type": "way",
+      "id": 910111215,
+      "nodes": [486275966, 486275970],
+      "tags": {
+        "highway": "residential",
+        "name": "5th Street NW",
+        "lanes": "2",
+        "oneway": "no",
+        "maxspeed": "25 mph",
+        "surface": "asphalt"
+      }
+    },
+    {
+      "type": "way",
+      "id": 910111216,
+      "nodes": [486275966, 486275972],
+      "tags": {
+        "landuse": "residential"
+      }
+    }
+  ]
+}
