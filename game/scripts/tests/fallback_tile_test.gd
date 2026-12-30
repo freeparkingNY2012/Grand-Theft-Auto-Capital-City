@@ -1,8 +1,9 @@
 extends Node3D
 ## D-057 step D: the fallback placeholder. No network. Checks the provenance
 ## marker (src=PROC, never OSM), the label text, and the ground size in metres
-## for a known box (0.005 deg of longitude and 0.003 deg of latitude at about
-## 38.8935 N is about 433.9 m by 333.9 m).
+## for a known box: 0.005 deg of longitude at 38.8935 N is 433.2 m, and
+## 0.003 deg of latitude is 334.0 m. The expected values are fixed numbers here, not
+## a copy of the formula in fallback_tile.gd, so a change to the formula is caught.
 
 const FallbackTile := preload("res://world/streaming/fallback_tile.gd")
 
@@ -27,8 +28,8 @@ func _ready() -> void:
 		problems.append("label does not carry src=PROC")
 
 	var size := FallbackTile.size_m(S, W, N, E)
-	var want_x := (E - W) * 111320.0 * cos(deg_to_rad((S + N) * 0.5))
-	var want_y := (N - S) * 111320.0
+	var want_x := 433.2
+	var want_y := 334.0
 	lines.append("size %.1f x %.1f m" % [size.x, size.y])
 	if absf(size.x - want_x) > 0.5 or absf(size.y - want_y) > 0.5:
 		problems.append("size %.2f x %.2f m, expected %.2f x %.2f" % [size.x, size.y, want_x, want_y])
