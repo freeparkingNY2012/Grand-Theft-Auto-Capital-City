@@ -120,9 +120,17 @@ jobs:
           # (Proof's review note on PR #156).
           cid=$(gh api "repos/$GITHUB_REPOSITORY/issues/$pr/comments" --paginate \
             --jq '[.[] | select(.body | startswith("## GDScript parse check"))] | last | .id // empty') || cid=""
+          # The body goes as a JSON document: a multi-kilobyte -f value was silently
+          # dropped on run 52659526176 and the engine log never reached the pull
+          # request, which is the failure this whole step exists to prevent.
+          python3 -c 'import json,sys; sys.stdout.write(json.dumps({"body": open("gdcheck_comment_trimmed.md", encoding="utf-8").read()}))' > gdcheck_comment.json
           if [ -n "$cid" ]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$cid" \
-              -f body="$(cat gdcheck_comment_trimmed.md)" --jq '.html_url'
+            if gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$cid" --input gdcheck_comment.json --jq '.html_url'; then
+              echo "gdcheck: updated existing comment $cid"
+            else
+              echo "gdcheck: PATCH of comment $cid failed, posting a new one"
+              gh pr comment "$pr" --body-file gdcheck_comment_trimmed.md
+            fi
           else
             gh pr comment "$pr" --body-file gdcheck_comment_trimmed.md
           fi

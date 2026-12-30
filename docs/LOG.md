@@ -1088,3 +1088,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 01:53 UTC | START   | check    | Proof asked for the red test of the new ci parse gate (planted bad file) on PR #156; sweep count and multi-line signature risk verified myself: 19=19 files, 0 wrapped signatures
 2026-12-30 02:02 UTC | FIX     | check    | ci frame step: parse both report formats (pilot_streamed writes raw ms lines, frame_probe writes key/value) and guard max(values[10:]); new tools/check_frame_claim.py compares the committed 4.5.1 claim with this run's measurement
 2026-12-30 02:02 UTC | FIX     | check    | ci: the gdcheck PR comment is now updated in place instead of re-posted on every push (review note on PR #156)
+2026-12-30 02:07 UTC | FIX     | check    | ci: the parse-check comment PATCH sends its body as --input JSON; the -f form was dropped on run 52659526176 and the engine log never reached the PR
