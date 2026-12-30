@@ -8,6 +8,7 @@ Conventions used by the Checks (same as Phases 2 to 11):
 - Each test scene prints one line on success: `PASS: <NAME> <key>=<value> ...`. On failure it prints `FAIL: <NAME> ...`.
 - Checks run the scene with `tools/shot.sh` and count the PASS line with `grep -c`. A Check prints `1` on success.
 - The gate counts unticked steps for subphases 12.1 to 12.3 only, so it cannot count its own line `12.4`.
+- MANUAL steps (12.4.1, 12.4.2) do not print PASS or a count; they follow the backlog's MANUAL convention and are listed as such in the draft.
 
 Goal: the player can read their speed, wanted level and position on screen, open a map and set a route, and move through a main menu, a pause menu and settings. Every screen works with keyboard and gamepad.
 

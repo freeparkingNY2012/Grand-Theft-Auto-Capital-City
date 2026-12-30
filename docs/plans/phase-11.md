@@ -8,6 +8,7 @@ Conventions used by the Checks (same as Phases 2 to 6):
 - Each test scene prints one line on success: `PASS: <NAME> <key>=<value> ...`. On failure it prints `FAIL: <NAME> ...`.
 - Checks run the scene with `tools/shot.sh` and count the PASS line with `grep -c`. A Check prints `1` on success.
 - The gate's Check counts unticked steps only for subphases 11.1 to 11.4, so it cannot count its own line `11.5`.
+- MANUAL steps (11.4.2) do not print PASS or a count; they follow the backlog's existing MANUAL convention and are listed as such in the draft.
 
 Goal: cars on the road move along the lanes, obey one-way streets and signals, and a wanted level brings police cars that chase and give up. Everything stays inside the frame budget in `docs/PERFORMANCE.md`.
 
@@ -78,8 +79,8 @@ Goal: cars on the road move along the lanes, obey one-way streets and signals, a
 ### 11.4 — Budget and look
 
 - [ ] **11.4.1** Hold the frame budget with traffic and police running.
-  - Do: run `FrameProbe` on the pilot with traffic at the `low` cap and a 3-star chase. Record the p95 in `docs/LOG.md`.
-  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/FrameProbe.tscn out/preview/traffic_frame.png 300 | grep -c "PASS: TRAFFIC FRAME p95_ms="`
+  - Do: run the pilot with traffic at the `low` cap and a 3-star chase, and time 300 frames. Add the p95 print in a traffic-specific scene, `game/scenes/tests/TrafficFrame.tscn`. Do not rely on `game/scripts/frame_probe.gd`: it prints `FRAME PROBE worst=... over50=N frames=N` and no p95 (found by Planner-D on PR #153). Record the p95 in `docs/LOG.md`.
+  - Check: `GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/TrafficFrame.tscn out/preview/traffic_frame.png 300 | grep -c "PASS: TRAFFIC FRAME p95_ms="`
   - Done when: the command prints `1`. If the p95 is over the 33 ms `low` budget, the step is `BLOCKED` with the measured value, not ticked.
   - Log: `tools/log.sh DONE 11.4.1 "traffic and police inside budget: <p95> ms"`
 
