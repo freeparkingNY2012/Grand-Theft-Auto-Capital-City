@@ -79,6 +79,17 @@ What these numbers mean, stated carefully:
 - Godot prints `ERROR: Condition "err != 1" ... Returning: -1` about 43 times per run, and a `libpulse.so.0` line. They come from the probe run in the sandbox and are not investigated here; the FRAME line is still printed and the screenshot is written.
 - The probe's HUD label overlaps the pilot's own label at the top-left of `roads_frame.png` (both draw there). Cosmetic; the FRAME line is in the log.
 
+### Re-measure on current main (PERF-3)
+
+The sandbox probe was run again after `game/` changed on main (the water fix and culling change). Command: `tools/frame_budget.sh 2 300`, Godot 4.4.1, llvmpipe. Run on commit 85f2d36; the `game/` and `tools/` trees there equal 82b1c90 (only LOG and this file differ), so the code measured is the code on main at 82b1c90.
+
+| Run | Commit | p95 (ms) | p50 (ms) | worst (ms) | Status |
+|---|---|---|---|---|---|
+| 1 | 85f2d36 | 143.15 | 133.33 | 148.68 | VERIFIED: `MEASURED: FRAME OVER BUDGET` line in this session |
+| 2 | 85f2d36 | 144.44 | 133.33 | 149.63 | VERIFIED: same |
+
+The sandbox p95 is unchanged within the earlier range (141.67 to 145.83 ms). It is still above the CI range (70.51 to 131.82 ms, PERF-2). Neither says anything about a GPU.
+
 ### Next (Perf)
 
 - Option (c), a budget change, needs a measurement on a GPU machine. That is an owner action and is requested on #136. No budget number is changed in this file.
