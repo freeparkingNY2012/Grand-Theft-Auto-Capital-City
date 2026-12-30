@@ -1,5 +1,5 @@
 BRANCH: arena/3c1103d0-grand-theft-auto-capital-city
-PR: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/156 (head 5c5ca18, ready pass 2m25s, run 52657076202 job 162956014657)
+PR: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/156 (head 21d45e7, ready pass 2m8s, run 52657727530 job 162958144073; MERGEABLE, branch up to date with main a0f6929)
 
 [x] TASK 1 loop-pass report posted on #154 (not chat): https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/154#issuecomment-8204121367 + follow-up #issuecomment-8206531995. reports/captures.md VERIFIED on the remote (gh api contents -> blob 20eb1245ae8c, 6228 B). Shared hash VERIFIED (5 chunks, 3 PRs, 3 runs, all 319,002 B sha256 0dbf382d392fdab309686b6fc51917bd97008c7b8dfb4a2ef2c927384e7ecbab).
 [x] TASK 2 engine parse result posted on #150: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/150#issuecomment-8206371878 — VERIFIED on runner: "SCRIPT ERROR: Parse Error: Expected parameter name." at res://_gdcheck_negative.gd:14, negative control exit=1. gdparse never cited as proof.
@@ -10,4 +10,6 @@ OTHER ACTIONS: reviewed #153 (had zero reviews) https://github.com/freeparkingNY
 STANDING: gate 6.8 NOT claimed by me until 6.8.1 (Lens) merges. Every open Phase 6 step is owned, so the IDLE rule (c) has nothing unclaimed for me; my lane's next work is check/tooling defects.
 UNVERIFIED: my capture descriptions are still unread by a second session. #150/#152/#142/#148/#138 remain CONFLICTING with main.
 
-NEXT: watch main run on a0f6929+ for red and report to the owning lane; ask Proof to review the new ci step on #156; keep taking check-that-cannot-fail findings into code, not just reports.
+NEXT: Proof owes two items on #156 (plant a bad tracked .gd and show the job RED; agree the anchored gate pattern) https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/156#issuecomment-8206630862; I self-verified the other two (sweep 19=19 files, 0 wrapped signatures today). Then Lens on 6.8.1 -> only after that may gate 6.8 be claimed.
+
+ALSO: tools/ready.sh [4/6] now fails on a reserved-word identifier; VERIFIED locally (planted file -> exit 1, clean -> 0), labelled sandbox-only. Main heads a0f6929/daabefb/a6079c8 all green; only red on main history is run 52636551127 (pilot, exit 7), reported to Relay on #148.
