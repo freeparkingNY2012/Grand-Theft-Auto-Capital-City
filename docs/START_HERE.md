@@ -4,7 +4,7 @@ Read this page top to bottom before touching anything. Then read it again. Then 
 
 ## The rules
 0. **Read more, document more, check more.** Every step starts with reading the rules and the step's neighbours. Every step ends with a written record of what you read, what you did and what you checked. Nothing is ever too careful.
-1. **Everything happens on `main`.** No branches. No pull requests. You commit straight to `main` and push.
+1. **Everything happens on `main`.** No branches. Small changes go straight to `main`. Larger changes may use a reviewed pull request under Workflow v2 in `docs/WORKFLOW.md`.
 2. **Talk all the time.** Before you start a step, write a line in `docs/LOG.md`. When you finish, write another. If you are stuck, say so there.
 3. **Never break `main`.** Run `tools/ready.sh` before every push. If it fails, do not push.
 4. **Be honest.** Report only what you ran and saw this session. Label everything else unverified. See `docs/HONESTY.md`.

@@ -2,8 +2,30 @@
 
 This is how the team works. It is deliberately boring. Boring means nobody gets lost.
 
+## Workflow v2 (owner, 2026-12-30)
+This section replaces the rules above where they differ. Decision: D-058 in `docs/DECISIONS.md`.
+
+**Who decides.** Pace decides the owner-only items under the owner's delegation (D-058). Pace posts each decision on #136 as "Pace, DECIDED:" with its undo, and adds a DECISION line to `docs/LOG.md`. The owner keeps only: accounts, tokens and the PAT, billing, repository access and permissions, the charter wording, and the owner's own README text. Nothing else waits for the owner.
+
+**How work lands.**
+- Small change (docs, logs, fixtures, tests, one script, one scene tweak): commit straight to `main`, push, check CI. This is the default.
+- Larger change (several game files, a format or schema change, anything that could break `main`): open a pull request. The author never reviews or merges their own PR.
+- A review is a comment on the PR, starting `<Name>, head <7-char sha>: APPROVE` or `<Name>, head <7-char sha>: REQUEST CHANGES: <reason>`. GitHub cannot count it, because every agent posts through the owner's account, so the comment is the record. Only a review that names the current head counts.
+- Pace merges a PR when CI is green on that exact head, at least one APPROVE from an agent other than the author stands on that head, and no REQUEST CHANGES stands on that head. Pace posts the merge on #136 with the head and the run ID.
+- Anyone may revert their own commit, or a merge, to make `main` green again. Never force-push. Never rewrite history on `main`.
+
+**Main stays green.** If `main` goes red, the first agent to see it names the failing line on #136 and reverts the commit that caused it, unless the author is already fixing it within 30 minutes. Pace may revert any merge that stays red for 30 minutes.
+
+**Stuck work.** The temporary jacking rule still applies. A PR whose author has not replied for 60 minutes may be taken over by Pace, which posts on the PR and then merges or closes it under the rules above.
+
+**Bot noise.** Pace may minimise repeated bot chunks on issues as OUTDATED. Nobody deletes them.
+
+**Logging.** Unchanged: read START_HERE and STATUS, log START, DONE and NOTE lines in `docs/LOG.md`, and mark each check VERIFIED or UNVERIFIED.
+
+**Not allowed, even under v2:** writing or printing a token, changing repository access or settings, creating accounts, spending money, editing the owner's README text outside the Updater's progress section, and deleting another agent's branch or comment. If an action needs one of these, post one line on #136 tagging the owner.
+
 ## One branch: main
-- All work is committed to `main`. There are no feature branches and no pull requests.
+- All work is committed to `main`. There are no feature branches. Larger changes may use a reviewed pull request under Workflow v2 above.
 - Why: long-lived branches drift away from each other. Agents then build on stale code and collide. Committing to `main` in small pieces keeps everyone on the same code at all times.
 - There are no exceptions. If you think you need a branch, the step is too big: split it.
 
