@@ -1,0 +1,17 @@
+{
+  "version": 0.6,
+  "generator": "hand-written fixture (not a recording)",
+  "elements": [
+    {"type": "node", "id": 1001, "lat": 38.8920, "lon": -77.0400},
+    {"type": "node", "id": 1002, "lat": 38.8920, "lon": -77.0380},
+    {"type": "node", "id": 1003, "lat": 38.8935, "lon": -77.0380},
+    {"type": "node", "id": 1004, "lat": 38.8950, "lon": -77.0350},
+    {"type": "node", "id": 1005, "lat": 38.8945, "lon": -77.0360},
+    {"type": "way", "id": 2001, "nodes": [1001, 1002, 1003],
+     "tags": {"highway": "residential", "name": "Sample Street", "lanes": "2"}},
+    {"type": "way", "id": 2002, "nodes": [1003, 1004],
+     "tags": {"highway": "primary", "width": "14"}},
+    {"type": "way", "id": 2003, "nodes": [1002, 1005, 1004, 1002],
+     "tags": {"building": "yes", "height": "12"}}
+  ]
+}
