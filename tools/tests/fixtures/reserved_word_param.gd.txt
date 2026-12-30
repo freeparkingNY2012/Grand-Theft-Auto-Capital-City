@@ -1,0 +1,16 @@
+extends Node
+## Negative control for the ci step "GDScript parses, checked by the engine".
+##
+## `class_name` is a reserved word in GDScript, so it cannot be a parameter
+## name. Godot 4.4.1 prints "Parse Error: Expected parameter name." on the
+## declaration below; gdtoolkit's gdparse accepts the same file and prints
+## nothing, which is why tools/ready.sh [4/6] let it through on PR #150
+## (game/world/roads/road_mesh.gd:488, issue #154).
+##
+## The ci step copies this file into game/ as _gdcheck_negative.gd, requires
+## the engine to reject it, and deletes it again. The .gd.txt extension keeps
+## it out of every Godot scan and out of ready.sh [4/6].
+
+static func _class_bucket(buckets: Dictionary, class_order: Array, class_name: String) -> Dictionary:
+	class_order.append(class_name)
+	return buckets

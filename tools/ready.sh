@@ -47,6 +47,21 @@ else
   echo "    skipped: no gdparse (pip install --user --break-system-packages gdtoolkit)"
 fi
 
+# gdparse is a parser, not the engine, and it accepts a reserved word used as an
+# identifier: road_mesh.gd:488 declared `class_name: String` as a parameter and
+# printed a clean [4/6] while ci failed on "Parse Error: Expected parameter
+# name." (PR #150, issue #154). This scanner catches that without Godot, so the
+# sandbox sees the same failure the engine would. The engine stays the authority
+# in ci (.github/workflows/ci.yml, step "GDScript parses, checked by the engine").
+if [ -f tools/check_identifiers.py ]; then
+  if ! IDERR="$(python3 tools/check_identifiers.py 2>&1)"; then
+    echo "$IDERR"
+    echo "NOT READY: a reserved word is used where an identifier must be (gdparse cannot see this)"
+    exit 1
+  fi
+  echo "    $(echo "$IDERR" | tail -1)"
+fi
+
 echo "[5/6] main scene renders"
 if [ -x "$GODOT" ] || command -v "$GODOT" >/dev/null 2>&1; then
   tools/shot.sh game/scenes/Main.tscn out/preview/ready_check.png 10 >/dev/null
