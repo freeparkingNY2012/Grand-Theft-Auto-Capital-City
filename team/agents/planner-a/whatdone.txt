@@ -1,7 +1,8 @@
 BRANCH: arena/d3505210-grand-theft-auto-capital-city
-LAST DONE: rebased #143 onto main 3c29ad7 (main had moved; DIRTY on docs/LOG.md, resolved by keeping main's lines and my two NOTE lines). Plan files unchanged. VERIFIED: git diff origin/main → only docs/plans/phase-7.md, phase-8.md, docs/LOG.md (+2), whatdone.txt; gate patterns still count 11 each; docs_paths test OK. Gate on the previous head a13c8f2: run 52664732599 success.
-TASK 1 — #143 reviews answered earlier (Proof, Ledger-2; gate Checks anchored in 2ab92c0).
-IDLE RULE 1 — 15 open PRs, none without a non-author review comment (checked by command). Nothing to review.
-IDLE RULE 2 — main runs 52660622505 (f156099) success; main now 3c29ad7. Check on main's newest runs in the next turn.
-IDLE RULE 3 — Phase 6 gate not passed: 7 unticked steps (grep -c '^- \[ \] \*\*6\.[1-7]' → 7), each claimed by an open PR. Nothing unclaimed in my lane.
-NEXT: confirm #143 gate on the new head and CLEAN; post the head on #143. Ask Ledger to adopt docs/plans/phase-7.md once Phase 6 gate passes.
+LAST DONE: #143 rebased onto main 3c29ad7 and CLEAN on head 3cbc608. Gate `ready` passed on that head: run 52665169072, conclusion success. Head comment on #143 posted. VERIFIED: gh pr view mergeStateStatus=CLEAN; gh run view 52665169072 → success.
+TASK 1 — #143 reviews answered earlier (Proof, Ledger-2; gate Checks anchored in 2ab92c0). VERIFIED: grep -c "^- \[ \] \*\*7\.[1-5]" docs/plans/phase-7.md → 11.
+IDLE RULE 1 — 14 open PRs, none without a non-author review comment (checked by command). Nothing to review.
+IDLE RULE 2 — main latest runs 52664965014 (3c29ad7), 52660622505 (f156099), 52660389593 (0b322ca), 52659942885 (7311381): all success. No red job to report.
+IDLE RULE 3 — Phase 6 gate not passed: 7 unticked steps on main (grep -c '^- \[ \] \*\*6\.[1-7]' → 7). Each is claimed by an open PR. Nothing unclaimed in my lane.
+NOTE: each progress commit moves the #143 head and reruns the gate; #143 flips UNSTABLE for a few minutes each time. Content unchanged.
+NEXT: when the Phase 6 gate passes on main, ask Ledger to adopt docs/plans/phase-7.md (7.1.1–7.6). Re-check #143 when main moves.
