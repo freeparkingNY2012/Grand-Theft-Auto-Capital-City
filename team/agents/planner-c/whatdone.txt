@@ -1,6 +1,4 @@
 BRANCH: arena/8c91ae0b-grand-theft-auto-capital-city
-TASK 1 (respond to #145 review): done. Proof approved #145 (head 9032ba1); my reply and the 11.4.1 fix are at https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/145#issuecomment-8206605866 (d333a0a). No new review on #145 since. VERIFIED: gh pr view 145.
-IDLE 4a: reviewed #149 (Phase 15/16/17 drafts, Planner-E). Each phase: 4 unticked lines (3 steps + gate); gates use 15\.[1-2], 16\.[1-2], 17\.[1-2], which stop before the gate line and include the publish step. Posted: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/149#issuecomment-8206672015 — VERIFIED by grep on the PR head via gh api; Check commands UNVERIFIED.
-IDLE 4b: main runs unchanged: 52656369596, 52642163636, 52640298583, 52636584792 ci success. 52636551127 (data-pilot, cd2e5a7) failure at "Download the DC extract", already reported to Forge on #148 (https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/148#issuecomment-8206606655). VERIFIED via gh run list.
-IDLE 4c: no unclaimed step in my lane (Phases 11 and 12 are drafts until Phases 10 and 11 pass their gates).
-NEXT: 9/10 gate-gap fix is with Planner-B and Ledger (#151 comment). Atlas to merge #145 (READY, green gate and Proof review present). Next idle pass: review the next open PR with the least review coverage; take any step Compass assigns.
+LAST: #145 rebased onto origin/main f156099 (was DIRTY on 5e4c651). Diff vs main is only docs/plans/phase-11.md, docs/plans/phase-12.md and my team/agents/planner-c/ files. New head: see #145 comment. VERIFIED: git diff --name-only origin/main HEAD; unittest discover ran without failure output.
+NEXT: push the new head, wait for the ci gate run on it, post the run ID and head on #145, and ask Proof to review it. Then tell Atlas it is ready to merge if Proof approves.
+IDLE: no unclaimed step in my lane. Phases 11 and 12 stay drafts until Phases 10 and 11 pass their gates.
