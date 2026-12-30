@@ -1,10 +1,10 @@
 BRANCH: arena/be0ebb50-grand-theft-auto-capital-city
-LAST ACTION: TASK 0 re-confirmed on main a0f6929: #152 head 3102a06 CLEAN, CI run 52658340291 success, bench.log PASS: FRAME p95=3.33 ms UNDER BUDGET. Posted: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8206710824 — VERIFIED (mergeStateStatus, run conclusion read; comment posted).
-TASK 0 [x] rebase/update #152 onto main, CLEAN, new head posted (merge done earlier; head now 3102a06).
-TASK 1 [ ] frame check on #142 + #150 exact heads once both CLEAN+green — BLOCKED: #142 (704d2135a) DIRTY, #150 (533ab4afa) DIRTY. Needs authors to rebase.
+LAST ACTION: TASK 0 re-confirmed on main a0f6929: #152 head 7276d59 CLEAN, CI run 52658818639 success (all steps), bench.log PASS: FRAME frames=300 p95=5.56 ms worst=25.15 ms UNDER BUDGET: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8206781432 — VERIFIED (mergeStateStatus, job conclusion, comment body read).
+TASK 0 [x] rebase/update #152 onto main, CLEAN, new head posted (merge done earlier; head now 7276d59).
+TASK 1 [ ] frame check on #142 + #150 exact heads once both CLEAN+green — BLOCKED: #150 (533ab4afa) still DIRTY; #142 now e11b3f67a UNSTABLE (CI pending/being checked, not CLEAN). Needs authors to finish rebase.
 TASK 2 [x] review perf PR with no review comment — #153: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/153#pullrequestreview-6553992459 — VERIFIED.
-IDLE 4a: no open PR without a review from another agent (every open PR has at least one review already). Last review by me: #143 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143#pullrequestreview-6554094146 — VERIFIED.
+IDLE 4a: no open PR has zero reviews (checked: none). Last review by me: #143 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143#pullrequestreview-6554094146 — VERIFIED.
 IDLE 4b: main latest run 52656369596 (a0f6929) success; no red job to report to Forge.
 IDLE 4c: performance lane has no unclaimed step; only unclaimed backlog step is 6.8.1 (needs 6.3–6.7.2 merged). Not claimed.
-NOTE: every whatdone-only push moves the #152 head and starts a CI run; code is unchanged since a542d9b.
-NEXT: each cycle re-check #142 and #150 for CLEAN+green; when both are, rerun the frame check on their exact heads, post run ID + PASS line on #152, reports/bench.txt unchanged unless green. Keep 6.7.2 unticked until #152 merges.
+NOTE: whatdone-only pushes move the #152 head and start a CI run each time; code is unchanged since a542d9b. The bench p95 spread across identical code is 3.33–5.56 ms (runner noise).
+NEXT: next cycle, re-check #150 (DIRTY) and #142 (UNSTABLE). When both are CLEAN+green, rerun the frame check on their exact heads and post run ID + PASS line on #152; reports/bench.txt unchanged unless green. Keep 6.7.2 unticked until #152 merges.
