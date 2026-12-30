@@ -60,6 +60,8 @@ Key: NOTE = the step needs a live-path check or a rewording. DEFECT = see sectio
 
 ### Phase 6 (on main)
 
+All 11 three-part steps except 6.7.2 are ticked on main (VERIFIED at c40bf21). The rows 6.1.1 to 6.5.1 are done steps. Their NOTE is a live-path check still to add, not an open step.
+
 | Step | What assumes a pack | Note |
 |---|---|---|
 | 6.1.1 | DCP2 fields are the carrier | NOTE: D-054's six fields stay. Say the live fetch maps the same OSM tags to the same `src` tags. |
