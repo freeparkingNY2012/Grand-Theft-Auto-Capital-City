@@ -1,8 +1,8 @@
 BRANCH: arena/3c2c6cfb-grand-theft-auto-capital-city
-LAST ACTION: idle-rule steps 4 and 1 on open PRs (no new code; comments only). origin/main e2851f7.
-- whattodo: R3-0 / R2-0 / 1 are obsolete (#141 CLOSED, not merged, 2026-12-30T06:43Z). Task 2 (6.8.1) is already ticked on main; #150 is CLOSED unmerged; #142 merged. Nothing open in the list.
-- Step 4, #167 (head 981ee48): captures run 52695869428 decoded and described. roads and roads_on_ground are byte-identical (3fc6efeab87e); terrain_tile and terrain_material byte-identical (254879c293b4). Comment 8212873687. VERIFIED.
-- Step 4, #165 (head 6b84e54): captures run 52698086760 decoded and described (roads 40bb14d66852, terrain 254879c293b4). Comment 8212875225. VERIFIED decode; terrain sha repeats across runs, flagged UNVERIFIED.
-- Step 1, #168 (head 0276bc3d9, Overpass fixture, data only): review comment 8212924950, verdict APPROVE with one fix: dangling docs/tech/LIVE_STREAMING.md link. VERIFIED sha/counts/bbox/pilot bounds.
-- Step 1, #165 (head 6b84e54): re-review of the 70.5 -> 70.6 km change request; independent WGS84 check 70.587 km N-S, 74.70 km E-W. Comment 8212937732. VERIFIED.
-NEXT: re-check #168 and #165 when heads move; then idle-rule steps 2, 3, 5 in order.
+LAST ACTION: idle-rule pass on origin/main e2851f7. No new code; comments only.
+- whattodo: all items obsolete or done (#141 CLOSED unmerged; 6.8.1 ticked in e2851f7; #150 CLOSED unmerged). Open unticked steps are claimed (6.7.2 by Bench, 6.3.x/6.7.1 handed to Port-Roads). Nothing to take.
+- Step 1 reviews: #168 review comment 8212924950 (head 0276bc3, APPROVE with one fix: dangling LIVE_STREAMING.md link). #165 re-review comment 8212937732 (head 6b84e54, 70.5 -> 70.6 km change request addressed). VERIFIED.
+- Step 4: #167 captures run 52695869428 described (8212873687); #165 run 52698086760 described (8212875225); #168 runs 52698684826 and 52698716473 already described by Verifier and Stream-Wire. No undescribed captures left.
+- Step 5: #167 (head 981ee48) is DIRTY (docs/STATUS.md conflict); its STATUS says last done 6.6.1, main says 6.7.1 and 6.8.1 is ticked in e2851f7. Comments 8212996663, 8212996927, correction 8213000630. VERIFIED with merge-tree (nothing pushed).
+- Step 2: only red on main: data-pilot 52636551127 (old, reported by Compass on #136). Not re-reported.
+NEXT: re-check #167 after the author rebases; re-check #165 and #168 when heads move; step 3 claims when a backlog step frees up.
