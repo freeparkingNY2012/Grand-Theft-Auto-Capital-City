@@ -1,15 +1,15 @@
 # Planner re-check: Phases 6 to 17 against live streaming (D-057)
 
 Status: DRAFT on branch planner/live-recheck-6-17, PR #165 (assigned to Planner by the owner, Reviewer-2 reviewing). Not merged.
-Written 2026-12-30 (America/New_York). Revised after the REQUEST CHANGES on 6b84e54. Baseline checked: origin/main at ba8577e (fetched this session). D-057 and docs/tech/LIVE_STREAMING.md are on main from commit a85d738.
+Written 2026-12-30 (America/New_York). Revised after the REQUEST CHANGES on 6b84e54 and on b13b932. Baseline checked: origin/main at c40bf21 (fetched this session). D-057 and docs/tech/LIVE_STREAMING.md are on main from commit a85d738.
 
 Labels: VERIFIED = a command in this session showed it (command given). UNVERIFIED = not checked live.
 
 ## 1. What is on main, and where the rest is
 
-- Live direction: `docs/tech/LIVE_STREAMING.md` and D-057 are on main. They were ported in commit a85d738 from `recovery/d-057-live-streaming` (first written at 5b8331f on `arena/b9cf1604`). VERIFIED at ba8577e: `git cat-file -e origin/main:docs/tech/LIVE_STREAMING.md` succeeds, and `docs/DECISIONS.md` line 102 is the D-057 entry.
-- Phase 6 is broken down on main (`backlog/BACKLOG.md`). 8 steps are unticked. VERIFIED: `grep -Ec '^- \[ \] \*\*6\.[1-8]\.[0-9]+\*\*' backlog/BACKLOG.md` prints `8`.
-- Phases 7 to 17 are still "not yet broken down" in `backlog/BACKLOG.md` on main (VERIFIED at ba8577e, line 748). Their drafts are not all on main. Checked with GitHub API reads this session:
+- Live direction: `docs/tech/LIVE_STREAMING.md` and D-057 are on main. They were ported in commit a85d738 from `recovery/d-057-live-streaming` (first written at 5b8331f on `arena/b9cf1604`). VERIFIED at c40bf21: `git cat-file -e origin/main:docs/tech/LIVE_STREAMING.md` succeeds, and `docs/DECISIONS.md` line 102 is the D-057 entry.
+- Phase 6 is broken down on main (`backlog/BACKLOG.md`). 1 step is unticked: 6.7.2. The 6.8 gate line waits on it. VERIFIED at c40bf21: `grep -Ec '^- \[ \] \*\*6\.[1-8]\.[0-9]+\*\*' backlog/BACKLOG.md` prints `1`, and `grep -Ec '^- \[x\] \*\*6\.[1-8]\.[0-9]+\*\*'` prints `11`.
+- Phases 7 to 17 are still "not yet broken down" in `backlog/BACKLOG.md` on main (VERIFIED at c40bf21, line 748). Their drafts are not all on main. Checked with GitHub API reads this session:
   - 11, 12, 13, 14: on main at `docs/plans/phase-11.md` to `phase-14.md`. PR #145 (11-12) and PR #153 (13-14) are closed and merged.
   - 7, 8: no file on main. PR #143 closed, not merged. The draft survives on branch `arena/d3505210-grand-theft-auto-capital-city` (PR #143 head now 30e66b74a9).
   - 9, 10: no file on main. PR #151 closed, not merged. The draft survives on branch `arena/0a41806b-grand-theft-auto-capital-city` (PR #151 head now 6d58934769).
@@ -24,7 +24,7 @@ Each gate's grep pattern was run over its own draft's step lines (script in this
 
 | Phase | Gate pattern | Unticked steps it should count | It counts | Verdict |
 |---|---|---|---|---|
-| 6 (main) | `6\.[1-8]\.[0-9]+` | 8 | 8 | OK |
+| 6 (main) | `6\.[1-8]\.[0-9]+` | 1 (6.7.2) | 1 | OK. Gate 6.8 is two-part and is blocked by 6.7.2. |
 | 7 | `7\.[1-5]` | 11 | 11 | OK (no x.6.x steps) |
 | 8 | `8\.[1-5]` | 11 | 11 | OK |
 | 9 | `9\.[1-7]` | 19 (incl. 9.8.1) | 18 | DEFECT: misses 9.8.1, so the gate prints 0 with 9.8.1 open |
@@ -63,7 +63,7 @@ Key: NOTE = the step needs a live-path check or a rewording. DEFECT = see sectio
 | Step | What assumes a pack | Note |
 |---|---|---|
 | 6.1.1 | DCP2 fields are the carrier | NOTE: D-054's six fields stay. Say the live fetch maps the same OSM tags to the same `src` tags. |
-| 6.1.2 | Round trip of `.dcp` files | NOTE: pack-path check only. Add a live-path check on a recorded Overpass JSON fixture. `tests/fixtures/overpass/` is not on main. |
+| 6.1.2 | Round trip of `.dcp` files | NOTE: pack-path check only. Add a live-path check on a recorded Overpass JSON fixture. `tests/fixtures/overpass/` on main holds only `README.md` and `pilot_tile_sample.json` (VERIFIED at c40bf21; the second is hand-written, UNVERIFIED against the live service). The recorded Overpass fixture from PR #168 is not on main. |
 | 6.1.3 | `compile.py --pilot` prints `road width from class:` | NOTE: pack compiler line. The live builder needs its own count line. |
 | 6.2.1 | CI wording "widths from the pack" | NOTE: feed the width function from fixtures so the test needs no compiled pack. |
 | 6.3.1 | junctions cluster endpoints within 1 m | NOTE: a junction on a tile edge needs the neighbour tile's ways. Add a fixture test with one junction split across two tiles. Without it, seams appear at tile edges during play. |
@@ -169,7 +169,7 @@ Every step here names packs, `compile.py --region`, `verify_manifest.py`, or `le
 2. Overpass returns complete ways, so a way can appear in two tile responses. Dedupe by OSM id at fetch time, with a test.
 3. Terms to change in drafts: pack → tile (live); pilot → streamed area, or fixture set; pack cache → tile cache.
 4. Attribution appears in none of the drafts. Add it wherever a map or export shows OSM data (12, 17 at minimum).
-5. D-057 is on main (`docs/DECISIONS.md` line 102, ba8577e). D-055 is not on main: PR #155 (Ledger-2, D-055 record changes) is closed and not merged (VERIFIED by API).
+5. D-057 is on main (`docs/DECISIONS.md` line 102, c40bf21). D-055 is not on main: PR #155 (Ledger-2, D-055 record changes) is closed and not merged (VERIFIED by API).
 6. Stale number: phase 16 draft and `docs/VISION.md` line 15 say 70.3 km. The config bounds give about 70.6 km north-south (section 4). VISION.md is on main, so the records role or the owner corrects it.
 
 ## 6. What is not done, and why

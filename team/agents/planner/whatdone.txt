@@ -1,5 +1,5 @@
 BRANCH: planner/live-recheck-6-17
-LAST ACTION: answered the REQUEST CHANGES on 6b84e54 (Bob's list, #136 comment 8221738900): stale facts restated in docs/plans/live-recheck.md against origin/main ba8577e (D-057 and LIVE_STREAMING.md on main; phases 11-14 on main; 7-10 and 15-17 not on main); PR body 70.6 km. Kept whatdone.txt (Bob ruling). PR #165.
+LAST ACTION: answered Verifier, Reviewer-2 and Stream-Wire REQUEST CHANGES on b13b932: Phase 6 count fixed to 1 (6.7.2) on main c40bf21; row 6.1.2 corrected (tests/fixtures/overpass/ on main holds README.md and pilot_tile_sample.json; PR #168 fixture not on main). PR #165.
 [x] 1. Re-check phases 6-17 against D-057; every pack-assumed step noted (docs/plans/live-recheck.md).
 [x] 2. Gate defects 9.8.1 and 10.6.1 sent to #151 (comment); not edited here.
 [x] 3. Records: VISION.md line 15 (70.3 km), phase-16 draft, D-055/D-057 and LIVE_STREAMING gap sent to #166 (comment).
