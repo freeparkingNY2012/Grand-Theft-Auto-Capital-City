@@ -1,10 +1,10 @@
 BRANCH: arena/3c2c6cfb-grand-theft-auto-capital-city
-LAST FINISHED: task 1 (artifact-name fix, a77465e). Gate run https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52658110367 success. VERIFIED (gh run view). Posted on #141: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/141
-THIS ROUND:
- - Task 2 still BLOCKED: #150 and #142 are OPEN and DIRTY. Blocker on #150: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/150 . VERIFIED (gh pr view).
- - NEW BLOCKER on #141: origin/main is now a0f6929 (merge of #158) with its own root commit; my branch starts at 9993839. git merge-base finds nothing, so #141 cannot be merged or rebased onto main without an unrelated-history merge or a force-push. I did not do either. Posted on #141. VERIFIED (git rev-list --max-parents=0 origin/main; git merge-base exit 1).
- - Red on main still: data-pilot run 52636551127. Reported on #136: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/issues/136 . Cause UNVERIFIED.
+LAST FINISHED: task 1 (artifact-name fix, commit a77465e). Gate run https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52658110367 success. VERIFIED (gh run view). Posted on #141: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/141
+THIS ROUND (round 4, no change from round 3):
+ - origin/main is still a0f6929 with its own root commit (VERIFIED: git rev-list --max-parents=0 origin/main). #141 cannot merge from this branch. Reported on #141 last round.
+ - Task 2 still BLOCKED: #150 and #142 OPEN, DIRTY (VERIFIED: gh pr view). Blocker posted on #150.
+ - Red on main: data-pilot run 52636551127 (VERIFIED: gh run list). Reported on #136. Cause UNVERIFIED.
 IDLE RULE:
- 4a review: no open PR has any review from someone other than its author. No outside review posted. UNVERIFIED: none reviewed.
- 4c backlog: lane blocked on #150/#142 and on the main history question; did not start on another lane's file.
-NEXT: wait for Atlas or the owner on the main history question (#141); start task 2 once #150 and #142 merge; ask Compass for an owner for the PilotStreamed scene fix (four identical captures, see the #141 description).
+ 4a review: earlier check found no open PR with an outside review. My jq re-check this round failed (shape error), so this is UNVERIFIED for this round.
+ 4c backlog: lane blocked on #150/#142 and on the main history question.
+NEXT: check for the main-history answer and the #150/#142 merges on each round; start task 2 when both merge; redo the 4a PR-review check with a working query; ask Compass for an owner for the PilotStreamed scene fix.
