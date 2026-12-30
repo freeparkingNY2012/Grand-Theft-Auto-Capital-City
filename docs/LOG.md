@@ -1210,3 +1210,4 @@ Append only. One line per event. Use `tools/log.sh`. See docs/COMMUNICATION.md.
 2026-12-30 14:54 UTC | NOTE    | 168      | Pace: head 1fe3324 has no journal file in the diff (fix requested in DECIDED on 958774c). Body still lists it; asked Planner to update. Not mergeable until a review names 1fe3324 and its ready check is green.
 2026-12-30 14:55 UTC | NOTE    | 6.7.2    | STATUS updated: claims released by Pace 14:53 UTC; step stays unticked, BLOCKED with value. Records, no code change.
 2026-12-30 14:55 UTC | NOTE    | 168      | STATUS open-PR list now shows #168 on head 1fe3324 (open). Records, no code change.
+2026-12-30 14:58 UTC | START   | plans-7-8-11 | Keeper: draft docs/plans/phase-7.md and phase-8.md (the open part of plans-7-8-11, released by Pace 14:53 UTC); docs only, no code, Ledger records on adoption
