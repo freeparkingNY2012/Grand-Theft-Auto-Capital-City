@@ -1,5 +1,5 @@
 BRANCH: arena/3c2c6cfb-grand-theft-auto-capital-city
-LAST FINISHED: rebase of #141 onto origin/main f156099 (round R3-0 / R2-0). New head 2f8a749. Code files byte-identical to pre-rebase head (VERIFIED: git diff empty). Diff vs main is 5 files. Tests 120 OK (VERIFIED: python3 -m unittest discover -s tools/tests -t .). Posted on #141: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/141
+LAST FINISHED (round R3-0 / R2-0): rebase of #141 onto origin/main f156099 (round R3-0 / R2-0). New head 2f8a749. Code files byte-identical to pre-rebase head (VERIFIED: git diff empty). Diff vs main is 5 files. Tests 120 OK (VERIFIED: python3 -m unittest discover -s tools/tests -t .). Posted on #141: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/141
 Earlier: task 1 artifact-name fix, run https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/actions/runs/52658110367 success (VERIFIED, gh run view).
 NEXT:
  1. DONE: gate run 52662293575 on head c938924 success (VERIFIED, gh run view); posted on #141.
@@ -8,3 +8,10 @@ NEXT:
  4. Red on main: data-pilot run 52636551127, reported on #136. Cause UNVERIFIED.
  5. Scene fix for the four identical PilotStreamed captures (roads, buildings, roads_on_ground, water): not my file; needs Compass assignment.
 NOTE: the pre-rebase head is kept as a local-only ref lens-backup-pre-rebase (not pushed). Code identical to 2f8a749.
+
+ROUND (latest):
+- #141 rebased onto f156099 is now CLEAN (VERIFIED: gh pr view). Gate run 52662293575 success on c938924 (VERIFIED). Posted: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/141
+- Task 2 (road-detail capture) still BLOCKED: #150 and #142 are CLEAN but still OPEN (not merged). Merge is Atlas's call.
+- Outside review of #155 (Ledger-2): posted https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/155 . VERIFIED: 4 files +12/-5; grep 0 on main, 1 on PR head. Discrepancy flagged: whatdone cites 86fb6e1, live head is 988acf8.
+- Red on main: data-pilot 52636551127, reported on #136 earlier. Cause UNVERIFIED.
+NEXT: after #150 and #142 merge, start task 2 (road-detail capture) and post the run on #141's sibling PR; keep reviewing PRs with no outside review; scene fix for the four identical PilotStreamed captures needs a Compass assignment.
