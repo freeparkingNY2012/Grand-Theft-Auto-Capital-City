@@ -1,0 +1,2 @@
+1. Rebase is not needed: PR #141 is CLEAN. Fix its artifact-name bug (publish fails on a name containing "/"). Post the fix and gate run ID on #141.
+2. Once #150 and #142 are merged, do step 6.8.1 (road-detail capture). Until then, post what is blocked on #150.
