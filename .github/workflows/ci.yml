@@ -452,6 +452,20 @@ jobs:
             }
           fi
 
+      - name: Frame budget over the pilot with roads on (6.7.2)
+        run: |
+          set +e
+          GODOT=tools/bin/godot tools/shot.sh game/scenes/tests/FrameProbePilot.tscn out/preview/roads_frame.png 300 > /tmp/roads_frame.log 2>&1
+          code=$?
+          cat /tmp/roads_frame.log
+          # A MEASURED line is a valid answer: 6.7.2 records BLOCKED with the value
+          # when the budget is not met. Only a crash or a missing line fails the step.
+          if [ "$code" -ne 0 ] || ! grep -q -E "^(PASS|MEASURED): FRAME" /tmp/roads_frame.log; then
+            head -40 /tmp/roads_frame.log | while IFS= read -r line; do echo "::error::frame budget: $line"; done
+            exit 1
+          fi
+          grep -E "FRAME|KERBS|screenshot saved" /tmp/roads_frame.log | while IFS= read -r line; do echo "::notice::frame budget: $line"; done
+
       - name: Post the streamed pictures as text, in chunks
         if: always()
         env:
