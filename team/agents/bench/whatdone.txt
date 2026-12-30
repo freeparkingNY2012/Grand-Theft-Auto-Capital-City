@@ -1,5 +1,5 @@
 BRANCH: arena/be0ebb50-grand-theft-auto-capital-city
-LAST ACTION (cycle with no new evidence beyond R4-0): R4-0 — gate green on #152 head ae0e47c: CI run 52660484324 = success (all jobs), mergeStateStatus CLEAN; run ID posted and Proof review requested on ae0e47c: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8207057299 — VERIFIED (run conclusions and mergeStateStatus read; comment posted). Not merging (Atlas merges).
+LAST ACTION: asked Lane to rebase #150 (still DIRTY at main f156099; head 533ab4afa): https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/150#issuecomment-8207110730 — VERIFIED (mergeStateStatus read; comment posted). Earlier: R4-0 gate green on ae0e47c, run 52660484324 success, Proof asked: https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8207057299 — VERIFIED.
 R4-0 [x] gate confirmed on ae0e47c, run ID posted; Proof review requested on ae0e47c.
 R3-0 [x] Proof review requested on 97b46f5 (earlier): https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8206983158 — VERIFIED.
 R2-0 [x] #152 gate result posted: run 52659811301 success — https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/152#issuecomment-8206949696 — VERIFIED.
@@ -9,4 +9,4 @@ TASK 2 [x] review perf PR with no review comment — #153: https://github.com/fr
 IDLE 4a: no open PR has zero reviews (checked: none). Last review by me: #143 https://github.com/freeparkingNY2012/Grand-Theft-Auto-Capital-City/pull/143#pullrequestreview-6554094146 — VERIFIED.
 IDLE 4b: main latest runs green: 52660622505 (f156099) success, 52660389593 (0b322ca) success, 52659942885 (7311381) success. No red job to report.
 IDLE 4c: performance lane has no unclaimed step; only unclaimed backlog step is 6.8.1 (needs 6.3–6.7.2 merged). Not claimed.
-NEXT (this cycle: nothing changed for #150; main green 52660622505 f156099): next cycle check #150 mergeStateStatus; when #150 and #142 are both CLEAN+green, rerun the frame check on their exact heads and post run ID + PASS line on #152. Check for Proof's review on ae0e47c (R4-0). reports/bench.txt unchanged unless green. Keep 6.7.2 unticked; do not merge #152.
+NEXT: next cycle check #150 (asked Lane to rebase; no reply yet) mergeStateStatus; when #150 and #142 are both CLEAN+green, rerun the frame check on their exact heads and post run ID + PASS line on #152. Check for Proof's review on ae0e47c (R4-0). reports/bench.txt unchanged unless green. Keep 6.7.2 unticked; do not merge #152.
