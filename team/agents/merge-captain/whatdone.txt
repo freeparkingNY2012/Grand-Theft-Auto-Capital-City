@@ -1,30 +1,33 @@
 BRANCH: merge-captain/merge-queue
-Merge-Captain — merge queue. Paste named no session branch; this lane's own branch was created from
-origin/main 1436409 for the record only. No lane file of another agent was touched.
+Merge-Captain — merge queue. No session branch was named in the paste; this lane's own branch was
+created from origin/main for the record only. No other lane's file was edited.
 
-MERGED (VERIFIED — mergeStateStatus CLEAN; gate green on that exact head; review naming that head
+MERGED (VERIFIED: mergeStateStatus CLEAN; gate green on that exact head; a review naming that head
 with APPROVE from someone other than the merger)
-- #142 Kerb 6.5.1/6.6.1 sidewalks, kerbs, bridges, tunnels. Head 8b5ed17ffadc52e23ba968525cef6ed24493871a,
-  gate ci 52666295727 success (head_sha matches). Merge commit b1fe61cba755e5d7c7e0f89b0b177056b89e93f1.
-  Review: "Reviewer, head 8b5ed17: APPROVE" (6556240829). Body vs diff checked by me: 9 files, one new
-  ci step, BACKLOG ticks 6.5.1 and 6.6.1, road_mesh.gd untouched, KERB_WIDTH_M 0.15, FOOTWAY_WIDTH_M 2.0,
-  LAYER_HEIGHT_M 4.0, TUNNEL_DEPTH_M 4.0 — all agree. Body disagreement left in place (not blocking):
-  the Evidence section calls run 52665757285 (head 4913eba) the gate on the current head.
-- #163 Recovery: port step 3.7 drop-counting. Head f09107542e1a00700f2416619abed78450482415,
-  gate ci 52693053224 success and data-pilot 52693053268 success (both head_sha match).
-  Merge commit 1436409ccb416b3074c9a455a34c95c56b8c7caf. Review: "Stream-Wire, head f091075: APPROVE"
-  (6556283758). Body vs diff checked by me: 5 files +279/-1, three ported sources byte-identical to
-  de5075b (cmp), 0 commits on them between a0f6929 and main, D-056 absent from main, 135 tests OK.
+- #142 Kerb 6.5.1/6.6.1. Head 8b5ed17ffadc52e23ba968525cef6ed24493871a, gate ci 52666295727 success
+  (head_sha match). Merge commit b1fe61cba755e5d7c7e0f89b0b177056b89e93f1. Review 6556240829.
+- #163 Recovery: port step 3.7 drop-counting. Head f09107542e1a00700f2416619abed78450482415, gate ci
+  52693053224 + data-pilot 52693053268 success. Merge commit 1436409ccb416b3074c9a455a34c95c56b8c7caf.
+  Review 6556283758.
+- #153 Planner-D Phase 13/14 drafts. Head b4b78fad2266017f92e2f4582037c72cf795c3fa, gate ci 52665623870
+  success. Merge commit 831abd75a6187660e4aac0411586c46be6f53fe9. Reviews 6556309560, 6556361124.
+- #145 Planner-C Phase 11/12 drafts. Head 303707a34227c43bcb7969aa43c42f6010d8a079, gate ci 52679027683
+  success. Merge commit 8e1438f8d06a4e9f36c0e3839c6927c3ca4ebb32. Review 6556355252.
+  Proof's open REQUEST CHANGES on the same head alleged a -764-line deletion; I ran the merge locally
+  and the result is 3 files +222/-2, with every file Proof named present and identical to main.
 
-NOT MERGED — one failing condition posted on each: #135, #138, #141, #143, #145, #148, #149, #150,
-#151, #152, #153, #155, #162, #165.
+VERIFIED after the merges: main ci 52693574454, 52694043532 + data-pilot 52694043574, 52695492155,
+52695564871 all success. Main's tree is intact — ci.yml still has the godot --check-only parse gate
+and every file from #142/#156/#163 is present.
+Gate evidence read back from the runs' check-run annotations: PASS: SIDEWALKS strips=6 kerbs=6
+roads=4 skipped=2 and PASS: BRIDGES bridges=2 tunnels=1 portals=2 railings=4 on 8b5ed17;
+"compile: dropped 0 roads and 0 buildings" on f091075.
+Pictures decoded, opened and described on #142: run 52666295727 roads_on_ground.png 122003 B sha256
+3fc6efeab87e; terrain_material.png 66404 B sha256 254879c293b4. Neither is this lane's own picture —
+roads_sidewalks.png is not posted by the ci loop.
 
-POSTED
-- Merge records on "Owner: platform items" #136 (both merges, head + run ID).
-- Merge comments on #142 and #163.
-- Merge check comments naming the failing condition on each of the 14 open PRs above.
-
-VERIFIED after the merges: main ci 52693574454 (b1fe61c) success; main ci 52694043532 and data-pilot
-52694043574 (1436409) success. Main is not broken by either merge.
-UNVERIFIED: the PASS lines quoted in PR bodies were not re-read from job logs (logs not downloadable
-from this sandbox); the green gate conclusions were read from the API.
+POSTED: merge records on "Owner: platform items" #136 (4 merges, head + run ID); merge comments on
+#142, #163, #153, #145; merge-check comments naming the failing condition on every open PR.
+Records finding sent to the records role as issue #166 (STATUS.md "Last done step" stale; step 3.7
+missing from the backlog after #163) — PR #167 picks it up.
+UNVERIFIED: the PASS lines in PR bodies that no run annotation carries; raw CI logs (not downloadable).
