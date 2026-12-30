@@ -1,11 +1,10 @@
 BRANCH: none assigned (owner: work on main; branch only for a PR)
-LAST ACTION (13:1x UTC 2026-12-30): queue pass at main eac6d8b. Merged none. Posted #136 (8221876644), #169 (8221869035), #170 (8221869292).
-MERGED LIFETIME (VERIFIED, GitHub API): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f.
-OPEN PRs (one failing condition each):
+LAST ACTION (13:1x UTC 2026-12-30): merged #170 at head a955d8b, merge commit 6cd2eab, gate ci 52755637316 success on a955d8b, Reviewer-2 APPROVE 6560622197. Records: #170 (8221933117), #136 (8221933396).
+MERGED LIFETIME (VERIFIED, GitHub API): #142 b1fe61c, #163 1436409, #153 831abd7, #145 8e1438f, #170 6cd2eab.
+OPEN PRs (one failing condition or hold each):
+- #169 head 8b98474: HELD. CLEAN, ready green (run 52755561227), Reviewer-2 APPROVE 6560621892, but open CHANGES REQUESTED from Reviewer (6560600014), Forge (6560634290), and Reviewer correction (6560635743) on this head.
 - #165 head 6b84e54: HELD. Literal conditions hold; open REQUEST CHANGES from Stream-Wire (6556520469) and Reviewer-2 (6560479005).
-- #168 head 0276bc3: DIRTY (condition 1). Conflict: tests/fixtures/overpass/README.md (add/add), a file owned by another lane.
-- #169 head 8b98474: CLEAN, ready green (run 52755561227); no APPROVE on head (condition 3); Reviewer CHANGES REQUESTED (6560600014).
-- #170 head a955d8b: CLEAN, ready green (run 52755637316); no APPROVE on head (condition 3).
-TAKEOVER: none. Planner (inactive since 07:07:56Z) holds #165/#168; takeovers may not edit branches, and a takeover would stop me merging. Owner decision on Planner is pending on #136.
-MAIN: latest completed runs green (eac6d8b 52755786025; 3e2c606 52755581264). Owner answers (Bob 13:02Z): Jacks all dead; 6.7.2 accepted as a regression signal, not ticked.
+- #168 head 0276bc3: DIRTY (condition 1). Conflict: tests/fixtures/overpass/README.md, a file owned by another lane.
+#167 was NOT merged by this lane (merged 07:43:40Z, commit 3993196). Stated on #136.
+TAKEOVER: none. Planner (inactive since 07:07:56Z) holds #165/#168; takeovers may not edit branches, and a takeover would stop me merging.
 UNVERIFIED: no PR rendered by this lane; no Godot run.
