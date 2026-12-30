@@ -73,3 +73,20 @@ downloaded, because the Godot release asset lives on a blocked host).
   also swallowed `tools/data/`, which broke every data run until it was fixed).
 - Decisions taken because of the sandbox are written down in `docs/DECISIONS.md`
   (D-012 is the runner-and-text channel).
+
+## Reading a posted picture back (`get_png.py`)
+
+`tools/data/post_png.py` posts a rendered PNG into a pull request as base64
+chunks (one comment per chunk, headed `## <name>, part N of M`). The read side
+is `tools/data/get_png.py` (landed via PR #133): it lists the PR's comments,
+joins the chunks in order, decodes them and writes the PNG, printing the file
+name, byte size and the first 12 characters of the sha256.
+
+```
+python3 tools/data/get_png.py --pr <n> --out out/preview/<name>.png
+python3 tools/data/get_png.py --pr <n> --label <name> --out out/preview/<name>.png
+```
+
+Report a picture this way (run id, file name, byte size, sha256 prefix, and one
+sentence on what is visible after opening the decoded file); a PASS line alone
+is not evidence.

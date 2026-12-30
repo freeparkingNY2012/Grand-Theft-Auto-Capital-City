@@ -50,6 +50,22 @@ Run from this sandbox on 2026-12-30 (`curl` status codes, HEAD-style GET):
 - `https://overpass-api.de/api/status` → no response (000). **UNVERIFIED for Overpass in general.** It matters for groundwork, JMR and godot-groundwork's default endpoint list.
 - `https://overpass.kumi.systems/api/status` → 200 (VERIFIED, one of the mirrors in OpenGeoWorld's `data.js` list)
 
+## Task 3: frame timing and profiling for Perf (Godot 4.4)
+
+Requested by the owner's TEAM STATE (2026-12-30 about 13:17 UTC): a frame-timing or profiling tool that works with Godot 4.4 for the CPU budget run. LICENSE files read in shallow clones at the commit listed.
+
+| Item | What it does | Licence (LICENSE file, commit read) | Godot fit | Status |
+|---|---|---|---|---|
+| **FrameBudget** (github.com/LocalinTheEngineer/FrameBudget, commit `ddcc14d`) | Offline frame-time benchmark: runs one scene (`cpu_nodes` workload) in Godot, records per-frame `frame_interval_ms` and `workload_cpu_ms`, then analyses p50/p95, hitches and repeat compares. Python CLI. | MIT, Copyright (c) 2026 Cem Ali Akgül | Its Godot project declares **4.4** (`godot/project.godot`, GL Compatibility). README says collection is tested on 4.7.2. | **VERIFIED on 4.4.1 (sandbox, llvmpipe):** `framebudget run ... --workload cpu_nodes --objects 500 --seed 42 --warmup 3 --duration 20 --repeat 1` completed with exit 0 and no ERROR lines; `analyze` gave run p95 11.997 ms, workload CPU p95 0.506 ms, 2171 measured frames. Needed an ALSA null device (`ALSA_CONFIG_PATH`) because the sandbox has no audio; the tool treats any `ERROR:` line as a failure. Not a GPU number. |
+| **FrameGauge** (github.com/FN1p/FrameGauge, commit `f672d61`) | In-game HUD, timed recordings, spike analysis, CSV/JSON export, session compare. Addon in `addons/pft_benchmark`. | MIT, Copyright (c) 2026 PFT Studio | README says tested with **Godot 4.7.2** only. | **UNVERIFIED on 4.4.** Not run. Candidate if FrameBudget is not enough (its HUD and spike context are useful; it is a Godot-side addon). |
+| **Profily** (github.com/nodlag/profily, commit `c163a1f`) | In-game FPS and stats overlay (FPS, 1% lows, draw calls). | MIT (Copyright 2026 Javier Garrido; port of Graphy, MIT, Copyright 2018 Martín Pane) | Requires **Godot 4.6+** (README, project.godot 4.7). | **Rejected for 4.4**: the README says 4.6+. No run. |
+| **gs-profiler** (github.com/gamespice-platform/profiler, commit `f192962`) | Godot 4 addon: flags frame spikes and writes JSON/text reports; can run headless. | MIT, Copyright (c) 2026 gs-profiler contributors | project declares **4.7**. | **UNVERIFIED on 4.4.** Not run. |
+
+Notes for Perf:
+- FrameBudget's own docs say "frame interval is not GPU time; GPU frame time is null". Use it for the CPU budget only, as the owner asked.
+- Any run in this sandbox is llvmpipe, so it is a regression signal, not the GPU measurement that `docs/PERFORMANCE.md` requires.
+- Porting or copying code from these tools is not done. If Perf copies anything, it must name the commit here and keep the MIT notice.
+
 ## Attribution and licence notes for the owner
 - OSM-derived output needs "© OpenStreetMap contributors" (ODbL) on screen and in exports. OpenGeoWorld's CARTO fallback also needs "© CARTO" (its attribution string, basemap.js L10). Both are in our `docs/ASSETS.md` duty list once used.
 - Egore racer's assets are NC; Bike Around NYC's data is Manhattan only and ODbL; the BikeNYC code is closed.

@@ -34,13 +34,30 @@ if [ -f tools/make_test_water.py ]; then
   python3 tools/make_test_water.py || echo "warning: could not build the water fixture; PilotStreamed will report what it sees"
 fi
 
+# Every scene is attempted even if an earlier one fails, so one bad scene does
+# not hide the rest. A failed scene is listed at the end and the script exits
+# non-zero, which fails the preview-release publish step.
+FAILED=()
 while read -r scene name; do
   [[ -z "${scene:-}" || "$scene" == \#* ]] && continue
+  # Delete any earlier PNG first: shot.sh only checks that the file is non-empty,
+  # so a stale picture from a previous run would otherwise pass for a fresh one.
+  rm -f "$OUTDIR/$name.png"
   # PilotStreamed builds road meshes on worker threads; the step 4.4 Check
   # uses 60 frames, so capture it after 60 frames rather than the default 30.
+  # </dev/null: shot.sh and Godot must not read the scene list from stdin.
   case "$scene" in
-    scenes/PilotStreamed.tscn) tools/shot.sh "game/$scene" "$OUTDIR/$name.png" 60 ;;
-    scenes/tests/TerrainTest.tscn) tools/shot.sh "game/$scene" "$OUTDIR/$name.png" 10 ;;
-    *) tools/shot.sh "game/$scene" "$OUTDIR/$name.png" ;;
+    scenes/PilotStreamed.tscn) tools/shot.sh "game/$scene" "$OUTDIR/$name.png" 60 </dev/null || FAILED+=("$name") ;;
+    scenes/tests/TerrainTest.tscn) tools/shot.sh "game/$scene" "$OUTDIR/$name.png" 10 </dev/null || FAILED+=("$name") ;;
+    *) tools/shot.sh "game/$scene" "$OUTDIR/$name.png" </dev/null || FAILED+=("$name") ;;
   esac
 done < tools/preview_scenes.txt
+
+if [ "${#FAILED[@]}" -gt 0 ]; then
+  echo "capture_previews: FAILED to produce: ${FAILED[*]}" >&2
+  exit 1
+fi
+
+# Two different scenes must never produce the same picture: that means one of
+# them is not really rendering. Fails the run if so.
+python3 tools/check_capture_hashes.py "$OUTDIR" tools/preview_scenes.txt
