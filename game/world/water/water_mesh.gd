@@ -15,6 +15,12 @@ extends RefCounted
 ## small. Each polygon ring becomes a flat surface (triangle fan) with thin
 ## walls so the water edge is visible.
 ##
+## Rings are clipped to the pilot box in lon/lat before projection
+## (Sutherland-Hodgman against the `box` the geojson carries, written by
+## tools/data/extract_water.py and tools/make_test_water.py), so a polygon
+## that crosses the box edge keeps only its inside part and a ring wholly
+## outside contributes nothing. A file with no usable `box` is not clipped.
+##
 ## build_arrays() is pure data and runs on a WorkerThreadPool thread;
 ## make_mesh() must be called on the main thread (the building_mesh.gd pattern).
 
@@ -75,6 +81,8 @@ static func to_utm18n(lon: float, lat: float) -> Vector2:
 
 ## Read a water.geojson file. Returns an Array of polygon rings, each ring an
 ## Array of Vector3 (x east, z = -north, y = 0), in metres relative to origin.
+## When the file carries a usable `box` (west/east/south/north in degrees),
+## each ring is clipped to it in lon/lat first; see the file header.
 static func load_water(path: String, origin: Vector2) -> Array:
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
@@ -85,6 +93,7 @@ static func load_water(path: String, origin: Vector2) -> Array:
 	if data == null or not typeof(data) == TYPE_DICTIONARY:
 		push_error("water_mesh: bad geojson")
 		return []
+	var clip_box := _usable_box(data.get("box", {}))
 	var rings: Array = []
 	for feature in data.get("features", []):
 		var geom: Dictionary = feature.get("geometry", {})
@@ -97,15 +106,98 @@ static func load_water(path: String, origin: Vector2) -> Array:
 			for poly in coords:
 				poly_rings.append(poly[0])  # outer ring of each polygon
 		for ring in poly_rings:
-			var pts: Array = []
+			var lonlat: Array = []
 			for coord in ring:
-				var lon := float(coord[0])
-				var lat := float(coord[1])
-				var e_n := to_utm18n(lon, lat)
+				lonlat.append(Vector2(float(coord[0]), float(coord[1])))
+			if not clip_box.is_empty():
+				lonlat = _clip_ring_to_box(lonlat, clip_box)
+			var pts: Array = []
+			for ll in lonlat:
+				var e_n := to_utm18n(ll.x, ll.y)
 				pts.append(Vector3(e_n.x - origin.x, 0.0, -(e_n.y - origin.y)))
 			if pts.size() >= 3:
 				rings.append(pts)
 	return rings
+
+
+## The `box` a geojson carries, as floats, or {} when it is missing or
+## unusable (not a Dictionary, a missing key, or east/north not beyond
+## west/south), meaning "do not clip".
+static func _usable_box(raw) -> Dictionary:
+	var box: Dictionary = {}
+	if typeof(raw) != TYPE_DICTIONARY:
+		return box
+	var d: Dictionary = raw
+	if not (d.has("west") and d.has("east") and d.has("south") and d.has("north")):
+		return box
+	var west := float(d["west"])
+	var east := float(d["east"])
+	var south := float(d["south"])
+	var north := float(d["north"])
+	if east <= west or north <= south:
+		return box
+	box["west"] = west
+	box["east"] = east
+	box["south"] = south
+	box["north"] = north
+	return box
+
+
+static func _axis_value(p: Vector2, axis: int) -> float:
+	if axis == 0:
+		return p.x
+	return p.y
+
+
+static func _inside_half(p: Vector2, axis: int, value: float, keep_greater: bool) -> bool:
+	var v := _axis_value(p, axis)
+	if keep_greater:
+		return v >= value
+	return v <= value
+
+
+static func _edge_point(a: Vector2, b: Vector2, axis: int, value: float) -> Vector2:
+	var av := _axis_value(a, axis)
+	var denom := _axis_value(b, axis) - av
+	if absf(denom) < 0.000000000001:
+		return b
+	var t := (value - av) / denom
+	return a.lerp(b, t)
+
+
+static func _clip_half_plane(poly: Array, axis: int, value: float, keep_greater: bool) -> Array:
+	var out: Array = []
+	for i in poly.size():
+		var cur: Vector2 = poly[i]
+		var prev: Vector2 = poly[(i + poly.size() - 1) % poly.size()]
+		var cur_in := _inside_half(cur, axis, value, keep_greater)
+		var prev_in := _inside_half(prev, axis, value, keep_greater)
+		if cur_in:
+			if not prev_in:
+				out.append(_edge_point(prev, cur, axis, value))
+			out.append(cur)
+		elif prev_in:
+			out.append(_edge_point(prev, cur, axis, value))
+	return out
+
+
+## Clip one lon/lat ring to the box (west/east/south/north, degrees) with
+## Sutherland-Hodgman clipping, four half-planes. The duplicated closing
+## point GeoJSON rings carry is dropped first, so the result is an open ring
+## like the other rings build_arrays() triangulates; a ring wholly outside
+## the box comes back empty.
+static func _clip_ring_to_box(lonlat: Array, box: Dictionary) -> Array:
+	var poly: Array = lonlat.duplicate()
+	if poly.size() > 1:
+		var first: Vector2 = poly[0]
+		var last: Vector2 = poly[poly.size() - 1]
+		if first.distance_squared_to(last) < 0.000000000001:
+			poly.pop_back()
+	poly = _clip_half_plane(poly, 0, float(box["west"]), true)
+	poly = _clip_half_plane(poly, 0, float(box["east"]), false)
+	poly = _clip_half_plane(poly, 1, float(box["south"]), true)
+	poly = _clip_half_plane(poly, 1, float(box["north"]), false)
+	return poly
 
 
 ## Turn water rings into vertex/normal/color/index arrays. Pure data; safe to
